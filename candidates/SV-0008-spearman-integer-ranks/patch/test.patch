@@ -1,0 +1,48 @@
+diff --git a/pandas/tests/frame/methods/test_cov_corr.py b/pandas/tests/frame/methods/test_cov_corr.py
+index 10d7606..8f4b39e 100644
+--- a/pandas/tests/frame/methods/test_cov_corr.py
++++ b/pandas/tests/frame/methods/test_cov_corr.py
+@@ -96,6 +96,18 @@ class TestDataFrameCov:
+ class TestDataFrameCorr:
+     # DataFrame.corr(), as opposed to DataFrame.corrwith
+ 
++    @pytest.mark.parametrize("method", ["spearman", "kendall"])
++    def test_rank_corr_large_integer_order(self, method):
++        start = 2**53
++        frame = pd.DataFrame(
++            {
++                "integer": [start, start + 1, start + 1, start + 2],
++                "other": [3.0, 2.0, np.nan, 1.0],
++            }
++        )
++        result = frame.corr(method=method).loc["integer", "other"]
++        tm.assert_almost_equal(result, -1.0)
++
+     @pytest.mark.parametrize("method", ["pearson", "kendall", "spearman"])
+     def test_corr_scipy_method(self, float_frame, method):
+         pytest.importorskip("scipy")
+diff --git a/pandas/tests/series/methods/test_cov_corr.py b/pandas/tests/series/methods/test_cov_corr.py
+index 8ea6821..b4c1a3c 100644
+--- a/pandas/tests/series/methods/test_cov_corr.py
++++ b/pandas/tests/series/methods/test_cov_corr.py
+@@ -51,6 +51,20 @@ class TestSeriesCov:
+ 
+ 
+ class TestSeriesCorr:
++    @pytest.mark.parametrize("method", ["spearman", "kendall"])
++    @pytest.mark.parametrize("dtype", ["int64", "UInt64"])
++    def test_rank_corr_large_integer_order(self, method, dtype):
++        pytest.importorskip("scipy.stats")
++        start = 2**63 if dtype == "UInt64" else -(2**60)
++        values = [start, start + 1, start + 1, start + 2]
++        ranks = [0, 1, 1, 2]
++        if dtype == "UInt64":
++            values.append(pd.NA)
++            ranks.append(3)
++        left = pd.Series(values, dtype=dtype)
++        right = pd.Series(ranks)
++        tm.assert_almost_equal(left.corr(right, method=method), 1.0)
++
+     def test_corr(self, datetime_series, any_float_dtype):
+         stats = pytest.importorskip("scipy.stats")
+ 

@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0036",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0036-nanvar-wider-dtype G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4c16ab1bbff1a6c0f2bec0de05f2d16950fcdbd2c9044d6419863be3a991102b",
+      "evidence/G1-1.json": "529d2a85daaef2476c7b87a42699ffba325543e670c295743bcf0c31f13b31c0",
+      "reproduce.py": "f4e24f69a02a09fcc6624b0aca18e31828e90ed1307ec18f914257bf78f3c524"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0036/G3-refuter-codex-20261205T094717Z",
+    "packet_sha256": "688be69039c10d2163d75d8239ce3c09f367bca29a439664f8cd4e9d14b1769c",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "c98c385b1b4ca8093d81a2f37343d96cda54e3a170cc73b2afbab45692dd086b",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "Specifying a higher-accuracy accumulator using the ``dtype`` keyword can alleviate this issue.",
+        "source": "docs.txt, nanvar Notes"
+      },
+      {
+        "quote": "sqr = np.multiply(arr, arr, out=arr, where=where)",
+        "source": "numpy/lib/_nanfunctions_impl.py:1852"
+      },
+      {
+        "quote": "Type to use in computing the variance.",
+        "source": "docs.txt, nanvar dtype parameter"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The notes describe `dtype` as the accumulator type. On that reading, `dtype=np.float64` widens the sums while allowing `nanvar` to reuse its float16 NaN-masked copy for subtraction and squaring. Reusing that copy avoids allocating a separate float64 array of squared deviations.",
+    "why": "The code shows buffer reuse, but the docstring never says that an explicit `dtype` leaves squared deviations in the input dtype. On the supplied NumPy build, `nanvar` returned `inf` and warned of overflow in multiplication. With the same two finite values, `var` using `dtype=np.float64` returned the exact result, `90000.0`. The overflow occurs before accumulation, so the requested precision arrives too late to compute a finite variance for this supported input."
+  },
+  "run_at": "2026-12-05T09:48:01Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

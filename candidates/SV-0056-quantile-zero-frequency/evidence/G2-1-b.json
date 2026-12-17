@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0056",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0056-quantile-zero-frequency G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "8d3b6de36576a550e7c22903f19ba9d7efbb80a349b7e2d6fe8a468281ee01d9",
+      "evidence/G1-1.json": "052ca1d4a8806aade19572284298ddec3d8639bb7db934c8406ff7a353fc03f1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0056/G2-b-claude-20261205T100703Z",
+    "packet_sha256": "6fbeaeccb75c9781e81f5d7613dc0c7a02e51ffa777cc48b6b4f7f3686fec71f",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "b",
+  "record_sha256": "b2a4ca0547d5592d719eb2389ed613bdd303bcae23c4e52fdccea2b1f39de1ec",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documentation does not mention zero weights. W=4 and pW=2. If zero-weight values are kept literally among the distinct y_j, then s_2 = s_3 = 2, so the \"pW = s_j\" rule matches both j=2, giving 15, and j=3, giving 25. The rule is therefore self-contradictory for this input. I assumed that zero-weight observations contribute nothing, as with frequency weights, so the data are equivalent to {10, 10, 30, 30} and the median is (10+30)/2 = 20. A literal first-matching-j reading would give 15. After finishing the derivation I ran call.py: it printed 15.0, which matches that literal first-j reading. I did not change my derivation. I did not consult the SAS reference.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nx=[1,10,20,30,100]; w=[0,2,0,2,0]; p=F(1,2)\ndef q(pairs):\n    agg={}\n    for a,b in pairs: agg[a]=agg.get(a,0)+F(b)\n    y=sorted(agg); s=[]; t=F(0)\n    for v in y: t+=agg[v]; s.append(t)\n    pw=p*t\n    eq=[F(y[j]+y[j+1],2) for j in range(len(y)-1) if s[j]==pw]\n    if eq: return eq\n    return [next(F(v) for v,c in zip(y,s) if pw<c)]\nprint(\"literal, zeros kept:\", q(zip(x,w)))\nprint(\"zeros dropped:\", q([(a,b) for a,b in zip(x,w) if b>0]))\n# cross-check: replicate by frequency weights, ordinary median\nimport statistics\nrep=[a for a,b in zip(x,w) for _ in range(b)]\nprint(\"replicated median:\", statistics.median(rep))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "20.0",
+    "method": "Independent exact-rational implementation of the documented weighted-quantile rule. Zero-weight values are treated as carrying no mass. Cross-checked against the ordinary median of the sample expanded by its integer frequency weights.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:07:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 20.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

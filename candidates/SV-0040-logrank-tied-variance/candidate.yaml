@@ -1,0 +1,52 @@
+schema: sievary.candidate/v0
+id: SV-0040
+title: logrank reports a statistic of 2.22 instead of 0.70 when 80000 events share one time
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.logrank
+  source_paths:
+  - scipy/stats/_survival.py
+claim:
+  summary: Two cohorts of 80000 subjects with 40070 and 39930 events at one time give a logrank statistic
+    of 2.2216 (two-sided p = 0.026). The documented variance formula gives 0.7000 (p = 0.48).
+  observed: '2.221598817558578'
+  expected: '0.699997812496582'
+  derivation: There is one event time, with N = 160000 at risk, N_x = 80000 and O = 80000 events. Then
+    E_x = 80000*80000/160000 = 40000 and O_x - E_x = 70. The documented variance is V_x = 40000*(80000/160000)*(80000/159999)
+    = 40000**2/159999, so Z_x = 70/sqrt(V_x) = 7*sqrt(159999)/4000.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_survival.py#L543-L544
+    quote: Z_i = \frac{\sum_{j=1}^J(O_{i,j}-E_{i,j})}{\sqrt{\sum_{j=1}^J V_{i,j}}} \rightarrow \mathcal{N}(0,1)
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_survival.py#L550-L553
+    quote: E_{i,j} = O_j \frac{N_{i,j}}{N_j}, \qquad V_{i,j} = E_{i,j} \left(\frac{N_j-O_j}{N_j}\right)
+      \left(\frac{N_j-N_{i,j}}{N_j-1}\right),
+  supported_input: 'Both samples are right-censored CensoredData objects with finite times: 80000 subjects
+    each, with every event at time 1 and every censoring at time 2. All risk-set and event counts are
+    far below the int64 limit; only their four-way product exceeds it.'
+  call: |
+    import numpy as np
+    from scipy import stats
+
+    k, excess = 40_000, 70
+    x = stats.CensoredData(uncensored=np.ones(k + excess), right=np.full(k - excess, 2.0))
+    y = stats.CensoredData(uncensored=np.ones(k - excess), right=np.full(k + excess, 2.0))
+    print(stats.logrank(x, y).statistic)
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: log_rank_large_tie
+  neighbor_selector: scipy/stats/tests/test_survival.py::TestLogRank
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: SCIPY-001 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-001-logrank-ties
+security: false

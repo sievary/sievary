@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0009",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0009-histogram-bin-count G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "38c06e2ddd452a9d09dd1d2c1a520a3c8398e4ebbba462f7d43fa6963b6c9507",
+      "reproduce.py": "d5daab47f57369711f7d754d7e7e27dfc87fcc6e3af823699c3698488708c2e2"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0009/G3-refuter-codex-20261205T074043Z",
+    "packet_sha256": "3bda44c3241fddf49cead4e1554b88c3248dc3f09ccaf1caa3419816921cc9f6",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "refuter",
+  "record_sha256": "34bc7b2a99baded9538d94149af20d96dc9dbc0374e262b25094dd06f99988e4",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "sequence, it defines a monotonically increasing array of bin edges,\n    including the rightmost edge, allowing for non-uniform bin widths.",
+        "source": "docs.txt:10\u201311, `bins` parameter"
+      },
+      {
+        "quote": "  [1, 2, 3, 4]\n\nthen the first bin is ``[1, 2)`` (including 1, but excluding 2) and\nthe second ``[2, 3)``.  The last bin, however, is ``[3, 4]``, which\n*includes* 4.",
+        "source": "docs.txt:60\u201364, Notes"
+      },
+      {
+        "quote": "In the context of a histogram, this makes the last bin edge inclusive",
+        "source": "Installed numpy/lib/_histograms_impl.py:472, `_search_sorted_inclusive` docstring"
+      }
+    ],
+    "concede": false,
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "strength": "strong",
+    "strongest_counterargument": "NumPy documents sequence-valued `bins` as bin edges and uses the exact sequence `[1, 2, 3, 4]` to illustrate the three intervals `[1, 2)`, `[2, 3)`, and `[3, 4]`. The final interval includes both observations of 3 and both observations of 4, so the documented result is `[1, 2, 4]`.",
+    "why": "The packet\u2019s Python interpreter returned counts `[1, 2, 4]` and edges `[1, 2, 3, 4]`, exactly as the documented intervals predict. The reproducer flags a mismatch because its reference uses `Counter` to count each integer category separately."
+  },
+  "run_at": "2026-12-05T07:41:20Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter found a strong cited argument: intended_design.",
+  "verdict": "fail"
+}

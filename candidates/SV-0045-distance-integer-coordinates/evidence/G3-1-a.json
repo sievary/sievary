@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0045",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0045-distance-integer-coordinates G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ea8b34ca980bdbf4e3da794cddb6c56ccb8f42f89e8700b88980379b0d820733",
+      "evidence/G1-1.json": "8a7c31a2165a0eb012b1d4932007e58579fbdf9ea109d0a64d97edd00f29557d",
+      "reproduce.py": "a3d755b251a3fa791ea880af2849f999eb3407583b40f94d342f373af84d6edd"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0045/G3-a-claude-20261205T095203Z",
+    "packet_sha256": "aa37ca1af8f28e86a3d63bd4c15ddbc8635f67403fcaeb66c7844793b21243f0",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "0cc2e0a212d08ba6bfb67e7de639dddc459b1af55d6314d2cca9ba910c254142",
+  "result": {
+    "citations": [
+      {
+        "quote": "In the discrete case, the Wasserstein distance can be\n    understood as the cost of an optimal transport plan to convert one\n    distribution into the other. The cost is calculated as the product of the\n    amount of probability mass being moved and the distance it is being moved.",
+        "source": "scipy/stats/_stats_py.py:9934-9937"
+      },
+      {
+        "quote": "u_values : 1d array_like\n        A sample from a probability distribution or the support (set of all\n        possible values) of a probability distribution. Each element is an\n        observation or possible value.",
+        "source": "scipy/stats/_stats_py.py:9944-9947"
+      },
+      {
+        "quote": "distance : float\n        The computed distance between the distributions.",
+        "source": "scipy/stats/_stats_py.py:9959-9960"
+      },
+      {
+        "quote": "# Validate the value array.\n    values = np.asarray(values, dtype=float)",
+        "source": "scipy/stats/_stats_py.py:10226-10227"
+      },
+      {
+        "quote": "# - integer arrays are converted to floating point, so some very large distinct\n        #   integers will no longer be distinct.",
+        "source": "scipy/stats/_stats_py.py:603-604 (comment in `mode`, a different function; context only)"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The function computes in float64 and returns a float. `_validate_distribution` deliberately converts values with np.asarray(values, dtype=float). Near 1.7e18, adjacent float64 values are 256 apart, so 1700000000000000000 and 1700000000000000001 become the same number before any distance is computed, and 0.0 is the correct result for the converted inputs. This is the ordinary limit of floating-point representation, and the docstring never promises exact integer arithmetic or preservation of integers above 2**53. A caller with nanosecond timestamps can subtract a common offset first, since the distance is translation-invariant.",
+    "why": "The behaviour reproduces: the call returns 0.0 where exact arithmetic gives 1.0. I confirmed that float(epoch) == float(epoch + 1), with a float spacing of 256 at that size. Passing the same values as floats also gives 0.0, and a gap of 1000 returns 1024.0.\n\nThe input is within the stated types. The parameters are \"1d array_like\", and the docstring does not restrict dtype or magnitude; its examples include integer lists.\n\nThe cited documentation gives the mathematical definition of the distance (mass times distance moved) and says the result is a float. It says nothing about numerical precision, internal dtype, or large integers, so it does not clearly promise exact differences for integers that float64 cannot represent. The explicit float conversion in the source suggests float64 computation is deliberate. However, no documentation I found in the wasserstein_distance docstring or its helpers states that this loss of large integers is accepted. The comment in `mode` noting a similar effect concerns another function and settles nothing here.\n\nI found no citation that defeats the floating-point counterargument, and the documentation is silent on the point. The verdict is therefore inconclusive rather than pass. I did not consult any online or project-wide dtype policy."
+  },
+  "run_at": "2026-12-05T09:52:40Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

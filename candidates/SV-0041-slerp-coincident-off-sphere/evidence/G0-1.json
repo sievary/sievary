@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0041",
+  "command": "sievary --repo-root . gate ~/sievary/candidates/SV-0041-slerp-coincident-off-sphere G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "reproduce.py": "108a9c74637c3ab3cd70ad01a83a66f0b441c51b1ccdb0bafd7ca4e69732cb4d"
+    }
+  },
+  "record_sha256": "4816e3f7c2fd17e7d4453eb3a3f0b0c3b6b7680e8038742b42604d3fae2f292b",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:31:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

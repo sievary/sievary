@@ -1,0 +1,64 @@
+diff --git a/scipy/stats/_mstats_basic.py b/scipy/stats/_mstats_basic.py
+index 65fbd71..c49a41d 100644
+--- a/scipy/stats/_mstats_basic.py
++++ b/scipy/stats/_mstats_basic.py
+@@ -1801,7 +1801,7 @@ def ttest_rel(a, b, axis=0, alternative='two-sided'):
+ 
+     n = a.count(axis)
+     df = ma.asanyarray(n-1.0)
+-    d = (a-b).astype('d')
++    d = _stats_py._paired_difference(a, b, xp=np).astype('d')
+     dm = d.mean(axis)
+     v = d.var(axis=axis, ddof=1)
+     denom = ma.sqrt(v / n)
+diff --git a/scipy/stats/_stats_py.py b/scipy/stats/_stats_py.py
+index cede56d..c993d22 100644
+--- a/scipy/stats/_stats_py.py
++++ b/scipy/stats/_stats_py.py
+@@ -6924,6 +6924,36 @@ def _calculate_winsorized_variance(a, g, axis, *, xp):
+     return var_win
+ 
+ 
++def _paired_difference(a, b, *, xp):
++    if not (xp.isdtype(a.dtype, 'integral') and xp.isdtype(b.dtype, 'integral')):
++        return a - b
++
++    dtype = xp_result_type(a, b, force_floating=True, xp=xp)
++    floats = xp.__array_namespace_info__().dtypes(kind='real floating',
++                                                 device=xp_device(a))
++    working = floats.get('float64', dtype)
++    word_bits = 32 if xp.finfo(working).bits == 64 else 16
++    if max(xp.iinfo(a.dtype).bits, xp.iinfo(b.dtype).bits) <= word_bits:
++        difference = xp.astype(a, working) - xp.astype(b, working)
++    else:
++        # Subtract the high and low words separately so nearby integers do
++        # not round to the same floating-point number before subtraction.
++        base = 2**word_bits
++
++        def split_words(x):
++            if xp.iinfo(x.dtype).bits <= word_bits:
++                return 0, xp.astype(x, working)
++            high = xp.astype(x >> word_bits, working)
++            low = xp.astype(x & (base - 1), working)
++            return high, low
++
++        a_high, a_low = split_words(a)
++        b_high, b_low = split_words(b)
++        difference = (a_high - b_high) * base + (a_low - b_low)
++
++    return xp.astype(difference, dtype, copy=False)
++
++
+ @xp_capabilities(cpu_only=True, exceptions=["cupy", "jax.numpy"], marray=True,
+                  extra_note=("The ``confidence_interval`` method of the output object"
+                              "is incompatible with JAX JIT."))
+@@ -7030,7 +7060,8 @@ def ttest_rel(a, b, axis=0, nan_policy='propagate', alternative="two-sided"):
+     TtestResult(statistic=-5.879467544540889, pvalue=7.540777129099917e-09, df=499)
+ 
+     """
+-    return ttest_1samp(a - b, popmean=0., axis=axis, alternative=alternative,
++    difference = _paired_difference(a, b, xp=array_namespace(a, b))
++    return ttest_1samp(difference, popmean=0., axis=axis, alternative=alternative,
+                        _no_deco=True)
+ 
+ 

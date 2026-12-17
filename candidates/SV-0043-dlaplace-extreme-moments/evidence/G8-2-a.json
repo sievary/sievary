@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-review.json",
+      "evidence/G6-3-script.json",
+      "evidence/G7-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G6-3-review.json": "84d070c0e40ba87742da2980ed1bd63409dfa9fb2fb33574d75d214ef072a100",
+      "evidence/G6-3-script.json": "97ca01ea10e0ef80132cdf760e8cba656353ffd22b3756dc116c8b00b8b32f11",
+      "evidence/G7-2-a.json": "42d7205f2c6a4134cc8a114e19e1304cfcd03adc46cad2bc55d46e1e182ebb97",
+      "patch/fix.patch": "557e9b13bed2c2bbbeccbde951f1f0ce7702957d817ef2b9c6e74ed3e17e4214",
+      "patch/test.patch": "12c9f1d732329a4f8927f81f8e54ae2f0182c20831152073ca9f946b579340bf",
+      "report.md": "276d350026e3fc181bb418c12df8b4c44ed1a7a30082b9e3def399d844d4e29a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G8-a-claude-20261205T104042Z",
+    "packet_sha256": "1697547adbd7c70e6395f934a9079a18611d97fc15315984af37df4461790648",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "98dce9752ab4026d38df8e0d96f0ad3cae0128f6a702b6e7e6b99258444bf007",
+  "result": {
+    "confusions": [
+      "Two commits are named without saying how they relate: the reproducer is pinned to 9542bb9269102777b3498661380d3b7dc3ab591c (also used in the links), while 'the patch base is main commit 8eb5fdd42669e363b8c66ca89ef75a8235c13fe5'. It is unclear which one the before/after test claim and the diff refer to beyond 'pinned commit'.",
+      "The 'Related' line is unclear: 'Earlier PMF normalization correction in the formula that overflows. #2562'. The overflow is in the moment formula in _stats, not in the PMF normalization, so the relevance of #2562 is not explained. It could be dropped or reworded. I could not check the PR's content offline.",
+      "The derivation of mu4/mu2**2 = cosh(a) + 5 is only asserted ('Summing the documented PMF gives'). It is correct (checked numerically), but one line with mu2 and mu4 in terms of cosh or sinh would let a reader check it by eye.",
+      "The cause sentence for 180.0 could say that (ea-1)**4 becomes inf while the numerator (about ea**3) stays finite, so mu4 is 0 and the result is 0 - 3. It only says the fourth moment 'becomes zero'.",
+      "The report notes that the variance 'can still produce nan' and warn, but does not say plainly that after the fix, kurtosis-only calls for float32(180), uint16(400) and 710.0 still emit 'overflow encountered in exp' and 'invalid value encountered in divide' RuntimeWarnings. It also does not say that a above about 710.5 now returns inf.",
+      "The second line of the reproducer, print(7.446921003909191e77), only echoes a constant. It adds nothing beyond the 'Expected' line.",
+      "The claim that the bug is present in SciPy 1.18.1, and the line ranges behind the links, could not be verified from the packet.",
+      "The footer states that the report 'was reviewed by a person before posting'. Nothing in the packet shows this, so it should be confirmed true before the report is posted."
+    ],
+    "observed_output": "With ~/sc-review/sp/bin/python (3.14.10, SciPy 2.0.0.dev0+git20261201.9542bb9), the report's reproducer printed:\n.../site-packages/scipy/stats/_discrete_distns.py:1540: RuntimeWarning: overflow encountered in power\n  mu4 = 2.*ea*(ea**2+10.*ea+1.) / (ea-1.)**4\n-3.0\n7.446921003909191e+77\nThis matches the report. On unpatched code, float32(180), uint16(400) and 710.0 each gave nan, as the report says. An independent 60-digit mpmath summation of the PMF agreed with 2+cosh(a) at a = 1, 180, 400 and 710.",
+    "patch_check": "I made two scratch copies of the installed SciPy package, including scipy.libs. The installed _discrete_distns.py is byte-identical to the upstream/ copy. I applied patch/fix.patch and patch/test.patch with `patch -p1` to one copy, and both applied. The other copy kept the original source and received only the patched test file. I confirmed by module __file__ that the scratch copies were imported.\n\nOriginal source: the reproducer printed -3.0. All 4 test_stats_extreme_shape cases failed, and the other 3 TestDLaplace tests passed.\n\nPatched source: the reproducer printed 7.446921003909191e+77. TestDLaplace gave 7 passed. A `-k \"dlaplace or DLaplace\"` run over scipy/stats/tests gave 25 passed and 2 skipped.\n\nPatched kurtosis for float32(180), uint16(400) and 710.0 matched the references. At a=800 it returns inf. For float32, uint16, 710 and 800, kurtosis-only calls still emit 'overflow encountered in exp' and 'invalid value encountered in divide', consistent with the report's note on the shared variance calculation. The diff embedded in report.md is identical to fix.patch followed by test.patch.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer gives the reported -3.0 and the overflow warning. The expected value agrees with an independent high-precision summation of the documented PMF. The patch applies, the four new test cases fail before it and pass after it, and the existing dlaplace tests still pass. The report alone explains the problem, why it is a bug, the cause and the fix. The remaining issues are minor wording and context points, mainly the unclear 'Related' line and the two commit hashes."
+  },
+  "run_at": "2026-12-05T10:41:55Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0060",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0060-weighted-window-zero-crash G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "68edc789ad08994b1ac8388396c6b645eeeb49f66adc76e60cf334640e483f22",
+      "evidence/G1-1.json": "4ee586e8332837769ca10b162c19d7c564fd80610e67a8e9fa9b5f148382b942",
+      "reproduce.py": "dd5f11be5b329b3aa32eda6f0f5f869319185ef8a41c1afe39afc354cf217ac7"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0060/G3-a-claude-20261205T102706Z",
+    "packet_sha256": "9828c4ecede1463a39126ff3e65bfe24d4c784a70e06a063d209032ce3d53edc",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "b02db3be21a51a0b1e312cb688ca8716ac4be01a1ea9d84c7a58a56fc64887b6",
+  "result": {
+    "citations": [
+      {
+        "quote": "if not is_integer(self.window) or self.window < 0:\n            raise ValueError(\"window must be an integer 0 or greater\")",
+        "source": "pandas/core/window/rolling.py:1156-1157 (installed source; packet URL https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/window/rolling.py#L1155-L1157)"
+      },
+      {
+        "quote": "Series or DataFrame\n            Return type is the same as the original object with ``np.float64`` dtype.",
+        "source": "pandas/core/window/rolling.py:1457-1459 (Window.var docstring, Returns)"
+      },
+      {
+        "quote": "If a string, it must be a valid `scipy.signal window function",
+        "source": "docs.txt (rolling docstring, win_type)"
+      },
+      {
+        "quote": "Minimum number of observations in window required to have a value;\n    otherwise, result is ``np.nan``.",
+        "source": "docs.txt (rolling docstring, min_periods)"
+      },
+      {
+        "quote": "def test_rolling_zero_window():\n    # GH 22719\n    s = pd.Series(range(1))\n    result = s.rolling(0).min()\n    expected = pd.Series([np.nan])",
+        "source": "pandas/tests/window/test_rolling.py:1662-1667"
+      },
+      {
+        "quote": "msg = \"window must be an integer 0 or greater\"\n\n    with pytest.raises(ValueError, match=msg):\n        c(-1, win_type=\"boxcar\")",
+        "source": "pandas/tests/window/test_win_type.py:97-100"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "A width-0 weighted window is degenerate and has no practical use. No docstring says what its variance should be, and unweighted rolling(0).sum() returns 0.0 while weighted sum returns NaN, so NaN is not a documented value. A maintainer could say window=0 should be rejected for weighted var/std, or treat it as a trivial edge case.",
+    "why": "Window validation explicitly admits 0 for weighted windows (\"window must be an integer 0 or greater\") and rejects only negative values. \"boxcar\" is a valid scipy window and the data are ordinary float64 values. The var docstring promises a float64 Series or DataFrame, but the process dies with SIGFPE, which I reproduced with the packet's script on the installed build. std with window=0 also produced no output. Weighted sum and mean with the same arguments return all-NaN.\n\nThe degeneracy argument could justify raising a Python exception instead, but nothing documents or justifies killing the interpreter on an input the library's own validation accepts.\n\nLimits: the exact expected value (NaN) is not spelled out for window=0. It is inferred from the min_periods wording (which concerns too few observations, and the default min_periods here is 0), sibling methods and the sample-variance definition, so a report should lead with the crash. The cited acceptance of 0 comes from a validation message in the source, not from the prose docs. I did not inspect the Cython source named in the claim's derivation, since only the compiled module is installed. I did not search upstream for existing reports."
+  },
+  "run_at": "2026-12-05T10:27:49Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-2-a.json",
+      "evidence/G2-2-b.json",
+      "evidence/G3-2-a.json",
+      "evidence/G3-2-refuter.json",
+      "evidence/G4-3-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df",
+      "evidence/G2-2-a.json": "54097bebbb074bf17975819e23f347037b41b1d082b65f8da12df407ee52aeed",
+      "evidence/G2-2-b.json": "c61e0bdafb832d9695f3b2f888ffe17db3dcbc55a951de7fed73f9f0416c120b",
+      "evidence/G3-2-a.json": "93fc12dca6a12176c1796c0ed90dffa6ed28898d2e6dc76cc323050249d3ab2b",
+      "evidence/G3-2-refuter.json": "72f2b2ee1d6d3f4246ac5acd437cf37be20d21dfac66458f9afb84d81aa732bd",
+      "evidence/G4-3-a.json": "1d37178f190ce132c99ec25afee0fd8babe252d42f6f0d81f5f481a7d3318d5c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G5-a-claude-20261205T103023Z",
+    "packet_sha256": "5ae147653ff22ed70c1955246e6cf1497717aea60212a5aa5ac96fcfad64db39",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "0adb06a994721b51b61af424e3c6ae364d910c586d5690c108d034a8f8c545d6",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "27756036.256835938",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "a reported statistic or estimate",
+        "score": 2,
+        "why": "The wrong mean and variance (about 5.6e19 against 1.25 at lambda=1e-12) are returned directly by the public moment methods, though no effect on test results or fitted models was shown."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "The latest release, 1.18.1, is affected, but triggering it needs a very small rate in a near-uniform regime: in a local run at N=4 the variance was off by about 2% at lambda=1e-5 and badly wrong at 1e-6 and below, while the mean at 1e-12 is grossly wrong."
+      },
+      "silence": {
+        "anchor": "plausible-looking but odd output (NaN, obvious overflow)",
+        "score": 2,
+        "why": "The claimed call returns an obviously impossible number with no warning; nearby rates give silent, plausible errors (mean 1.612 instead of about 1.5 at 1e-8), but the lower anchor is taken."
+      },
+      "wrongness": {
+        "anchor": "answer on the wrong side of a decision (sign flip, p-value across 0.05, estimate outside its valid range, probability outside [0, 1])",
+        "score": 3,
+        "why": "The mean is 27756036.26 for a distribution supported on 0 to 3, where the correct value is 1.49999999999875, so the estimate is far outside its valid range."
+      }
+    },
+    "scores": {
+      "consequence": 2,
+      "reach": 1,
+      "silence": 2,
+      "wrongness": 3
+    },
+    "severity": "S2",
+    "total": 8,
+    "why": "The total is 8 (band S2). The reach is narrow, so the band depends largely on how far wrong the value is.\n\n- **Defect:** `boltzmann_gen._stats` subtracts two nearly equal large terms as lambda approaches 0. On the pinned build, a local run against 60-digit direct summation confirmed the impossible mean at 1e-12. It also showed negative means and variances for N=1000 at 1e-10, a variance of 7.1 instead of 1.25 for N=4 at 1e-6, and nan or inf at 1e-17. Latest release 1.18.1 reproduces the claimed value.\n- **Bug fix:** Correcting it changes no API or documented behavior and needs no deprecation cycle. The input is within the documented domain (lambda > 0), and no documented caveat excludes it.\n- **Likely acceptance:** G4 found that SciPy has merged fixes for the same kind of cancellation, including the Planck mean in PR #9670, which the report can cite. G4 found no upstream report of this failure and no fix on main. I did not separately read the contributing guide or browse recent triage, so this judgement rests on the G4 record.\n- **Note for the report:** Using `expm1` for the denominators alone may not be enough, because the formula still subtracts two terms of size about 1/lambda. A small-lambda series or another stable form is likely needed for both mean and variance; the higher moments use the same style of formula. The report should state plainly that only very small lambda is badly affected.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T10:30:46Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 8/12); worth reporting: True.",
+  "verdict": "pass"
+}

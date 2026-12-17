@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0062",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0062-dask-corrcoef-bounds G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/dask-62beea4a7024b1ff384ddd8901c14463de45288d/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6ffd16408b3de1b3288ca276ed2336c82325b79b68c98602c7b5492aae542efa",
+      "evidence/G1-1.json": "86e0478c4e11c0a3c34b47b84867494fc734a8657436c4dd508cd5d3850f618e",
+      "reproduce.py": "94025a8fb5bb4dec5cb1926c2c5689f10f25fcc2daeed1e0eda8c58e8b1bf3ff"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0062/G3-a-claude-20261205T114325Z",
+    "packet_sha256": "eca1ff51d75ffcbf028cd704ebdfaf1dfbe0e27acc06b3ff25a5fa4abd327347",
+    "upstream_commit": "62beea4a7024b1ff384ddd8901c14463de45288d"
+  },
+  "lane": "a",
+  "record_sha256": "ddc6b0249623e53373df6163068ac957e8a626c584eb6aef8374dc4983ea6890",
+  "result": {
+    "citations": [
+      {
+        "quote": "@derived_from(np)\ndef corrcoef(x, y=None, rowvar=1):\n    c = cov(x, y, rowvar)\n ... return (c / sqr_d) / sqr_d.T",
+        "source": "dask/array/routines.py:1619-1628 (under source_root)"
+      },
+      {
+        "quote": "Due to floating point rounding the resulting array may not be Hermitian,\nthe diagonal elements may not be 1, and the elements may not satisfy the\ninequality abs(a) <= 1. The real and imaginary parts are clipped to the\ninterval [-1,  1] in an attempt to improve on that situation but is not\nmuch help in the complex case.",
+        "source": "docs.txt (dask.array.corrcoef docstring, Notes)"
+      },
+      {
+        "quote": "The values of `R` are between -1 and 1, inclusive.",
+        "source": "docs.txt (dask.array.corrcoef docstring)"
+      },
+      {
+        "quote": "This docstring was copied from numpy.corrcoef.\n\nSome inconsistencies with the Dask version may exist.",
+        "source": "docs.txt (dask.array.corrcoef docstring header; inserted by dask/utils.py:853)"
+      },
+      {
+        "quote": "np.clip(c.real, -1, 1, out=c.real)",
+        "source": "numpy/lib/_function_base_impl.py:3043 (installed NumPy next to source_root)"
+      },
+      {
+        "quote": "assert_eq(da.corrcoef(d), np.corrcoef(x))",
+        "source": "dask/array/tests/test_routines.py:1330 (under source_root)"
+      },
+      {
+        "quote": "return np.allclose(a, b, equal_nan=equal_nan, **kwargs)",
+        "source": "dask/array/utils.py:187 (under source_root)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The clipping sentence is NumPy's text, copied automatically by @derived_from, and the docstring warns that \"Some inconsistencies with the Dask version may exist.\" Dask never wrote its own promise to clip. The same Notes say rounding may leave diagonals different from 1 and elements violating abs(a) <= 1. The error here is one ulp (2.2e-16), which is ordinary floating-point behaviour. Dask's tests compare corrcoef with NumPy using allclose tolerance, so bit-exact parity or a strict bound is not a tested guarantee.",
+    "why": "I reproduced the behaviour: dask.array.corrcoef returns -1.0000000000000002 on an ordinary float64 2x2 input, which is clearly supported use. The docstring Dask displays says values lie between -1 and 1 and that real and imaginary parts are clipped to that interval. The Dask implementation (routines.py:1620-1628) has no clip, while NumPy's does (line 3043). No \"Known inconsistencies\" entry or other note says Dask omits clipping, so the behaviour is not documented as intended.\n\nThe promise, however, exists only in text copied from NumPy under a generic disclaimer that inconsistencies may exist. I found no Dask-authored statement in the installed source or the packet that guarantees the clip or the strict bound, and nothing that specifically defeats the disclaimer or the one-ulp tolerance argument. I did not consult online Dask documentation. The documentation is therefore ambiguous about what Dask itself promises. It is a plausible minor omission, but this gate cannot pass it."
+  },
+  "run_at": "2026-12-05T11:43:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

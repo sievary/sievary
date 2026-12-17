@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0026",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0026-lombscargle-weight-scale G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4ad9cc00e85172e3b0f9771e5b80323d15458ff430c8c499455da1127f8162ce",
+      "evidence/G1-1.json": "891230d0541b6cc979af3a7703885ba85afc7555e02c16f7eb29aa957010e368"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0026/G2-a-codex-20261205T090141Z",
+    "packet_sha256": "cebde3a5dab3852dd4353bdb760d274e0ba1bf46ccb281b1f284a29e3ff067d0",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "4f1f3875f7857b0006a24ad5f761606600a4bbe9ee97d64b3481c2773aa03827",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "import math\n\nimport mpmath as mp\n\n\ndef normalized_power(precision):\n    with mp.workdps(precision):\n        times = range(4)\n        values = (1, 0, -1, 0)\n        omega_numerator, omega_denominator = (math.pi / 2).as_integer_ratio()\n        omega = mp.mpf(omega_numerator) / omega_denominator\n        raw_weights = [2**1023] * len(values)\n        weight_sum = sum(raw_weights)\n        scales = [mp.sqrt(mp.mpf(weight) / weight_sum) for weight in raw_weights]\n        design = mp.matrix([\n            [scale * mp.cos(omega * t), scale * mp.sin(omega * t), scale]\n            for t, scale in zip(times, scales)\n        ])\n        observations = mp.matrix([scale * y for y, scale in zip(values, scales)])\n        coefficients, _ = mp.qr_solve(design, observations)\n        residual = observations - design * coefficients\n        reference_ss = mp.fdot(observations, observations)\n        fitted_ss = mp.fdot(residual, residual)\n        return 1 - fitted_ss / reference_ss\n\n\npower = normalized_power(100)\nassert float(power) == float(normalized_power(160))\nassert power < 1\nprint(repr(float(power)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "Fit the weighted cosine, sine, and intercept model with mpmath QR least squares. Compute one minus the ratio of the fitted residual sum of squares to the zero-baseline residual sum of squares. Sum the raw weights exactly as integers and use the exact binary64 input frequency. The results at 100 and 160 decimal digits both convert to the same binary64 value.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:02:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

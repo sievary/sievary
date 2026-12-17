@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0040",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0040-logrank-tied-variance G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "evidence/G1-2.json": "7d365d1166433b46d13f79261398137adcbf7ad88a90d656d4a623d178bd7f55",
+      "reproduce.py": "e610f3371a42c0a59ae3155c975f820d5a43f450ec00685ecf291aa5acd0d8c9"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0040/G3-refuter-codex-20261205T094104Z",
+    "packet_sha256": "794e4e858ca35f727f896494fff3bf849fc35bb4b7758d4e832bf1e04efd683e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "e981063343ea09a650f59ddf4ae1c46fd5f2f10fad0472d38b3237e1bd99f55b",
+  "result": {
+    "argument_type": "none_found",
+    "citations": [
+      {
+        "quote": ":math:`Z_x` is asymptotically distributed according to the standard normal\n    distribution.",
+        "source": "Installed scipy/stats/_survival.py:565\u2013566"
+      },
+      {
+        "quote": "V_{i,j} = E_{i,j} \\left(\\frac{N_j-O_j}{N_j}\\right)\n        \\left(\\frac{N_j-N_{i,j}}{N_j-1}\\right),",
+        "source": "Installed scipy/stats/_survival.py:552\u2013553"
+      },
+      {
+        "quote": "num = at_risk_x * at_risk_y * deaths_xy * (at_risk_xy - deaths_xy)",
+        "source": "Installed scipy/stats/_survival.py:668"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "With all events tied at one time, the strongest defense is that SciPy uses an asymptotic normal reference distribution, so the reported p-value is an approximation.",
+    "why": "The approximation concerns the null distribution. The documented variance formula gives a definite statistic for these right-censored samples, and the docstring example itself includes tied event times. I reproduced the result and verified that the exact variance numerator, 40,960,000,000,000,000,000, wraps to 4,066,511,852,580,896,768 in int64 before division. This changes the statistic from 0.699998 to 2.221599 and, under SciPy\u2019s own normal approximation, changes the two-sided p-value from 0.483929 to 0.026310, reversing the decision at the 5% level."
+  },
+  "run_at": "2026-12-05T09:41:51Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (none_found) is weak.",
+  "verdict": "pass"
+}

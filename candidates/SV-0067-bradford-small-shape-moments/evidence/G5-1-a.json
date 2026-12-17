@@ -1,0 +1,93 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-1-a.json",
+      "evidence/G2-1-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G1-1.json": "f90931b9ad3b605aa1d542e9ef5db36d0623bd3a332434a76e566dc5f61c1595",
+      "evidence/G2-1-a.json": "66232e70efcbabeef0d6248289765a61167ebf1d80da459a3d2deb02efe55ac8",
+      "evidence/G2-1-b.json": "5f8dadcbebecc19456c79c9992c002f367d53705c8dc1dcc3614b2a764854885",
+      "evidence/G3-1-a.json": "0295ad983747fbb02b223b463c410700e7e593b62602e45effd56a32809d9fae",
+      "evidence/G3-1-refuter.json": "33ab3028a8dc78dfe4fe4fc1018a5e05ffba62fc6a46c0787b4dbaaeecb0ff31",
+      "evidence/G4-1-a.json": "e8298303c0c25593559c75a1b491b8d1fce3c63983eea9c1d37fd3feed08a801"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G5-a-claude-20261205T120552Z",
+    "packet_sha256": "d94472563d557068f400537f9c934f6b725603c426bfe25fe16292e73a776e94",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "f6a8adfed04bd601093d3cd4727feaaee784110a2e9d0f525c3a113af7981cd4",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "installed_record_sha256": "f46960f43df46744869c4fd33074400aa84791517c26a20d2836bf95375ecfa1",
+      "observed": "-17.4652776706976",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "a reported statistic or estimate",
+        "score": 2,
+        "why": "The wrong variance, skewness and kurtosis are population statistics that users would report or pass into further calculations, but no specific test decision or model fit was shown to depend on them."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "c = 0.001 is an ordinary float inside the documented domain but sits in the near-uniform corner of the shape range (the error is about 3e-5 in kurtosis at c = 0.01 and negligible at c of 0.1 or more), so I take the lower of anchors 1 and 2; the latest release, 1.18.1, is affected."
+      },
+      "silence": {
+        "anchor": "plausible-looking but odd output (NaN, obvious overflow)",
+        "score": 2,
+        "why": "The claimed call returns a finite number without an error, and someone who knows the bound would see it is impossible, so I take the lower anchor even though nearby errors (skew 0.0049 against 0.00035 at c = 0.001) look plausible."
+      },
+      "wrongness": {
+        "anchor": "answer on the wrong side of a decision (sign flip, p-value across 0.05, estimate outside its valid range, probability outside [0, 1])",
+        "score": 3,
+        "why": "The returned excess kurtosis of -17.47 is below the mathematical minimum of -2, so it is outside the valid range, while the true value is about -1.2."
+      }
+    },
+    "scores": {
+      "consequence": 2,
+      "reach": 1,
+      "silence": 2,
+      "wrongness": 3
+    },
+    "severity": "S2",
+    "total": 8,
+    "why": "Total 3+2+1+2 = 8, band S2. The input is narrow, but the results are grossly impossible. I re-ran the pinned build against an 80-digit recurrence reference: at c = 0.001 the kurtosis is -17.47 against -1.2; at c = 1e-4 it is about -1.6e5 and the skew 4.58 against about 3e-5; at c = 1e-6 the variance is -82 and the skew is nan with a RuntimeWarning. At c of 0.05 and above, agreement is close. The packet shows release 1.18.1 is also affected.\n\nThe fix is a numerical bug fix in bradford_gen._stats, such as a stable small-c evaluation, with no API or behaviour change needing deprecation. According to G4, using log1p alone is not enough (kurtosis still about -1.45), so the remaining cancellation also has to be handled.\n\nSciPy has merged fixes for the same kind of cancellation before, in Bradford's CDF and PPF (#6239) and in ARGUS at small shape (#13370), so it would plausibly accept this one. I judged that from the G4 record and did not separately check the contributing guide or recent triage. No documentation marks small c as unsupported, and G4 found no blocking duplicate. The report should lead with the impossible kurtosis and negative variance rather than the 1e-12 tolerance, and should not suggest that small c is a common input.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T12:06:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 8/12); worth reporting: True.",
+  "verdict": "pass"
+}

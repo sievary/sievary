@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G6-2-script.json": "a6ae1499f47cf7b7ef01d8aebe255d3bcdb4d2556d41ea7a07267a1d9a195e3d",
+      "patch/fix.patch": "10264e529f7c009c89d8ebb37f27fe447c8b6c8493368f31d6189d186b634b88",
+      "patch/test.patch": "ccf8b10f6e059b41d141937df4743378104075cbe07d7445ec6f6b7bb0e2dd56"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G6-review-claude-20261205T094118Z",
+    "packet_sha256": "7b5d2b01194e3a10e123f464af4c8818b25cd71f706401aab8d178f695bb53f8",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "review",
+  "record_sha256": "8ee1d8f3583f45cdd55ea6f2919695f669c640febc0dffee8135064d21cf0554",
+  "result": {
+    "hunks": [
+      {
+        "file": "pandas/core/window/ewm.py",
+        "needed": true,
+        "summary": "The only hunk, in _calculate_deltas. It keeps the timestamps as int64 ticks, takes np.diff before converting to float64, and recomputes in float only the gaps where the int64 subtraction wrapped (found by a sign mismatch with the timestamp order). It adds a two-line comment and divides these deltas by the unchanged half-life.",
+        "why": "Converting the epoch ticks to float64 before subtracting is the root cause: the original function returns a delta of 0 for the 2026 1 ns gap (mean 0.5), and the patched one returns 1 (mean 0.6666666666666666). The wrap fallback is part of the same change, because subtracting in int64 alone would wrap for ns gaps over about 292 years (for example 1700 to 2026), which the old code handled. The signature, warnings, errors and other statistics are untouched."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "With requires-python >=3.11 and numpy >=2.0.2 (>=2.3.3 on Python 3.14+), the fix uses only long-standing NumPy operations (view, diff, astype, any, boolean-mask indexing), and the tests use only np.iinfo and existing arguments of this pandas tree, so I found no newer feature.",
+    "minimal_alternative": "None needed: there are no unrelated changes. The wrap fallback should stay, since a bare int64 np.diff would break gaps that exceed int64.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The patch is a single hunk confined to the faulty subtraction, and every line of it serves that fix.\n\nMethod: I swapped the patched _calculate_deltas into the installed pandas build at g2e82c4e, whose ewm.py is identical to upstream/. This was not a rebuilt tree.\n\nInputs beyond the claim: I compared deltas with exact rational arithmetic for DatetimeIndex, Series, ndarray, DatetimeArray and tz-aware times; pre-1970 dates; large s, ms and us ticks; values near the int64 ns limits; gaps that exceed int64, including one mixed with a 1 ns gap; a backward jump that wraps; duplicates; and lengths 0 and 1. The patched function matched in every case, with no warnings. End to end, the claim case, tz-aware times, adjust=False and a two-group groupby gave the expected values. The numba engine was not tested because numba is not installed, and online ewm rejects times.\n\nTests: the sub-microsecond test fails on the original function and passes on the patched one. The exceeding-int64 test passes on both; it is a guard for the added wrap branch rather than a reproduction of the claim, which is reasonable to keep. The window ewm, groupby, online and numba test modules gave 425 passed and 30 skipped with the patched function.\n\nOutside this claim's root cause, and not counted in left_unfixed: the unchanged half-life line converts halflife to the resolution of times. With second-resolution times, halflife=1500ms gives 0.6667 instead of about 0.6135, and 500ms divides by zero and gives 1.0 instead of 0.8, both before and after the patch. That is a separate operation and a possible separate report. A non-native byte-order times array also gives a wrong result (1.0) both before and after.\n\nThe patch has no whatsnew entry, which a maintainer may ask for; this does not affect scope. I did not read Agent Mail, to keep this review independent."
+  },
+  "run_at": "2026-12-05T09:43:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

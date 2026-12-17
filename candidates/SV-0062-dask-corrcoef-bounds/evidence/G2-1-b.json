@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0062",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0062-dask-corrcoef-bounds G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/dask-62beea4a7024b1ff384ddd8901c14463de45288d/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6ffd16408b3de1b3288ca276ed2336c82325b79b68c98602c7b5492aae542efa",
+      "evidence/G1-1.json": "86e0478c4e11c0a3c34b47b84867494fc734a8657436c4dd508cd5d3850f618e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0062/G2-b-claude-20261205T114325Z",
+    "packet_sha256": "d9ffe25d64843f467dbc4b9c28e7a482ceb257a264d1dddf42c0a0935f47eb13",
+    "upstream_commit": "62beea4a7024b1ff384ddd8901c14463de45288d"
+  },
+  "lane": "b",
+  "record_sha256": "b177d8f216dfcdf92767f46a9f6d15bb5896eb91c9778ef59a11552c6d5ccf53",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "rowvar=True by default, so each row is a variable. The expected value is the mathematical one, -1.0. The docs say values lie in [-1, 1] and mention clipping, but also warn that floating-point rounding may leave abs(a) <= 1 unsatisfied. After deriving the value, I ran call.py, which printed -1.0000000000000002. That differs from the exact value by one ulp-level rounding step and falls just outside [-1, 1]. I did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nimport math\nx=[[F(0),F(3)],[F(0),F(-3)]]\ndef cov(a,b):\n    ma=sum(a)/len(a); mb=sum(b)/len(b)\n    return sum((p-ma)*(q-mb) for p,q in zip(a,b))/(len(a)-1)\nc01,c00,c11=cov(*x),cov(x[0],x[0]),cov(x[1],x[1])\nr2=c01*c01/(c00*c11)\nprint(c01,c00,c11,r2)\nassert r2==1\nprint(repr(math.copysign(math.sqrt(r2),c01)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "-1.0",
+    "method": "Exact rational arithmetic with fractions.Fraction. For rows (0, 3) and (0, -3), C01 = -9/2 and C00 = C11 = 9/2 (N-1 normalisation, which cancels in R). So R01^2 = 1 exactly and the sign is negative, giving R01 = -1.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T11:43:37Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived -1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

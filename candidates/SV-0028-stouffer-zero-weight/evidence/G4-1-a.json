@@ -1,0 +1,492 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0028",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0028-stouffer-zero-weight G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f015ff38db178f9564e6d032cfdb77fb7010e75e0a43fdd171bf7f3d41e6dc8a",
+      "evidence/G1-1.json": "1bedcc8ea3c99ab80c9440c54b121baf34c54e1ac507d7b140c428f9b21330b4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0028/G4-a-codex-20261205T090822Z",
+    "packet_sha256": "01af5b3df034eab04adacb8242cc7dd20291cc1f7c922f25c1feb2d0b2de599e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report must cite it under Related: https://github.com/scipy/scipy/pull/26611; https://github.com/scipy/scipy/issues/19647",
+  "record_sha256": "8d7eb090b33f79e5c9c0e4d20a0c00a68580f0c5bd6d545b977d1ebaa6fdd5dc",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The review reproduced NaN when a zero-weight coordinate produced an infinite difference. Merged commit 1eef77e24fb85176e4ecbd61e614f7d4f2dd212b changes chebyshev in scipy/spatial/distance/_distance.py to select zero for excluded coordinates before taking the maximum and adds a regression test. The candidate runs combine_pvalues in scipy/stats/_stats_py.py, where a zero weight still multiplies an infinite normal score.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26611"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no_fix",
+        "note": "The reporter gave a zero weight to an input of zero in gmean. The logarithm produced negative infinity, then weighting produced NaN. SciPy closed the issue as not planned and referred the historical numpy.average behavior to NumPy. No fix was written for the issue. The current gmean and _xp_mean implementations in scipy/stats/_stats_py.py still perform the weighted product. The candidate runs the separate combine_pvalues Stouffer branch in that file.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/19647"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The discussion explains the infinite Z-score from an unweighted endpoint and NaN when two unweighted endpoints contribute opposite infinities. It gives no decision on an endpoint with weight zero.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/8506"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes Stouffer output shape for axis reductions. It changes the weighted dot product to an elementwise product and sum while preserving multiplication at zero-weight endpoints.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21109"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds Array API support to combine_pvalues and retains the Stouffer weighted product.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20900"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Updates reference tests for combine_pvalues, including weighted Stouffer cases with interior p-values.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20934"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces weighted Stouffer in SciPy. The release notes describe the new method.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/3109"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Mentions combine_pvalues in a comparison of weight conventions. Its zero-weight discussion concerns quantile.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/23941"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Refactors scipy.special.logsumexp and documents its existing convention of excluding a zero-weight term even if its input is infinite or NaN. The diff preserves that convention.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21597"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External NumPy report for the zero-times-infinity failure in numpy.average. It links the SciPy gmean report, #19647.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/25362"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the exact weighted Stouffer case and a local draft patch. Its SciPy links lead to the unweighted endpoint issue and implementation history. It gives no SciPy report for the zero-weight Stouffer case.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-008-stouffer-zero-weight/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 6,
+        "query": "\"combine_pvalues\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"Stouffer\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "combine_pvalues in:title",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "combine_pvalues endpoint in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "combine_pvalues weights nan in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "stouffer \"zero weight\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"zero weight\" \"infinite\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "\"zero weights\" \"nan\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"zero-weight\" \"infinity\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 100,
+        "query": "\"0 * inf\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states, capped at 100 returned"
+      },
+      {
+        "hits": 0,
+        "query": "\"inverse survival\" \"zero weight\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "chebyshev infinity weight in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "logsumexp \"zero weight\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "gmean \"zero weight\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:pr \"combine_pvalues\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub issue connector, returned issues despite is:pr qualifier"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr \"Stouffer\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub issue connector, returned issues despite is:pr qualifier"
+      },
+      {
+        "hits": 20,
+        "query": "\"combine_pvalues\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "combine_pvalues in:title",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 9,
+        "query": "\"Stouffer\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 8,
+        "query": "\"combine p-values\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "stouffer \"zero weight\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 11,
+        "query": "\"zero weight\" \"infinite\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 17,
+        "query": "\"zero weights\" \"nan\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 9,
+        "query": "\"zero-weight\" \"infinity\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 19,
+        "query": "\"zero-weight\" \"nan\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"inverse survival\" \"zero weight\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"zero\" \"infinity\" \"logsumexp\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "logsumexp \"zero weight\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "19647 in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "gmean \"zero weight\" in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 11,
+        "query": "\"combine_pvalues\"",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 1,
+        "query": "\"chebyshev\" \"batching\"",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 0,
+        "query": "\"zero weights\" logsumexp",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 1,
+        "query": "logsumexp \"zero\"",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 13,
+        "query": "combine_pvalues",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy default-branch code search"
+      },
+      {
+        "hits": 4,
+        "query": "Stouffer",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy default-branch code search"
+      },
+      {
+        "hits": 8,
+        "query": "combine_pvalues",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy default-branch release notes, files among code-search results"
+      },
+      {
+        "hits": 1,
+        "query": "Stouffer",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy default-branch release notes, files among code-search results"
+      },
+      {
+        "hits": 0,
+        "query": "combine_pvalues",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy Releases, page text"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub REST through gh, connection error"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_stats_py.py",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub REST through gh, connection error"
+      },
+      {
+        "hits": 1,
+        "query": "GET repos/scipy/scipy",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub REST through public web, repository metadata"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_stats_py.py",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub REST through public web, endpoint inaccessible"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_stats_py.py?ref=9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub REST through public web, endpoint inaccessible"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/commits/main",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub REST through public web, endpoint inaccessible"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/contents/doc/source/release",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub REST through public web, endpoint inaccessible"
+      },
+      {
+        "hits": 1,
+        "query": "Latest commit, limit 1",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy connector, default-branch commits"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_stats_py.py at default branch",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy Contents connector"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_stats_py.py at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy Contents connector"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_stats_py.py at 8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy Contents connector"
+      },
+      {
+        "hits": 1,
+        "query": "def combine_pvalues",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub raw SciPy main source"
+      },
+      {
+        "hits": 1,
+        "query": "doc/source/release/1.15.0-notes.rst at default branch",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub SciPy Contents connector"
+      },
+      {
+        "hits": 0,
+        "query": "Stouffer",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "Licklider Engineering, page text"
+      },
+      {
+        "hits": 0,
+        "query": "combine_pvalues",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "Licklider Engineering, page text"
+      },
+      {
+        "hits": 0,
+        "query": "Stouffer",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "ULP Audit README, page text"
+      },
+      {
+        "hits": 0,
+        "query": "\"Stouffer\"",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub bahumanyarg11/ulpaudit issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering \"Stouffer\" OR \"combine_pvalues\"",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "Web search, results in the requested site"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit \"Stouffer\" OR \"combine_pvalues\"",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "Web search, results in the requested repository"
+      },
+      {
+        "hits": 1,
+        "query": "\"Stouffer\"",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub 1337isnot1337/scientific-correctness issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "weighted Stouffer",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "Scientific Correctness registry, README"
+      },
+      {
+        "hits": 1,
+        "query": "\"zero weight\" \"infinity\" average in:title,body,comments",
+        "run_at": "2026-12-05T09:14:41Z",
+        "where": "GitHub NumPy issues, all states"
+      }
+    ],
+    "why": "G4 fails because SciPy previously reviewed the same zero-times-infinity mechanism in #26611 and #19647. The Chebyshev fix leaves the candidate path unchanged, and neither record discusses weighted Stouffer. The pinned build returned approximately 0.05 for the single active test and NaN after adding the zero-weight endpoint. The GitHub Contents connector confirmed that main at 8eb5fdd42669e363b8c66ca89ef75a8235c13fe5 uses the same source blob and still computes `weights * Zi` without excluding the zero-weight endpoint. The connector supplied the source after gh failed to connect. I found no exact upstream report or release-note entry for the weighted endpoint case. Licklider Engineering and ULP Audit yielded no relevant report. The packet contained no previous leads."
+  },
+  "run_at": "2026-12-05T09:14:41Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 61 queries, 0 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

@@ -1,0 +1,19 @@
+--- a/scipy/stats/tests/test_distributions.py
++++ b/scipy/stats/tests/test_distributions.py
+@@ -386,6 +386,16 @@
+         vals = stats.randint.cdf(x, 5, 30)
+         assert_array_almost_equal(vals, out, decimal=12)
+ 
++    @pytest.mark.parametrize("low, high", [
++        (0, 2**32), (-2**31, 2**31), (0, 10**10), (2**62, 2**62 + 10),
++        (-5*10**18, 5*10**18), (np.int32(-2*10**9), np.int32(2*10**9)),
++        (np.int8(-100), np.int8(100))])
++    def test_stats_large_range(self, low, high):
++        d = int(high) - int(low)
++        var, kurt = stats.randint.stats(low, high, moments='vk')
++        assert_allclose(var, (d*d - 1) / 12, rtol=1e-15)
++        assert_allclose(kurt, -1.2 * (d*d + 1) / (d*d - 1), rtol=1e-15)
++
+ 
+ class TestBinom:
+     def setup_method(self):

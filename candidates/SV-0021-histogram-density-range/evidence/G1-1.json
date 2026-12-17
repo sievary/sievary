@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0021",
+  "command": "sievary reproduce candidates/SV-0021-histogram-density-range --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/envs/numpy",
+  "env": {
+    "packages": {
+      "numpy": "2.6.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "numpy": "2.7.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+          "version": "2.7.0.dev0+git20261204.c8fa8d8"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "numpy": "2.6.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+          "version": "2.6.0.dev0+git20261129.61ae52f"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+      "version": "2.6.0.dev0+git20261129.61ae52f"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "2a07f3cdfec73db01f8722dd639aee7ca6346f449234c58f3450f1345332130d",
+      "reproduce.py": "de7db23a2830a71baa2a5493b21d76134a2b8b02e5a44fd924cc8ed62f606129"
+    }
+  },
+  "record_sha256": "58325533b6b8722c516be1a3f43caefcbc3aeca64821f5161bbf7decef713a72",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "detail": "The explicitly supplied axis edges describe one bin.",
+      "expected": "1.0",
+      "head_checked_at": "2026-12-05T08:09:56Z",
+      "observed": "inf",
+      "protocol_valid": true,
+      "requested_commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"inf\", \"expected\": \"1.0\", \"detail\": \"The explicitly supplied axis edges describe one bin.\"}\n",
+      "stdout_sha256": "835884a4b891cc0830670c1517726663b49f47423bf0dd94393594bc3a56d2ab",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "detail": "The explicitly supplied axis edges describe one bin.",
+      "expected": "1.0",
+      "observed": "inf",
+      "protocol_valid": true,
+      "requested_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"inf\", \"expected\": \"1.0\", \"detail\": \"The explicitly supplied axis edges describe one bin.\"}\n",
+      "stdout_sha256": "835884a4b891cc0830670c1517726663b49f47423bf0dd94393594bc3a56d2ab",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:09:56Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

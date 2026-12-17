@@ -1,0 +1,104 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 3,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G7 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G7",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-2-a.json",
+      "evidence/G2-2-b.json",
+      "evidence/G3-2-a.json",
+      "evidence/G3-2-refuter.json",
+      "evidence/G4-2-a.json",
+      "evidence/G5-2-a.json",
+      "evidence/G6-4-review.json",
+      "evidence/G6-4-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e",
+      "evidence/G2-2-a.json": "730fd76ec7ef6c76fba454b22cc8188822071efeb4ee9c73e9f552ff28f96f55",
+      "evidence/G2-2-b.json": "d9c3aafa896b7c1e1ae620202affb00813e2bcac5eebb26089c128d99588ac18",
+      "evidence/G3-2-a.json": "f1d1cbb3841e20c5e60e76dbb5478d58831c313e61f5f46fbfdc1d0b1c94c715",
+      "evidence/G3-2-refuter.json": "4e216750116ab2b7a586ae8e414f85246a7072eb61ad9b44ed707e9a1b123cdf",
+      "evidence/G4-2-a.json": "5242e31bf15a51c7dfafcaf8f5f710ad4db06453790ee9b15cad26e47c3f031c",
+      "evidence/G5-2-a.json": "a5eb0f818f879f9bf47b835284e4fc43b8a1a9a3c3c1d059b23694f4533d6299",
+      "evidence/G6-4-review.json": "a076b995488084f2b432087b5dd22967583be1385d06d562bfc363560f0acdea",
+      "evidence/G6-4-script.json": "4121dff2d5f1bd6e28e5dcb601f3e10f89993f085bce1c6db313f7d3adf3e441",
+      "patch/fix.patch": "557e9b13bed2c2bbbeccbde951f1f0ce7702957d817ef2b9c6e74ed3e17e4214",
+      "patch/test.patch": "12c9f1d732329a4f8927f81f8e54ae2f0182c20831152073ca9f946b579340bf",
+      "report.md": "c29cafaedad20b06b27ee9d3cb2f356b77c7226694342e4064431cf1dfa077b5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G7-a-codex-20261205T105524Z",
+    "packet_sha256": "b337dca69082f4c8de02c2048264c014f89566fd3eb48974ba1264d080525e0f",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "2c0f517cd4a3ec136d2e72845f251dc7cfab5a96c6f9e4d6a2338505e3c5faef",
+  "result": {
+    "lint": [
+      {
+        "detail": "246 prose words (limit 250)",
+        "ok": true,
+        "rule": "budget"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "sections"
+      },
+      {
+        "detail": "5 non-empty lines",
+        "ok": true,
+        "rule": "reproducer_lines"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_hype"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_first_person_ai"
+      },
+      {
+        "detail": "disclosure line present",
+        "ok": true,
+        "rule": "disclosure"
+      }
+    ],
+    "patch_base": {
+      "applies_to_checked_main": true,
+      "checked_main_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "fragment_sha256": {
+        "patch/fix.patch": "557e9b13bed2c2bbbeccbde951f1f0ce7702957d817ef2b9c6e74ed3e17e4214",
+        "patch/test.patch": "12c9f1d732329a4f8927f81f8e54ae2f0182c20831152073ca9f946b579340bf"
+      },
+      "patch_tested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "pinned_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+    },
+    "report_sha256": "c29cafaedad20b06b27ee9d3cb2f356b77c7226694342e4064431cf1dfa077b5",
+    "word_count": 246
+  },
+  "run_at": "2026-12-05T10:57:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Report written (246 prose words); lint clean.",
+  "verdict": "pass"
+}

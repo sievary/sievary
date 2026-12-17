@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-review.json",
+      "evidence/G6-5-script.json",
+      "evidence/G7-4-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G6-4-review.json": "d463d292cf48d0cda5ad713845677cc2ecf5ea43b85683ce5cd20b2c747a759d",
+      "evidence/G6-5-script.json": "30591912dcf2656d8b72ff3e81f396669fce1b5d7e3e4cc4392ff477995c0646",
+      "evidence/G7-4-a.json": "27fdc1ca972f01a5ce96b06d64deea64aec02da9225be195e03427d654d2b463",
+      "patch/fix.patch": "86c1d42ebaa65781a70a4a53a62f7a56ecd8353cfea1b8e42ef781a14ff3a09f",
+      "patch/test.patch": "c4582c357c3b92198e3d7dfd30dcca391925bead6a948bf18a2a858019f6ff39",
+      "report.md": "9bbd42c900c5b63044ee349d9a7814262fb017b061d8a00f7cada75e872c667c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G8-a-claude-20261205T112243Z",
+    "packet_sha256": "ae2a0806a950ad35ceb8631b1e9a19d20992a2d4c081fe3ac316ac068e842b93",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "af93eb1ebeae61b2d6f57a87d41d79e449c7171a2a7d03bba2624fd68f71f7a9",
+  "result": {
+    "confusions": [
+      "The fix covers only the mean. Variance, skew and kurtosis from the same _stats method stay badly wrong for small rates (variance 5.55e19 against 1.25 at rate 1e-12). The report says so for variance only, in a closing paragraph, and does not mention skew or kurtosis (402.65 and 216170.99 observed) or say whether a follow-up is intended.",
+      "The last paragraph is hard to parse: 'those calculations can yield a variance of about 5.55e19' hedges a deterministic result. It would be clearer as 'variance, skew and kurtosis are unchanged by this patch; variance is still 5.55e19 (reference 1.25)'.",
+      "'Expected:' describes a 100-digit decimal computation but gives no code for it. It is short to rewrite, and I reproduced the value, but a three-line snippet would let a maintainer check it directly.",
+      "'The mean then subtracts terms of order 1/lambda, so expm1 alone gives 1.5 for the reproducer' is terse. It means that replacing 1-exp with expm1 without the series still loses the answer to cancellation, returning 1.5 instead of 1.49999999999875. That is a small error (about 8e-13 relative) at this input, and the sentence does not say so.",
+      "The patch does not explain the choice of 12 series terms or the lambda*N < 1 threshold beyond cancellation. A brief note on the series truncation error would help review.",
+      "The pmf, cdf and ppf use the same 1-exp(...) expressions. The report does not say whether they are affected or deliberately left alone.",
+      "The footer says the report 'was reviewed by a person before posting'. This cannot be verified from the packet and must be true before it is sent.",
+      "The claim that the patch applies to main at 8eb5fdd42669e363b8c66ca89ef75a8235c13fe5 could not be checked from the provided files."
+    ],
+    "observed_output": "With ~/sc-review/sp/bin/python (SciPy 2.0.0.dev0+git20261201.9542bb9, Python 3.14.10): \"Actual: 27756036.256835938 / Expected: 1.49999999999875\". boltzmann.mean(1e-17, 4) returned nan. boltzmann.stats(1e-12, 4, 'mvsk') gave variance 5.55e19. The system SciPy 1.18.1 gave the same two means (27756036.256835938 and nan).",
+    "patch_check": "The installed _discrete_distns.py is identical to the upstream/ copy. I applied fix.patch to a scratch copy of upstream/ with patch -p1, with a clean dry run. I made two scratch copies of the installed scipy package plus scipy.libs, put the patched file in one, applied test.patch there, and confirmed the imported __file__ for each run.\n\nReproducer: pristine gives 27756036.256835938, patched gives 1.49999999999875. mean(1e-17, 4) goes from nan to 1.5.\n\ntest_discrete_distns.py: pristine source with the new test gives 1 failed (the new test) and 89 passed. Patched gives 90 passed.\n\nI compared the patched mean with a 100-digit Decimal summation over N in {1,2,3,4,5,10,100,1000} and rates from 1e-30 to 50, including both sides of lambda*N = 1. The worst relative error was 6.0e-16.\n\nThe report's other numbers also check out: reference variance 1.25; expm1 alone gives 1.5 at 1e-12; at 1e-17 the patched mean is 1.5 with divide-by-zero and invalid-value warnings from the later moment lines. Array N also works.\n\nNot checked: that the patch applies to main at 8eb5fdd (that revision was not provided).",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported wrong mean, far outside the support [0, 3]. The patch applies to the provided source and gives the correct value. The regression test fails before and passes after, with the 89 neighbouring tests passing both times. The report alone explains the symptom, why it is a bug, the cause, the fix and its main limitation. The remaining issues are wording and scope notes."
+  },
+  "run_at": "2026-12-05T11:24:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

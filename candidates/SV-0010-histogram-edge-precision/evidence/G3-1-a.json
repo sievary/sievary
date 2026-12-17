@@ -1,0 +1,66 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0010",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0010-histogram-edge-precision G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "42de71dcf63447e0c033e6288a382a485dd7466997630634d3465def2dd3cd95",
+      "reproduce.py": "647c82a6db0b91bff035681c5042b2c1b5149f221200d31b07448cac63af7101"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0010/G3-a-claude-20261205T074422Z",
+    "packet_sha256": "5f72a5cc80a2fbf5e14f7a88cd8870213373605f7e1aa7a3f192216bad59d8ef",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "c8083a9c012e05f54113f3ca8dbf1d37bd9dfce001bb9f85da716d00117b7862",
+  "result": {
+    "citations": [
+      {
+        "quote": "If bins is an int, it defines the number of equal-width bins in the given range",
+        "source": "https://numpy.org/doc/1.26/reference/generated/numpy.histogram.html (as quoted in packet.json)"
+      },
+      {
+        "quote": "If `bins` is an int, it defines the number of equal-width\n        bins in the given range (10, by default).",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_histograms_impl.py:706-707"
+      },
+      {
+        "quote": "        if np.any(bin_edges[:-1] >= bin_edges[1:]):\n            raise ValueError(\n                f'Too many bins for data range. Cannot create {n_equal_bins} '\n                f'finite-sized bins.')",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_histograms_impl.py:459-462"
+      },
+      {
+        "quote": "    def test_small_value_range(self):\n        arr = np.array([1, 1 + 2e-16] * 10)\n        with pytest.raises(ValueError, match=\"Too many bins for data range\"):\n            histogram(arr, bins=10)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/tests/test_histograms.py:414-417"
+      },
+      {
+        "quote": "SIEVARY_RESULT {\"bug_present\": false, \"observed\": \"no accepted zero-width bins\", \"expected\": \"no accepted zero-width bins\", \"detail\": \"Checked adjacent edges.\"}",
+        "source": "output of reproduce.py run with ~/sc-review/sp/bin/python (NumPy 2.6.0.dev0+git20261129.61ae52f)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The reported behavior does not occur in the build under review. For this input, np.histogram(values, bins=10) raises \"ValueError: Too many bins for data range. Cannot create 10 finite-sized bins.\" An explicit guard rejects any computed edges that are not strictly increasing, and a regression test uses the same array. This is one of the two outcomes the claim asks for (\"should reject the request or return valid widths\"), so there is nothing left to fix.",
+    "why": "The documentation promises \"equal-width bins\". Over a range of positive width, that reasonably rules out accepting 9 zero-width bins. The true value for contract_violated only answers whether the docs promise the expected behavior; the installed build does not break that promise.\n\nThe input is within the documented types: 20 finite float64 samples and a positive integer bin count. The docstring does not exclude a range this narrow, although the code deliberately refuses it with 10 bins.\n\nThe claimed observation of \"9 accepted zero-width bins\" is false for the interpreter named in packet.json (NumPy 2.6.0.dev0+git20261129.61ae52f). reproduce.py reports bug_present: false. My own check shows that both histogram and histogram_bin_edges raise ValueError on this input. The guard and its test show the rejection is intentional. The docstring has no Raises section and does not mention this error, but the claim is not about missing documentation.\n\nThe claim cites the 1.26 docs, so the observation may come from an older release. I did not run any other NumPy version, so I make no finding about 1.26. Either way, there is nothing here to report to maintainers about the build under review."
+  },
+  "run_at": "2026-12-05T07:45:20Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "fail"
+}

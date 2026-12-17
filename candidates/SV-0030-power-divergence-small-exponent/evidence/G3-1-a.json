@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0030",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0030-power-divergence-small-exponent G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b63c98b552d904fabad2a7b0653cbbcaa82f694ef82a9ec1bd2511a95980bdad",
+      "evidence/G1-1.json": "3f82cccef7e8ac475eb3d4ac4e1cefb47830ca71733c456d1e5cfd956e3b970d",
+      "reproduce.py": "7a5755abf8f9fea51c82723c8e36d0c79907f59ea6402a07e322b1ed95b7bb58"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0030/G3-a-claude-20261205T091236Z",
+    "packet_sha256": "4d1949bf3ccf164ac36182dc829a3e5793daaade283296869c9e7767756b16ed",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "03c6c0c0cdecbb34e8dceb7cc7014e4bc225f129d20ef85d75ba271e8b36590a",
+  "result": {
+    "citations": [
+      {
+        "quote": "The power in the Cressie-Read power divergence statistic.",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L7083-L7086"
+      },
+      {
+        "quote": "lambda_ : float or str, optional",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:7083"
+      },
+      {
+        "quote": "The Cressie-Read power divergence test statistic.  The value is",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:7108"
+      },
+      {
+        "quote": "* ``\"log-likelihood\"`` (value 0)\n            Log-likelihood ratio. Also known as the G-test [3]_.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:7091-7092"
+      },
+      {
+        "quote": "When `lambda_` is less than zero, the formula for the statistic involves\n    dividing by `f_obs`, so a warning or error may be generated if any value\n    in `f_obs` is 0.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:7129-7131"
+      },
+      {
+        "quote": "# `terms` is the array of terms that are summed along `axis` to create\n    # the test statistic.  We use some specialized code for a few special\n    # cases of lambda_.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:7270-7272"
+      },
+      {
+        "quote": "terms = f_obs * ((f_obs / f_exp)**lambda_ - 1)\n        terms /= 0.5 * lambda_ * (lambda_ + 1)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:7284-7285"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary floating-point cancellation next to the removable singularity at lambda=0. (O/E)**lambda rounds to exactly 1 when lambda is 2**-60, so the direct formula gives 0. An exponent that small is not a realistic choice. Anyone who wants the limit can pass lambda_=0 or \"log-likelihood\", which the code handles with a dedicated branch for exact special values. The docstring gives no formula and no accuracy guarantee for exponents arbitrarily close to 0, so a maintainer could call this a numerical-robustness enhancement rather than a broken contract.",
+    "why": "I reproduced the claim on the packet's build (2.0.0.dev0+git20261201.9542bb9): the statistic is 0.0, against 0.903405746332953 expected, and the p-value is 1.0. With lambda_=0 the same function returns 0.9034057463329486.\n\n**Contract:** The docstring says the function returns the Cressie-Read statistic for a float power `lambda_`, and 0.0 is not that statistic.\n\n**Inputs:** They are supported. No range of `lambda_` is excluded, the frequencies meet the documented at-least-5 rule, and the sums agree. The Notes warn about zero frequencies but say nothing about exponents near 0.\n\n**Not intended:** Nothing documents or suggests that a zero result is intended.\n\n**Counterargument:** The citations rule out \"unsupported type or range\". They do not settle whether accuracy arbitrarily close to lambda=0 is promised. The docstring is silent on numerical accuracy, and the comment about special-case code covers only particular `lambda_` values. Calling a 100% error unacceptable is a sound engineering judgement, but no citation says it, so the counterargument is not defeated under this gate's rule.\n\n**For a human reviewer:** The problem is broader than the contrived 2**-60 input.\n- The error grows steadily: 2**-40 gives 0.89966, 2**-50 gives 7.25, and 2**-52 or smaller gives 0.0.\n- It can arise from ordinary code. The intended zero in `np.arange(-1, 1.05, 0.1)` is -2.22e-16, which returns statistic 0.0 and p=1.0.\n- A similar failure occurs near -1. A grid value of -1.0000000000000002 returns 20.0, while lambda_=-1 returns about 0.910.\n\nA claim framed around these grid-generated values would answer the \"unrealistic input\" objection, although it would still not add a documented accuracy promise."
+  },
+  "run_at": "2026-12-05T09:14:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

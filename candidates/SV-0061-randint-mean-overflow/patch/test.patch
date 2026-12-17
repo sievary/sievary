@@ -1,0 +1,18 @@
+diff --git a/scipy/stats/tests/test_discrete_distns.py b/scipy/stats/tests/test_discrete_distns.py
+index 8ba8da8..8666cd7 100644
+--- a/scipy/stats/tests/test_discrete_distns.py
++++ b/scipy/stats/tests/test_discrete_distns.py
+@@ -745,3 +745,13 @@ class TestRandInt:
+         assert (res > 0).all()
+         ref = 1 / (np.asarray(all_b_1, dtype=np.float64) - a)
+         assert_allclose(res, ref)
++
++    @pytest.mark.parametrize("low, high, expected", [
++        (2**62, 2**62 + 10, 2.0**62),
++        (np.int32(2_000_000_000), np.int32(2_100_000_000), 2049999999.5),
++        (np.int8(100), np.int8(116), 107.5),
++        (np.int64(-2**63), np.uint64(2**63 + 3), 1.0),
++    ])
++    def test_integer_endpoint_mean(self, low, high, expected):
++        # low + high used to overflow or round in the endpoints' dtype.
++        assert_equal(randint.mean(low, high), expected)

@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0053",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0053-integer-moment-centering G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c08cc9b4386541c45790a8777d89c761d30f5f1971a6e7eaa9fad4389a7cac9e",
+      "evidence/G1-1.json": "712581264e9a194049651cba2d1b62fcdf3074d6fd6e04b17dbc1f303b7d7265"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0053/G2-a-codex-20261205T100218Z",
+    "packet_sha256": "370aeec35748ad120dbdd379ec8e21dc3203ece9aedc9042f43172b3af4bccce",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "337ffc95afd639c8b3982dcb30961120cb10acf0104a9778160dd1bb782f7287",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nvalues = [2**62 + offset for offset in [1, 1, 2, 6, 10]]\ncount = len(values)\nmean = Fraction(sum(values), count)\nsquared_deviations = sum((value - mean)**2 for value in values)\nvariance = squared_deviations / (count - 1)\nprint(repr(float(variance)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "15.5",
+    "method": "Exact rational arithmetic gives a mean of 2**62 + 4 and a sum of squared deviations of 62. The default ddof=1 gives a divisor of 4, so the sample variance is 62/4, exactly representable as the float 15.5.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:02:37Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 15.5 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

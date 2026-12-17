@@ -1,0 +1,17 @@
+diff --git a/scipy/stats/tests/test_discrete_distns.py b/scipy/stats/tests/test_discrete_distns.py
+index 8ba8da8..5740585 100644
+--- a/scipy/stats/tests/test_discrete_distns.py
++++ b/scipy/stats/tests/test_discrete_distns.py
+@@ -156,6 +156,12 @@ def test_betabinom_stats_a_and_b_integers_gh18026(dtypes):
+     assert_allclose(betabinom.stats(n, a, b, moments='k'), -0.6904761904761907)
+ 
+ 
++def test_betabinom_stats_narrow_integer_shapes():
++    # a + b used to wrap around in int8, giving a mean outside [0, n].
++    mean, var = betabinom.stats(10, np.int8(100), np.int8(100))
++    assert_allclose([mean, var], [5, 175/67], rtol=1e-15)
++
++
+ def test_betabinom_bernoulli():
+     # test limiting case that betabinom(1, a, b) = bernoulli(a / (a + b))
+     a = 2.3

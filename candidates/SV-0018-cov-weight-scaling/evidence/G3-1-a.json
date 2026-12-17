@@ -1,0 +1,82 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0018",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0018-cov-weight-scaling G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "abca082e7961882a72ff386d483e3910029e8d333cf142cdb41b616af756071a",
+      "evidence/G1-1.json": "147f1ab6e689c1bf471c07f9afdf016da93454befbeb0ff68ffa35f4a3be8c2f",
+      "reproduce.py": "22a0574dedecb9c15fd2ec3af8974fddb41a9778e7110216014ba91ed9e8682f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0018/G3-a-claude-20261205T081438Z",
+    "packet_sha256": "3b341aea7460d99b72241cfdc5ba17ad384476337f84a94480da0c11b78c2c6c",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "40f6b5f0808db9403436cb7e525c7490326854abd226d80124915f979ac14781",
+  "result": {
+    "citations": [
+      {
+        "quote": "Note that ``ddof=1`` will return the unbiased estimate, even if both\n        `fweights` and `aweights` are specified, and ``ddof=0`` will return\n        the simple average. See the notes for the details.",
+        "source": "numpy/lib/_function_base_impl.py:2756-2758 (cov docstring; also docs.txt)"
+      },
+      {
+        "quote": "1-D array of observation vector weights. These relative weights are\n        typically large for observations considered \"important\" and smaller for\n        observations considered less \"important\".",
+        "source": "https://numpy.org/devdocs/reference/generated/numpy.cov.html (numpy/lib/_function_base_impl.py:2764-2766)"
+      },
+      {
+        "quote": "See the notes for an outline of the algorithm.",
+        "source": "numpy/lib/_function_base_impl.py:2733"
+      },
+      {
+        "quote": ">>> v1 = np.sum(w)\n        >>> v2 = np.sum(w * a)\n        >>> m -= np.sum(m * w, axis=None, keepdims=True) / v1\n        >>> cov = np.dot(m * w, m.T) * v1 / (v1**2 - ddof * v2)",
+        "source": "numpy/lib/_function_base_impl.py:2792-2795 (Notes)"
+      },
+      {
+        "quote": "fact = w_sum - ddof * sum(w * aweights) / w_sum",
+        "source": "numpy/lib/_function_base_impl.py:2920"
+      },
+      {
+        "quote": "if any(aweights < 0):\n            raise ValueError(\n                \"aweights cannot be negative\")",
+        "source": "numpy/lib/_function_base_impl.py:2901-2903"
+      },
+      {
+        "quote": "assert_allclose(cov(self.x1, aweights=3.0 * self.weights),\n                        cov(self.x1, aweights=self.weights))",
+        "source": "numpy/lib/tests/test_function_base.py:2978-2979 (test, not user documentation)"
+      },
+      {
+        "quote": "- Underflow: result so close to zero that some precision\n      was lost.",
+        "source": "numpy/_core/_ufunc_config.py:67-68 (general floating-point error docs)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is an ordinary float64 range limit, not a broken contract. The documented algorithm, which the docstring calls an outline, forms v2 = sum(w*a), a second-order quantity in the weights. For weights near 1e-200 that product (about 1e-400) cannot be represented and underflows to 0. Run literally in float64 with these inputs, the documented Notes steps return nan, not 2.0, because v1**2 also underflows. Nothing in the cov docs promises overflow- or underflow-safe evaluation, or scale invariance across the whole float range. Because aweights are relative, a caller with extremely small weights can rescale them first (for example, by their maximum). Weights this small are far outside typical use.",
+    "why": "Reproduced on NumPy 2.6.0.dev0+git20261129.61ae52f: np.cov([1,3], aweights=[1e-200,1e-200]) returns 1.0, while unit weights give 2.0.\n\nCause: at line 2920, sum(w*aweights) underflows to 0, so fact = w_sum rather than w_sum/2. The default ddof=1 call therefore silently returns the ddof=0 value. No warning appears under default error settings; np.errstate(all='raise') reports \"underflow encountered in multiply\".\n\nScale probe with equal weights: the result is correct at 1, 1e-100, 1e-150, 1e-154 and 1e150. It degrades at 1e-158 (1.99999997) and 1e-161 (1.9765), and is about 1.0 at 1e-163, 1e-200 and 1e-300. At 1e200 it returns inf with overflow warnings.\n\nContract: in exact arithmetic the documented formula gives 2.0. The docstring also says ddof=1 returns the unbiased estimate with aweights and calls the weights \"relative\". On that reading the promised quantity is not returned.\n\nInputs: the weights are finite, positive float64 values. The documentation sets no magnitude limit, and the code rejects only negative aweights.\n\nCounterargument: no citation I found defeats it. \"Relative weights\" and the ddof sentence describe the statistical meaning, not numerical behaviour at extreme magnitudes. The scale-invariance test uses only a factor of 3 and is not a user-facing promise. The documented Notes steps themselves fail (nan) for this input in float64. I found no statement in the cov docstring about underflow or the supported weight range; I did not search all of NumPy's reference docs or upstream discussions.\n\nBecause the documentation is silent on floating-point range limits, the result is inconclusive. It is neither documented or intended behaviour nor a clearly promised numerical guarantee. A maintainer could reasonably treat it as an edge-case robustness improvement, such as normalizing aweights internally, or as expected underflow."
+  },
+  "run_at": "2026-12-05T08:15:33Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

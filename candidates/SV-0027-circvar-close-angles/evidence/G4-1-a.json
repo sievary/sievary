@@ -1,0 +1,370 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0027",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0027-circvar-close-angles G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "917dbeda169f786e7080ce5bae86b75ed22e73242a233ff299312df19a8a2db0",
+      "evidence/G1-1.json": "2a0e3735f3e0b1373c5fa6e18184a56db5d007710e6c76eb547011ebe584823c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0027/G4-a-codex-20261205T090607Z",
+    "packet_sha256": "48d634e701172044bc8d91e7da7a6cadeab5c98f572dec218b2c1be94bc852a3",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/scipy/scipy/pull/12743 (no)",
+  "record_sha256": "0bd1498d1523c15656675928401d09621518a06c2ce168dca4642e3456953c68",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "The merged patch addresses rounding near a unit sample resultant for tightly clustered observations. It changes scipy/stats/morestats.py circvar and circstd to cap R at 1 and explicitly tests circvar on two close angles. The regression accepts zero for the tiny variance. The candidate runs scipy/stats/_circstats.py circvar via _circfuncs_common_calc. Capping R cannot recover a positive residual after R has rounded to 1.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/12743"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The report shows circstd producing NaN on tightly clustered observations after the computed resultant overshoots 1. It reports the same loss of accuracy in the near-unit sample resultant. The issue discussion names circstd. Its merged fix, #12743, caps R in scipy/stats/morestats.py circstd and circvar. The candidate runs scipy/stats/_circstats.py circvar via _circfuncs_common_calc and still returns zero.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/12740"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The PR computes the Bessel-ratio complement directly to preserve small positive values of 1-R when the ratio approaches 1. For order 1 this is the population von Mises circular variance. It adds iv_ratio_c in scipy/special/xsf/iv_ratio.h and exposes _iv_ratio_c in scipy/special/_special_ufuncs.cpp. The candidate runs the sample statistic circvar via _circfuncs_common_calc in scipy/stats/_circstats.py. That path does not call the Bessel-ratio routine.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/20760"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Improves angle scaling and rotation and adjusts the sign of circstd's zero. The circvar diff still computes 1-R after rounding the resultant.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20766"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adopts the literature definition 1-R and discusses its small-angle limit. The discussion establishes the mathematical definition. It does not address the loss of a representable positive variance when R rounds to 1.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/5747"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes the historical definitions of circvar and circstd to approximate linear dispersion at small angles and tests degree-scale samples. Its discussion and diff concern the formula and axis handling.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/140"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports out-of-range circvar results under the old logarithmic definition for an antipodal sample with a near-zero resultant.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17231"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses population circular moments for von Mises distributions and uses sample circvar as a comparison. The example has ordinary dispersion and does not report loss of precision near a unit resultant.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/19798"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the equivalent rotated phi64 pair [-1e-9, +1e-9], with zero reported instead of approximately 5e-19. It links SciPy #12740 and #20766 as earlier work and supplies its own draft patch. It links no exact upstream report.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-006-circular-dispersion/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub CLI repository API"
+      },
+      {
+        "hits": 3,
+        "query": "scipy/scipy metadata and scipy/stats/_circstats.py at the default branch and pinned commit 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub repository and Contents APIs"
+      },
+      {
+        "hits": 23,
+        "query": "repo:scipy/scipy circvar",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 22,
+        "query": "repo:scipy/scipy circvar",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:issue \"circular variance\" in:title,body,comments",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr \"circular variance\" in:title,body,comments",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 100,
+        "query": "repo:scipy/scipy (circvar OR circstd) (cancellation OR \"rounds to\" OR \"near one\") in:title,body,comments",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issue search, returned results"
+      },
+      {
+        "hits": 40,
+        "query": "repo:scipy/scipy (circvar OR circstd) (\"small angles\" OR \"small angle\" OR \"tiny input\" OR \"tightly clustered\") in:title,body,comments",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issue search, returned results"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy \"resultant length\" (rounding OR precision OR zero) in:title,body,comments",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issue search, returned results"
+      },
+      {
+        "hits": 100,
+        "query": "repo:scipy/scipy (circvar OR circstd OR \"circular variance\") (\"loss of precision\" OR \"rounding error\" OR \"catastrophic cancellation\") in:title,body,comments",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issue search, returned results"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy circvar cancellation",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy circstd rounding",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy \"resultant length\" rounding",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy circvar zero",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"small angles\" circstd",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy circstd \"close\"",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"resultant length\" \"near\"",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy \"circular variance\" \"zero\"",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy circvar cancellation",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy circstd rounding",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"resultant length\" rounding",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy circvar zero",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"small angles\" circstd",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy 12740",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy \"circular variance\"",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy \"Avoid negative variances\"",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy \"formula used for the circular standard deviation\"",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"circular variance\" \"large\" in:body",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy circstd \"close\"",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"resultant length\" \"near\"",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy iv_ratio \"complement\"",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy \"circular variance\" \"zero\"",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "SciPy #12740, #20240, and #20253",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub issue records"
+      },
+      {
+        "hits": 16,
+        "query": "SciPy issues #702, #703, #7255, #12740, #13457, #17231, #19798, #20240 and PRs #139, #140, #5747, #12743, #16785, #20457, #20760, #20766",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub discussion threads"
+      },
+      {
+        "hits": 0,
+        "query": "SciPy #140 and #20766, initial diff route rejected",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PR file diffs"
+      },
+      {
+        "hits": 8,
+        "query": "SciPy #139, #140, #5747, #12743, #20457, #20760, #20766, and #24105",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub PR file patches"
+      },
+      {
+        "hits": 5,
+        "query": "doc/source/release/{1.6.0,1.9.0,1.15.0,1.18.0,2.0.0}-notes.rst for circvar, circstd, circular dispersion, and linked fixes",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub default-branch release notes"
+      },
+      {
+        "hits": 2,
+        "query": "Open Licklider engineering and SciPy main release-notes directory, and search SciPy GitHub for circvar or circstd with cancellation, zero rounding, or small angles and Licklider engineering for circvar precision",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "Public web, combined returned pages"
+      },
+      {
+        "hits": 6,
+        "query": "Search SciPy GitHub for circvar \"rounds to zero\", circular variance with cancellation and resultant, and circular variance with iv_ratio_c precision. Search ulpaudit for circvar or circular variance. Find circular variance on Licklider engineering.",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "Public web, combined returned results"
+      },
+      {
+        "hits": 0,
+        "query": "Find circvar or circular dispersion on the engineering index. Search site:licklider.ai for \"circvar\" \"circular variance\".",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "Licklider engineering and site search"
+      },
+      {
+        "hits": 1,
+        "query": "Read README.md, including the upstream report list",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub ulpaudit"
+      },
+      {
+        "hits": 0,
+        "query": "circvar",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub ulpaudit code search"
+      },
+      {
+        "hits": 3,
+        "query": "Read README.md, SCIPY-006 finding, and review issue #28",
+        "run_at": "2026-12-05T09:10:37Z",
+        "where": "GitHub scientific-correctness registry"
+      }
+    ],
+    "why": "SciPy PR #12743 is same-mechanism prior art under this gate. It explicitly exercises circvar on tightly clustered data and accepts numerical zero, and its merged fix leaves the candidate's positive residual unrecovered. No exact upstream report for the two-angle failure surfaced. The default-branch source and the pinned source have the same file SHA. Evaluating the default-branch arithmetic gives R = 1.0 and variance 0.0 for the packet input, while the half-angle identity gives 5e-19. The default-branch release notes record the clamp, the switch to the literature definition, and the later scaling changes. Licklider and ulpaudit yielded no relevant report. The GitHub CLI connection failed, and the GitHub connector supplied the repository searches and source reads. The packet supplied no previous leads. [SciPy main implementation](https://github.com/scipy/scipy/blob/main/scipy/stats/_circstats.py#L493-L504) \u00b7 [SciPy 1.6 notes](https://github.com/scipy/scipy/blob/main/doc/source/release/1.6.0-notes.rst) \u00b7 [SciPy 1.9 notes](https://github.com/scipy/scipy/blob/main/doc/source/release/1.9.0-notes.rst) \u00b7 [SciPy 1.15 notes](https://github.com/scipy/scipy/blob/main/doc/source/release/1.15.0-notes.rst)"
+  },
+  "run_at": "2026-12-05T09:10:37Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 43 queries, 1 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "inconclusive"
+}

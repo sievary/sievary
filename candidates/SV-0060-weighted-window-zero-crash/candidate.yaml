@@ -1,0 +1,54 @@
+schema: sievary.candidate/v0
+id: SV-0060
+title: A weighted rolling variance with window=0 kills the Python process
+target:
+  project: pandas
+  repo: https://github.com/pandas-dev/pandas
+  pinned_commit: 2e82c4ed4bdeec5ed13253a20421e25b8571955d
+  api: pandas.Series.rolling
+  source_paths:
+  - pandas/core/window/rolling.py
+  - pandas/_libs/window/aggregations.pyx
+claim:
+  summary: Series.rolling(0, win_type="boxcar").var() ends the interpreter with SIGFPE instead of returning.
+    Window validation accepts 0 ("an integer 0 or greater"), and the same window gives all-NaN results for
+    the weighted sum and mean and for the unweighted variance, so each variance is NaN.
+  observed: Process killed by SIGFPE (signal 8); no value is returned
+  expected: nan
+  derivation: A window of width 0 holds no observations. A sample variance needs at least one
+    observation (two with the default ddof=1), so every label has no variance and pandas reports NaN,
+    as it already does for rolling(0).var() without weights and for the weighted sum and mean with
+    window=0. The crash comes from roll_weighted_var in pandas/_libs/window/aggregations.pyx, which
+    reads weights[i % win_n] with win_n = len(weights) = 0.
+  contract:
+  - url: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/window/rolling.py#L1155-L1157
+    quote: 'if not is_integer(self.window) or self.window < 0: raise ValueError("window must be an integer
+      0 or greater")'
+  - url: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/window/rolling.py#L911-L915
+    quote: 'win_type : str, default None If ``None``, all points are evenly weighted. If a string, it must
+      be a valid `scipy.signal window function'
+  supported_input: Window validation for weighted windows accepts any integer 0 or greater and rejects
+    only negative values; "boxcar" is a valid scipy.signal window; the values are finite float64. pandas
+    already returns NaN for the weighted sum and mean with the same arguments.
+  call: |
+    import pandas as pd
+
+    s = pd.Series([1.0, 2.0, 3.0])
+    print(s.rolling(0, win_type="boxcar").var().iat[0])
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: weighted_window_zero_no_crash
+  neighbor_selector: pandas/tests/window/test_win_type.py
+provenance:
+  submitted_by: claude.lead
+  submitted_at: '2026-12-05'
+  found_with: The G6 scope reviewer for SV-0052 noted the SIGFPE as a separate crash bundled into that
+    patch. Claude reproduced it on the pinned build and wrote this candidate.
+  origin: candidates/SV-0052-weighted-window-endpoints/evidence/G6-1-review.json
+security: false

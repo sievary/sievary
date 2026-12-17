@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0057",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0057-holm-missing-decisions G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c34bf70daf1a7ea816c2ca7a0745b3be9890f0dad4e8c0131dc5084ff61977f",
+      "evidence/G1-1.json": "3948ce1d9dfeb2655c2ce76993fb6ef6ea5485cf230db46ff3b5e9496b6004b1",
+      "reproduce.py": "61596903cb0622c2059df72f3916e99c19e3eedb141d81e320268b253c3474b2"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0057/G3-refuter-codex-20261205T100915Z",
+    "packet_sha256": "4554a300267f5faa9a281d7936b48e37564a365a413fd6af8d55b722679bbc1c",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "refuter",
+  "record_sha256": "29d94b67e8327ea2cb525919f37dbc0af20a8554ca094f5d3c07e1939955e7a2",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "pvals : array_like, 1-d\n        uncorrected p-values.   Must be 1-dimensional.",
+        "source": "Installed statsmodels/stats/multitest.py:107\u2013108"
+      },
+      {
+        "quote": "reject : ndarray, bool\n        true for hypothesis that can be rejected for given alpha",
+        "source": "Installed statsmodels/stats/multitest.py:144\u2013145"
+      },
+      {
+        "quote": "notreject = pvals > alphacSidak_all",
+        "source": "Installed statsmodels/stats/multitest.py:213"
+      },
+      {
+        "quote": "notreject = pvals > alphaf / np.arange(ntests, 0, -1)",
+        "source": "Installed statsmodels/stats/multitest.py:234"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The API accepts uncorrected p-values. NaN represents an undefined test result and falls outside the numerical p-value domain of [0, 1]. The docstring therefore supports the reading that callers must decide how to handle undefined tests before applying either step-down method. Counting the missing test in the family is an assumption in the claim.",
+    "why": "The input-domain argument is inferential because the docstring leaves NaN handling unspecified. I verified that both methods return True for the undefined hypothesis while returning NaN for its adjusted p-value. The greater-than comparison fails on NaN, and the step-down code treats the absence of a stopping condition as grounds to reject it. That affirmative result is a defect even if the maintainer chooses to raise an input error instead of adopting the claim's family-size convention."
+  },
+  "run_at": "2026-12-05T10:10:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is moderate.",
+  "verdict": "pass"
+}

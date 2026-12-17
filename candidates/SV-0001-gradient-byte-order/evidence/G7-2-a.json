@@ -1,0 +1,73 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0001-gradient-byte-order G7 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G7",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G7-a-codex-20261205T073302Z",
+    "packet_sha256": "c2f1c8e2ba553087b0be39f1a79fd8a4fea220f466d878e0aa76087b70a96f54",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "78b71c44709208ae942f52dba57cf6e630423c56c6fe1586659df29e535ce589",
+  "result": {
+    "lint": [
+      {
+        "detail": "260 prose words (limit 250)",
+        "ok": false,
+        "rule": "budget"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "sections"
+      },
+      {
+        "detail": "7 non-empty lines",
+        "ok": true,
+        "rule": "reproducer_lines"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_hype"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_first_person_ai"
+      },
+      {
+        "detail": "disclosure line present",
+        "ok": true,
+        "rule": "disclosure"
+      }
+    ],
+    "report_sha256": "2b4cab848cf2f0190e6922e0dd2635600c20a4f43ee12533499254c882611117",
+    "word_count": 260
+  },
+  "run_at": "2026-12-05T07:34:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Report written (260 prose words); lint failed: budget.",
+  "verdict": "fail"
+}

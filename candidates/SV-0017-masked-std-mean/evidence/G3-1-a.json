@@ -1,0 +1,86 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0017",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0017-masked-std-mean G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "67b7029ef41f50c2fe56f64334dd26eb80df9e2aa5f3c870090da75f2ac3c74a",
+      "evidence/G1-1.json": "fcb093c1f97e929dae4af03a79d802075cb3f6e3a33f52b94391456fc0f23155",
+      "reproduce.py": "abbaec5da39cd1a041d28ba64bc2d89b1b876ee9fe3a966f1a1931ab43be36b0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0017/G3-a-claude-20261205T081254Z",
+    "packet_sha256": "83dc29061f1aa2a084ed1c9d08b452fa816a3ab51ec6eb8662ead946026fee96",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "854322dd1dea19c3fcdc5d6f6a3dcbf63100759775ea1dda96ce372363795bae",
+  "result": {
+    "citations": [
+      {
+        "quote": "Provide the mean to prevent its recalculation. The mean should have\n        a shape as if it was calculated with ``keepdims=True``.",
+        "source": "_core/fromnumeric.py:4164-4165 (numpy.std docstring, parameter `mean`; also https://numpy.org/devdocs/reference/generated/numpy.std.html)"
+      },
+      {
+        "quote": "calculation. Assuming the input `a` is a one-dimensional NumPy array\n    and ``mean`` is either provided as an argument or computed as\n    ``a.mean()``, NumPy computes the standard deviation of an array as::",
+        "source": "_core/fromnumeric.py:4191-4193 (numpy.std Notes)"
+      },
+      {
+        "quote": "d2 = abs(a - mean)**2  # abs is for complex `a`",
+        "source": "_core/fromnumeric.py:4196 (numpy.std Notes formula)"
+      },
+      {
+        "quote": "def std(self, axis=None, dtype=None, out=None, ddof=0,\n            keepdims=np._NoValue, mean=np._NoValue):",
+        "source": "ma/core.py:5607-5608 (MaskedArray.std signature)"
+      },
+      {
+        "quote": "Masked entries are ignored.",
+        "source": "ma/core.py:5612 (MaskedArray.std docstring; also https://numpy.org/devdocs/reference/generated/numpy.ma.MaskedArray.std.html)"
+      },
+      {
+        "quote": "Refer to `numpy.std` for full documentation.",
+        "source": "ma/core.py:5614 (MaskedArray.std docstring)"
+      },
+      {
+        "quote": "kwargs = {} if keepdims is np._NoValue else {'keepdims': keepdims}",
+        "source": "ma/core.py:5621 (MaskedArray.std body: only keepdims goes into kwargs)"
+      },
+      {
+        "quote": "dvar = self.var(axis, dtype, out, ddof, **kwargs)",
+        "source": "ma/core.py:5623 (MaskedArray.std body: `mean` is not forwarded to var)"
+      },
+      {
+        "quote": "For floating-point input, the standard deviation is computed using the same\n    precision the input has. Depending on the input data, this can cause\n    the results to be inaccurate, especially for float32 (see example below).",
+        "source": "_core/fromnumeric.py:4232-4234 (numpy.std Notes, basis of the counterargument)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is the documented float32 limitation. The input is float32 and no dtype was given, so NumPy works in the input's precision. The exact mean 100000004 is not representable in float32 and rounds to 100000000, which gives sqrt(32). The docs warn about this and recommend dtype=np.float64, which does return 4.0. A maintainer could add that `mean` is described as a way to avoid recalculation, and that the Notes formula assumes a plain 1-D NumPy array, not a masked subclass.",
+    "why": "The bug reproduces on NumPy 2.6.0.dev0+git20261129.61ae52f: the result is 5.656854249492381, not 4.0.\n\nCause: MaskedArray.std accepts `mean` but never passes it to self.var (ma/core.py:5621-5623). The mean is therefore recalculated in float32. This contradicts the documented purpose of the parameter and the Notes formula that uses a supplied mean. MaskedArray.std defers to numpy.std for its documentation. The inputs are supported: the mean has the keepdims shape, uses the same axis, and has no documented dtype restriction.\n\nThe float32 caveat does not explain the result:\n- v.std(mean=[0.0]), a deliberately wrong mean, returns the same 5.656854249492381.\n- v.var(mean=exact) returns 16.0, so honoring the mean in the masked path gives 4.0.\n- A plain float32 ndarray of the two valid values with the same float64 mean returns 4.0.\n- On float64 masked data [1, 3, masked] with mean=[0.0], np.std returns 1.0 while np.var returns 5.0.\n- An unmasked MaskedArray (nomask) also ignores the mean in std.\n\nAny report should lead with the silently ignored `mean` argument. float32 and the particular large values only make the effect visible when the supplied mean is correct. \"Masked entries are ignored\" is not the promise being broken; the `mean` parameter contract is. dtype=np.float64 works around this example but does not make std use the supplied mean.\n\nLimits: I did not fetch the public devdocs pages, and checked the quoted text against the installed docstrings. I also did not open the agent-mail inbox, to keep this review independent."
+  },
+  "run_at": "2026-12-05T08:14:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

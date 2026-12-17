@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0036",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0036-nanvar-wider-dtype G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4c16ab1bbff1a6c0f2bec0de05f2d16950fcdbd2c9044d6419863be3a991102b",
+      "evidence/G1-1.json": "529d2a85daaef2476c7b87a42699ffba325543e670c295743bcf0c31f13b31c0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0036/G2-b-claude-20261205T094706Z",
+    "packet_sha256": "aeeaf12194e9b0c57c51c4a0990eb4805fd1014510730f6ce65add7eb3bc8408",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "a9597d275db4dd09d18cac42fa280da28fd5ecdc05921d681f9a9330f6de3792",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documented `dtype` argument (\"Type to use in computing the variance\") is read to mean that dtype=np.float64 applies to the whole computation, including the squared deviations and their accumulation, not only the final output. The float16 input type therefore should not limit intermediates: 300**2 = 90000 exceeds the float16 maximum of 65504 but is exact in float64. The Notes section also says a higher-accuracy accumulator can be requested through `dtype`. All other arguments take their defaults: flattened array, ddof=0, all elements included, and the mean computed from the data. The expected result is a float64 scalar.",
+    "called_code_under_test": false,
+    "code": "import math\nfrom fractions import Fraction\nimport numpy as np  # used only to build the input array\n\na = np.array([-300, 300, np.nan], dtype=np.float16)\nvals = a.tolist()                       # exact float16 values as Python floats\nx = [Fraction(v) for v in vals if not math.isnan(v)]\nN, ddof = len(x), 0                     # documented default ddof=0; N counts non-NaN\nmean = sum(x, Fraction(0)) / N\nvar = sum(((v - mean) ** 2 for v in x), Fraction(0)) / (N - ddof)\nprint(\"input values:\", vals)\nprint(\"N =\", N, \" mean =\", mean, \" var =\", var, \" float:\", repr(float(var)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "90000.0",
+    "method": "Exact rational arithmetic (fractions.Fraction) from the documented definition. NaN is dropped, leaving N=2 values (-300 and 300, both exact in float16). The mean is 0, the squared deviations sum to 180000, and dividing by N - ddof = 2 gives 90000, which float64 represents exactly. I did not run call.py. I also skipped the session's agent-mail check so that outside messages could not affect this blind derivation.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:47:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 90000.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

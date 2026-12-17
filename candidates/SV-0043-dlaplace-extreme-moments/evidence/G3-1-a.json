@@ -1,0 +1,82 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e",
+      "reproduce.py": "9544298057dbcde6d723a24feae04f00439c501e9c4437ce667379e42f69bca3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G3-a-claude-20261205T094801Z",
+    "packet_sha256": "32b54dd7ec1b5717a9fb1f5524f52898203d9f5ceb8a21bd0ad07b012e6b78ec",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "113b3b4cf1424164849baaa61d5193f4bfdfecdd666a65b0c91541efe29dbf51",
+  "result": {
+    "citations": [
+      {
+        "quote": "f(k) = \\tanh(a/2) \\exp(-a |k|)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1499"
+      },
+      {
+        "quote": "for integers :math:`k` and :math:`a > 0`.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1501"
+      },
+      {
+        "quote": "'k' = (Fisher's) kurtosis.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_distn_infrastructure.py:1164"
+      },
+      {
+        "quote": "return [_ShapeInfo(\"a\", False, (0, np.inf), (False, False))]",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1512"
+      },
+      {
+        "quote": "mu4 = 2.*ea*(ea**2+10.*ea+1.) / (ea-1.)**4",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1540"
+      },
+      {
+        "quote": "# compare the explicit formulas w/ direct summation using pmf",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/tests/test_distributions.py:3370"
+      },
+      {
+        "quote": "# Confirm that gh19616 (intermediate over/underflows in PDF) is resolved",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/tests/test_distributions.py:5517"
+      },
+      {
+        "quote": "# original formulation had overflow issues; check that this is resolved",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/tests/test_distributions.py:9993"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "a = 180 is an extreme regime with practically no use: P(K != 0) is about 1e-78, so the distribution is effectively a point mass at 0. The failure is ordinary floating-point overflow in an intermediate power. NumPy emits \"RuntimeWarning: overflow encountered in power\", so the user gets some warning. SciPy's dlaplace docs promise no accuracy across the whole parameter range, and a maintainer could treat this as a low-priority corner-case limitation.",
+    "why": "The docstring defines the PMF for any a > 0, the shape metadata gives (0, inf), and stats(moments='k') is documented to return Fisher's kurtosis. I found no upper limit or caveat in the dlaplace docstring or the stats() docstring.\n\nI ran the reproducer on the installed 2.0.0.dev0+git20261201.9542bb9 and got -3.0 against an expected 7.446921003909191e77. The expected value 2 + cosh(a) follows from the documented PMF and matches SciPy's own output at the tested values up to a = 177.4. From a = 177.5, (ea-1)**4 overflows and the result becomes -3.0. Excess kurtosis can never be below -2, so this is not a tolerance or rounding matter. The true value is a finite binary64 number, and the variance at a = 180 is still computed as a nonzero 1.34e-78.\n\nThe limitation defense is answered by the documented domain and by the project's own regression tests, which treat intermediate overflow in other distributions as something to resolve. Those tests are precedent from other distributions, not a dlaplace-specific accuracy promise.\n\nLimits:\n- The call does emit a RuntimeWarning, which the claim summary does not mention. Any report should say so.\n- Practical impact is small because the parameter is extreme.\n- I did not read online docs, so I have not checked whether a general SciPy tutorial disclaimer about corner parameter ranges exists. None turned up in my keyword search of the installed stats code.\n- The same code also returns nan for kurtosis at a = 237 and above (sampled points).\n- I did not read Agent Mail, to keep this review independent."
+  },
+  "run_at": "2026-12-05T09:49:20Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 3,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0001-gradient-byte-order G7 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G7",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G7-a-codex-20261205T073920Z",
+    "packet_sha256": "9219a0e11e7d813e011b8b1450fdb44c0998a202e12c80ea73673c8fbea055e5",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "Second draft, written after lint feedback on the first.",
+  "record_sha256": "06e5ac28faddbaea8183d5a2131761254106a4800ec989cae20218ce96751bab",
+  "result": {
+    "lint": [
+      {
+        "detail": "243 prose words (limit 250)",
+        "ok": true,
+        "rule": "budget"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "sections"
+      },
+      {
+        "detail": "4 non-empty lines",
+        "ok": true,
+        "rule": "reproducer_lines"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_hype"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_first_person_ai"
+      },
+      {
+        "detail": "disclosure line present",
+        "ok": true,
+        "rule": "disclosure"
+      }
+    ],
+    "report_sha256": "4c2e7a92bbbbb8c6a339f774e1a0cd698f1a2af56708e01f459cff0ab2b3ea10",
+    "word_count": 243
+  },
+  "run_at": "2026-12-05T07:42:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Report written (243 prose words); lint clean.",
+  "verdict": "pass"
+}

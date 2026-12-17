@@ -1,0 +1,357 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G1-1.json": "8c515afd92272aed7ce6dea799512c8ae51996aa1f56c307a44292ae193ee270"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G4-a-codex-20261205T100203Z",
+    "packet_sha256": "ffb8d506eb25bd0b589c1242067909c15a27d856dbcdac6922fd5e1353fced1c",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/pandas-dev/pandas/issues/34315; https://github.com/pandas-dev/pandas/pull/37207",
+  "record_sha256": "66618579f5441081c24bb8b96a5873c81bb857f461a03770e7e91d3106a1f516",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The report shows an unweighted fixed-width window ignoring closed='left' and including the current row. The merged fix changes FixedWindowIndexer.get_window_bounds in pandas/core/window/indexers.py and Rolling.validate in pandas/core/window/rolling.py. The candidate runs Window.sum and Window._apply in pandas/core/window/rolling.py, then roll_weighted_sum and _roll_weighted_sum_mean in pandas/_libs/window/aggregations.pyx. That weighted path still selects a right-aligned window without using closed.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/34315"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged as f162aacc3990c94a8c1e751b343eed971ead9005. The endpoint fix adds closed handling to FixedWindowIndexer.get_window_bounds in pandas/core/window/indexers.py and removes the fixed-window restriction from Rolling.validate in pandas/core/window/rolling.py. The PR updates the shared rolling docstring and tests unweighted DataFrame.rolling. The candidate uses Window.sum and Window._apply in pandas/core/window/rolling.py and roll_weighted_sum and _roll_weighted_sum_mean in pandas/_libs/window/aggregations.pyx, which bypass the fixed-window indexer.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/37207"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Explains why unweighted closed='neither' can produce all NaNs at the default min_periods and points back to #34315.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/39038"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Clarifies integer rolling interval semantics. The maintainer explains that the unweighted left-closed interval excludes the current row.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/60485"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Documentation discussion about window membership and min_periods for unweighted rolling sums. Closed in favor of #60485.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/44687"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Left-closed offset windows could include preceding rows with the same timestamp. PR #54917 addresses duplicate timestamp handling in variable-window bounds.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/20712"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Weighted sum and mean treated min_periods=0 as an omitted value. PR #51611 changed the defaulting expression in Window._apply. Endpoint membership is a separate calculation.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/51449"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Weighted variance report covering rotating weights and an incorrect observation count in the variance correction.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/54333"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports incorrect standard deviations with unequal exponential weights.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/53273"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposed a correction to the weighted variance and standard deviation reports #53273 and #54333.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/55153"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposed correcting weight alignment and the degrees-of-freedom calculation in weighted variance. The right-aligned weighted sum serves as a comparison.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/70252"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the separate weighted Window implementation and the lack of weighted apply support.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/19286"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Requests forwarding keyword arguments to SciPy's weight generator for weighted rolling. This concerns the weight vector rather than which rows enter the window.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/34556"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry reproduces the exact 102.0 versus 3.0 result and contains a draft patch. It links pandas issue #34315, PR #37207, and related pandas reports. The linked upstream material does not report this weighted endpoint case.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/pandas/pandas-005-weighted-window-endpoints/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 8,
+        "query": "repo:pandas-dev/pandas is:issue \"win_type\" \"closed\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pandas-dev/pandas is:pr \"win_type\" \"closed\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:pandas-dev/pandas is:issue \"Series.rolling\" \"closed\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pandas-dev/pandas is:pr \"Series.rolling\" \"closed\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 8,
+        "query": "repo:pandas-dev/pandas is:issue rolling \"boxcar\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 6,
+        "query": "repo:pandas-dev/pandas is:pr rolling \"boxcar\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 10,
+        "query": "repo:pandas-dev/pandas is:issue \"weighted rolling\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 11,
+        "query": "repo:pandas-dev/pandas is:pr \"weighted rolling\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 28,
+        "query": "repo:pandas-dev/pandas is:issue rolling \"closed\" \"left\" label:Window",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pandas-dev/pandas is:pr rolling \"closed\" \"left\" label:Window",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pandas-dev/pandas is:issue \"win_type\" \"closed\" in:comments",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr \"win_type\" \"closed\" in:comments",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue \"current observation\" rolling \"closed\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr \"current observation\" rolling \"closed\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"window endpoints\" weighted rolling",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr \"window endpoints\" weighted rolling",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pandas-dev/pandas is:issue \"weighted\" rolling \"closed\" label:Window",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pandas-dev/pandas is:pr \"weighted\" rolling \"closed\" label:Window",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pandas-dev/pandas is:issue rolling \"ignores\" \"closed\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr rolling \"ignores\" \"closed\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas \"Support closed for fixed windows in rolling\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub commit search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas \"weighted rolling\" \"closed\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub commit search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas \"Weighted rolling aggregations min_periods=0\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub commit search"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/pandas-dev/pandas rolling win_type \"closed\" \"boxcar\" | site:github.com/pandas-dev/pandas \"weighted\" rolling \"closed\" ignored pandas | site:github.com/pandas-dev/pandas rolling \"win_type\" \"closed\" left",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "Public web search, initial batch"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/pandas-dev/pandas rolling win_type \"closed\" \"boxcar\"",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/pandas-dev/pandas \"weighted\" rolling \"closed\" ignored pandas",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/pandas-dev/pandas rolling \"win_type\" \"closed\" left",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "gh api repos/pandas-dev/pandas --jq .default_branch (connection error)",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "gh CLI"
+      },
+      {
+        "hits": 4,
+        "query": "Read pandas/core/window/rolling.py, pandas/core/generic.py, pandas/core/indexers/objects.py, and pandas/_libs/window/aggregations.pyx",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub repository contents, pandas main"
+      },
+      {
+        "hits": 2,
+        "query": "Read pandas/core/window/rolling.py and pandas/_libs/window/aggregations.pyx at 2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub repository contents, pandas pinned revision"
+      },
+      {
+        "hits": 4,
+        "query": "Scan index and v1.2.0, v2.0.0, v2.0.1, v2.1.0, v2.2.0, v3.0.0, v3.1.0, v3.1.2, v3.1.3, v3.2.0 for fixed-window endpoints and weighted rolling",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "Pandas main, doc/source/whatsnew"
+      },
+      {
+        "hits": 1,
+        "query": "Read pandas-dev/pandas releases index",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "GitHub Releases"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas in the findings and upstream outcomes index",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas in the public project README",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 1,
+        "query": "Find the pandas weighted rolling endpoint record and read PANDAS-005 and its review issue #74",
+        "run_at": "2026-12-05T10:07:04Z",
+        "where": "1337isnot1337/scientific-correctness"
+      }
+    ],
+    "why": "Pandas already tracked the same mechanism in unweighted fixed-window aggregation: window selection ignored closed='left' and included the current row. The pandas 1.2 fix applies to the unweighted path, so the gate fails on same-mechanism prior art even though the weighted reproducer still fails. I found no exact upstream report or maintainer decision accepting the weighted behavior. The GitHub connector supplied the read-only source and search results after the gh connection error. Main and the pinned revision have identical rolling.py and aggregations.pyx blobs. The pinned interpreter returned 102.0 for the weighted call and 3.0 for the unweighted control. Licklider and ulpaudit yielded no matching report. [Pandas 1.2 release notes](https://github.com/pandas-dev/pandas/blob/main/doc/source/whatsnew/v1.2.0.rst) \u00b7 [Main weighted aggregation path](https://github.com/pandas-dev/pandas/blob/main/pandas/core/window/rolling.py#L1171) \u00b7 [Main weighted sum kernel](https://github.com/pandas-dev/pandas/blob/main/pandas/_libs/window/aggregations.pyx#L1940)"
+  },
+  "run_at": "2026-12-05T10:07:04Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 35 queries, 0 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

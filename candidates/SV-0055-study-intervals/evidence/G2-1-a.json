@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0055",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0055-study-intervals G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "85f0d5fff61711f9cfe1e8136cde7766aa67be0d8a698960936683d7f87dfb10",
+      "evidence/G1-1.json": "f63cc5dbffdaf2173b76096c9a910fee9fdec880cf8dd4d3bd7eb9e4ca863de6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0055/G2-a-codex-20261205T100444Z",
+    "packet_sha256": "55b5c839f85b14cffec76323811ca826a22cfd60ab02e344f4bbd196b52034e7",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "237174fd26355e046ef8c3b8b02d58607c579bdba7323cfb5710173d4b42507a",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documentation excerpt leaves the default alpha and the degrees-of-freedom formula unspecified. I used alpha=0.05 and df=nobs-1 for a two-sided, equal-tailed interval. I treated the input literals as exact decimal values and computed the interval from the explicit arguments to conf_int_samples independently of the preceding summary_frame call.",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\n\ndef atan(x):\n    power = x\n    total = x\n    denominator = 3\n    while True:\n        power *= -x * x\n        updated = total + power / denominator\n        if updated == total:\n            return total\n        total = updated\n        denominator += 2\n\ndef interval(precision):\n    with localcontext() as ctx:\n        ctx.prec = precision\n        pi = 16 * atan(Decimal(1) / 5) - 4 * atan(Decimal(1) / 239)\n        sqrt_df = Decimal(8 - 1).sqrt()\n        alpha = Decimal(\"0.05\")\n        target = 1 - alpha / 2\n\n        def cdf(t):\n            y = t / sqrt_df\n            theta = pi / 4 + atan((y - 1) / (y + 1))\n            sin2 = 2 * y / (1 + y * y)\n            cos2 = (1 - y * y) / (1 + y * y)\n            sin4 = 2 * sin2 * cos2\n            sin6 = 3 * sin2 - 4 * sin2**3\n            integral = 10 * theta + 15 * sin2 / 2 + 6 * sin4 / 4 + sin6 / 6\n            return Decimal(\"0.5\") + integral / (10 * pi)\n\n        left, right = Decimal(1), Decimal(3)\n        assert cdf(left) < target < cdf(right)\n        for _ in range(3 * precision):\n            mid = (left + right) / 2\n            if cdf(mid) < target:\n                left = mid\n            else:\n                right = mid\n        critical = (left + right) / 2\n        margin = critical * Decimal(\"0.04\").sqrt()\n        effects = tuple(map(Decimal, (\"0.2\", \"0.5\", \"0.8\")))\n        low = [effect - margin for effect in effects]\n        high = [effect + margin for effect in effects]\n        return float(low[0]), float(high[0])\n\nresult = interval(65)\nassert result == interval(95)\nprint(repr(result))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "(-0.27292485031855707, 0.6729248503185571)",
+    "method": "Integrated the Student t density after substituting t = sqrt(7) * tan(theta), then inverted the resulting CDF by bisection using high-precision Decimal arithmetic. Applied the critical value to each effect estimate using sqrt(0.04) as the standard error. The two runs at 65 and 95 decimal digits agreed on the float values for the first interval printed by call.py.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:05:37Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived (-0.27292485031855707, 0.6729248503185571) without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

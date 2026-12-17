@@ -1,0 +1,38 @@
+diff --git a/numpy/lib/tests/test_histograms.py b/numpy/lib/tests/test_histograms.py
+index 3e9472c..6ca9789 100644
+--- a/numpy/lib/tests/test_histograms.py
++++ b/numpy/lib/tests/test_histograms.py
+@@ -582,6 +582,18 @@ class TestHistogramOptimBinNums:
+         avg = abs(np.mean(ll, axis=0) - 0.5)
+         assert_almost_equal(avg, [0.15, 0.09, 0.08, 0.03], decimal=2)
+ 
++    def test_stone_returns_scored_grid(self):
++        # On [0, 2] the leave-one-out losses for two and four bins are
++        # -13/25 and -2/25. The smaller loss wins.
++        x = np.arange(5) / 4
++        counts, edges = np.histogram(x, bins='stone', range=(0, 2))
++        assert_array_equal(edges, [0, 1, 2])
++        assert_array_equal(counts, [4, 1])
++        # 0.98 / (0.98 / 7) rounds to 7.000000000000001.
++        x = [0.87, 0.13, 0.0, 0.98, 0.35, 0.09]
++        edges = np.histogram_bin_edges(x, bins='stone')
++        assert_array_equal(edges, np.linspace(0, 0.98, 8))
++
+     def test_simple_range(self):
+         """
+         Straightforward testing with a mixture of linspace data (for
+@@ -593,11 +605,11 @@ class TestHistogramOptimBinNums:
+         # Checking for the correct number of bins
+         basic_test = {
+                       50:   {'fd': 8,  'scott': 8,  'rice': 15,
+-                             'sturges': 14, 'auto': 14, 'stone': 8},
++                             'sturges': 14, 'auto': 14, 'stone': 4},
+                       500:  {'fd': 15, 'scott': 16, 'rice': 32,
+-                             'sturges': 20, 'auto': 20, 'stone': 80},
++                             'sturges': 20, 'auto': 20, 'stone': 40},
+                       5000: {'fd': 33, 'scott': 33, 'rice': 69,
+-                             'sturges': 27, 'auto': 33, 'stone': 80}
++                             'sturges': 27, 'auto': 33, 'stone': 40}
+                      }
+ 
+         for testlen, expectedResults in basic_test.items():

@@ -1,0 +1,33 @@
+diff --git a/scipy/special/tests/test_logsumexp.py b/scipy/special/tests/test_logsumexp.py
+index de050dd..31d147a 100644
+--- a/scipy/special/tests/test_logsumexp.py
++++ b/scipy/special/tests/test_logsumexp.py
+@@ -106,6 +106,28 @@ class TestLogSumExp:
+         xp_assert_close(xp.exp(logsumexp(logX, b=B, axis=0)), xp.sum(B * X, axis=0))
+         xp_assert_close(xp.exp(logsumexp(logX, b=B, axis=1)), xp.sum(B * X, axis=1))
+ 
++    @pytest.mark.parametrize("dtype, small, large",
++                             [("float32", 1e-30, 1e30),
++                              ("float64", 1e-250, 1e250)])
++    def test_finite_weight_ratio_overflow(self, xp, dtype, small, large):
++        dtype = getattr(xp, dtype)
++        a = xp.asarray([1001, 1000], dtype=dtype)
++        b = xp.asarray([[small, large], [small, -large], [1, 1], [1, 0]],
++                       dtype=dtype)
++        # The first term in the first two sums is too small relative to the
++        # second term to affect the representable result.
++        dominated = 1000 + math.log(large)
++        ordinary = 1001 + math.log1p(math.exp(-1))
++        expected = [dominated, dominated, ordinary, 1001]
++        atol = 2e-4 if dtype == xp.float32 else 5e-13
++        magnitude, sign = logsumexp(a, b=b, axis=-1, return_sign=True)
++        xp_assert_close(magnitude, xp.asarray(expected, dtype=dtype), rtol=0,
++                        atol=atol)
++        xp_assert_equal(sign, xp.asarray([1, -1, 1, 1], dtype=dtype))
++        expected[1] = xp.nan
++        xp_assert_close(logsumexp(a, b=b, axis=-1),
++                        xp.asarray(expected, dtype=dtype), rtol=0, atol=atol)
++
+     def test_logsumexp_sign(self, xp):
+         a = xp.asarray([1, 1, 1])
+         b = xp.asarray([1, -1, -1])

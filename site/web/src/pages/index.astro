@@ -1,0 +1,89 @@
+---
+import Base from "../layouts/Base.astro";
+import SieveStack from "../components/SieveStack.astro";
+import BaseRates from "../components/BaseRates.astro";
+import Letter from "../components/Letter.astro";
+import { candidates, counts } from "../lib/data";
+
+const n = counts();
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+// The furthest-along candidate whose current report passed G7 lint.
+const shown = candidates.find(c => c.id === "SV-0052" && c.owner_review_required && c.report) ?? candidates.filter((c) => c.report && c.status !== "rejected" && c.gates.G7?.status === "pass").sort((a, b) => b.restsAt - a.restsAt)[0];
+const replayed = shown?.gates.G8?.status === "pass";
+---
+<Base title="Sievary" active="home">
+  <section class="band tight head">
+    <div>
+      <h1>Which scientific software bugs hold up?</h1>
+      <p class="lede">Sievary checks the calculation, the documented behavior and the proposed fix before a report reaches maintainers.
+        Of {n.total} submissions, {n.owner} await owner review, {n.inReview} need more work and {n.rejected} were rejected.
+        {n.approved > 0 && <> {n.approved} approved.</>} {n.forwarded} sent upstream.</p>
+      <p class="links"><a href={`${base}/ledger/`}>Browse the ledger</a> · <a href={`${base}/process/`}>How the gates work</a> · <a href={`${base}/contribute/`}>Submit a claim</a></p>
+    </div>
+  </section>
+
+  <section class="band tight" aria-label="Where every claim stands">
+    <SieveStack />
+  </section>
+
+  <section class="band why">
+    <div class="split">
+      <div class="copy">
+        <h2>Agents flag far more than maintainers can use</h2>
+        <p>
+          In three published efforts, between 0.3% and 1.7% of what agents first flagged ended up fixed upstream.
+          Most of the gap is checking. The property-based testing study judged about half of a 50-report sample valid
+          and sent five hand-picked reports. The two security programs sent about 1 in 100 and 1 in 7 of their findings after review.
+        </p>
+        <p>
+          Sievary does that filtering in the open and before anything is written up. What reaches the pan is short,
+          reproducible and comes with a tested patch.
+        </p>
+      </div>
+      <BaseRates />
+    </div>
+  </section>
+
+  {shown && (
+    <section class="band" aria-labelledby="receives">
+      <div class="report">
+        <div class="copy">
+          <h2 id="receives">Inside a draft report</h2>
+          <p>
+            The current draft for <a href={`${base}/candidates/${shown.slug}/`}>{shown.id}</a>, written at G7 to a budget of 250 words of prose.
+            {replayed ? " A model from the other family then reproduced it from the report alone." : " The cold replay at G8 has not passed yet."}
+          </p>
+          <p>The owner reviews the evidence and decides whether to send the report upstream.</p>
+        </div>
+        <Letter markdown={shown.report!} />
+      </div>
+    </section>
+  )}
+
+  <section class="band">
+    <div class="split">
+      <div class="copy">
+        <h2>Anyone can hunt</h2>
+        <p>
+          Bring a claim with a reproducer that runs on the library’s public API. You can find it by hand or with any agent.
+          The pipeline treats every claim the same way, and a claim that fails is recorded with the reason.
+        </p>
+      </div>
+      <div class="copy">
+        <p><a href={`${base}/contribute/`}>How to submit a candidate</a></p>
+        <p><a href={`${base}/process/`}>What each gate checks and what its reviewers are not allowed to see</a></p>
+        <p><a href={`${base}/ledger/`}>Every claim so far, including the rejected ones</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 32px 64px; align-items: start; }
+  .copy { display: grid; gap: 16px; max-width: 48ch; }
+  .copy a:focus-visible { outline-offset: 5px; }
+  .report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: min(100%, 54rem); }
+  .report .copy { max-width: none; }
+  .links { margin-top: 16px; }
+  @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
+</style>

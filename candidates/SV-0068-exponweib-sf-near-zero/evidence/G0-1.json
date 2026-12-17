@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "sievary --repo-root . gate candidates/SV-0068-exponweib-sf-near-zero G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "reproduce.py": "f49133670fbb7b59b2f7be9e9c116a02e011cde201bc1507f9bd5f35daf4dd50"
+    }
+  },
+  "record_sha256": "3cf3ffbeddd53ec24e96d1f52bd0b247ccd58be2c9e026f3b4b7b8029d55f3e9",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T17:15:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

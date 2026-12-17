@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0026",
+  "command": "sievary gate candidates/SV-0026-lombscargle-weight-scale G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4ad9cc00e85172e3b0f9771e5b80323d15458ff430c8c499455da1127f8162ce",
+      "reproduce.py": "816730658b133890a939f0ddd641a56b14e22f84996c3c3b3986ac0fb4f0e608"
+    }
+  },
+  "record_sha256": "e976fbea9199d624047aa3e0c311e92e7d1f85ad2da2179cafce648b996e2ce2",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T08:15:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

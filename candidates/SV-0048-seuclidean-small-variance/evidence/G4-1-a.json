@@ -1,0 +1,335 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0048",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0048-seuclidean-small-variance G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "1476d54b3ee7fcd8431703f8cd077b77903817fd0fc9175184bd0abc20a15abe",
+      "evidence/G1-1.json": "56bc8dd98c8d79893d4d835efcc33a6eb35c6aba23bf41dc282ccde9eedafd83"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0048/G4-a-codex-20261205T095636Z",
+    "packet_sha256": "bdb2b0c544e7b2d0607d1bd21c93174ba3a6a105af204336d0337f6e5ce2cf3b",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "dbeece8b2e4b3320e281722450a69ee08202efcb73f9abfca0914a98de7a9b5e",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Tracks migration of the compiled pdist and cdist metrics and lists seuclidean. It discusses the migration and other metric behavior without reporting reciprocal overflow in the standalone seuclidean function.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/14077"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The distance-kernel RFC discusses Euclidean overflow from squaring large residuals before taking a square root. The candidate overflows earlier, while forming the reciprocal of a positive variance.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/21645"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "SciPy\u2019s release notes identify this as the change adding N-dimensional inputs to minkowski, euclidean, and seuclidean. The PR discussion and diff were inaccessible. [SciPy 1.18.0rc1 release notes](https://github.com/scipy/scipy/releases/tag/v1.18.0rc1)",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/24780"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports overflow during standardization in stats.Normal. The overflowing intermediate is the numerator subtraction, whereas seuclidean overflows while forming 1/V.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26120"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses how pdist and cdist estimate per-feature variances, including a NaN when a feature is constant. It links SciPy documentation and contains no link to an upstream report.",
+        "relation": "related",
+        "url": "https://stackoverflow.com/questions/50974217/scipy-calculation-of-standardized-euclidean-via-cdist"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "GET search/issues?q=repo:scipy/scipy seuclidean, all states and both issues and PRs",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "GitHub REST via gh, connection failed"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/contents/scipy/spatial/distance/_distance.py",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "GitHub REST via gh, connection failed"
+      },
+      {
+        "hits": 0,
+        "query": "GET search/issues?q=repo:scipy/scipy seuclidean and GET repos/scipy/scipy/contents/scipy/spatial/distance/_distance.py",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "GitHub REST via browser, inaccessible"
+      },
+      {
+        "hits": 0,
+        "query": "scipy/scipy issue and PR filters for seuclidean, including is:issue and is:pr, and GitHub global issue search scoped to repo:scipy/scipy",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "GitHub web, inaccessible"
+      },
+      {
+        "hits": 0,
+        "query": "scipy/scipy issues filtered to scipy.spatial and closed issue and PR lists",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "GitHub web, inaccessible"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy seuclidean overflow standardized Euclidean variance scipy issue pull | site:github.com/scipy/scipy seuclidean subnormal tiny variance reciprocal overflow scipy | site:github.com/scipy/scipy scipy spatial euclidean distance overflow weights reciprocal seuclidean",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index, batch"
+      },
+      {
+        "hits": 12,
+        "query": "\"seuclidean\" site:github.com/scipy/scipy/issues",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"seuclidean\" site:github.com/scipy/scipy/pull",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"standardized euclidean\" \"variance\" site:github.com/scipy/scipy/issues",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"standardized euclidean\" \"variance\" site:github.com/scipy/scipy/pull",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"distance\" \"overflow\" \"euclidean\" site:github.com/scipy/scipy/issues",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"distance\" \"overflow\" \"euclidean\" site:github.com/scipy/scipy/pull",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"reciprocal\" \"overflow\" \"distance\" site:github.com/scipy/scipy",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 9,
+        "query": "scipy github issue pull request \"seuclidean\"",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 18,
+        "query": "scipy github \"seuclidean\" \"infinity\" OR \"inf\"",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "scipy scipy \"seuclidean\" \"divide by zero\" variance issue",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "scipy \"standardized euclidean\" \"overflow\" OR \"underflow\"",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 18,
+        "query": "scipy spatial pdist cdist standardized Euclidean numerical overflow underflow issue github",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 14,
+        "query": "scipy distance \"reciprocal\" \"overflow\" \"variance\" GitHub issue",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 20,
+        "query": "scipy array API spatial distance seuclidean pull request",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 3,
+        "query": "\"spatial.distance\" \"seuclidean\" \"minkowski\" SciPy \"N-dimensional\"",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 1,
+        "query": "\"seuclidean\" \"array api\" site:github.com/scipy/scipy/pull/",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 18,
+        "query": "scipy github spatial.euclidean minkowski \"overflow\" \"numerical stability\"",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"standardized euclidean\" \"overflow\" \"reciprocal\" scipy GitHub",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 18,
+        "query": "scipy github \"reciprocal\" \"overflow\" subnormal issue | scipy github \"seuclidean\" bug pdist cdist variance inf | scipy \"seuclidean\" \"1/V\" cdist pull github | scipy github standardized euclidean tiny variance reciprocal overflow distance",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index, batch"
+      },
+      {
+        "hits": 18,
+        "query": "scipy github 24780 support nd inputs to minkowski euclidean seuclidean",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"seuclidean\" site:github.com/scipy/scipy/blob/main/doc/source/release",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 18,
+        "query": "\"seuclidean\" \"release notes\" SciPy",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 0,
+        "query": "seuclidean and reciprocal in 1.18.0, 1.18.1, and 2.0.0 notes",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "SciPy release notes on main"
+      },
+      {
+        "hits": 2,
+        "query": "minkowski in 1.18.0 notes and spatial in 2.0.0 notes",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "SciPy release notes on main"
+      },
+      {
+        "hits": 2,
+        "query": "seuclidean and N-dimensional input support in the releases listing and the 1.18.0rc1 notes",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "SciPy GitHub Releases"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/spatial/distance/_distance.py, tracing seuclidean, euclidean, and minkowski",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "GitHub and raw GitHub source on main"
+      },
+      {
+        "hits": 0,
+        "query": "Pinned commit 9542bb9269102777b3498661380d3b7dc3ab591c and its distance source at the supplied and historical paths",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "GitHub and raw GitHub source, inaccessible"
+      },
+      {
+        "hits": 0,
+        "query": "scipy/scipy#24780 discussion and diff",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "GitHub PR and diff pages and SemanticDiff, inaccessible"
+      },
+      {
+        "hits": 0,
+        "query": "\"seuclidean\" site:licklider.ai/engineering",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"seuclidean\" site:github.com/bahumanyarg11/ulpaudit",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"seuclidean\" site:github.com/1337isnot1337/scientific-correctness",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Web index"
+      },
+      {
+        "hits": 0,
+        "query": "spatial, Euclidean, reciprocal, and standardization",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "seuclidean and the findings reported upstream",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "ulpaudit README"
+      },
+      {
+        "hits": 1,
+        "query": "seuclidean, Euclidean, scipy.spatial, and Russell\u2013Rao in the findings registry",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "scientific-correctness README"
+      },
+      {
+        "hits": 0,
+        "query": "Public issues list",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "scientific-correctness issue index, inaccessible"
+      },
+      {
+        "hits": 0,
+        "query": "github.com links to upstream reports",
+        "run_at": "2026-12-05T09:59:57Z",
+        "where": "Stack Overflow discussion of standardized Euclidean distance"
+      }
+    ],
+    "why": "SciPy main still forms 1/V in scipy/spatial/distance/_distance.py::seuclidean and passes that weight through euclidean to minkowski. For V = 2**-1024, the reciprocal overflows to infinity before the square root or residual multiplication. A NumPy check using the packet interpreter reproduced that arithmetic, while dividing the residual by sqrt(V) gave 1.0. [Default-branch source](https://github.com/scipy/scipy/blob/main/scipy/spatial/distance/_distance.py)\n\nThe release notes, indexed reports, and accessible material from Licklider, ulpaudit, and scientific-correctness yielded no exact or same-mechanism report or maintainer decision. The packet listed no previous leads. GitHub\u2019s native issue and PR filters were inaccessible, the CLI could not reach the API, and the escalation requests were rejected. Web-index counts are returned results, including off-target pages. The accessible evidence establishes that the bug remains on main, while coverage of open and closed reports remains incomplete."
+  },
+  "run_at": "2026-12-05T09:59:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 42 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,397 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0056",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0056-quantile-zero-frequency G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "8d3b6de36576a550e7c22903f19ba9d7efbb80a349b7e2d6fe8a468281ee01d9",
+      "evidence/G1-1.json": "052ca1d4a8806aade19572284298ddec3d8639bb7db934c8406ff7a353fc03f1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0056/G4-a-codex-20261205T100743Z",
+    "packet_sha256": "5c125c84cdef8c0eef0502c749db1297a9d5f56c6db79885264f5e9131e81144",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/statsmodels/statsmodels/pull/10371 (no)",
+  "record_sha256": "40735c6c5589e9da664e4dfaac805c12db2bc724c507f10c4a15befa0c131c79",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "The PR's all-zero regression test and dedicated commit bfc48fc48896ccb2d17b2dad7fc5a926bd79f061 explicitly record that quantile returned values from an effective sample with no observations. The old calculation used the same exact-boundary midpoint path to select zero-frequency levels. The merged fix changes statsmodels/stats/weightstats.py, DescrStatsW.__init__, to reject an entirely zero weight vector. The candidate's mixed weight vector passes construction, and DescrStatsW.quantile still calls DescrStatsW._quantile in that file and returns 15.0. The PR's mixed-weight test uses probabilities away from a cumulative-weight boundary.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10371"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes integer truncation, overflow, and premature float conversion in midpoint arithmetic. The patch preserves how _quantile chooses the two levels to average. The main-branch release fragment documents the integer midpoint change.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/11401"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Slight differences in floating-point probability inputs change the result at a cumulative boundary with strictly positive weights. The maintainer response concerns floating-point equality.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/8667"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Rejects negative weights in the constructor and explicitly preserves zero as a legal case weight. Its mixed-weight regression checks the mean.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10355"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds input validation for probabilities outside [0, 1]. The candidate uses 0.5.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10404"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes preserving pandas output labels. The patch concerns labels and return construction.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/11453"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces the weighted-quantile implementation. The description and discussion cover the SAS-based algorithm and the merge. The weighted fixtures use positive draws.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/2707"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "A singleton weight array was squeezed into a scalar and raised TypeError. Duplicate issue #4282 and merged PR #7230 document the array-shape fix.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/7046"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes rounding at the strict survival-probability threshold in SurvfuncRight.quantile. Follow-up #10653 documents the rule and adds weighted survival tests.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10648"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes rescaling large frequency weights to prevent cumulative-sum overflow in ECDFDiscrete. Its zero-weight test checks empirical CDF values.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/11304"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Licklider links this upstream zero-count report. PR #10704 fixes the zero-times-log-zero calculation in the G-test's powerdiscrepancy function.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/10703"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External registry entry with the same reproduction and a draft patch. Its upstream issue and PR links concern probability rounding, integer midpoint arithmetic, pandas labels, and weight validation. The entry and registry review #55 contain no link to an upstream report of this exact mixed-weight failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/statsmodels/statsmodels-003-quantile-zero-frequency/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 28,
+        "query": "\"DescrStatsW\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 17,
+        "query": "\"DescrStatsW\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"weighted quantile\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"weighted quantile\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"weighted median\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"weighted median\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 6,
+        "query": "quantile \"zero weight\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 1,
+        "query": "quantile \"zero weight\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 5,
+        "query": "quantile \"zero weights\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 1,
+        "query": "quantile \"zero weights\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 1,
+        "query": "quantile \"zero frequency\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 0,
+        "query": "quantile \"zero frequency\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"cumulative weight\" quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"cumulative weight\" quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 8,
+        "query": "weightstats quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 7,
+        "query": "weightstats quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"DescrStatsW.quantile\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"DescrStatsW.quantile\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"ignore zero\" quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"ignore zero\" quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 6,
+        "query": "\"zero-weight\" quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"zero-weight\" quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"frequency weights\" quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"frequency weights\" quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"all weights are zero\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"all weights are zero\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"cumulative weights\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub issues, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"cumulative weights\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub PRs, statsmodels/statsmodels, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"weighted quantiles\"",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub commits, statsmodels/statsmodels"
+      },
+      {
+        "hits": 1,
+        "query": "\"zero weight\" quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub commits, statsmodels/statsmodels"
+      },
+      {
+        "hits": 0,
+        "query": "\"zero frequency\" quantile",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub commits, statsmodels/statsmodels"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/statsmodels/statsmodels/contents/statsmodels/stats/weightstats.py (connection error)",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "gh api, GitHub Contents"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/statsmodels/statsmodels/contents/statsmodels/stats/weightstats.py (unavailable in web reader)",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "Public web, GitHub Contents"
+      },
+      {
+        "hits": 2,
+        "query": "statsmodels/stats/weightstats.py on the default branch main and pinned commit 278ff9950636cdd4939b4055e339a8e681d79cab",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub Contents via connector"
+      },
+      {
+        "hits": 2,
+        "query": "bfc48fc48896ccb2d17b2dad7fc5a926bd79f061 and merge commit 479fb6aaa96df5de7b7d407841418b4057ee3638",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "GitHub commit diffs, statsmodels/statsmodels"
+      },
+      {
+        "hits": 5,
+        "query": "Release index, older-release index, v0.16.0, v0.15.0, and v0.8 source files",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "Statsmodels release notes on main"
+      },
+      {
+        "hits": 0,
+        "query": "docs/source/release/version0.15.1.rst (404)",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "Statsmodels release notes on main"
+      },
+      {
+        "hits": 1,
+        "query": "docs/upcoming_changes/11401.behavior.rst",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "Statsmodels upcoming changes on main"
+      },
+      {
+        "hits": 1,
+        "query": "GitHub Releases page",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "Public web, statsmodels/statsmodels"
+      },
+      {
+        "hits": 0,
+        "query": "docs/upcoming_changes directory listing (unavailable in web reader)",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "Public web, statsmodels/statsmodels"
+      },
+      {
+        "hits": 0,
+        "query": "Page text for statsmodels, quantile, DescrStatsW, and weighted quantile. Zero matching pages for the candidate API or weighted-quantile phrase.",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 2,
+        "query": "Read the linked statsmodels zero-count G-test and Welch sumsquares overflow articles",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Repository README and upstream-report table for statsmodels, quantile, and zero weight",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 2,
+        "query": "Registry index for statsmodels and zero-weight, then read the STATSMODELS-003 finding and review #55",
+        "run_at": "2026-12-05T10:12:28Z",
+        "where": "1337isnot1337/scientific-correctness"
+      }
+    ],
+    "why": "The same-mechanism rule applies to PR #10371's all-zero case. Both failures arise when zero-frequency levels remain eligible for the exact-boundary midpoint. The fix rejects an entirely zero vector, and the valid mixed-weight case still returns 15.0 on main. I verified this by running the default-branch and pinned source with the packet's interpreter. I found no upstream report of the exact mixed-weight failure or maintainer statement endorsing that result. The GitHub connector supplied the Contents API source after the shell connection failed. Licklider's nearby reports concern the G-test and Welch variance, and ulpaudit had no applicable entry. The packet supplied no previous leads."
+  },
+  "run_at": "2026-12-05T10:12:28Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 44 queries, 1 blocking upstream matches, fixed on main=False.",
+  "verdict": "inconclusive"
+}

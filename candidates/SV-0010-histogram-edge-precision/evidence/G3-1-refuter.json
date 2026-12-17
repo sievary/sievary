@@ -1,0 +1,56 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0010",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0010-histogram-edge-precision G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "42de71dcf63447e0c033e6288a382a485dd7466997630634d3465def2dd3cd95",
+      "reproduce.py": "647c82a6db0b91bff035681c5042b2c1b5149f221200d31b07448cac63af7101"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0010/G3-refuter-codex-20261205T074433Z",
+    "packet_sha256": "041fdaba68a5043fa4e50d62c12a57acdaa7aeefce14158cbcaaa027228acc1b",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "refuter",
+  "record_sha256": "eb4ec17a9bddcab9632117797f2bd7b418c3779465095395986438d9d2a97c4d",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "if np.any(bin_edges[:-1] >= bin_edges[1:]):\n            raise ValueError(\n                f'Too many bins for data range. Cannot create {n_equal_bins} '\n                f'finite-sized bins.')",
+        "source": "[Installed NumPy implementation](~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_histograms_impl.py:459)"
+      },
+      {
+        "quote": "arr = np.array([1, 1 + 2e-16] * 10)\n        with pytest.raises(ValueError, match=\"Too many bins for data range\"):\n            histogram(arr, bins=10)",
+        "source": "[NumPy test_small_value_range](~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/tests/test_histograms.py:414)"
+      }
+    ],
+    "concede": false,
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "strength": "strong",
+    "strongest_counterargument": "The supplied NumPy build already implements the requested rejection. It checks for coincident edges before counting samples and raises ValueError. NumPy's regression test uses the same values and bin count and explicitly requires that error.",
+    "why": "With the packet's interpreter and NumPy 2.6.0.dev0+git20261129.61ae52f, the exact call raised ValueError with the message \u201cToo many bins for data range. Cannot create 10 finite-sized bins.\u201d The supplied reproducer reported bug_present=false. This verification covers the supplied build."
+  },
+  "run_at": "2026-12-05T07:45:03Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter found a strong cited argument: intended_design.",
+  "verdict": "fail"
+}

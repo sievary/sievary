@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0050",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0050-betabinom-integer-shapes G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "e9f59360e03a1aff0c65c0a6c5cd73c82376a468ed9e9e0517cd112c5d33fba2",
+      "evidence/G1-1.json": "41c918eb9f92c0586b4298e8c833eb13595aa1bade9997227b5c9717df8a8c68"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0050/G2-a-codex-20261205T095907Z",
+    "packet_sha256": "1fd5c0b02d7ebc829939d1df55e03559ca957b62c0fc3a9304a50c16d5efc66e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "e465536d65a75f62ab3b44b28c178dcf4102740de214dac485e19bfbd1a75e4d",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied stats documentation refers to the distribution docstring for the shape parameters. I used the beta-binomial parameter order (n, a, b) and treated both int8 inputs as the exact integer 100.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom math import comb, prod\n\nn, a, b = 10, 100, 100\n\ndef rising(value, count):\n    return prod(range(value, value + count))\n\nprobabilities = [\n    Fraction(comb(n, k) * rising(a, k) * rising(b, n - k), rising(a + b, n))\n    for k in range(n + 1)\n]\nassert sum(probabilities) == 1\nmean = sum(k * p for k, p in enumerate(probabilities))\nvariance = sum((k - mean) ** 2 * p for k, p in enumerate(probabilities))\nprint(repr((float(mean), float(variance))))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "(5.0, 2.611940298507463)",
+    "method": "Computed the mean and variance by summing the beta-binomial probability mass function with exact rational arithmetic. Converted only the final pair to floats for repr().",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T09:59:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived (5.0, 2.611940298507463) without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

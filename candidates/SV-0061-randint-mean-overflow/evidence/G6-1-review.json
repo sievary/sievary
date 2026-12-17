@@ -1,0 +1,67 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0061",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0061-randint-mean-overflow G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "6378f5cd9cbf3d365f13800751a61f535e384a0f419292f02ca3af553f9b38e0",
+      "evidence/G6-1-script.json": "62812ebf5928ad587178ea2bf89a3ab0fa396ae1d3d646eff07547250746522e",
+      "patch/fix.patch": "7294be5d1ae3cb96646e7d6beb27d27a163abf5f7abe6920fdb5b54f1125649e",
+      "patch/test.patch": "9fe0cc9e7fdec86ad06410577277da30b8e7681e29183849a8964b1ee31edd0b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0061/G6-review-claude-20261205T111235Z",
+    "packet_sha256": "77d2f498a462341ace95502ea671ea3e4bb3ad1a31b04818815d9c01c3687e70",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "8073972dc12eb69b2acf5a29b539bc6d9938afd68a4d93443758bb71d3544db8",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In randint_gen._stats, mu is now computed from the endpoints converted to object dtype (exact Python integer arithmetic for integer inputs) as (high + low - 1) / 2, then cast to float64. A two-line comment explains why. var, g1 and g2 are unchanged.",
+        "why": "The wrong mean comes from adding high and low in their integer dtype, where the sum overflows, and the same line also overflows narrower dtypes and rounds mixed int64/uint64 sums."
+      },
+      {
+        "file": "scipy/stats/tests/test_discrete_distns.py",
+        "needed": true,
+        "summary": "Adds a parametrized test of randint.mean for large int64 endpoints, int32 and int8 overflow, and a mixed int64/uint64 pair.",
+        "why": "All four cases check only the mean and the same endpoint-sum operation as the claim."
+      }
+    ],
+    "left_unfixed": [
+      "Not ordinary input: float-typed endpoints near the float64 maximum, e.g. randint.mean(1e308, 1.5e308), still return inf (exact 1.25e308) because the sum overflows float64. The unpatched code does the same, and the variance of such a range overflows too. No integer-dtype input tried still gives a wrong mean."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only ndarray.astype(object), np.asarray with dtype and np.float64, and the test uses ordinary pytest parametrization and NumPy scalar types, all available with requires-python >=3.12 and numpy>=2.0.0.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "I applied the new _stats body to the installed SciPy build (9542bb9) by monkeypatching it, and compared it with the original.\n\n- **Integer inputs:** the mean now matches exact rational arithmetic for int8, uint8, int16, int32, uint32, int64 near both limits, uint64 near its maximum, mixed signed/unsigned pairs, array inputs, loc shifts and moment(1). Many of these were wrong before the patch.\n- **float32 endpoints:** the mean is also corrected, from 16777216.0 to 16777216.5.\n- **Unchanged cases:** ordinary, empty, invalid and infinite endpoints gave the same mean values as before. Python ints beyond uint64 raise the same TypeError before and after.\n- **Scope:** only the mean computation changes. There is no refactor, signature change or message change, and the test checks only the mean.\n- **Separate bug, not part of this claim:** the variance still overflows through d = high - low and d*d in narrow dtypes (e.g. randint.stats(np.int8(100), np.int8(116)) gives a variance of -0.083), so moment(2) is also wrong there. That is a different operation and statistic and belongs in its own report."
+  },
+  "run_at": "2026-12-05T11:13:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 0 unrelated changes; 1 inputs left wrong.",
+  "verdict": "pass"
+}

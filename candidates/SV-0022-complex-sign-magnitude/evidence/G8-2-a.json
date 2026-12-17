@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-review.json",
+      "evidence/G6-4-script.json",
+      "evidence/G7-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G6-2-review.json": "b13be8a1a1462e088b4219ab90790fc3aa358f40dafdd47a49fb773a778dfb67",
+      "evidence/G6-4-script.json": "0b695a0fdd3ff2486e6a6d731c5113542267ded0f96a578a910b332ef2f25eb5",
+      "evidence/G7-2-a.json": "ce6a62e49eac53d5466914a7933b4d571dad87e178b8332029bfe425e0a81eb5",
+      "patch/fix.patch": "2e092051a690705d0a2a736187f03dd1b579243264d0de0c4a8eb28c1681b8ce",
+      "patch/test.patch": "ccad73313c3f8b2f424e303653a8d259a6a333b316622643041a7d5489d8ce81",
+      "report.md": "3123fb92b2034d47c5a1ed517d8c2cfc0e3b117a3200d4f8f9baf2385210f04b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G8-a-claude-20261205T102457Z",
+    "packet_sha256": "15bef7b304e9aa05ecefd7e5245cc11dce6c493d18cc2109fcdf20be2a74f5cb",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "0840fcf040a9ee163373620d31fadc7eaa15933c691713d774ded58087577e7b",
+  "result": {
+    "confusions": [
+      "The scope is stated too narrowly. The title and first sentence say the failure occurs when both components are the max finite or smallest subnormal value. On the pristine build, (max, max/2) also returns 1j, and (1e-320, 2e-320) returns 0.44719399+0.89438798j instead of 0.44721360+0.89442719j. The fix covers both. One such unequal-component example would show the real extent: any magnitude that overflows or is subnormal.",
+      "The source link L2395-L2419 stops partway through the sign loop. The function runs to about line 2430, and the `in_r / in_abs` division that produces the 1+1j subnormal result falls outside the highlighted range.",
+      "'Unscaled hypot overflows' is loosely worded. hypot scales internally; the true magnitude simply exceeds MAX, and the loop does not rescale the inputs first.",
+      "'Literal complex128 evaluation gives `0j` because `abs(x)` overflows' sits in the 'Why this is a bug' paragraph without saying why it matters: the documented formula evaluated literally in floating point is also wrong, so the claim rests on the mathematical quotient. It reads as a stray or counter-argument.",
+      "The test_umath.py hunk line numbers (@@ -3288) and blob a87c36c do not match the test file shipped in the pinned build, where it applies at offset -14. loops.c.src matches the pinned blob. The report does not say which commit the embedded diff was generated against.",
+      "The footer says the report 'was reviewed by a person before posting'. At this replay stage nothing shows that has happened, so confirm it is true before posting.",
+      "The NumPy 2.5.5 failure, applicability and reproduction on main c8fa8d8, the attribution to PR #25441 and the documentation quote could not be checked from the materials provided. The 'Related' line adds little unless that attribution is confirmed."
+    ],
+    "observed_output": "Pristine wheel (scratch/pristine/numpy/__init__.py, 2.6.0.dev0+git20261129.61ae52f) and also the packet interpreter's own numpy: \"Actual: [0.0, 1.0]\" / \"Expected: [0.7071067811865476, 0.7071067811865476]\". On the pristine build, complex64, complex128 and clongdouble all give 1j for (max, max), with \"overflow encountered in sign\", and 1+1j for (smallest subnormal, smallest subnormal). Patched wheel (scratch/patched/numpy/__init__.py): \"Actual: [0.7071067811865475, 0.7071067811865475]\", 1 ULP below expected. All six type/limit cases give about 0.7071+0.7071j with no warnings.",
+    "patch_check": "fix.patch applied cleanly with patch -p1 to a scratch copy of upstream loops.c.src (blob 6f3475c became 6003d20, matching the patch index line). I did not rebuild. I installed both supplied wheels with --no-index --no-deps --target into separate scratch directories, put each first on PYTHONPATH and printed numpy.__file__. That the patched wheel was built from exactly this patch is taken from the packet; its behaviour is consistent with it.\n\ntest.patch applied to a copy of the pristine wheel's test_umath.py (offset -14 lines), and I ran that file against both builds. With -k sign_complex: pristine had 6 failed and 1 passed; patched had 7 passed. Full test_umath.py: pristine had 6 failed (only the new cases), 4795 passed, 60 skipped; patched had 4801 passed, 60 skipped.\n\nExtra probes on the patched build: (max, max/2) gives 0.894+0.447j (pristine: 1j). (1e-320, 2e-320) is now accurate (pristine was wrong in the 4th digit). inf, nan, zero and 3+4j results are unchanged. The diff embedded in the report is identical to patch/fix.patch plus patch/test.patch.\n\nNot checked: NumPy 2.5.5, main commit c8fa8d8, PR #25441 and the online documentation quote.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported wrong output, [0.0, 1.0], on the pinned build. The patched wheel gives the correct direction within 1 ULP. The six new regression cases fail before and pass after, and the test_umath.py counts match the report (4795 baseline passes, none lost). The report explains the problem, the expected value, the cause and the fix on its own. The remaining issues are minor wording, scope and link-range points, plus external references that could not be checked offline."
+  },
+  "run_at": "2026-12-05T10:26:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

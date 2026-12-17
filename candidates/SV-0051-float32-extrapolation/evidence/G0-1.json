@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0051",
+  "command": "sievary --repo-root . gate candidates/SV-0051-float32-extrapolation G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "38e92773bd878ed9377e9d9a241602fc13aeb4c8995c18291806fd62b85c4cdc",
+      "reproduce.py": "fd01957f2a5bb8602765ec9ae82c942a05dcdd882ad61dbbfd8b69776bb3d210"
+    }
+  },
+  "record_sha256": "5fc4c0aec26625798b118c3a04cabb4ca47dba43a203a865e3b1e58b1fde433c",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:28:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

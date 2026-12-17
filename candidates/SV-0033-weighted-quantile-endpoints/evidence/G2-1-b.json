@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0033",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0033-weighted-quantile-endpoints G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c7020a47e957582aa4c926fec1700393b6a3c4f24432a8ce661bd63a29450179",
+      "evidence/G1-1.json": "c7015e343dd3e8b5d0c5130c44730a2a71d9873d7f03823e8c78749a41385438"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0033/G2-b-claude-20261205T094341Z",
+    "packet_sha256": "a22634a0a1c6d505e228f695e8e391b0e718b513da34dab530957c2a1c3e5219",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "d692cc8e7c04b2540e8ee23cb1eff7b2e675138be712b75c558d9f2af48de3d9",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "q = np.float16(1) is exactly the probability 1, and its narrow dtype does not change the mathematical definition: the documentation says nothing that would let the precision of q alter which element is selected. 'inverted_cdf' with weights means the smallest data value whose weighted empirical CDF is >= q. At q = 1 every x >= 4095 meets the coverage conditions, and the estimator takes the data value 4095. The result is a scalar (single q, axis=None). The docs say integer input gives float64 output, but a discontinuous method that selects an element could keep the integer dtype, so only the numeric value (4095, equivalently 4095.0) is asserted and the dtype is not. I did not run call.py.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\n# Inputs of call.py, rebuilt with plain Python exact types.\nn = 4096\ndata = list(range(n))            # np.arange(4096)\nweights = [Fraction(1)] * n      # np.ones(4096)\nq = Fraction(1)                  # np.float16(1): 1 is exactly representable in binary16\n\npairs = sorted(zip(data, weights))\ntotal = sum(w for _, w in pairs)\n\n# Weighted inverted CDF: smallest data value x with F_w(x) >= q.\ncum = Fraction(0)\nresult = None\nfor x, w in pairs:\n    cum += w\n    if cum / total >= q:\n        result = x\n        break\n\n# Cross-check 1: data values meeting both coverage conditions P(Y<x) <= q <= P(Y<=x).\nbelow = Fraction(0)\ncovering = []\nfor x, w in pairs:\n    upto = below + w\n    if below / total <= q and upto / total >= q:\n        covering.append(x)\n    below = upto\n\n# Cross-check 2: unweighted H&F type 1 (equal weights), m = 0, 0-based, clipped.\nindex = q * n + 0 - 1\nj = index // 1\ng = int(index - j > 0)\nclip = lambda k: min(max(int(k), 0), n - 1)\nhf = (1 - g) * data[clip(j)] + g * data[clip(j + 1)]\n\nprint(\"total weight:\", total)\nprint(\"inverted_cdf:\", result)\nprint(\"coverage set among data:\", covering)\nprint(\"H&F type 1:\", hf, \"j =\", j, \"g =\", g)\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "4095",
+    "method": "Exact rational arithmetic in pure Python (fractions.Fraction), implementing the documented weighted inverted CDF: the smallest data value x with sum(w_i for a_i <= x) / sum(w) >= q. Here total weight is 4096 and F(x) = (x+1)/4096, so F first reaches q = 1 at x = 4095. Cross-checked two ways: the documented coverage conditions P(Y<x) <= q <= P(Y<=x) hold for only one data value (4095), and the unweighted H&F type 1 formula (equal weights; m=0, j=4095, g=0) also gives 4095.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:44:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 4095 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

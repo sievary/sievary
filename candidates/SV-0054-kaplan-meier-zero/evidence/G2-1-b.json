@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0054",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0054-kaplan-meier-zero G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ce3d8a7a480121a07539d6d9a2223ad917ef560f1d1362bfa053376c7d0cdbb3",
+      "evidence/G1-1.json": "2557a00e761a67ef97f0c596b06223d705ff0e0be800f21aa880ec023faf3c5e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0054/G2-b-claude-20261205T100408Z",
+    "packet_sha256": "ce1a681f18ad396238d6864d78aeb5f25598ec54b12aa318741fa61c27b90acf",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "b",
+  "record_sha256": "e46b09ffd286859814d32c80b733061548f6ba9c803db986233c8384401b6ebc",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "With exog=None, the documented estimator is the standard Kaplan-Meier product-limit estimator. Per the docs, a subject is not at risk on or before its entry time, so the risk set is entry < t <= time. surv_prob is reported at every distinct event time (1 and 3), including t=3, where S stays at 0. A strict reading of \"points where the survival function changes\" could drop that second point, but the conventional output lists all event times. The product-limit estimator is applied literally even though the risk set empties out after the first event (only one subject is at risk at t=1), so S is exactly 0 from t=1 onward. After deriving this, I ran call.py: it returned [0.0, 4.9999999999999734e-17]. The shape matches, but the second value is not exactly zero and increases relative to the first. I did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\ntime=[1,3,4]; status=[1,1,0]; entry=[0,2,2]\nS=Fraction(1); out=[]\nfor t in sorted({x for x,s in zip(time,status) if s==1}):\n    n=sum(1 for x,e in zip(time,entry) if e<t<=x)\n    d=sum(1 for x,s,e in zip(time,status,entry) if x==t and s==1 and e<t)\n    S*=1-Fraction(d,n); out.append(float(S)); print(t,n,d,S)\nprint(out)\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "[0.0, 0.0]",
+    "method": "Independent Kaplan-Meier product-limit estimator with left truncation, in exact rational arithmetic (fractions.Fraction). The risk set at event time t is entry < t <= time. At t=1: n=1, d=1, so S=0. At t=3: n=2, d=1, so S = 0 * 1/2 = 0.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:04:26Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived [0.0, 0.0] without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

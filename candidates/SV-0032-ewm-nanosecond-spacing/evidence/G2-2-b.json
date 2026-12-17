@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G1-1.json": "73686bc330bcbb56b4dbe8b59fc10b3b18c87dabacc23f4a4a721569e8777cad"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G2-b-claude-20261205T100817Z",
+    "packet_sha256": "49c3e1a9bd51f5068d0b3d3fa67f71236ed6adbd8a88ffaed51acc9046387dc7",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "b",
+  "record_sha256": "9e5d5940b78d4afafbe8fecc0a7d4ae56fa74de9b75a77369306f4121076f00e",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "When times is given, halflife is the elapsed time over which an observation's weight halves, so weights depend on actual time differences divided by halflife. The default adjust=True applies the normalised weighted average. The \"1ns\" string is a timedelta of one nanosecond, equal to the spacing of the two timestamps.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom mpmath import mp, mpf, power\nmp.dps = 50\ndef ewm_times(x, t, h):\n    n = len(x)-1\n    w = [power(mpf(1)/2, mpf(t[n]-t[i])/h) for i in range(n+1)]\n    return sum(wi*mpf(xi) for wi,xi in zip(w,x))/sum(w)\n# check documented example (days, halflife 4): second value 0.585786\nprint(ewm_times([0,1],[0,2],4))\nr = ewm_times([0,1],[0,1],1)\nprint(r, repr(float(r)))\nw=[Fraction(1,2),Fraction(1)]\ne=(w[0]*0+w[1]*1)/sum(w); print(e, repr(float(e)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.6666666666666666",
+    "method": "I implemented the documented definition independently, using exact rational arithmetic with a 50-digit mpmath cross-check. The defaults are adjust=True, ignore_na=False and min_periods=0. With times and a timedelta halflife, observation i gets weight (1/2)^((t_last - t_i)/halflife). The times are 1 ns apart and halflife is 1 ns, so the weights are [1/2, 1]. The last mean is (0*1/2 + 1*1)/(3/2) = 2/3. The same formula reproduces the documented times example value 0.585786. I ran call.py only after the derivation; it printed 0.5, which differs, and I did not change the derivation.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:08:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.6666666666666666 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

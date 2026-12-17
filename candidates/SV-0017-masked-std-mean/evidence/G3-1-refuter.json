@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0017",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0017-masked-std-mean G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "67b7029ef41f50c2fe56f64334dd26eb80df9e2aa5f3c870090da75f2ac3c74a",
+      "evidence/G1-1.json": "fcb093c1f97e929dae4af03a79d802075cb3f6e3a33f52b94391456fc0f23155",
+      "reproduce.py": "abbaec5da39cd1a041d28ba64bc2d89b1b876ee9fe3a966f1a1931ab43be36b0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0017/G3-refuter-codex-20261205T081325Z",
+    "packet_sha256": "91addf9a97381a223eabccb2782e3a9189b5ff30df40b7b3b3228396f8754970",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "a8ac811d3f1b8e107ae503d4fc6a08ae82eb9ff963b972e286331be14bed30aa",
+  "result": {
+    "argument_type": "documented_limitation",
+    "citations": [
+      {
+        "quote": "For floating-point input, the standard deviation is computed using the same precision the input has.",
+        "source": "docs.txt:112\u2013113, numpy.std Notes"
+      },
+      {
+        "quote": "Provide the mean to prevent its recalculation.",
+        "source": "docs.txt:44, numpy.std mean parameter"
+      },
+      {
+        "quote": "Refer to `numpy.std` for full documentation.",
+        "source": "Installed numpy/ma/core.py:5614"
+      },
+      {
+        "quote": "dvar = self.var(axis, dtype, out, ddof, **kwargs)",
+        "source": "Installed numpy/ma/core.py:5623"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "NumPy documents that standard deviation uses the input precision by default, so a float32 result of 5.656854249492381 is plausible from rounding alone. Passing dtype=np.float64 to np.std returned 4.0 in the supplied case.",
+    "why": "MaskedArray.std accepts mean but drops it when calling var. I verified that np.std recalculates the mean once even with the supplied float64 mean, including when dtype=np.float64 is set. Passing the same mean directly to MaskedArray.var returned 16.0. The precision warning explains the recomputed result, while the documented mean parameter explicitly promises to prevent that recomputation."
+  },
+  "run_at": "2026-12-05T08:14:16Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (documented_limitation) is moderate.",
+  "verdict": "pass"
+}

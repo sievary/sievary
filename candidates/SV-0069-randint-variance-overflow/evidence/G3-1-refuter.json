@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0069",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0069-randint-variance-overflow G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "9401b3fddb9f01f1991cdcbf5aeea215f92e924c36ee198aa7cbb7f0bdb2f9cd",
+      "evidence/G1-1.json": "7dab5438cb5a289a18c0940975eadf7a911c02c91d7315da635e51bfd24214ec",
+      "reproduce.py": "e652af1d395c5d997159b82481a7c902393cf5a9808bd564e8df46d9a14f9269"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0069/G3-refuter-codex-20261205T172639Z",
+    "packet_sha256": "e2f5de0e494bf07705c58bafc966a6c577c20fa7ac3780e55ae885542f0b5d27",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "8ecafb78aa86bafca8ab6d067737879fa9fdee7463685bc0a1e4e94faaadc105",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "m2, m1 = np.asarray(high), np.asarray(low)",
+        "source": "Installed scipy/stats/_discrete_distns.py:1273"
+      },
+      {
+        "quote": "var = (d*d - 1) / 12.0",
+        "source": "Installed scipy/stats/_discrete_distns.py:1276"
+      },
+      {
+        "quote": "return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "Installed scipy/stats/_discrete_distns.py:1252"
+      },
+      {
+        "quote": "the variance of the distribution",
+        "source": "docs.txt"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The best defense is that preserving NumPy\u2019s fixed-width integer arithmetic places an implicit limit on the intermediate calculation. Passing the exactly representable float bound 4294967296.0 avoids the overflow and returns the expected variance.",
+    "why": "The source shows fixed-width arithmetic with no documented restriction on the interval width. The argument check accepts both bounds, and the expected variance is well within the range of the documented float return type. The supplied reproducer returned \u22120.08333333333333333 for a distribution whose variance is approximately 1.5372286728091292e+18. The int64 product wraps to zero before division, producing a negative variance."
+  },
+  "run_at": "2026-12-05T17:27:21Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is weak.",
+  "verdict": "pass"
+}

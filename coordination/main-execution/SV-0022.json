@@ -1,0 +1,63 @@
+{
+  "purpose": "Independent main execution for owner review",
+  "candidate": "SV-0022",
+  "repo": "https://github.com/numpy/numpy",
+  "main_commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+  "main_checked_at": "2026-12-05T10:54:47Z",
+  "main_after_run": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+  "main_rechecked_at": "2026-12-05T11:11:50Z",
+  "submission_sha256": {
+    "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+    "reproduce.py": "585f176bd8a3459c0d4e2821ebb8125e715473513daba60cc0252faeb0300004",
+    "patch/test.patch": "ccad73313c3f8b2f424e303653a8d259a6a333b316622643041a7d5489d8ce81",
+    "patch/fix.patch": "2e092051a690705d0a2a736187f03dd1b579243264d0de0c4a8eb28c1681b8ce"
+  },
+  "diagnostic_manifest_sha256": "4227cea342dc377b1f0a75a50c820fccb7276a3bc32f23f3e094be41786591bb",
+  "reproducer_wheel": {
+    "filename": "numpy-2.7.0.dev0-cp314-cp314-linux_x86_64.whl",
+    "wheel_sha256": "2ffc735f2e1f61da6398978213a3406c59dbecdc0b3404a6ef164263081cfded",
+    "installed_record_sha256": "e8a888d0336bce2c47b43097ce88a269db84fea7ce78d75a8edc28eb291d415f"
+  },
+  "pytest_config": {
+    "commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+    "path": "pytest.ini",
+    "repo": "https://github.com/numpy/numpy",
+    "sha256": "49e4b32b64eef1a21de3a424067b4383480d1f439ffc3f1dfe3cc41577101627"
+  },
+  "verdict": "pass",
+  "summary": "6 selected regression cases failed before and passed after. All 4797 passing baseline neighbors still pass.",
+  "selected": {
+    "after": {
+      "passed": 6
+    },
+    "before": {
+      "failed": 6
+    }
+  },
+  "neighbors": {
+    "baseline_counts": {
+      "passed": 4797,
+      "skipped": 60
+    },
+    "patched_counts": {
+      "passed": 4803,
+      "skipped": 60
+    },
+    "new_failures": [],
+    "lost_tests": []
+  },
+  "g1_record_sha256": "5c17d71c8cfe56db0dabcb3233a27869a68c55b3ba34c9a42fbe41fb294ebf15",
+  "g6_record_sha256": "4ae5cf9031f3a78d4bee0ff225e117a8ae9b466bd2a84531d7cac7b9fb562e2c",
+  "junit_sha256": {
+    "after.xml": "efd0f8ac91b16467cf28312affe73bd534434e7488909535458cbe5ed7f6caed",
+    "before.xml": "4057ff073cc9dbb4094bfbd21dec74f67f38cd0ef67450e383c5be99e0d95114",
+    "neighbors-base.xml": "a2447714e04fb84a769438eecd42ab0588958172594a8fc60bcfcd3aeef1b252",
+    "neighbors-full.xml": "730a376bbc3b3326d897f22a917b436667a26f3ef44566f16c1c70120cc3bd5b"
+  },
+  "retained_work": "~/.cache/sievary/main-execution/SV-0022-6a_ufwls",
+  "tested_native_wheels": {
+    "base": "684928a5ce3d4c7ff03d30dbc182f15f92636591a2a56c410b86213f917f1fa2",
+    "full": "32fd385aedb3f0870e5e6d5385559b83761d8925d3864e72b441bbb13ef6b7ae",
+    "tests": "06160da5fcac54c162c1eb0f07b325fa92e95794602535f22d48244fcbe7cabb"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G6-3-script.json": "07cb01b2e7e91d38953b1a9d265faed96be56355b2c51de4166077678d00414a",
+      "patch/fix.patch": "b3e6816c4928ca68563081b34fd4d2e125a21c1da6506d6ac33caf7c1ac61990",
+      "patch/test.patch": "4c88291cdd7c33c6a91bbf9f76466d382d16c55a95c43312afd7b2c7cbf3c65c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G6-review-claude-20261205T104525Z",
+    "packet_sha256": "c96d553784430923d3d0990e130a5c967b14a17ebdfbbb1c061c443766e2538a",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "review",
+  "record_sha256": "5f1a3b463946ccadd4d98e04654ad74b65d7dc3609325004ed7ad06c0df3fcbd",
+  "result": {
+    "hunks": [
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "Window._apply: derives start, end and offset from window, center and closed, mirroring FixedWindowIndexer's [start, end) selection. offset = end - 1 replaces the center-only offset.",
+        "why": "The original code ignores closed, which is why the claim gets 102 instead of 3. The same computation covers 'both', 'neither' and their combinations with center. The `self.window == 0` term is a degenerate case the test does not exercise, but without it window=0 with closed='both' would select different positions from the indexer."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "The SciPy weights are generated with length max(end - start, 0) instead of self.window.",
+        "why": "closed='both' selects window+1 positions and 'neither' selects window-1. For 'left' and 'right' the length is unchanged. For tapered windows, regenerating the weights at the new length is a design choice a maintainer may want to confirm."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "The default min_periods is computed once as self.window when unset, instead of len(window).",
+        "why": "len(window) can now differ from window. This keeps the existing default and matches unweighted fixed rolling for 'both' and 'neither'. The regression test always passes min_periods=1, so it does not exercise this."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "Returns all NaN when the weight vector is empty and window > 0 (closed='neither', window=1).",
+        "why": "This case arises from honouring closed. It avoids passing empty weights to the Cython aggregators, and the result matches an empty window. The test does not exercise it, but I checked it on 12 SciPy window types for sum and mean."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "Pads with max(offset, 0) NaNs. A negative offset shifts the result later and truncates it; otherwise _center_window is now called unconditionally.",
+        "why": "closed='left' or 'neither' without effective centering gives a window that ends before the label, which is the claim's own case. _center_window does nothing for offset 0, so default behaviour is unchanged."
+      },
+      {
+        "file": "pandas/tests/window/test_win_type.py",
+        "needed": true,
+        "summary": "Adds a parametrized test comparing boxcar weighted sum, mean, var and std with unweighted rolling across all closed values and both center settings.",
+        "why": "It tests the claim and its closed/center variants and nothing unrelated."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only basic Python and long-standing NumPy functions (np.full, np.full_like, np.concatenate) with no new SciPy API, which fits requires-python >=3.11, numpy >=2.0.2 and scipy >=1.16.1; this was checked by reading the code, not by running those minimum versions.",
+    "minimal_alternative": "None needed: there are no unrelated changes. A maintainer might ask for a whatsnew entry, or for test cases covering window=1 with closed='neither' and the default min_periods with closed='both'.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Every change serves the one fault, which is that weighted rolling ignores `closed` when choosing positions. I swapped the patched _apply into the installed pandas, whose rolling.py is identical to upstream/. I compared boxcar with unweighted rolling over 40,320 combinations (n of 0, 1, 2, 3, 5 and 8, with and without NaN; window 0-12; center; every closed value; min_periods; step; sum, mean, var and std), excluding window=0 var/std. There were 1,388 mismatches, all in sum, where weighted gives NaN and unweighted gives 0 for a window with no observations (min_periods=0, including the window=0 default). That is existing weighted-sum behaviour, not the closed fault, and no case that matched before regressed. Sum also matched for int64, int8, uint8, float32, bool and Int64 inputs with window=3 across the closed and center settings. Separately, weighted var with window=0 can crash with a floating point exception both before and after the patch; this is a different bug and belongs in its own report. Incidentally, window=0 now follows the indexer's positions (for example closed='both' returns the previous value), a consequence of the same position calculation."
+  },
+  "run_at": "2026-12-05T10:50:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 6 of 6 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

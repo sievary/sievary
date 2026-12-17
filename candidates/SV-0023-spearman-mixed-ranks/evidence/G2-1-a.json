@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0023",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0023-spearman-mixed-ranks G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c55c3044f5ffc4e119dad8241363fb8a4ad7a996fbafb7fffd83edc071b4c7d5",
+      "evidence/G1-1.json": "eaec83419393d2bdff028074e2412f769c7e2388123f224de1c5872eca7a8363"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0023/G2-a-codex-20261205T085453Z",
+    "packet_sha256": "be78aacf65c7580103d5d4e522b752b99dce81a59ce89aaa9f804b9259d53d1c",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "7302f89ece22f6268251f31ff5ddb53843a85e9dee0c490c12a54d5b8831fd5a",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nbase = 1_700_000_000_000_000_000\nx = [base + offset for offset in (0, 64, 128, 256)]\ny = [1.0, 2.0, 3.0, 4.0]\n\n\ndef centered_ranks(values):\n    assert len(set(values)) == len(values)\n    ranks = {value: rank for rank, value in enumerate(sorted(values), start=1)}\n    mean_rank = Fraction(len(values) + 1, 2)\n    return [ranks[value] - mean_rank for value in values]\n\n\nrx = centered_ranks(x)\nry = centered_ranks(y)\ncross = sum(a * b for a, b in zip(rx, ry))\nss_x = sum(a * a for a in rx)\nss_y = sum(b * b for b in ry)\nassert ss_x == ss_y and ss_x > 0\nprint(repr(float(cross / ss_x)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "Computed the Pearson correlation of the ranks using exact rational arithmetic. Both inputs have ranks (1, 2, 3, 4), so the cross-product sum equals each centered sum of squares and the correlation is exactly 1.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T08:55:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

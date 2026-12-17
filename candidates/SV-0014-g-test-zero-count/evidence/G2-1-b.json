@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0014",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0014-g-test-zero-count G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "4831bb953fed4aa9707bd4555315b9c83f982ad04a2e4ddcf88b5b0c984dd638",
+      "evidence/G1-2.json": "86b0f4fe46ab310a94bf89d9f296ea4193ef415c088252ac4a6cc017aadcc84a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0014/G2-b-claude-20261205T084202Z",
+    "packet_sha256": "73ec0ab4fb77ab8d023f262175e3b12032f48f1d3c417a6d5ac651a72d8e0917",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "b",
+  "record_sha256": "543befcc872d2b5cd61a9cc6dc55e34a742428d4aede167c001670847b0398fb",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": false,
+    "assumptions": "(1) docs.txt does not write out the general power-divergence formula, so I used the cited Cressie-Read definition, 2/(a(a+1)) * sum x*((x/e)^a - 1), with a=0 taken as its limit 2*sum x*ln(x/e). (2) The zero observed count contributes 0, by the continuity convention 0*ln 0 = 0. (3) The degrees of freedom are k-1-ddof with the default ddof=0, giving 2. The docs do not state this formula, but it is the standard goodness-of-fit convention and matches the documented 5-category examples (df=4). (4) Observed and expected both sum to 30, so no rescaling question arises. (5) For 1-D input the result is the pair (D_obs, pvalue) as scalars. I inferred this shape from the Returns section and did not confirm it by running the call.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom decimal import Decimal as Dec, getcontext\n\ngetcontext().prec = 60\n\ndef power_div(x, e, a):\n    \"\"\"Cressie-Read: 2/(a(a+1)) * sum x((x/e)^a - 1); a=0 is the continuous limit.\"\"\"\n    x = [Dec(v) for v in x]\n    e = [Dec(v) for v in e]\n    if a == 0:\n        # x*ln(x/e) -> 0 as x -> 0+\n        return 2 * sum((xi * (xi / ei).ln() if xi != 0 else Dec(0)) for xi, ei in zip(x, e))\n    a = Dec(a)\n    return 2 / (a * (a + 1)) * sum((xi * (((xi / ei).ln() * a).exp() - 1) if xi != 0 else Dec(0)) for xi, ei in zip(x, e))\n\ndef chi2_sf_even(d, df):\n    \"\"\"Exact finite series for even df: exp(-d/2) * sum_{k<df/2} (d/2)^k / k!\"\"\"\n    assert df % 2 == 0\n    h = d / 2\n    term, total = Dec(1), Dec(1)\n    for k in range(1, df // 2):\n        term *= h / k\n        total += term\n    return (-h).exp() * total\n\nobs, exp_ = [0, 15, 15], [10, 10, 10]\nassert sum(obs) == sum(exp_)\ndf = len(obs) - 1  # ddof = 0 (default)\n\nD = power_div(obs, exp_, 0)\np = chi2_sf_even(D, df)\nprint(\"D          =\", D)\nprint(\"p          =\", p)\n\n# closed forms\nprint(\"60 ln(3/2) =\", 60 * Dec(\"1.5\").ln())\npf = Fraction(2, 3) ** 30\nprint(\"(2/3)^30   =\", pf, Dec(pf.numerator) / Dec(pf.denominator))\n\n# limit check a -> 0 from both sides (includes the zero cell)\nfor a in (\"1e-20\", \"-1e-20\"):\n    print(\"D at a=%s:\" % a, power_div(obs, exp_, Dec(a)))\n\n# sanity check of the interpretation (df = k-1) against documented examples\no = [2, 4, 2, 1, 1]; ee = [2] * 5\nfor a in (Dec(0), Dec(1), Dec(2) / 3):\n    d = power_div(o, ee, a)\n    print(\"doc example a=%.6f:\" % a, round(d, 8), round(chi2_sf_even(d, 4), 8))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "(24.327906486489862918680786927860948, 5.2150950508465632630181645400764e-06)",
+    "method": "Closed form from the documented definition. lambd=0 is the log-likelihood-ratio statistic, the a->0 limit of the Cressie-Read power divergence, D = 2*sum x*ln(x/e), with the zero cell contributing 0. This gives D = 60*ln(3/2). With df = 3-1-0 = 2, the asymptotic chi-square survival function is exp(-D/2), so p = (2/3)^30 = 1073741824/205891132094649 exactly. I evaluated it with 60-digit decimal and fractions arithmetic, because mpmath is not installed in the named interpreter. The general power formula at a = +/-1e-20 approaches the same D. The same code reproduces the documented examples for lambd = 0, 1 and 2/3, including their p-values at df = k-1. I did not run call.py, and I did not read the agent mail inbox, to keep the reference blind."
+  },
+  "run_at": "2026-12-05T08:42:56Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived value matches neither the claim nor the library within tolerance (or could not be compared).",
+  "verdict": "inconclusive"
+}

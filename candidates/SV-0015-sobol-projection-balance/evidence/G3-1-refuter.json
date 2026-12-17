@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0015",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0015-sobol-projection-balance G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/scipy-1.17.1/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b7f2d8603dafc30f95fc53c0250f13e5850c883c039984081e251136353050e5",
+      "evidence/G1-1.json": "7866e8aee6dc420b70e6c26ad102923c5caf245145a3f775dfe1b965c8cdf093",
+      "reproduce.py": "58d9f27838121bba5be4bfe84c8658404e54238f06ce5403cf39dd933edb3267"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0015/G3-refuter-codex-20261205T083636Z",
+    "packet_sha256": "256fc2ac60e28126fdc95be0f9f6aed56097e38cd286a29612de398e07b01deb",
+    "upstream_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae"
+  },
+  "lane": "refuter",
+  "record_sha256": "6154ee443066d06aa12dfe0f55c3db9db50ac3f7212b9d6dd7a17aa27b53ae88",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "There are many versions of Sobol' sequences depending on their\n    'direction numbers'. This code uses direction numbers from [4]_. Hence,\n    the maximum number of dimension is 21201. The direction numbers have been\n    precomputed with search criterion 6",
+        "source": "Installed SciPy 1.17.1, scipy/stats/_qmc.py:1676\u20131679, Sobol class docstring"
+      },
+      {
+        "quote": "This function draws :math:`n=2^m` points in the parameter space\n        ensuring the balance properties of the sequence.",
+        "source": "Installed SciPy 1.17.1, scipy/stats/_qmc.py:1889\u20131892, Sobol.random_base2 docstring"
+      }
+    ],
+    "concede": false,
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "strength": "strong",
+    "strongest_counterargument": "The guarantee preserves the balance properties of SciPy\u2019s chosen Sobol sequence. The claim assumes the projection onto coordinates 0 and 2 is a (0,5,2)-net, but the documented direction-number construction gives a (1,5,2)-net for this sample. Its balance condition is two points in every dyadic box of area 1/16.",
+    "why": "I reproduced the 16 occupied cells and verified that all five dyadic partition shapes of area 1/16 contain exactly two points per cell. The initialized direction numbers make the second binary digit of coordinate 0 equal to the XOR of the second and third binary digits of coordinate 2. That relation leaves exactly half of the 4-by-8 cells available. The expected count of 32 requires the stronger t=0 property."
+  },
+  "run_at": "2026-12-05T08:37:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter found a strong cited argument: intended_design.",
+  "verdict": "fail"
+}

@@ -1,0 +1,24 @@
+diff --git a/scipy/spatial/_geometric_slerp.py b/scipy/spatial/_geometric_slerp.py
+index 5a31184..68f6941 100644
+--- a/scipy/spatial/_geometric_slerp.py
++++ b/scipy/spatial/_geometric_slerp.py
+@@ -217,9 +217,6 @@ def geometric_slerp(
+                          "both be in at least two-dimensional "
+                          "space")
+ 
+-    if np.array_equal(start, end):
+-        return np.linspace(start, start, t.size)
+-
+     # for points that violate equation for n-sphere
+     for coord in [start, end]:
+         if not np.allclose(np.linalg.norm(coord), 1.0,
+@@ -228,6 +225,9 @@ def geometric_slerp(
+             raise ValueError("start and end are not"
+                              " on a unit n-sphere")
+ 
++    if np.array_equal(start, end):
++        return np.linspace(start, start, t.size)
++
+     if not isinstance(tol, float):
+         raise ValueError("tol must be a float")
+     else:

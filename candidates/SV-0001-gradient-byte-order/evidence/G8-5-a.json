@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 5,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0001-gradient-byte-order G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json",
+      "evidence/G7-5-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G6-2-script.json": "269df33162b0ae5b4501b0f94f79fe744be4f7f9766d87d7f86de672c1ae651f",
+      "evidence/G7-5-a.json": "e5b4e990b56911f1bea36cb5d8c3c2842c62f6c80185053f181d4089a6e6e170",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b",
+      "report.md": "45d606472263afebaf4df7a1f5e677648aff86a584b200ab12f8a32a2f40a88a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G8-a-claude-20261205T083543Z",
+    "packet_sha256": "98a446be70b3cddd4ae459d2d791b25361a2d27673010954971c566ac40e8201",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "413bb0c3be54fe7919634b914734dd8c93e24cff22376946fbdf217a86e2477d",
+  "result": {
+    "confusions": [
+      "The title ('Wrong slopes with non-native byte-order integer coordinates') and the opening sentence are too broad. Only 8-byte integers (int64/uint64) are affected; byte-swapped int16, uint16, int32 and uint32 give correct results unpatched. Only the Cause section says '64-bit'. The title, lead and Impact should say so too.",
+      "Two commits are used without explanation: the reproducer and source links are at 61ae52f, but the patch 'applies to main commit c8fa8d8'. The report does not say how they relate or whether the bug and test counts were confirmed at c8fa8d8. The supplied upstream file matches 61ae52f and not the patch's pre-image blob (b54f4da vs 893728c); the patch still applies, with offset -1 (test patch: -18 on the 61ae52f test file).",
+      "'The latest release, NumPy 2.5.5, gives the correct result, so the bug is on main only' shows no output or evidence, and I could not check it from the packet.",
+      "The most useful context, that this is a regression introduced by the view added in #33174, is buried in 'Related' and should be in Cause. Calling it a 'timestamp precision fix' is unexplained, since the affected branch handles integer dtypes in general.",
+      "#33255 is described as a 'closed, unmerged alternative that normalized byte order before taking unsigned views', without saying what it was an alternative to or why it was closed. A maintainer may wonder whether byte-order handling was deliberately rejected.",
+      "The 'Related' list is mostly padding. #15207 (unsigned sample wraparound), #10380 ('Small SCOOP slopes', which cannot be understood as written) and #21041/#21716 (a Unicode fixture byte-order fix) do not help explain or fix this bug. Keeping #33174, and perhaps #33173 and #33255 with a reason, would be enough.",
+      "The Cause section would be self-evident with one more sentence: viewed natively without swapping, the byte-swapped value 1 reads as 2**56, so each slope is 1/2**56 = 1.39e-17. The reproducer also has no native-order control line.",
+      "'Why this is a bug' is weak and awkwardly worded. The quoted docstring sentence says nothing about dtype or byte order, and 'Re-encoding those values should preserve the slopes' would be clearer as 'byte order is only a storage detail; the same values in native order give 1.0'.",
+      "Minor padding: the separate 'Expected' paragraph repeats the expected list already shown in the code and output.",
+      "The footer states that the report 'was reviewed by a person before posting'. Nothing in the packet shows this, so the pipeline should make sure it is true before the report is sent."
+    ],
+    "observed_output": "Verbatim reproducer, NumPy 2.6.0.dev0+git20261129.61ae52f, Python 3.14.10, little-endian host:\nActual: [1.3877787807814457e-17, 1.3877787807814457e-17, 1.3877787807814457e-17, 1.3877787807814457e-17]\nExpected: [1.0, 1.0, 1.0, 1.0]\nThis matches the report's output exactly (the value is 1/2**56).",
+    "patch_check": "1) patch/fix.patch applied with git apply to a scratch copy of upstream/numpy/lib/_function_base_impl.py (offset -1 line). That file is byte-identical to the one in the interpreter's installed NumPy (61ae52f).\n2) upstream/ has no test file, so I applied patch/test.patch to a copy of the installed numpy/lib/tests/test_function_base.py (offset -18).\n3) I made two full scratch copies of the installed NumPy, one unpatched and one patched, and imported each through sys.path with an assert on np.__file__. The reproducer gives the 1.39e-17 values unpatched and [1.0, 1.0, 1.0, 1.0] patched.\n4) The new test fails unpatched for both int64 and uint64 and passes patched.\n5) Full test_function_base.py: 1530 passed, 73 skipped patched, matching the report. Unpatched: 1528 passed, 73 skipped, and only the 2 new cases fail.\n6) Extra cases compared with an exact Fraction reference: non-uniform, negative, descending, uint64 values above 2**63 and ns-scale int64. All byte-swapped 64-bit cases are wrong unpatched and correct patched, and edge_order=2 matches native. Byte-swapped 16-bit and 32-bit integers and float64 are already correct unpatched.\n7) The diff embedded in the report is identical to fix.patch plus test.patch. The two source line links cover the quoted docstring text and the integer spacing code.\nNot verified: the NumPy 2.5.5 claim, application to commit c8fa8d8, and the history of the linked issues and PRs. This gate does not permit reading public pages, and no 2.5.5 or c8fa8d8 copy was supplied.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported wrong output on the named commit. The one-line fix gives the correct result, the new regression cases fail before it and pass after it, and the reported 1530 passed / 73 skipped count matches. The cause (a native uint64 view of byte-swapped 64-bit data) is correct, and the report alone explains the problem, why it is wrong and how to fix it. The remaining issues are editorial: a title broader than the 64-bit scope, noisy related links and two unexplained commit hashes. The claims about release 2.5.5, commit c8fa8d8 and the linked history remain unverified here."
+  },
+  "run_at": "2026-12-05T08:37:44Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

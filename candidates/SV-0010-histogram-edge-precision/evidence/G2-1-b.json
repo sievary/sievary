@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0010",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0010-histogram-edge-precision G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "42de71dcf63447e0c033e6288a382a485dd7466997630634d3465def2dd3cd95"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0010/G2-b-claude-20261205T074346Z",
+    "packet_sha256": "6b1fe71c9f4cd98177382f1f162674080f5b77b6aab289bf3b28a6af3630f2b3",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "b",
+  "record_sha256": "f84c57edda8a6ef791a39b4ceec5e8cfde626a98b794c551b2d73fc73fcc0f95",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": false,
+    "assumptions": "1) derived_expected is the exact mathematical histogram (hist, bin_edges) for the float64 inputs, with equal-width bins over (a.min(), a.max()).\n2) The documentation says bin_edges is a float array, but this result cannot be returned in float64. There are only 2 doubles in [1, 1 + 2**-52] and 11 distinct edges are needed. Rounding each exact edge to the nearest double (ties-to-even) gives [1.0]*6 + [1.0000000000000002]*5, which has zero-width, unequal bins. Applying the half-open rule literally to those rounded edges gives counts [0, 0, 0, 0, 0, 10, 0, 0, 0, 10], which differ from the exact counts.\n3) The supplied docs do not say what should happen when the requested equal-width bins cannot be represented, and mention no error for this case. Raising an explicit error is therefore a defensible float64 behaviour, because no returned array could meet the equal-width definition. The exact value above should not be read as showing that such an error is a bug.\n4) The input literal 1. + 2e-16 is taken as its IEEE-754 value, 1 + 2**-52, not the real number 1 + 2e-16.",
+    "called_code_under_test": false,
+    "code": "\"\"\"Blind reference: exact rational histogram from the documented definition.\"\"\"\nfrom fractions import Fraction\nfrom decimal import Decimal, getcontext\nimport math\n\ngetcontext().prec = 40\n\nvalues = [1.0, 1.0 + 2e-16] * 10          # same IEEE-754 doubles as in call.py\nexact = [Fraction(v) for v in values]     # exact binary values\nlo, hi = min(exact), max(exact)           # documented default range = (a.min(), a.max())\nn = 10                                    # equal-width bins\n\nprint(\"distinct inputs:\", sorted(set(values)))\nprint(\"hi - lo =\", hi - lo, \"== 2**-52:\", hi - lo == Fraction(1, 2**52))\nprint(\"nextafter(1, 2) == max:\", math.nextafter(1.0, 2.0) == max(values))\n\ndef count(xs, e):\n    \"\"\"[e_i, e_{i+1}) for all bins but the last, which is closed.\"\"\"\n    c = [0] * (len(e) - 1)\n    for x in xs:\n        hits = [i for i in range(len(c))\n                if e[i] <= x and (x < e[i+1] or (i == len(c) - 1 and x == e[i+1]))]\n        assert len(hits) == 1, hits\n        c[hits[0]] += 1\n    return c\n\nedges = [lo + (hi - lo) * Fraction(k, n) for k in range(n + 1)]\nprint(\"exact counts:\", count(exact, edges))\nprint(\"exact edges:\", [str(e) for e in edges])\nprint(\"exact edges (decimal):\")\nfor e in edges:\n    print(\"  \", Decimal(e.numerator) / Decimal(e.denominator))\n\n# Representability check: nearest double to each exact edge (ties-to-even).\nrounded = [float(e) for e in edges]\nprint(\"edges rounded to float64:\", rounded)\nprint(\"distinct float64 edges:\", len(set(rounded)), \"of\", len(rounded))\nprint(\"doubles available in [lo, hi]:\", 2)\nprint(\"counts if rounded edges are applied literally:\", count(values, rounded))\n",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "([10, 0, 0, 0, 0, 0, 0, 0, 0, 10], [1.0, 1.000000000000000022204460492503130808473, 1.000000000000000044408920985006261616945, 1.000000000000000066613381477509392425418, 1.000000000000000088817841970012523233891, 1.000000000000000111022302462515654042363, 1.000000000000000133226762955018784850836, 1.000000000000000155431223447521915659308, 1.000000000000000177635683940025046467781, 1.000000000000000199840144432528177276254, 1.000000000000000222044604925031308084726])",
+    "method": "Exact rational arithmetic with fractions.Fraction on the exact binary values of the input doubles. 1. + 2e-16 rounds to 1 + 2**-52, the next double after 1.0. The default range is (min, max) = (1, 1 + 2**-52), and the 11 exact edges are 1 + k/(10 * 2**52). Bins are half-open except the last, which is closed. The edges above are 40-significant-digit decimal renderings of those rationals. After writing and running the derivation, I ran call.py only to check the output shape. It returned no output and raised \"ValueError: Too many bins for data range. Cannot create 10 finite-sized bins.\" (numpy 2.6.0.dev0+git20261129.61ae52f). I did not change the derived value. I skipped the peer-mail check suggested by the session hook, to keep this review blind."
+  },
+  "run_at": "2026-12-05T07:44:33Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived value matches neither the claim nor the library within tolerance (or could not be compared).",
+  "verdict": "inconclusive"
+}

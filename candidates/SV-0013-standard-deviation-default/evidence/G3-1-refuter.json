@@ -1,0 +1,56 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0013",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0013-standard-deviation-default G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "a969ed03f0f3126527bf15d5d9cf5586fb88a86e3e21add176df13e8ef9bef55",
+      "reproduce.py": "2d7ba0b48d3d0eee6119cde78fd9fabaab768ff234d037290f9a9dc8730c7f1f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0013/G3-refuter-codex-20261205T074452Z",
+    "packet_sha256": "6aaa3ddfb5a66da7081da0c197117b2767734d64507bbc6d9e82fdeace571637",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "refuter",
+  "record_sha256": "9bb382aab40915dbd9cfb0938ad2169ba52aeeb46f04800a3172982256733995",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "Return sample standard deviation.\n\nNormalized by N-1 by default. This can be changed using the ddof argument.",
+        "source": "pandas/core/series.py:10030\u201310032 (installed Series.std docstring)"
+      },
+      {
+        "quote": "To have the same behaviour as ``numpy.std``, use ``ddof=0`` (instead of\nthe default ``ddof=1``) and ``skipna=False``.",
+        "source": "pandas/core/series.py:10066\u201310067 (installed Series.std docstring)"
+      }
+    ],
+    "concede": false,
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "strength": "strong",
+    "strongest_counterargument": "pandas.Series.std() explicitly defaults to sample standard deviation with ddof=1. For [0.0, 2.0], the squared deviations sum to 2 and the documented divisor is N-1=1, so 1.4142135623730951 is the correct result.",
+    "why": "The reproduction uses population standard deviation as its reference. The packet's interpreter confirmed that the default matches explicit ddof=1 and that ddof=0 returns the claimed expected value of 1.0."
+  },
+  "run_at": "2026-12-05T07:45:21Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter found a strong cited argument: intended_design.",
+  "verdict": "fail"
+}

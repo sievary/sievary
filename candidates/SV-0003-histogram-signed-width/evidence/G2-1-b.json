@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0003",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0003-histogram-signed-width G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "46ce616b68bce8b2e173ad937de92aff5605cf75c232a2e12a7e5e368aa41648"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0003/G2-b-claude-20261205T071131Z",
+    "packet_sha256": "8aff5fad1c25986326a35200b14275b1b45d310c68f07a612e06d577328aff84",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "916780ed13c0330c1868a27307415976c64bd971dc38aa33445dbc6c9d971997",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The bin edges and data are taken at their mathematical values, -100 and 100. The int8 dtype is only how they are stored, so the bin width is the true difference of 200, even though 200 does not fit in int8. The docs describe no wraparound behaviour for integer-typed edges. Density means count / (total in-range count * bin width), so that the integral over the range is 1. The printed quantity is the scalar hist[0].",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\n# Inputs from call.py, held as unbounded Python ints (values only; dtype does not\n# change the mathematical definition).\ndata = [-100, 100]\nedges = [-100, 100]\n\nassert all(x < y for x, y in zip(edges, edges[1:]))  # monotonically increasing\n\nnbins = len(edges) - 1\ncounts = [0] * nbins\nfor x in data:\n    for i in range(nbins):\n        lo, hi = edges[i], edges[i + 1]\n        last = i == nbins - 1\n        if lo <= x < hi or (last and x == hi):  # half-open bins, last one closed\n            counts[i] += 1\n\ntotal = sum(counts)\nwidths = [Fraction(edges[i + 1]) - Fraction(edges[i]) for i in range(nbins)]\ndensity = [Fraction(c, total) / w for c, w in zip(counts, widths)]\n\n# documented normalisation: integral over the range equals 1\nassert sum(d * w for d, w in zip(density, widths)) == 1\n\nprint(\"counts\", counts, \"widths\", widths)\nprint(\"density[0] exact\", density[0], \"float\", repr(float(density[0])))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "0.005",
+    "method": "Exact rational arithmetic (fractions.Fraction) with my own implementation of the documented bin rule. The single bin [-100, 100] is closed because it is the last bin, so both samples fall in it (count 2). Its width is 200, so the density is 2 / (2 * 200) = 1/200. The script also checks that sum(density * width) == 1. I did not run call.py. I also did not read the agent-mail inbox mentioned at session start, to keep this review blind."
+  },
+  "run_at": "2026-12-05T07:12:05Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation (Exact rational arithmetic (fractions.Fraction) with my own implementation of the) agrees with the claim, not the library.",
+  "verdict": "pass"
+}

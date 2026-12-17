@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0008",
+  "command": "sievary gate candidates/SV-0008-spearman-integer-ranks G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "036c0d281f8b234dbd806930551666b6095e539e5d3c09360550fc466726564e",
+      "reproduce.py": "22a2b2816171f6c0d6a944607ae6ccd1b7c0addb16cae826b9bf4c7f28a77908"
+    }
+  },
+  "record_sha256": "d6fad98e0fabe58e8652318846dc34e175780d6eb46704708d1b814da89f26ed",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T07:08:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

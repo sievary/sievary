@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0065",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0065-xarray-cov-negative-variance G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d23988cb3d37fef3b38e76f39b36cfc14684e331ffe10f9c7c988cc0a022a0b0",
+      "evidence/G1-1.json": "0134f6c507d780ecc47c99778282fc21d213fa969e1a4350ee43ee8d229f1e31"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0065/G2-a-codex-20261205T115009Z",
+    "packet_sha256": "65363eb702c7bf6dcfca0bfd793ab1206a6495718e3306d17e27fcf59ea0dd4e",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "a",
+  "record_sha256": "b80141e153f4f8ebd75c3bd670e4cadd74c17dff879f98fede530b8c3d60aa9f",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nvalues = [Fraction(1), Fraction(2)]\nddof = 3\ncount = len(values)\nmean = sum(values) / count\nsum_of_products = sum((value - mean) ** 2 for value in values)\ndenominator = count - 1 if ddof == 1 else count\ncovariance = sum_of_products / denominator\nassert Fraction(float(covariance)) == covariance\nprint(repr(float(covariance)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.25",
+    "method": "Exact rational arithmetic. Both means are 3/2, and the sum of centered products is 1/2. The documented denominator for ddof=3 is N=2.",
+    "tolerance": "missing versus finite"
+  },
+  "run_at": "2026-12-05T11:50:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

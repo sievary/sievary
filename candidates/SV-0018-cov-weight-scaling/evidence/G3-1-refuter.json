@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0018",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0018-cov-weight-scaling G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "abca082e7961882a72ff386d483e3910029e8d333cf142cdb41b616af756071a",
+      "evidence/G1-1.json": "147f1ab6e689c1bf471c07f9afdf016da93454befbeb0ff68ffa35f4a3be8c2f",
+      "reproduce.py": "22a0574dedecb9c15fd2ec3af8974fddb41a9778e7110216014ba91ed9e8682f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0018/G3-refuter-codex-20261205T081450Z",
+    "packet_sha256": "2ccebe8a9e11c6aaeb49faae5c0cb8ab7b27e6b4b99313611f456230c96de07a",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "6e6ee6440f692a5f96281daa4713718bca018b84209acd80e9fd6723f0b13859",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": ">>> v2 = np.sum(w * a)",
+        "source": "[Supplied numpy.cov documentation](~/.local/share/sievary/runs/SV-0018/G3-refuter-codex-20261205T081450Z/docs.txt:69)"
+      },
+      {
+        "quote": "fact = w_sum - ddof * sum(w * aweights) / w_sum",
+        "source": "[Installed numpy.cov implementation](~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:2920)"
+      },
+      {
+        "quote": "1-D array of observation vector weights. These relative weights are typically large for observations considered \"important\" and smaller for observations considered less \"important\".",
+        "source": "[numpy.cov aweights docstring](~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:2764)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The documented algorithm forms products of the analytical weights before dividing by their sum. Each product in this case is about 1e-400, below the smallest positive float64 value. The implementation therefore loses the sample-normalization correction. The strongest defense is that the result follows from applying the published algorithm at the limits of floating-point range.",
+    "why": "The documented calculation explains the underflow, but the documentation describes relative weights and gives no minimum magnitude. The packet\u2019s interpreter reproduced 1.0 for weights of 1e-200 and 2.0 for unit weights. Evaluating the same correction by dividing one weight factor by the weight sum before multiplying also gave 2.0 for the original weights. The full correction and the expected variance are representable in float64, so the 50% error is avoidable for this input."
+  },
+  "run_at": "2026-12-05T08:15:36Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

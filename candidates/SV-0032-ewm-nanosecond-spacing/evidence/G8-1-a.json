@@ -1,0 +1,67 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-review.json",
+      "evidence/G6-2-script.json",
+      "evidence/G7-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G6-2-review.json": "5e5b03e48b8d0cd6b94585c4dc4b63081a651d0bc6ebff6059536aed896d3862",
+      "evidence/G6-2-script.json": "a6ae1499f47cf7b7ef01d8aebe255d3bcdb4d2556d41ea7a07267a1d9a195e3d",
+      "evidence/G7-1-a.json": "6f2572d6361765fac43db27db9b26c71325a4cc93fd8cc3c806e96f45df8daca",
+      "patch/fix.patch": "10264e529f7c009c89d8ebb37f27fe447c8b6c8493368f31d6189d186b634b88",
+      "patch/test.patch": "ccf8b10f6e059b41d141937df4743378104075cbe07d7445ec6f6b7bb0e2dd56",
+      "report.md": "141070ba5640183ff05b5adc0849512000297d31f91f4bf315ac474404c13901"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G8-a-claude-20261205T093349Z",
+    "packet_sha256": "aa4952c0474f7012add609e87af9b1e34be4a8806e1f6e5b28b31d4d1afcd58e",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "2c4ae19840a37f1abfd49b46abc3422ee601514d24ab308d6f38048d20bf5d8d",
+  "result": {
+    "confusions": [
+      "The title, 'A one-nanosecond gap produces no decay', covers only one failure direction. Float64 spacing at 2026 epoch nanoseconds is 256 ns, so a 1 ns gap is either erased or inflated to 256 ns, depending on where the timestamps fall. Moving the reproducer's start by +128 ns gives 1.0 on the unpatched code (the older value is effectively dropped) instead of 2/3. The patched code gives 2/3.",
+      "The Cause section never states the size of the rounding error (256 ns spacing, so a gap can be off by up to about that much). A maintainer needs this to judge which half-lives are affected.",
+      "The Impact bound, 'microsecond-scale or shorter half-lives', is loose and unquantified. Unpatched, a 1 us gap with a 1 us half-life gives 0.67035 instead of 0.66667. A 1 ms gap with a 1 ms half-life still gives 0.6666568, an error of about 1e-5, which is above normal float tolerance.",
+      "The report says only that the short-gap test fails before the fix. It does not say that the overflow test passes both before and after: it guards against a wraparound that the new integer subtraction could introduce. This purpose, and why a fallback is needed at all, has to be inferred from the diff. The expected 4/5 is not derived (the gap is 2 half-lives, so the weights are 1/4 and 1).",
+      "The sentences about the tests' Series dtype, timestamp dtype, DatetimeIndex versus NumPy array, and string versus Timedelta half-life are padding. All of it is visible in the diff.",
+      "Two commits are cited: the reproducer and links use 2e82c4ed, while the patch 'applies to main at 6a5ad6da'. The report does not say whether the bug was reproduced on 6a5ad6da, or which commit the '302 passed, 28 skipped' run used. I got those counts on 2e82c4ed plus the patch.",
+      "'The bug is present in pandas 3.1.2' is asserted with no output or environment details. I could not verify it from the packet.",
+      "The second line of the Output block is just print(2 / 3), not pandas output, and the Expected paragraph repeats the value.",
+      "The Related list names three PRs without saying why they matter or whether any existing issue or PR already reports or fixes this. As written it reads as history, not a duplicate check. I did not verify those PRs.",
+      "The patch has no release note (doc/source/whatsnew entry), which a pandas pull request would normally need.",
+      "The footer states that a person reviewed the report before posting and that the reproducer, reference values and patch were checked independently. Nothing in the packet shows the human review happened, so whoever posts it must make sure that is true."
+    ],
+    "observed_output": "The report's reproducer, run unmodified with ~/sc-review/sp/bin/python (Python 3.14.10, pandas 3.2.0.dev0+814.g2e82c4e, git 2e82c4ed4bdeec5ed13253a20421e25b8571955d), printed:\n0.5\n0.6666666666666666\nThe first line is the pandas result and is wrong. The second is the print(2 / 3) reference. This matches the report.",
+    "patch_check": "Setup: upstream/pandas/core/window/ewm.py has blob bd983b5, which matches the patch preimage. I copied the installed pandas package into a scratch directory, put that ewm.py in it, and applied fix.patch and test.patch with patch -p1. test_ewm.py is not in upstream/, so I used the installed copy, whose blob 455d03f matches the preimage. Both applied cleanly, and the resulting blobs (1c0b759, c0044c1) match the patch index lines. The diff inlined in the report is identical to fix.patch plus test.patch. I confirmed the import resolved to the patched module.\n\nResults:\n- Patched reproducer: 0.6666666666666666.\n- Patched test_ewm.py: 302 passed, 28 skipped, matching the report. Both new tests pass.\n- Original ewm.py with the new tests: 301 passed, 1 failed, 28 skipped. The short-gap test fails with [0.0, 0.5] against [0.0, 0.6666666666666666]. The overflow test passes both before and after.\n- Independent check against a 50-digit Decimal reference computed from integer tick differences (200 random ns series; DatetimeIndex, Series, ndarray and UTC-aware times): maximum absolute error 0.571 before the fix, 2.2e-16 after.\n- Grouped ewm on the two-point case: 0.5 before, 0.667 after.\n- int64-overflow case: 0.8 both before and after.\n\nThe two cited line ranges (L121-L123 and L149-L158) and the quoted half-life sentence match the local file.\n\nNot checked: applying to main 6a5ad6da (not provided), the pandas 3.1.2 claim, the live links and the related PRs (this gate does not permit browsing), and pyarrow-backed times (pyarrow is not installed).",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer gives the reported wrong value (0.5 instead of 2/3) on the stated commit. The expected value follows from the documented half-life definition and the default adjust=True weighting. The stated cause, casting absolute int64 nanoseconds to float64 before differencing, is visible in the pristine source. The patch applies cleanly to the matching preimage, corrects the reproducer, agrees with an independent high-precision reference, and gives the reported test counts. The report explains the problem, cause and fix without outside material. The remaining issues are precision, wording and padding, plus claims I could not check (pandas 3.1.2, main 6a5ad6da, related PRs, human review). None of them undermines the bug or the fix."
+  },
+  "run_at": "2026-12-05T09:36:00Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

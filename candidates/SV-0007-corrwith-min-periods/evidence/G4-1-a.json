@@ -1,0 +1,488 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0007",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0007-corrwith-min-periods G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "f3944a98f98d426cd19e0cd3338b841551d90b092dadee433c28aba129d99fd1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0007/G4-a-codex-20261205T073426Z",
+    "packet_sha256": "bb131805b8e8d15ab1cf6d717520523b13fcb87ae13295ec663a04884e97631b",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "3d4db0f83f8e47c1c7bd4a524ec8ed86f1c8e3e4c5aa9f3bf566ca88cadec2b4",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "note": "This closed, unmerged upstream proposal predates the current keyword implementation. Its patch forwards min_periods to Series.corr separately for every matching pair of DataFrame columns, enforcing the paired-observation threshold missing from today's frame-to-frame Pearson path. A reviewer discussed retaining the original computation when min_periods is None.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/22622/files"
+      },
+      {
+        "note": "This closed, unmerged upstream proposal replaces the original frame-to-frame Pearson computation with per-column nanops.nancorr calls that forward min_periods, covering the same missing threshold check.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/15573/files"
+      },
+      {
+        "note": "The merged PR added and documented the keyword. Its implementation and tests apply it when the second argument is a Series, leaving the DataFrame-to-DataFrame calculation unchanged.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/58231"
+      },
+      {
+        "note": "The original enhancement requested a choice of correlation method. Its discussion anticipated reworking the implementation.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/9490"
+      },
+      {
+        "note": "Discusses standardizing the distinct Pearson implementations. The discussion concerns algorithm choice, numerical error, and performance.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/63030"
+      },
+      {
+        "note": "The owner's earlier registry records the same failure. This entry is excluded from upstream prior art and points to upstream PR #22622.",
+        "relation": "exact",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/issues/17"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "gh api repos/pandas-dev/pandas --jq '.default_branch'",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub CLI, connection failed"
+      },
+      {
+        "hits": 50,
+        "query": "corrwith",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issues, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 50,
+        "query": "corrwith",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PRs, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 23,
+        "query": "corrwith in:title",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issues, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 22,
+        "query": "corrwith in:title",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PRs, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 3,
+        "query": "corrwith min_periods",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issues, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 3,
+        "query": "corrwith min_periods",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PRs, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"corrwith\" \"min_periods\" in:comments",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issues, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"corrwith\" \"min_periods\" in:comments",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PRs, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 0,
+        "query": "corrwith \"pairwise complete\"",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issues, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 0,
+        "query": "corrwith \"pairwise complete\"",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PRs, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 4,
+        "query": "corrwith \"missing values\"",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issues, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 3,
+        "query": "corrwith \"missing values\"",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PRs, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"corrwith\" \"ignores\"",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issues, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"corrwith\" \"ignores\"",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PRs, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 0,
+        "query": "correlation \"minimum number of observations\"",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issues, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 0,
+        "query": "correlation \"minimum number of observations\"",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PRs, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 7,
+        "query": "correlation min_periods",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issues, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 8,
+        "query": "correlation min_periods",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PRs, pandas-dev/pandas, all states"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/pandas-dev/pandas \"corrwith\" \"ignores\" \"min_periods\" | site:github.com/pandas-dev/pandas \"corrwith\" \"min_periods\" \"both\" dataframe | site:github.com/pandas-dev/pandas \"corrwith\" \"min_periods\" \"bug\"",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Web search, pandas upstream, combined batch"
+      },
+      {
+        "hits": 8,
+        "query": "#58231",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PR discussion, pandas-dev/pandas"
+      },
+      {
+        "hits": 11,
+        "query": "#15573",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PR discussion, pandas-dev/pandas"
+      },
+      {
+        "hits": 108,
+        "query": "#22622",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PR discussion, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "#9490",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issue comments, pandas-dev/pandas"
+      },
+      {
+        "hits": 2,
+        "query": "#63030",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issue comments, pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "#53633",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issue comments, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "#32869",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issue comments, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "#38647",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issue comments, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "#29091",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issue comments, pandas-dev/pandas"
+      },
+      {
+        "hits": 9,
+        "query": "#46560",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub issue comments, pandas-dev/pandas"
+      },
+      {
+        "hits": 4,
+        "query": "#58231",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PR changed files, pandas-dev/pandas"
+      },
+      {
+        "hits": 4,
+        "query": "#15573",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PR changed files, pandas-dev/pandas"
+      },
+      {
+        "hits": 4,
+        "query": "#22622",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PR changed files, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "#58231 pandas/core/frame.py",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PR patch, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "#58231 pandas/tests/frame/methods/test_cov_corr.py",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PR patch, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "#15573 pandas/core/frame.py",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PR patch, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "#22622 pandas/core/frame.py",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub PR patch, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "pandas/core/frame.py lines 11950\u201312170",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub Contents API via connector, pandas-dev/pandas default branch"
+      },
+      {
+        "hits": 1,
+        "query": "pandas/core/frame.py, full file, DataFrame.corrwith implementation",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub Contents API via connector, pandas-dev/pandas default branch"
+      },
+      {
+        "hits": 1,
+        "query": "pandas/core/frame.py at 2e82c4ed4bdeec5ed13253a20421e25b8571955d, DataFrame.corrwith implementation",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub Contents API via connector, pandas-dev/pandas pinned commit"
+      },
+      {
+        "hits": 1,
+        "query": "doc/source/whatsnew/index.rst",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "GitHub Contents API via connector, pandas-dev/pandas default branch"
+      },
+      {
+        "hits": 2,
+        "query": "v3.0.0.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "v3.0.1.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "v3.0.2.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "v3.0.3.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "v3.0.4.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "v3.0.5.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "v3.0.6.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "v3.1.0.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "v3.1.1.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "v3.1.2.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "v3.1.3.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 1,
+        "query": "v3.2.0.rst for corrwith and correlation observation thresholds",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "pandas default-branch release notes, matching lines"
+      },
+      {
+        "hits": 3,
+        "query": "site:licklider.ai/engineering pandas corrwith min_periods Pearson numerical bugs | site:github.com/bahumanyarg11/ulpaudit pandas corrwith min_periods",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Web search, external sources, combined batch"
+      },
+      {
+        "hits": 1,
+        "query": "https://www.licklider.ai/engineering/",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Licklider Engineering, public index"
+      },
+      {
+        "hits": 0,
+        "query": "pandas",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Licklider Engineering, page text"
+      },
+      {
+        "hits": 0,
+        "query": "corrwith",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Licklider Engineering, page text"
+      },
+      {
+        "hits": 1,
+        "query": "https://github.com/bahumanyarg11/ulpaudit",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "ulpaudit, GitHub repository overview"
+      },
+      {
+        "hits": 0,
+        "query": "pandas",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "ulpaudit, GitHub repository overview text"
+      },
+      {
+        "hits": 0,
+        "query": "corrwith",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "ulpaudit, GitHub repository overview text"
+      },
+      {
+        "hits": 0,
+        "query": "corrwith repo:bahumanyarg11/ulpaudit",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "ulpaudit, GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "corrwith repo:bahumanyarg11/ulpaudit",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "ulpaudit, GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "https://github.com/1337isnot1337/scientific-correctness",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Owner registry, GitHub repository overview"
+      },
+      {
+        "hits": 1,
+        "query": "PANDAS-002",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Owner registry, GitHub repository overview text"
+      },
+      {
+        "hits": 1,
+        "query": "PANDAS-002 review link from registry index",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Owner registry, upstream-reference check"
+      },
+      {
+        "hits": -1,
+        "query": "PANDAS-002 record link from registry index",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Owner registry, linked record failed to load"
+      },
+      {
+        "hits": 0,
+        "query": "pandas-dev/pandas",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Owner registry, PANDAS-002 review text"
+      },
+      {
+        "hits": 3,
+        "query": "upstream",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Owner registry, PANDAS-002 review text"
+      },
+      {
+        "hits": 1,
+        "query": "Earlier work link to pandas-dev/pandas PR #22622 files",
+        "run_at": "2026-12-05T07:38:19Z",
+        "where": "Owner registry, PANDAS-002 review outbound reference"
+      }
+    ],
+    "why": "Two earlier upstream PRs proposed enforcing the same per-pair minimum in the same DataFrame-to-DataFrame path. Both closed without merging. The v3.0.0 release note records the addition of the keyword, and the current default-branch source still uses it only for Series inputs. The Pearson branch for two DataFrames counts valid pairs for the denominator and returns the coefficient without applying min_periods, matching the pinned source. The broad GitHub searches each returned their 50-result limit. The narrower searches and patch checks used the GitHub connector after the CLI connection failed. A hit count of -1 records a failed lookup. [Upstream proposal](https://github.com/pandas-dev/pandas/pull/22622/files) \u00b7 [Release note](https://github.com/pandas-dev/pandas/blob/main/doc/source/whatsnew/v3.0.0.rst#L273) \u00b7 [Default-branch implementation](https://github.com/pandas-dev/pandas/blob/main/pandas/core/frame.py#L16938-L17009)"
+  },
+  "run_at": "2026-12-05T07:38:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 69 queries, 6 matches, fixed on main=False.",
+  "verdict": "fail"
+}

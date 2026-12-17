@@ -1,0 +1,334 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py /tmp/claude-1000/s/504240237900/scratchpad/g4audit/candidates/SV-0034-masked-complex-covariance G4 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G1-1.json": "066f98195881c32f9a362a62bdd45eb8e8b4c206dc2bef10dc1ab270f787f32a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G4-b-claude-20261205T104037Z",
+    "packet_sha256": "36b59c37729dfb095b196220f62c855f2275f09f5d65805f0a5df838bb4b712a",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/numpy/numpy/issues/597; https://github.com/numpy/numpy/issues/2680; https://github.com/numpy/numpy/pull/3882",
+  "record_sha256": "ad0c696bff5e4f9ea6599cc1786dddfd17f38d55f880ccfd66f9fcf9ca98b811",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Closed 'cov fails with complex data' (Trac #2137). It is about top-level np.cov in numpy/lib/function_base.py, where array(m, dtype=float) dropped the imaginary part. The fix (PR #3882, applied as commit 84c52d80) changes only numpy/lib/function_base.py and its tests. This reproducer runs numpy/ma/extras.py::_covhelper and cov, which still cast with dtype=float.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/597"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Closed 'cov() fails for complex input' (Trac #2088): np.cov casts to float although it already conjugates, the same pattern as ma.cov. Closed by #3882, which changes numpy/lib/function_base.py only. numpy/ma/extras.py::_covhelper, which this reproducer runs, is untouched.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/2680"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Fix for np.cov/corrcoef with complex input, applied as commit 84c52d80. Files changed: numpy/lib/function_base.py and numpy/lib/tests/test_function_base.py. The reproducer runs numpy/ma/extras.py::_covhelper and cov, so it still fails. The comments read do not mention numpy.ma.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/3882"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Abandoned earlier PR for the np.cov complex-input bug (#2680), superseded by #3882. Its discussion is about top-level cov.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/2716"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Open PR on pairwise-complete observations in ma.cov and ma.corrcoef. It rewrites the cov and corrcoef bodies and adds complex-aware conjugation, but leaves the dtype=float casts in _covhelper unchanged, so by the diff this reproducer would still fail. It is a different root cause, and neither the description nor the comments read report the complex cast.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/32525"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Merged performance refactor of ma.cov, ma.corrcoef and _covhelper. The description and comments grep showed no report of complex input being cast; the dtype=float cast dates from the 2008 implementation (127d6ed3).",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/26285"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Open: ma.corrcoef gives wrong results with missing data and is slow. It concerns pairwise masking, not complex input.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/15601"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Open: np.ma.corrcoef returns values outside [-1, 1] with masked data. It quotes the dtype=float line, but the complex-keyword grep of its comments and review search did not show a complex-input report.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/20586"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The owner's registry write-up of this same claim, so not upstream prior art. It links no upstream report of the masked bug; it cites the np.cov reports #597, #2680 and #3882, classified above.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/tree/HEAD/findings/numpy/numpy-010-masked-complex-covariance"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "ma.cov complex",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy (issues+PRs, open and closed)"
+      },
+      {
+        "hits": 0,
+        "query": "np.ma.cov imaginary",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 2,
+        "query": "masked covariance complex",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "ma.corrcoef complex",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "ComplexWarning masked cov",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 2,
+        "query": "_covhelper",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "_covhelper complex",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 8,
+        "query": "ma cov dtype float complex",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "masked array cov casts imaginary part",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 4,
+        "query": "ma.cov",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 6,
+        "query": "ma.corrcoef",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "numpy.ma covariance imaginary",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "ComplexWarning ma.extras",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "masked corrcoef complex values discarded",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "ma cov dtype=float",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "ma.cov float32 longdouble precision",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 4,
+        "query": "cov complex masked",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 4,
+        "query": "corrcoef complex masked",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "numpy.ma complex discards imaginary part",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "ComplexWarning masked array covariance",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "MaskedArray covariance complex wrong",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 5,
+        "query": "ma cov dtype argument",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "ma.polyfit cov complex",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "masked array complex mean var cast float cov in:title",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "np.ma complex ComplexWarning in:title",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "ma.cov complex in:comments",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "masked complex data covariance imaginary lost",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "ma.cov \"complex\" in:body,comments",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "\"np.ma.cov\" 1j",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/issues numpy/numpy"
+      },
+      {
+        "hits": 3,
+        "query": "_covhelper",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh search/commits numpy/numpy"
+      },
+      {
+        "hits": 3,
+        "query": "commits?path=numpy/ma/extras.py",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "gh api commit history of numpy/ma/extras.py on main (recent 30, and up to 2012 filtered for cov/complex/corr; original commits read)"
+      },
+      {
+        "hits": 1,
+        "query": "ma.cov|corrcoef|ma.extras; complex",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "default branch release notes (2.1.0, 2.6.0, 2.7.0, upcoming_changes)"
+      },
+      {
+        "hits": 1,
+        "query": "_covhelper / cov dtype handling",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "default branch source (c8fa8d8b) numpy/ma/extras.py"
+      },
+      {
+        "hits": 10,
+        "query": "numpy np.ma.cov complex data imaginary part discarded ComplexWarning github issue",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "WebSearch"
+      },
+      {
+        "hits": 0,
+        "query": "numpy.ma.cov / corrcoef / complex",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "external: licklider.ai/engineering"
+      },
+      {
+        "hits": 0,
+        "query": "ma.cov|ma.corrcoef|_covhelper",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "external: github.com/bahumanyarg11/ulpaudit (tarball grep)"
+      },
+      {
+        "hits": 1,
+        "query": "ma.cov|ma.corrcoef|_covhelper",
+        "run_at": "2026-12-05T10:47:35Z",
+        "where": "external: github.com/1337isnot1337/scientific-correctness (tarball grep; not upstream)"
+      }
+    ],
+    "why": "I found no upstream report of np.ma.cov discarding imaginary parts, and no maintainer statement that this is intended. The bug is not fixed on main (c8fa8d8b): numpy/ma/extras.py::_covhelper still builds x and y with dtype=float. On the pinned build (61ae52f), np.ma.cov(1j*np.arange(3)) returns 0.0 with ComplexWarning, while np.cov returns 1.\n\nThe fail comes only from the same-mechanism rule. The same defect (a dtype=float cast discarding complex input before covariance) was reported for top-level np.cov in #597 and #2680 and fixed by #3882 (commit 84c52d80). That fix touched only numpy/lib/function_base.py, so it does not cover this claim, and the comments read there never mention numpy.ma. These are separate code paths, so the runner should weigh this as a sibling that was never fixed (fix_covers_claim=no, discusses_this_api=false), not as a duplicate.\n\nOpen PR #32525 edits ma.cov and ma.corrcoef but leaves the cast in place. previous_leads was empty. The licklider page and ulpaudit showed nothing on this API. Some searches hit GitHub rate limits; the two affected queries were rerun successfully."
+  },
+  "run_at": "2026-12-05T10:47:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 37 queries, 0 blocking upstream matches, 3 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

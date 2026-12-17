@@ -1,0 +1,66 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0047",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0047-logsumexp-weight-overflow G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "31a5e3a4caddda3108ca3249223897644d339fa5e74345ab7b982e698661547b",
+      "evidence/G1-1.json": "409eba79e2cab41043418215040e5a41c9545a3686c0b88307955665ca8a2b72",
+      "reproduce.py": "0cba3c6670cc82ba4771151532f894c073f75b10f46bfa2330baa91c6e8d6c83"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0047/G3-a-claude-20261205T095457Z",
+    "packet_sha256": "c233c33c304f49cc0cd6dbc2c29e51047e447b4481706d42f50da6901b6d1fb8",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "970a50d5635b25d125053ed17628b624b65fd78b380756ebe56ff2269ff80772",
+  "result": {
+    "citations": [
+      {
+        "quote": "more stable way. If `b` is given then ``np.log(np.sum(b*np.exp(a)))``\n        is returned.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/special/_logsumexp.py:50-52"
+      },
+      {
+        "quote": "Scaling factor for exp(`a`) must be of the same shape as `a` or\n        broadcastable to `a`. These values may be negative in order to\n        implement subtraction.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/special/_logsumexp.py:29-31"
+      },
+      {
+        "quote": "# Find element with maximum real part, since this is what affects the magnitude\n    # of the exponential. Possible enhancement: include log of `b` magnitude in `a`.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/special/_logsumexp.py:208-209"
+      },
+      {
+        "quote": "# Where result is infinite, we use the direct logsumexp calculation to\n            # delegate edge case handling to the behavior of `xp.log` and `xp.exp`,",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/special/_logsumexp.py:118-121"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The docstring promises only that np.log(np.sum(b*np.exp(a))) is computed in a \"more numerically stable\" way. That is a comparative, best-effort statement, not a guarantee against overflow for every weight vector. The literal reference expression also returns inf for this input. The implementation picks the shift from `a` alone, and a source comment already lists including the log of `b` as a \"Possible enhancement\". A maintainer could therefore call this a known limitation with extreme weights (500 orders of magnitude apart), and a request for an enhancement rather than a broken promise.",
+    "why": "I reproduced the result on the installed build (2.0.0.dev0+git20261201.9542bb9): the call returns inf, while the exact value of the documented quantity is about 1575.646.\n\n**Cause:** the shift is taken from max(a)=1001, whose weight is 1e-250. The ratio s/m then overflows (line 223 emits the overflow warning). The non-finite result is replaced by the direct b*exp(a) evaluation, which also overflows. With `a` in the order [1000, 1001] and the same `b`, so that the larger `a` carries the 1e250 weight, the function returns a finite 1576.646.\n\n**Contract and inputs:** the Returns section defines the result as log(sum(b*exp(a))), and returning inf does not match that finite value. The `b` documentation restricts only shape and broadcasting, and allows negative values. It sets no magnitude limit, so these finite float64 inputs are within documented use.\n\n**Counterargument:** no citation I found defeats it. The documentation says \"more numerically stable\" and gives no range or overflow guarantee for weighted sums. The source comment at lines 208-209 shows the authors knew the shift ignores `b`. That comment is not user-facing documentation of a limitation, so it does not establish that the behavior is intended. The tests seen in the grep excerpt exercise large `a` with moderate weights; I did not review the whole test file. I did not consult upstream issues.\n\nBecause the documentation is ambiguous about how far the stability promise reaches with extreme weights, the verdict is inconclusive."
+  },
+  "run_at": "2026-12-05T09:55:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

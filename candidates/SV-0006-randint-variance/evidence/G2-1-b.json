@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bcaad0e842e9e91f910b7f23733d57d23fcd56687a0c2695b2d0991022ad0ab1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G2-b-claude-20261205T072454Z",
+    "packet_sha256": "f4833c1437878a3e53d0e9ea2bf4de2c8afe26410874e1db096e7ea17af6767c",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "81f85478dde66b1b25c7937cdc197ca2ed050bd2091b1b900f3f2609d51103e8",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "docs.txt is the generic var docstring and refers to the instance docstring for the shape parameters. I printed scipy.stats.randint.__doc__, which gives the pmf as 1/(high-low) on {low, ..., high-1}. loc takes its default of 0. The np.int8 arguments are read as the mathematical integers 100 and 116, both representable in int8. The input dtype does not change the defined variance, which is a real-valued scalar.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\n# randint(low, high): pmf 1/(high-low) on k in {low, ..., high-1}; loc = 0.\n# np.int8(100), np.int8(116) both fit in int8 and denote the integers 100, 116.\nlow, high, loc = 100, 116, 0\n\nsupport = [k + loc for k in range(low, high)]\np = Fraction(1, high - low)\nassert p * len(support) == 1\n\nmean = sum(p * k for k in support)\nvar_direct = sum(p * (k - mean) ** 2 for k in support)\nvar_raw = sum(p * k * k for k in support) - mean ** 2\nn = high - low\nvar_closed = Fraction(n * n - 1, 12)\nassert var_direct == var_raw == var_closed\n\nprint(\"n =\", n)\nprint(\"mean =\", mean, float(mean))\nprint(\"var  =\", var_direct, float(var_direct))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "21.25",
+    "method": "Exact rational arithmetic with fractions.Fraction. randint(100, 116) with loc=0 is uniform on the 16 integers 100..115, with mean 215/2. I computed the variance three ways: as the sum of p*(k-mean)^2 over the support, as E[X^2]-mean^2, and from the closed form (n^2-1)/12 with n=16. All three give 85/4 = 21.25. I did not run call.py. I also skipped the usual agent-mail inbox read, to avoid seeing anything about this claim during the blind review."
+  },
+  "run_at": "2026-12-05T07:25:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 21.25 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

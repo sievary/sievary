@@ -1,0 +1,51 @@
+schema: sievary.candidate/v0
+id: SV-0056
+title: DescrStatsW.quantile lets zero-frequency rows change the weighted median from 20 to 15
+target:
+  project: statsmodels
+  repo: https://github.com/statsmodels/statsmodels
+  pinned_commit: 278ff9950636cdd4939b4055e339a8e681d79cab
+  api: statsmodels.stats.weightstats.DescrStatsW.quantile
+  source_paths:
+  - statsmodels/stats/weightstats.py
+claim:
+  summary: For levels [1, 10, 20, 30, 100] with frequency weights [0, 2, 0, 2, 0], the weighted median
+    is 15.0 because the zero-weight level 20 enters the midpoint. The frequency table describes the sample
+    [10, 10, 30, 30], whose median is 20.
+  observed: '15.0'
+  expected: '20.0'
+  derivation: Replicating each level by its integer weight gives [10, 10, 30, 30]. Its median is the
+    mean of the two middle values, (10 + 30)/2 = 20. In the documented midpoint rule with the zero-weight
+    rows removed, the cumulative weights are 2 and 4, pW = 0.5 * 4 = 2 equals s_1, and the quantile is
+    (10 + 30)/2 = 20.
+  contract:
+  - url: https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/stats/weightstats.py#L60-L61
+    quote: This is essentially the same as replicating each observations by its weight, if the weights
+      are integers, often called case or frequency weights.
+  - url: https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/stats/weightstats.py#L624-L626
+    quote: get array that has repeats given by floor(weights) observations with weight=0 are dropped
+  supported_input: The weights are nonnegative integers, the documented case or frequency weights. A frequency
+    table that lists every level, including levels with no observations, is ordinary data. The constructor
+    accepts zero weights.
+  call: |
+    from statsmodels.stats.weightstats import DescrStatsW
+
+    d = DescrStatsW([1.0, 10.0, 20.0, 30.0, 100.0], weights=[0, 2, 0, 2, 0])
+    print(d.quantile([0.5], return_pandas=False)[0])
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: quantile_ignores_zero_frequency_weights
+  neighbor_selector: statsmodels/stats/tests/test_weightstats.py
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: STATSMODELS-003 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/statsmodels/statsmodels-003-quantile-zero-frequency
+security: false

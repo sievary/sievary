@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G1-1.json": "ad857fbfefc1dfacb713a15ca57d8460338b0009bee0050ef5053f46b834588c",
+      "reproduce.py": "585f176bd8a3459c0d4e2821ebb8125e715473513daba60cc0252faeb0300004"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G3-refuter-codex-20261205T082619Z",
+    "packet_sha256": "65c1592da94229d40a73af5ef6945ef853cbe5bca4dd03828499245cdd9ee28e",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "b506fa7c4162cf8fdec75ac6ec1c42d66d30881ff814d2e619349016d4833888",
+  "result": {
+    "argument_type": "none_found",
+    "citations": [
+      {
+        "quote": "For complex inputs, the `sign` function returns ``x / abs(x)``, the\ngeneralization of the above (and ``0 if x==0``).",
+        "source": "docs.txt:8\u20139"
+      },
+      {
+        "quote": "- ignore: Take no action when the exception occurs.",
+        "source": "Installed NumPy _core/_ufunc_config.py:32"
+      },
+      {
+        "quote": "call   2be40 <hypot@plt>",
+        "source": "Installed NumPy _core/_multiarray_umath, CDOUBLE_sign disassembly at 0x11e9ab"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The documented x / abs(x) formula can be read as a working-precision computation, where the intermediate magnitude exceeds the float64 range. The reproducer explicitly suppresses NumPy's overflow warning.",
+    "why": "The installed loop computes a magnitude with hypot, and setting over='raise' confirmed that this step overflows. With overflow ignored, literal NumPy evaluation of x / abs(x) gives 0j and np.sign(x) gives 1j. Halving both finite components preserves their direction and yields approximately 0.7071 + 0.7071j, confirming that the direction is representable at float64 precision. The overflow policy explains the suppressed warning. The sign docstring gives no magnitude restriction or axis fallback that justifies returning 1j for this finite input."
+  },
+  "run_at": "2026-12-05T08:27:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (none_found) is weak.",
+  "verdict": "pass"
+}

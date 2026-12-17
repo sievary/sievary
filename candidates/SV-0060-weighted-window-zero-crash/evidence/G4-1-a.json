@@ -1,0 +1,389 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0060",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0060-weighted-window-zero-crash G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "68edc789ad08994b1ac8388396c6b645eeeb49f66adc76e60cf334640e483f22",
+      "evidence/G1-1.json": "4ee586e8332837769ca10b162c19d7c564fd80610e67a8e9fa9b5f148382b942"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0060/G4-a-codex-20261205T102729Z",
+    "packet_sha256": "532387770aab13edbab93cd89b174473238fa35b01bb891710b1b436b7af18a7",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "77ec785b7d95c5320f6a1030d183c2509d0832ef3baf94085085589a2ee9b538",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Weighted Series rolling variance crashed when the window exceeded the data length. The report concerns an out-of-bounds read in the initialization loop. The zero-width case reaches integer remainder by zero in the subsequent loop.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/46760"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged commit 5b76b773 limits the initialization loop in pandas/_libs/window/aggregations.pyx::roll_weighted_var to min(win_n, n). The zero-width reproducer calls the same kernel through pandas/core/window/rolling.py::Window.var and still reaches the remainder operation. The v1.5.0 release notes describe the oversized-window fix.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/46772"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "An unweighted Series.rolling(0).min() crash involved writes into zero-sized buffers in the historical pandas/_libs/window.pyx::_roll_min_max_fixed. PR #41712 later added an all-NaN regression test for that reduction.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/22719"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The fix for #13383 moved rejection of negative window sizes into construction and explicitly tested that a zero-width boxcar window can be constructed. The test stops at construction.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/13441"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports incorrect weight alignment in nonempty weighted variance windows. Discussion also identifies a degrees-of-freedom error for partial windows.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/54333"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports incorrect standard deviations from a nonempty exponential weighted window that uses the same variance kernel.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/53273"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes recomputing weighted variance to address #53273 and #54333. The unmerged rewrite removes the remainder operation and would incidentally avoid the zero-width crash.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/55153"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes correcting rotating weights and the degrees-of-freedom adjustment in pandas/_libs/window/aggregations.pyx::roll_weighted_var. The unmerged rewrite would incidentally return NaN for zero weights. The report and review concern incorrect results for nonempty windows.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/70252"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports how weighted sum and mean interpret min_periods=0 with a positive window width.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/51449"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents ignored endpoint settings in weighted aggregations. It links pandas #34315 and PR #37207 for fixed-window endpoints, and #54333, #53273 and PR #70252 for weighted variance and standard deviation. None of those links reports the zero-width SIGFPE.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/tree/main/findings/pandas/pandas-005-weighted-window-endpoints"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Requests endpoint selection for fixed windows. PR #37207 implements that behavior for the unweighted path.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/34315"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "\"weighted rolling\" \"variance\" without an issue or PR qualifier",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search, HTTP 422"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue \"Series.rolling\" \"win_type\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 2,
+        "query": "is:pr \"Series.rolling\" \"win_type\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 1,
+        "query": "is:issue \"weighted rolling\" variance",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 2,
+        "query": "is:pr \"weighted rolling\" variance",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue rolling SIGFPE",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr rolling SIGFPE",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 7,
+        "query": "is:issue rolling \"division by zero\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 2,
+        "query": "is:pr rolling \"division by zero\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 1,
+        "query": "is:issue rolling \"zero-length\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 5,
+        "query": "is:pr rolling \"zero-length\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 2,
+        "query": "is:issue \"roll_weighted_var\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 1,
+        "query": "is:pr \"roll_weighted_var\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 258,
+        "query": "is:issue rolling \"window=0\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search, pages 1\u20136"
+      },
+      {
+        "hits": 64,
+        "query": "is:pr rolling \"window=0\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search, pages 1\u20132"
+      },
+      {
+        "hits": 10,
+        "query": "is:issue rolling \"zero window\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 13,
+        "query": "is:pr rolling \"zero window\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue rolling \"floating point exception\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr rolling \"floating point exception\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 1,
+        "query": "is:issue rolling \"modulo by zero\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr rolling \"modulo by zero\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue rolling boxcar crash",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr rolling boxcar crash",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 1,
+        "query": "is:issue rolling \"win_type\" crash",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 1,
+        "query": "is:pr rolling \"win_type\" crash",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 26,
+        "query": "is:issue rolling \"win_type\" \"window=0\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 7,
+        "query": "is:pr rolling \"win_type\" \"window=0\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue rolling \"empty weights\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr rolling \"empty weights\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue rolling \"boxcar\" \"segfault\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr rolling \"boxcar\" \"segfault\"",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 1,
+        "query": "is:pr 22719",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas search"
+      },
+      {
+        "hits": 1,
+        "query": "roll_weighted_var",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas commit search"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/pandas-dev/pandas \"boxcar\" \"SIGFPE\" rolling variance",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "Web search, hits in the requested repository"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/pandas-dev/pandas rolling \"modulo by zero\" \"roll_weighted_var\" zero window",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "Web search, hits in the requested repository"
+      },
+      {
+        "hits": 1,
+        "query": "Weighted rolling variance, crashes, and zero-width windows in v1.5.0 and v3.0.0 through v3.2.0",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "pandas main release notes"
+      },
+      {
+        "hits": 2,
+        "query": "pandas/core/window/rolling.py and pandas/_libs/window/aggregations.pyx",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas Contents API, main"
+      },
+      {
+        "hits": 2,
+        "query": "pandas/core/window/rolling.py and pandas/_libs/window/aggregations.pyx",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "GitHub pandas-dev/pandas Contents API, pinned revision 2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+      },
+      {
+        "hits": 0,
+        "query": "pandas",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "rolling",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "site:licklider.ai/engineering pandas weighted rolling variance boxcar",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "Web search, hits on the requested site"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit pandas rolling variance",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "Web search, hits in the requested repository"
+      },
+      {
+        "hits": 0,
+        "query": "pandas weighted rolling variance or a linked upstream report",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "bahumanyarg11/ulpaudit README, ATLAS and STATUS"
+      },
+      {
+        "hits": 1,
+        "query": "weighted rolling variance, boxcar, and linked upstream reports",
+        "run_at": "2026-12-05T10:32:56Z",
+        "where": "1337isnot1337/scientific-correctness README and pandas findings"
+      }
+    ],
+    "why": "The searches found no upstream report of the zero-width weighted variance SIGFPE, no report with the same root cause, and no maintainer statement that the crash is intended. Main at 6a5ad6da25e7e16bc928db2102b9c5a2bae21275 has the same two source blobs as the pinned revision. Window._validate accepts zero, SciPy boxcar(0) produces zero weights, and Window.var passes them to roll_weighted_var, whose second loop evaluates integer remainder by win_n with win_n equal to zero on nonempty input. The main-branch verdict is based on source inspection. Licklider and ulpaudit yielded no relevant upstream report. The packet contained no previous leads. [Python dispatch](https://github.com/pandas-dev/pandas/blob/6a5ad6da25e7e16bc928db2102b9c5a2bae21275/pandas/core/window/rolling.py#L1437-L1491) [Cython kernel](https://github.com/pandas-dev/pandas/blob/6a5ad6da25e7e16bc928db2102b9c5a2bae21275/pandas/_libs/window/aggregations.pyx#L2205-L2223) [v1.5.0 release notes](https://github.com/pandas-dev/pandas/blob/main/doc/source/whatsnew/v1.5.0.rst)"
+  },
+  "run_at": "2026-12-05T10:32:56Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 44 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

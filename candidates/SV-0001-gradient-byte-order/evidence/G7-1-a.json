@@ -1,0 +1,73 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G7 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G7",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G7-a-codex-20261205T072817Z",
+    "packet_sha256": "d8d8e58681bd464fb7391c0f75db113ed34575ae111716f97352544120d9f0db",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "06cbb6ce805b76a5c87d9cfde8c9cd08bf4f0c2d347c7753b5151f2b4063cc18",
+  "result": {
+    "lint": [
+      {
+        "detail": "202 prose words (limit 250)",
+        "ok": true,
+        "rule": "budget"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "sections"
+      },
+      {
+        "detail": "4 non-empty lines",
+        "ok": true,
+        "rule": "reproducer_lines"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_hype"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_first_person_ai"
+      },
+      {
+        "detail": "disclosure line present",
+        "ok": true,
+        "rule": "disclosure"
+      }
+    ],
+    "report_sha256": "633a3f70f67c79d5c1b787c9ad7164afafa4e000cc57a10b721859610e7754a4",
+    "word_count": 202
+  },
+  "run_at": "2026-12-05T07:29:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Report written (202 prose words); lint clean.",
+  "verdict": "pass"
+}

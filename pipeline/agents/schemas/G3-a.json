@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_violated", "inputs_supported", "citations", "strongest_counterargument", "counterargument_defeated", "why", "verdict"],
+  "properties": {
+    "contract_violated": {"type": "boolean", "description": "Does the project's own documentation promise the behavior the claim expects?"},
+    "inputs_supported": {"type": "boolean", "description": "Are the triggering inputs within documented, supported use?"},
+    "citations": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["source", "quote"], "properties": {"source": {"type": "string"}, "quote": {"type": "string"}}}},
+    "strongest_counterargument": {"type": "string", "description": "The best reason a maintainer could give that this is not a bug."},
+    "counterargument_defeated": {"type": "boolean", "description": "True only if a citation (not opinion) defeats that counterargument."},
+    "why": {"type": "string"},
+    "verdict": {"type": "string", "enum": ["pass", "fail", "inconclusive"]}
+  }
+}

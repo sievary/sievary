@@ -1,0 +1,105 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G7 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G7",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json",
+      "evidence/G2-1-a.json",
+      "evidence/G2-1-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json",
+      "evidence/G5-1-a.json",
+      "evidence/G6-1-review.json",
+      "evidence/G6-1-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G1-2.json": "5f4d82465aba63220c714618c209bfb6cce3307d41f75dbe3fec177a717f85fb",
+      "evidence/G2-1-a.json": "44810eb0c1929f4a8c6ddc7e8116e0ecd1ea5d99fac31d930b4b769b41d3099e",
+      "evidence/G2-1-b.json": "411e74e44e59ab41015aed0b2fc6fcbbfe98fff5e238e2a7a04b6cf67692a1d4",
+      "evidence/G3-1-a.json": "6006f6b1e5ad0fea2d93bf4a10e58aaf3accf8b39d8e1634ed95cc3243487937",
+      "evidence/G3-1-refuter.json": "987e5a203627a4af2985b972a434f0ce40989b7e0dc87c1fa444ff630c238b5d",
+      "evidence/G4-1-a.json": "a5741934e360c58515f469dcb0149c70fb44423707f67c438bf9a44ec394d2b6",
+      "evidence/G5-1-a.json": "025f2caa77e9c2e1d0ef6b27b831343e18ef6c069a92e487c1a2b7942f4361ac",
+      "evidence/G6-1-review.json": "b504f4e471456ba1ecc239c1ba0431a36ca13c8e959525cd0d209842b307df3b",
+      "evidence/G6-1-script.json": "35cb405fc07874adb71a7f10d4302f2407f6fab9bd3ed7a6446aab311f5cc915",
+      "patch/fix.patch": "d1858464ba76f7a7be4ef42b2f9d498d6d65d9421e4d5d89778d7d3d709ac04c",
+      "patch/test.patch": "f54c59bf1ffdea8d91905eb60e8a8c3a4749a658eedc855560a0d2100c5f6c0b",
+      "report.md": "29084037a7ccebeace82291aba88988862da10f63711a7fd9b90914240a8b079"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G7-a-codex-20261205T173229Z",
+    "packet_sha256": "a56edfd2361dfa9278394f83339139a4230b799f894e92aa1180f19fa7714885",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "dd2e277b7b500322b5c686ddd906a931d3b274862a4c5ae6955c00614fbf1326",
+  "result": {
+    "lint": [
+      {
+        "detail": "233 prose words (limit 250)",
+        "ok": true,
+        "rule": "budget"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "sections"
+      },
+      {
+        "detail": "3 non-empty lines",
+        "ok": true,
+        "rule": "reproducer_lines"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_hype"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_first_person_ai"
+      },
+      {
+        "detail": "disclosure line present",
+        "ok": true,
+        "rule": "disclosure"
+      }
+    ],
+    "patch_base": {
+      "applies_to_checked_main": null,
+      "checked_main_commit": "8aa857d8c3669d7919f075c37ddf23a41efcc2c0",
+      "fragment_sha256": {
+        "patch/fix.patch": "d1858464ba76f7a7be4ef42b2f9d498d6d65d9421e4d5d89778d7d3d709ac04c",
+        "patch/test.patch": "f54c59bf1ffdea8d91905eb60e8a8c3a4749a658eedc855560a0d2100c5f6c0b"
+      },
+      "patch_tested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "pinned_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "reason": "The source checkout lacks the tree for the checked main commit."
+    },
+    "report_sha256": "29084037a7ccebeace82291aba88988862da10f63711a7fd9b90914240a8b079",
+    "word_count": 233
+  },
+  "run_at": "2026-12-05T17:33:52Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Report written (233 prose words); lint clean.",
+  "verdict": "pass"
+}

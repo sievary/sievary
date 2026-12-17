@@ -1,0 +1,450 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0008",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0008-spearman-integer-ranks G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "036c0d281f8b234dbd806930551666b6095e539e5d3c09360550fc466726564e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0008/G4-a-codex-20261205T073738Z",
+    "packet_sha256": "61d13bd63cfd74f126cf9e52bbce04e4843f483ff30cc586fa106837f7ce671c",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "14ac20559ace4b1c99594599cb20d35ff52bd4338a5c14f7b02a1732ff5070e9",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "note": "Merged on November 10, 2026. The PR explicitly reports that converting distinct integers above 2**53 to float64 before ranking creates false ties. It fixes column-wise DataFrame.rank by ranking in the original dtype. Series.corr has a separate conversion path.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/69136"
+      },
+      {
+        "note": "The v3.2.0 notes document the large-integer ranking defect and its fix in DataFrame.rank.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/blob/main/doc/source/whatsnew/v3.2.0.rst#L73-L82"
+      },
+      {
+        "note": "Reports that conversion before DataFrame Spearman correlation can reject nonnumeric inputs or discard declared category order. Its examples concern categorical inputs.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/60306"
+      },
+      {
+        "note": "Reports a Spearman DataFrame.corrwith regression on inputs with genuine ties and missing data. PR #49032 fixed that regression.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/48826"
+      },
+      {
+        "note": "Documents large int64 values rounding together during a hidden cast to float in GroupBy aggregation.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/6620"
+      },
+      {
+        "note": "Reports inaccurate DataFrame Pearson correlation with a large offset and changes the DataFrame Spearman fast path. The reported numerical failure concerns Pearson arithmetic.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/71928"
+      },
+      {
+        "note": "Links to SciPy #26658, where a separate cast in Mann\u2013Whitney U creates false ties in large int64 inputs. The SciPy closure applies to that function.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/scipy-mannwhitneyu-integer-order-loss/"
+      },
+      {
+        "note": "The owner's registry lists PANDAS-003 for this failure. Excluded from upstream prior art under the packet rule.",
+        "relation": "exact",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "GET repos/pandas-dev/pandas \u2014 connection failed",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/pandas-dev/pandas/contents/pandas/core/series.py \u2014 connection failed",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 2,
+        "query": "\"Series.corr\" spearman",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"Series.corr\" spearman",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 7,
+        "query": "spearman int64",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 22,
+        "query": "spearman int64",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "spearman \"large integers\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "spearman \"large integers\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "spearman precision",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "spearman precision",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "spearman ties",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "spearman ties",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "spearman overflow",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "spearman overflow",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 9,
+        "query": "spearman float64",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 19,
+        "query": "spearman float64",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"DataFrame.corr\" spearman",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 8,
+        "query": "\"DataFrame.corr\" spearman",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "spearman \"constant input\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "spearman \"constant input\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"large integers\" \"float64\" correlation",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"large integers\" \"float64\" correlation",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "rank \"large integers\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "rank \"large integers\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 13,
+        "query": "\"spearman\" \"nan\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 26,
+        "query": "\"spearman\" \"nan\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"corr\" \"large integers\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"corr\" \"large integers\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "corr \"loss of precision\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "corr \"loss of precision\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "rank \"cast to float\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "rank \"cast to float\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "rank \"precision loss\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "rank \"precision loss\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"Series.corr\" \"float\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"Series.corr\" \"float\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 6,
+        "query": "\"DataFrame.rank\" \"52829\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 10,
+        "query": "\"rank\" \"common dtype\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "spearmanr \"large integers\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "spearmanr \"large integers\"",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "spearmanrho mixed dtype",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "spearmanrho mixed dtype",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 19,
+        "query": "Read #18271, #9311, #6620, #48826, #32859, #32593, #63030, #3707, #59652, #65046, #62036, #52471, #52829, #15420, #65054, #61120, #60306, #62880 and #68934",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub issue and PR records"
+      },
+      {
+        "hits": 5,
+        "query": "Discussion on #60306",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub comments"
+      },
+      {
+        "hits": 3,
+        "query": "Discussion on #62880",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub comments"
+      },
+      {
+        "hits": 11,
+        "query": "Discussion on #52829",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub comments"
+      },
+      {
+        "hits": 1,
+        "query": "#69136 merge metadata and patch",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub PR record"
+      },
+      {
+        "hits": 1,
+        "query": "Fetch doc/source/whatsnew/index.rst",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub default branch"
+      },
+      {
+        "hits": 55,
+        "query": "Scan 33 release-note files from v1.5.0 through v3.2.0 for Spearman, corr and rank methods, precision loss, large integers and 2**53. Hits count matching lines across 11 files.",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub default-branch release notes"
+      },
+      {
+        "hits": 1,
+        "query": "Read v3.2.0 lines 70\u2013108 and confirm the DataFrame.rank float64 conversion entry",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub default-branch release notes"
+      },
+      {
+        "hits": 1,
+        "query": "Resolve main to 6a5ad6da25e7e16bc928db2102b9c5a2bae21275 through the GitHub connector",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "pandas GitHub branches and commits"
+      },
+      {
+        "hits": 5,
+        "query": "Read current default-branch series.py, frame.py, algorithms.py, nanops.py and _libs/algos.pyx. Confirm all five file hashes against the resolved main commit.",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "GitHub connector, pandas contents"
+      },
+      {
+        "hits": 3,
+        "query": "Open main series.py, PR #49032, and the main commit history. The commit-history page was cached.",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "Public GitHub web pages"
+      },
+      {
+        "hits": 0,
+        "query": "Look up the main commit via api.github.com and the merge via the PR #69136 web page. Both lookups were inaccessible and the GitHub connector returned the records.",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "Public GitHub web pages"
+      },
+      {
+        "hits": 0,
+        "query": "Find closure text on issue #52829",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "Public GitHub web pages"
+      },
+      {
+        "hits": 0,
+        "query": "Find Spearman",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "Trace the Mann\u2013Whitney U integer-conversion article to SciPy #26658",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "Licklider engineering index and cited SciPy issue"
+      },
+      {
+        "hits": 0,
+        "query": "Open the public project and scan README.md, ATLAS.md and STATUS.md for pandas, Spearman or corrwith",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 1,
+        "query": "Check the owner's public README for the pandas rank-correlation claim",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "1337isnot1337/scientific-correctness"
+      },
+      {
+        "hits": 1,
+        "query": "Compare Series.corr(method='spearman') with scipy.stats.spearmanr on integer and float64 versions of strictly ordered data near 2**55",
+        "run_at": "2026-12-05T07:41:58Z",
+        "where": "Packet Python environment"
+      }
+    ],
+    "why": "Pandas PR #69136 already reported the same mechanism: distinct int64 values collapse into false ties when converted to float64 before ranking. Its merged fix covers DataFrame.rank. At pandas main commit 6a5ad6da25e7e16bc928db2102b9c5a2bae21275, Series.corr still converts both aligned inputs to float64 before dispatching to scipy.stats.spearmanr. In the packet environment, the three consecutive int64 values starting at 2**55 produce 1.0 with direct integer Spearman and NaN through Series.corr. The verdict rests on the upstream same-mechanism report. The GitHub connector supplied the search and source evidence after gh failed to connect."
+  },
+  "run_at": "2026-12-05T07:41:58Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 61 queries, 8 matches, fixed on main=False.",
+  "verdict": "fail"
+}

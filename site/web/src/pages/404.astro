@@ -1,0 +1,18 @@
+---
+import Base from "../layouts/Base.astro";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<Base title="Not found" description="No page at this address.">
+  <section class="band tight">
+    <div class="miss">
+      <h1>No page at this address</h1>
+      <p class="lede">Case pages use the lower-case claim id, such as <a href={`${base}/candidates/sv-0001/`}><code>/candidates/sv-0001/</code></a>. Every claim is listed in the <a href={`${base}/ledger/`}>ledger</a>, and search is in the header.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .miss { display: grid; gap: 16px; padding-block: 40px 80px; }
+  .miss .lede { max-width: var(--measure); }
+  .miss a:focus-visible { outline-offset: 3px; }
+</style>

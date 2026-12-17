@@ -1,0 +1,23 @@
+diff --git a/statsmodels/stats/multitest.py b/statsmodels/stats/multitest.py
+index c2b5268..f52ee43 100644
+--- a/statsmodels/stats/multitest.py
++++ b/statsmodels/stats/multitest.py
+@@ -210,7 +210,8 @@ def multipletests(
+ 
+     elif method.lower() in ["hs", "holm-sidak"]:
+         alphacSidak_all = 1 - np.power((1.0 - alphaf), 1.0 / np.arange(ntests, 0, -1))
+-        notreject = pvals > alphacSidak_all
++        # NaNs do not meet the rejection threshold.
++        notreject = ~(pvals <= alphacSidak_all)
+         del alphacSidak_all
+ 
+         nr_index = np.nonzero(notreject)[0]
+@@ -231,7 +232,7 @@ def multipletests(
+         del pvals_corrected_raw
+ 
+     elif method.lower() in ["h", "holm"]:
+-        notreject = pvals > alphaf / np.arange(ntests, 0, -1)
++        notreject = ~(pvals <= alphaf / np.arange(ntests, 0, -1))
+         nr_index = np.nonzero(notreject)[0]
+         if nr_index.size == 0:
+             # nonreject is empty, all rejected

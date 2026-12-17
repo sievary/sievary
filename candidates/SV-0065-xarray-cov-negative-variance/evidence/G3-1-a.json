@@ -1,0 +1,62 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0065",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0065-xarray-cov-negative-variance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d23988cb3d37fef3b38e76f39b36cfc14684e331ffe10f9c7c988cc0a022a0b0",
+      "evidence/G1-1.json": "0134f6c507d780ecc47c99778282fc21d213fa969e1a4350ee43ee8d229f1e31",
+      "reproduce.py": "b753313bca77454dc656e9c23f3073d42d6b6cdbee9d9de1cbf88ae2e8afc695"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0065/G3-a-claude-20261205T115009Z",
+    "packet_sha256": "2e8286ecb9f2a644259912da90546e6a04ad5aef10951b0e86f268d9e8d39f18",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "a",
+  "record_sha256": "a5bef7a0e0683a9c4bc8e2cb176e34b13c8f17b1beccb14019be75500e139f72",
+  "result": {
+    "citations": [
+      {
+        "quote": "ddof : int, default: 1\n        If ddof=1, covariance is normalized by N-1, giving an unbiased estimate,\n        else normalization is by N.",
+        "source": "xarray/computation/computation.py:57-59 (xarray.cov docstring)"
+      },
+      {
+        "quote": "ddof : int, default: 0\n            \u201cDelta Degrees of Freedom\u201d: the divisor used in the calculation is ``N - ddof``,\n            where ``N`` represents the number of elements.",
+        "source": "xarray/core/_aggregations.py:3327-3329 (DataArray.var docstring, a different API)"
+      },
+      {
+        "quote": "# Adjust covariance for degrees of freedom\n        valid_count = valid_values.sum(dim)\n        adjust = valid_count / (valid_count - ddof)\n        return cov * adjust",
+        "source": "xarray/computation/computation.py:290-293 (implementation)"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "Nothing in xarray's documentation says xr.cov returns NaN when N - ddof <= 0. Asking for ddof=3 from 2 samples is a degenerate, meaningless request that the caller should avoid. The code applies the usual N/(N - ddof) correction, and the only formula the claimant borrows (\"divisor is N - ddof\", from DataArray.var) gives 0.5 / (-1) = -0.5 when read literally. Reference libraries do not agree on NaN either: on this input, np.var, np.cov and pandas Series.cov all return inf.",
+    "why": "I reproduced the behaviour: xr.cov(s, s, ddof=3) returns -0.5 and s.var(ddof=3) returns NaN. At ddof=2, xr.cov returns inf while s.var returns NaN.\n\nNo documentation promises the expected NaN:\n- The xr.cov docstring says that for any ddof other than 1, \"normalization is by N\". Read literally, that gives 0.25 here, not NaN. The text is evidently stale or inaccurate, since the code divides by N - ddof (ddof=0 gives 0.25, ddof=2 gives inf).\n- The \"N - ddof\" wording belongs to DataArray.var, not xr.cov. It says nothing about a non-positive divisor.\n- The NaN from var is observed behaviour, and the quoted var docstring does not promise it.\n\nThe input is accepted: ddof is typed and documented as int with no stated range, and no error or warning is raised. However, ddof greater than the sample count is a degenerate case the docs never address.\n\nA negative auto-covariance is mathematically implausible and nothing shows it is intended, so this is not a clear fail. The documentation is silent on N - ddof <= 0 and inaccurate on ddof other than 1, so the contract check is inconclusive. The inaccurate docstring is a separate documentation issue from the claimed NaN behaviour."
+  },
+  "run_at": "2026-12-05T11:50:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

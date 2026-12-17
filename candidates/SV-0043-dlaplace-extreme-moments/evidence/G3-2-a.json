@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e",
+      "reproduce.py": "9544298057dbcde6d723a24feae04f00439c501e9c4437ce667379e42f69bca3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G3-a-claude-20261205T101908Z",
+    "packet_sha256": "32b54dd7ec1b5717a9fb1f5524f52898203d9f5ceb8a21bd0ad07b012e6b78ec",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "bcfb8dbb07c7c02866f6c37a4c52ccf1bd2f650f99f73d1ffc63d774eb0e25d8",
+  "result": {
+    "citations": [
+      {
+        "quote": "The probability mass function for `dlaplace` is:\n\n    .. math::\n\n        f(k) = \\tanh(a/2) \\exp(-a |k|)\n\n    for integers :math:`k` and :math:`a > 0`.",
+        "source": "scipy/stats/_discrete_distns.py:1495-1501"
+      },
+      {
+        "quote": "'k' = (Fisher's) kurtosis.",
+        "source": "scipy/stats/_distn_infrastructure.py:1164"
+      },
+      {
+        "quote": "return [_ShapeInfo(\"a\", False, (0, np.inf), (False, False))]",
+        "source": "scipy/stats/_discrete_distns.py:1512"
+      },
+      {
+        "quote": "ea = exp(a)\n        mu2 = 2.*ea/(ea-1.)**2\n        mu4 = 2.*ea*(ea**2+10.*ea+1.) / (ea-1.)**4\n        return 0., mu2, 0., mu4/mu2**2 - 3.",
+        "source": "scipy/stats/_discrete_distns.py:1538-1541"
+      },
+      {
+        "quote": "# compare the explicit formulas w/ direct summation using pmf",
+        "source": "scipy/stats/tests/test_distributions.py:3370"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "a = 180 is an extreme, practically degenerate case: P(k != 0) is about 1e-78. The closed-form code overflows in an intermediate power ((ea-1)**4) in double precision and emits a RuntimeWarning (\"overflow encountered in power\"). SciPy does not promise accurate moments for every shape value, so a maintainer could call this an ordinary floating-point range limit with no practical effect, and the user is warned.",
+    "why": "Reproduced on the installed 2.0.0.dev0+git20261201.9542bb9: stats(180.0, moments='k') returns -3.0.\n\nThe docstring defines the PMF for a > 0 with no upper bound, _shape_info gives (0, inf), and stats documents 'k' as Fisher's kurtosis. Under that PMF the excess kurtosis is 2 + cosh(a), about 7.4e77, which fits in binary64. SciPy's output agrees with 2 + cosh(a) for a from 1 to 177, apart from rounding.\n\nAt a = 178 to 236 the result is -3.0, and at a = 237 and 300 it is nan. The -3 arises because (ea-1)**4 overflows to inf while the numerator stays finite, so mu4 becomes 0. The variance at a = 180 is still returned as a normal nonzero value.\n\nThe documented domain rules out an unsupported-input defence. A finite value of -3.0, below the mathematical minimum of any distribution's excess kurtosis (-2), is not Fisher's kurtosis of the documented PMF and cannot be explained as rounding tolerance. I found no documented limitation on large a in the dlaplace docstring or the searched distribution infrastructure. The existing test shows the explicit formulas are meant to match PMF summation, though it only checks a = 1.\n\nCaveats: no SciPy text promises accuracy at extreme shape values. A RuntimeWarning is emitted. Practical impact is low, so a maintainer may treat this as minor."
+  },
+  "run_at": "2026-12-05T10:19:47Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

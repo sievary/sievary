@@ -1,0 +1,70 @@
+---
+import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
+import "../styles/global.css";
+import Mark from "../components/Mark.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: "home" | "ledger" | "process" | "contribute";
+}
+const { title, description = "Claimed bugs in scientific Python libraries, checked by a pipeline before any maintainer sees them.", active } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const nav = [
+  { href: `${base}/ledger/`, label: "Ledger", key: "ledger" },
+  { href: `${base}/process/`, label: "Process", key: "process" },
+  { href: `${base}/contribute/`, label: "Contribute", key: "contribute" },
+];
+const pageTitle = active === "home" ? "Sievary" : `${title} · Sievary`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <title>{pageTitle}</title>
+    <!-- Search: Pagefind's own components over the index built after astro build (absent in dev). -->
+    <link rel="stylesheet" href={`${base}/pagefind/pagefind-component-ui.css`} />
+    <script is:inline type="module" src={`${base}/pagefind/pagefind-component-ui.js`}></script>
+    <!-- Chromium prerenders a same-site page on hover or pointer-down; with the cross-document view transition the switch is instant. -->
+    <script type="speculationrules" is:inline>{"prerender": [{"where": {"href_matches": "/*"}, "eagerness": "moderate"}]}</script>
+  </head>
+  <body>
+    <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <defs>
+        <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="5" height="5" class="hatch-bg" />
+          <line x1="0" y1="0" x2="0" y2="5" />
+        </pattern>
+      </defs>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href={`${base}/`} aria-label="Sievary home"><Mark /><span>Sievary</span></a>
+      <nav aria-label="Main">
+        {nav.map((n) => <a href={n.href} aria-current={active === n.key ? "page" : undefined}>{n.label}</a>)}
+        <pagefind-modal-trigger placeholder="Search" compact hide-shortcut></pagefind-modal-trigger>
+      </nav>
+      <pagefind-modal reset-on-close></pagefind-modal>
+    </header>
+    <main id="main" tabindex="-1" data-pagefind-body>
+      <slot />
+    </main>
+    <footer class="foot">
+      <a href="https://github.com/sievary/sievary">Source and evidence</a>
+      <details id="citation">
+        <summary>Cite Sievary</summary>
+        <p>If you use Sievary, please credit its authors and cite <a href="https://itsdavis.com/">Cinna Davis</a> and the <a href="https://github.com/sievary/sievary">repository</a> or the specific page or source record you used. Link the exact experiment, patch or upstream contribution and credit its authors. When author context helps, link Cinna Davis on <a href="https://github.com/1337isnot1337">GitHub</a> and <a href="https://x.com/1337isnot1337">X (Twitter)</a>.</p>
+      </details>
+      <a href={`${base}/index.md`}>Markdown</a>
+    </footer>
+    <style>
+      .top nav a:focus-visible, .brand:focus-visible { outline-offset: 4px; }
+    </style>
+  </body>
+</html>

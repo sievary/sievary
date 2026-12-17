@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G1-1.json": "8c515afd92272aed7ce6dea799512c8ae51996aa1f56c307a44292ae193ee270"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G2-b-claude-20261205T100058Z",
+    "packet_sha256": "82539a748be774b74ea1143d9d5068d8488a96ee1e35f567079a52c80e3eb0c4",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "b",
+  "record_sha256": "04e5de9348d754d2a5b51aadf49598f02822710a81834b5ca29b84a27f836ed2",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documented `closed` semantics apply to weighted (win_type) windows as well as unweighted ones, since the docs state no exception. For an integer window, closed='left' covers positions [i-2, i), which excludes the current point. The boxcar window has unit weights. I ran call.py only afterwards, to check that it executes, and discarded its output.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nx=[F(1),F(2),F(100),F(4)]; w=2; i=2; minp=1\n# closed='left': window [i-w, i) over integer positions; boxcar weights all 1\nidx=[j for j in range(len(x)) if i-w <= j < i]\nassert len(idx)>=minp\nprint(idx, repr(float(sum(F(1)*x[j] for j in idx))))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "3.0",
+    "method": "Independent implementation from the documented definition, in exact rational arithmetic. With an integer window of 2 and closed='left', the window at position 2 is [0, 2), i.e. positions 0 and 1. Boxcar weights are all 1, so the sum is 1 + 2 = 3. Two observations satisfy min_periods=1.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:01:12Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 3.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

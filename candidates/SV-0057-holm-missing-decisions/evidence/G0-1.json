@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0057",
+  "command": "sievary --repo-root . gate candidates/SV-0057-holm-missing-decisions G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "2c34bf70daf1a7ea816c2ca7a0745b3be9890f0dad4e8c0131dc5084ff61977f",
+      "reproduce.py": "61596903cb0622c2059df72f3916e99c19e3eedb141d81e320268b253c3474b2"
+    }
+  },
+  "record_sha256": "5632c73405c2cd0e08d8d156f4e6f6568f83afce761db02e81f9f2e4603f009a",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:42:33Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

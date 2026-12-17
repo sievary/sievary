@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0017",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0017-masked-std-mean G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "67b7029ef41f50c2fe56f64334dd26eb80df9e2aa5f3c870090da75f2ac3c74a",
+      "evidence/G1-1.json": "fcb093c1f97e929dae4af03a79d802075cb3f6e3a33f52b94391456fc0f23155"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0017/G2-a-codex-20261205T081254Z",
+    "packet_sha256": "f7e9b8fc5046ba62a9c067a7f695606e7d3ca51220c29983406ef7da8e9dcdc3",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "4f31a60b8f82cebc2497064d1a8b326a4d3da58cec9eb0d4dd2e2eb2d6f5cd2c",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "I treated the masked entry as excluded from both the sum and the count, and used the supplied float64 mean at its given precision when forming deviations. The supplied documentation leaves MaskedArray handling and the interaction between a supplied mean's precision and the default computation dtype unspecified.",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\nfrom fractions import Fraction\nfrom struct import pack, unpack\n\ndata = [100000000, 100000008, 0]\nmask = [False, False, True]\nvalues = [\n    Fraction(unpack('f', pack('f', value))[0])\n    for value, masked in zip(data, mask)\n    if not masked\n]\ncount = len(values)\nddof = 0\nmean = sum(values) / count\nvariance = sum((value - mean) ** 2 for value in values) / (count - ddof)\nassert mean == 100000004\nassert variance == 16\n\nwith localcontext() as ctx:\n    ctx.prec = 50\n    std = (Decimal(variance.numerator) / Decimal(variance.denominator)).sqrt()\nprint(repr(float(std)))",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "4.0",
+    "method": "Reconstructed the binary32 inputs and used exact rational arithmetic to compute the supplied mean of 100000004 and the population variance of 16. The square root is exactly 4."
+  },
+  "run_at": "2026-12-05T08:13:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 4.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

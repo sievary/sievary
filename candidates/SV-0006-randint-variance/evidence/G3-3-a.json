@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-5.json"
+    ],
+    "files": {
+      "candidate.yaml": "92daaa351ab0d809d3bb514978709adcba1a7ba8c9dc7ad42e54363dc444fc80",
+      "evidence/G1-5.json": "7ef2a18972831b38025c0faff5ea5a381aabe3630c375a81a5d0876c961e64d9",
+      "reproduce.py": "dd008d84fd769164f35ded96e99193059a602da725b59da7de0402a6410126e4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G3-a-claude-20261205T084659Z",
+    "packet_sha256": "1afea45d8036dab38a954d1b34b423f00253dea47d3c2f67b1e7cf4a07741e9a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "98bbc8bda7485e7f821740360e65e72ea983ff0e46bdd66a9fd09bc0b1b64cd9",
+  "result": {
+    "citations": [
+      {
+        "quote": "for :math:`k \\in \\{\\texttt{low}, \\dots, \\texttt{high} - 1\\}`.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1196 (https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_discrete_distns.py#L1190-L1199)"
+      },
+      {
+        "quote": "`randint` takes :math:`\\texttt{low}` and :math:`\\texttt{high}` as shape\n    parameters.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1198-1199"
+      },
+      {
+        "quote": "var : float\n            the variance of the distribution",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_distn_infrastructure.py:1440-1441 (https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_distn_infrastructure.py#L1426-L1441)"
+      },
+      {
+        "quote": "_ShapeInfo(\"high\", True, (-np.inf, np.inf), (False, False))]",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1249"
+      },
+      {
+        "quote": "return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1252"
+      },
+      {
+        "quote": "The SciPy implementation of this distribution requires :math:`1 \\le n \\le 2^{53}`.\n    For larger values of :math:`n`, the `zipfian` methods (`pmf`, `cdf`, `mean`, etc.)\n    will return `nan`.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1400-1402 (zipfian notes, for contrast: a numeric range limit that SciPy does document)"
+      },
+      {
+        "quote": "d = m2 - m1\n        var = (d*d - 1) / 12.0",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1275-1276 (cause)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "SciPy computes with NumPy fixed-width integers. With integer endpoints, d*d wraps in int64 once high - low reaches about 3.04e9, and NumPy integer overflow is a known, general limitation. SciPy does not promise correct results at every parameter magnitude. Ranges this wide are unusual for randint, and passing float endpoints (0.0, 2.0**32) already gives the right answer.",
+    "why": "I reproduced this on the installed build (2.0.0.dev0+git20261201.9542bb9): randint.var(0, 2**32) returns -0.08333333333333333.\n\nContract: the docs define a uniform distribution on {low, ..., high-1} and say var returns \"the variance of the distribution\". For n = 2**32 that is (n**2 - 1)/12, about 1.537e18, and a variance cannot be negative.\n\nInputs: low and high are ordinary integers that fit easily in int64, and _argcheck accepts them. The randint docstring and shape info state no limit on size or dtype. For the same input, mean, entropy, support and the spot-checked pmf, cdf and ppf values are sensible.\n\nCounterargument: integer overflow explains the failure but is not documented as a limit of randint. The overflow happens in SciPy's internal d*d, while var is documented to return a float. The cited definition, the var return description and the unrestricted, accepted parameters defeat the \"known limitation\" reading. Where zipfian has a numeric range limit, its notes say so and promise nan. This is an inference from the cited text: no SciPy statement specifically addresses randint overflow.\n\nScope: the same cause gives other wrong values. At high - low = 3037000500 the variance is negative, and at 2**32 + 1 it is a plausible-looking but badly wrong 715827882.67. std returns nan where the variance is negative. I saw no overflow warning from the public var call. Float endpoints work around it.\n\nNot checked: the upstream tracker for existing reports, and any online tutorial pages beyond the packet's citations and the installed source."
+  },
+  "run_at": "2026-12-05T08:48:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

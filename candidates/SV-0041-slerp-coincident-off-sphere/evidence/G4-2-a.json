@@ -1,0 +1,353 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0041",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0041-slerp-coincident-off-sphere G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "evidence/G1-1.json": "14259e9c201ef4df470be0983ccdaaf40e56ac2c670c343ea371d03210a9ea3a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0041/G4-a-codex-20261205T104339Z",
+    "packet_sha256": "83a1e54de7dd9e9ad43089f16eddf3f8fb970a343d59ef31774d3fd7da9dda24",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "2b06dcadb0d92c0c81500763ad827a83fb71fc19b9697fef0573c887ca2d5abd",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The original implementation added the early return. The review requested a constant path using equal unit endpoints [0, 1] and separately moved the unit-norm check ahead of the tolerance checks. The review did not address equal off-sphere endpoints.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/10380"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged diff in scipy/spatial/_geometric_slerp.py changed the equal-endpoint result from a list of aliased arrays to an ndarray. The reported defect was the result representation. The return still precedes the endpoint norm check.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/14173"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reported inconsistent results for multidimensional t with both equal and unequal unit endpoints. The missing check was on t.ndim.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/14465"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Added the missing t.ndim guard before the equal-endpoint branch. The candidate's one-dimensional t passes that guard and the branch still skips the norm check.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/14478"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The apparent input mutation came from a reassignment in the reproducer itself. The author corrected the diagnosis and closed the issue.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/18283"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Requested extrapolation beyond the interpolation parameter interval using distinct unit endpoints.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/23400"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Removed the interval restriction on t and clarified the warning for antipodal endpoints. The equal-endpoint return and unit-norm check kept their order.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/23426"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The Array API conversion changed the equal-endpoint result to xp.tile and retained its early return. Review caught a separate NaN comparison error inside the norm check. The regression test reaches that check with unequal endpoints.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26973"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Predecessor work on spherical polygon area used a separate Cython interpolation helper and explicitly scaled polygon vertices to a unit sphere.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/8069"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry indexes SCIPY-010 and its draft fix. Its entry points to a review in the registry itself.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external write-up reproduces the exact failure and drafts a fix. Its upstream links point to source, release notes and related SciPy PRs. It links no upstream report of the validation bypass.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/5f9e58006aea98d3fb684ec4e52ad30de2249056/findings/scipy/scipy-010-slerp-unit-sphere/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 14,
+        "query": "repo:scipy/scipy is:issue \"geometric_slerp\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 10,
+        "query": "repo:scipy/scipy is:pr \"geometric_slerp\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"unit sphere\" slerp in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr slerp \"unit sphere\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:issue slerp \"same point\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr slerp \"same point\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue slerp \"coincident\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr slerp \"coincident\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"geometric_slerp\" \"validation\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr \"geometric_slerp\" \"validation\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"early return\" \"unit sphere\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"early return\" \"unit sphere\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue \"unit n-sphere\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"unit n-sphere\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:issue \"geometric_slerp\" \"equal\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr \"geometric_slerp\" \"equal\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue slerp \"non-unit\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr slerp \"non-unit\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"geometric_slerp\" \"degenerate\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr \"geometric_slerp\" \"degenerate\" in:title,body,comments",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:scipy/scipy geometric_slerp",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub commit search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy slerp \"unit sphere\"",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub commit search"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy default branch",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub repository metadata"
+      },
+      {
+        "hits": 0,
+        "query": "repos/scipy/scipy/contents/scipy/spatial/_geometric_slerp.py",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "gh API, connection unavailable"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/spatial/_geometric_slerp.py on main and at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub contents API connector"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/spatial/tests/test_slerp.py on main",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub contents API connector"
+      },
+      {
+        "hits": 0,
+        "query": "commits/main/scipy/spatial/_geometric_slerp.py and API commits filtered by the source path",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub file history, browser access unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release directory lookup and 1.19.0-notes.rst lookup on main",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub contents API connector"
+      },
+      {
+        "hits": 12,
+        "query": "slerp and lead numbers in the 1.5.0, 1.7.2, 1.8.0, 1.11.0, 1.11.1, 1.17.0, 1.18.0, 1.18.1 and 2.0.0 notes",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "SciPy release notes on main"
+      },
+      {
+        "hits": 1,
+        "query": "Registry finding and SciPy #14465, #18283, #10380, #14173, #14478, #23426, #26973",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "Public browser, packet leads"
+      },
+      {
+        "hits": 7,
+        "query": "Packet leads #14465, #18283, #10380, #14173, #14478, #23426 and #26973",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issue and PR retrieval"
+      },
+      {
+        "hits": 10,
+        "query": "Additional hits #23400, #17355, #8069, #10759, #10494, #12003, #11648, #14174, #12107 and #11705",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issue and PR retrieval"
+      },
+      {
+        "hits": 7,
+        "query": "#10380, #14173, #14478, #23426, #26973, #17355 and #8069",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub PR diffs"
+      },
+      {
+        "hits": 12,
+        "query": "#10380, #14173, #14478, #18283, #23400, #23426, #26973, #8069, #10494, #10759, #12107 and #14174",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "GitHub issue and PR discussions"
+      },
+      {
+        "hits": 0,
+        "query": "slerp and unit sphere",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "slerp",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "bahumanyarg11/ulpaudit README"
+      },
+      {
+        "hits": 11,
+        "query": "site:licklider.ai/engineering slerp \"unit sphere\"\nsite:github.com/bahumanyarg11/ulpaudit slerp",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 2,
+        "query": "Registry README entry for coincident points and pinned SCIPY-010 README",
+        "run_at": "2026-12-05T10:48:01Z",
+        "where": "scientific-correctness registry and pinned finding"
+      }
+    ],
+    "why": "Upstream issue, PR, commit and release-note searches found no report of equal off-sphere endpoints bypassing validation and no maintainer decision to permit them. On main, geometric_slerp still tiles equal endpoints before checking either norm. Running the fetched source with the packet's Python and installed SciPy dependencies returned three copies of (2, 0), while the unequal-endpoint control raised the documented ValueError. [Default-branch source](https://github.com/scipy/scipy/blob/main/scipy/spatial/_geometric_slerp.py#L222-L230). The GitHub connector supplied the source and all packet leads after direct access failures. Licklider's index and ulpaudit's README had no relevant finding or upstream link. The supplemental web search returned 11 off-scope results."
+  },
+  "run_at": "2026-12-05T10:48:01Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 38 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

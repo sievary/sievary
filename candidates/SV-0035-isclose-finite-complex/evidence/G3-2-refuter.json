@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0035",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0035-isclose-finite-complex G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bf362cd7601517434faebcfeb02ac61f9d1c75d8f9707b64d097c84c8d8ae46",
+      "evidence/G1-2.json": "da0ef5763e8561d03b4380205322c8709e8e093ffc6297411d6100519506b1e5",
+      "reproduce.py": "931d7f95cea673aa0625cb27412372619c2fc8b38914008ddef79413679474f0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0035/G3-refuter-codex-20261205T100422Z",
+    "packet_sha256": "ef381c35ef22fa539c7585c9521691dbfad3b0c4bf615ca96562f5e149a8d985",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "4a162b31db13d219a1d06ab3b32309e32356a7e93184890d61c2caa9991e35b1",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "absolute(a - b) <= (atol + rtol * absolute(b))",
+        "source": "numpy/_core/numeric.py:2390"
+      },
+      {
+        "quote": "D->d",
+        "source": "Installed NumPy, `numpy.absolute.types`"
+      },
+      {
+        "quote": "result = (less_equal(abs(x - y), atol + rtol * abs(y))\n                  & isfinite(y)\n                  | (x == y))",
+        "source": "numpy/_core/numeric.py:2470\u20132472"
+      },
+      {
+        "quote": "Returns a boolean array of where `a` and `b` are equal within the\n    given tolerance.",
+        "source": "numpy/_core/numeric.py:2376\u20132377"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "A literal reading of the documented equation calls for evaluating `absolute(b)` before multiplying by `rtol`. For `complex128`, NumPy's `absolute` returns `float64`, so the reference magnitude exceeds the intermediate dtype's range and becomes infinity. Under that reading, `True` follows from evaluating the published expression with NumPy's ordinary dtype rules.",
+    "why": "The sources explain the overflow but do not establish that `isclose` requires representable intermediate magnitudes. I reproduced `True` and verified that NumPy considers both inputs finite. The distance is approximately 2.12e307 and the tolerance is approximately 1.98e303. Both fit in `float64`, and the distance exceeds the tolerance by roughly 10,700 times. Overflow in an intermediate turns the documented comparison into a false positive."
+  },
+  "run_at": "2026-12-05T10:05:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

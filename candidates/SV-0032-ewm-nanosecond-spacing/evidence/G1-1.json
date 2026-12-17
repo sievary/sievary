@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0032",
+  "command": "sievary reproduce candidates/SV-0032-ewm-nanosecond-spacing --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/envs/pandas",
+  "env": {
+    "packages": {
+      "pandas": "3.2.0.dev0+814.g2e82c4e"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "pandas": "0+untagged.1.g6a5ad6d"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+          "version": "0+untagged.1.g6a5ad6d"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "pandas": "3.2.0.dev0+814.g2e82c4e"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+          "version": "3.2.0.dev0+814.g2e82c4e"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+      "version": "3.2.0.dev0+814.g2e82c4e"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "reproduce.py": "bdf80be5d53b3b2d14b91da391aafb57d1f517f7b52a8192bfba89fa597b80e6"
+    }
+  },
+  "record_sha256": "35610d67fb21f660307159a47bad15b89cf90d5a7b1013f3d8906c4bbfe2699f",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+      "detail": "After one half-life the older value has weight 1/2 and the new one has weight 1. With observations 0 and 1 the normalized weighted mean is 1/(1 + 1/2) = 2/3.",
+      "expected": "0.6666666666666666",
+      "head_checked_at": "2026-12-05T08:32:34Z",
+      "observed": "0.5",
+      "protocol_valid": true,
+      "requested_commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.5\", \"expected\": \"0.6666666666666666\", \"detail\": \"After one half-life the older value has weight 1/2 and the new one has weight 1. With observations 0 and 1 the normalized weighted mean is 1/(1 + 1/2) = 2/3.\"}\n",
+      "stdout_sha256": "e250c77d44b51508b6b55dbc342dc30e513120a73c150a20554e59329f8a420e",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "detail": "After one half-life the older value has weight 1/2 and the new one has weight 1. With observations 0 and 1 the normalized weighted mean is 1/(1 + 1/2) = 2/3.",
+      "expected": "0.6666666666666666",
+      "observed": "0.5",
+      "protocol_valid": true,
+      "requested_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.5\", \"expected\": \"0.6666666666666666\", \"detail\": \"After one half-life the older value has weight 1/2 and the new one has weight 1. With observations 0 and 1 the normalized weighted mean is 1/(1 + 1/2) = 2/3.\"}\n",
+      "stdout_sha256": "e250c77d44b51508b6b55dbc342dc30e513120a73c150a20554e59329f8a420e",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:32:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

@@ -1,0 +1,42 @@
+diff --git a/scipy/stats/tests/test_stats.py b/scipy/stats/tests/test_stats.py
+index c760bb9fc..de3c9a5b3 100644
+--- a/scipy/stats/tests/test_stats.py
++++ b/scipy/stats/tests/test_stats.py
+@@ -4492,6 +4492,37 @@ class TestPowerDivergence:
+             with pytest.raises(ValueError, match=message):
+                 stats.power_divergence(f_obs, f_exp=f_exp, axis=1)
+ 
++    @pytest.mark.parametrize("dtype", ["float32", "float64"])
++    @pytest.mark.parametrize(("lambda_", "stat", "pval"), [
++        (1e-15, 0.9034057463329530, 0.3418701439098312),
++        (-1e-15, 0.9034057463329530, 0.3418701439098312),
++        (1e-17, 0.9034057463329530, 0.3418701439098312),
++        (float.fromhex("0x0.0000000000001p-1022"),
++         0.9034057463329530, 0.3418701439098312),
++        (-1 + 2.**-52, 0.9102794849046486, 0.3400402740284939),
++        (-1 - 2.**-52, 0.9102794849046486, 0.3400402740284939),
++    ])
++    def test_power_divergence_near_log_likelihood_limits(self, xp, dtype, lambda_,
++                                                        stat, pval):
++        # References were calculated from the defining formula with Decimal.
++        # For two bins, the chi-square tail is erfc(sqrt(statistic / 2)).
++        dtype = getattr(xp, dtype)
++        obs = xp.asarray([23, 17], dtype=dtype)
++        exp = xp.asarray([20, 20], dtype=dtype)
++        res = stats.power_divergence(obs, exp, lambda_=lambda_)
++        rtol = 16 * xp.finfo(dtype).eps
++        xp_assert_close(res.statistic, xp.asarray(stat, dtype=dtype), rtol=rtol)
++        xp_assert_close(res.pvalue, xp.asarray(pval, dtype=dtype), rtol=rtol)
++
++    @pytest.mark.parametrize("lambda_", [-1 + 2.**-52, -1 - 2.**-52])
++    def test_power_divergence_near_minus_one_zero_expected(self, xp, lambda_):
++        obs = xp.asarray([20., 20.], dtype=xp.float64)
++        exp = xp.asarray([40., 0.], dtype=xp.float64)
++        res = stats.power_divergence(obs, exp, lambda_=lambda_)
++        # The exact statistic at -1 is 2 * 40 * log(40 / 20).
++        expected = xp.asarray(80 * math.log(2), dtype=xp.float64)
++        xp_assert_close(res.statistic, expected, rtol=1e-14)
++
+     def test_power_divergence_against_cressie_read_data(self, xp):
+         # Test stats.power_divergence against tables 4 and 5 from
+         # Cressie and Read, "Multimonial Goodness-of-Fit Tests",

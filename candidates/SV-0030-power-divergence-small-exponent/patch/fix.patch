@@ -1,0 +1,65 @@
+diff --git a/scipy/stats/_stats_py.py b/scipy/stats/_stats_py.py
+index cede56db8..76982b552 100644
+--- a/scipy/stats/_stats_py.py
++++ b/scipy/stats/_stats_py.py
+@@ -7217,6 +7217,24 @@ def power_divergence(f_obs, f_exp=None, ddof=0, axis=0, lambda_=None):
+     return _power_divergence(f_obs, f_exp=f_exp, ddof=ddof, axis=axis, lambda_=lambda_)
+ 
+ 
++def _power_divergence_near_zero(f_obs, f_exp, lambda_, xp):
++    # Evaluate exp(lambda * log(ratio)) - 1 without rounding the power to 1.
++    # Near ratio == 1, form its difference from 1 before taking the logarithm.
++    with np.errstate(divide='ignore', invalid='ignore'):
++        ratio = f_obs / f_exp
++        change = (f_obs - f_exp) / f_exp
++        log_ratio = xp.where(xp.abs(change) <= 0.5, xp.log1p(change), xp.log(ratio))
++        exponent = lambda_ * log_ratio
++        small = xp.abs(exponent) < xp.finfo(log_ratio.dtype).eps
++        # For tiny exponents, use the limit before multiplying or dividing
++        # by lambda, which may be subnormal in the working dtype.
++        terms = xp.where(small, f_obs * log_ratio,
++                         f_obs * xp.expm1(exponent) / lambda_)
++    if lambda_ > 0:
++        terms = xp.where((f_obs == 0) & (f_exp > 0), 0, terms)
++    return terms * (2 / (1 + lambda_))
++
++
+ def _power_divergence(f_obs, f_exp, ddof, axis, lambda_, sum_check=True):
+     xp = array_namespace(f_obs, f_exp, ddof, masked_ok=True)
+     f_obs, f_exp, ddof = xp_promote(f_obs, f_exp, ddof,
+@@ -7270,6 +7288,7 @@ def _power_divergence(f_obs, f_exp, ddof, axis, lambda_, sum_check=True):
+     # `terms` is the array of terms that are summed along `axis` to create
+     # the test statistic.  We use some specialized code for a few special
+     # cases of lambda_.
++    correction = 0
+     if lambda_ == 1:
+         # Pearson's chi-squared statistic
+         terms = (f_obs - f_exp)**2 / f_exp
+@@ -7279,12 +7298,26 @@ def _power_divergence(f_obs, f_exp, ddof, axis, lambda_, sum_check=True):
+     elif lambda_ == -1:
+         # Modified log-likelihood ratio
+         terms = 2.0 * special.xlogy(f_exp, f_exp / f_obs)
++    elif abs(lambda_) <= 0.25:
++        terms = _power_divergence_near_zero(f_obs, f_exp, lambda_, xp)
++    elif abs(lambda_ + 1) <= 0.25:
++        # The power term is unchanged by swapping observed and expected
++        # counts and using -1 - lambda. This moves the exponent near zero.
++        # Keep the difference of the subtracted counts separate, so that
++        # equal totals cancel before dividing by the small denominator.
++        dual = -1 - lambda_
++        terms = _power_divergence_near_zero(f_exp, f_obs, dual, xp)
++        # A zero original expected count contributes zero to the shifted
++        # power term. Preserve NaN for zero original observed counts.
++        terms = xp.where((f_exp == 0) & (f_obs > 0), 0, terms)
++        terms = xp.where(f_obs == 0, xp.nan, terms)
++        correction = xp.sum(f_exp - f_obs, axis=axis) * (2 / (dual * (1 + dual)))
+     else:
+         # General Cressie-Read power divergence.
+         terms = f_obs * ((f_obs / f_exp)**lambda_ - 1)
+         terms /= 0.5 * lambda_ * (lambda_ + 1)
+ 
+-    stat = xp.sum(terms, axis=axis)
++    stat = xp.sum(terms, axis=axis) + correction
+ 
+     num_obs = xp.asarray(_count_nonmasked(terms, axis), device=xp_device(terms),
+                          dtype=f_obs.dtype)

@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G1-1.json": "8c515afd92272aed7ce6dea799512c8ae51996aa1f56c307a44292ae193ee270",
+      "reproduce.py": "941a2d3c7b8ad14f32bc692e4820a1c0936f134ae4e02522ae76d59eaa6ec257"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G3-refuter-codex-20261205T100118Z",
+    "packet_sha256": "50289e4d8cd324e252752118d9c1a429ed0c7bdefbe566c46ffd4a75674dd00f",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "refuter",
+  "record_sha256": "d3b8270927f29e39965b99649f210cd0b02e921c766e57a614889981f765d785",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "window = self._scipy_weight_generator(  # type: ignore[misc]\n            self.window, **kwargs\n        )",
+        "source": "pandas/core/window/rolling.py:1200"
+      },
+      {
+        "quote": "def roll_weighted_sum(\n    values: np.ndarray,  # const float64_t[:]\n    weights: np.ndarray,  # const float64_t[:]\n    minp: int,\n) -> np.ndarray: ...  # np.ndarray[np.float64]",
+        "source": "pandas/_libs/window/aggregations.pyi:123"
+      },
+      {
+        "quote": "If ``'left'``, uses the window [first, last) meaning the first point\n        is included in the calculations.",
+        "source": "pandas/core/window/rolling.py:937"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The weighted sum uses a fixed-length SciPy weight vector and a kernel with no endpoint argument. Preserving that kernel's default alignment could simplify support for endpoint modes that change how many observations are in the window.",
+    "why": "The kernel signature explains the observed behavior, and the proposed trade-off is speculative. At label 2, switching to `closed='left'` shifts the window one position and preserves its two observations, so both boxcar weights still apply. The weighted `Window` docstring explicitly promises `[first, last)` semantics. I reproduced `102.0` with both `closed='left'` and the default, while the equivalent unweighted left-closed sum returned `3.0`."
+  },
+  "run_at": "2026-12-05T10:02:03Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is weak.",
+  "verdict": "pass"
+}

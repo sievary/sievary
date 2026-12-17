@@ -1,0 +1,82 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0019",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0019-polynomial-domain-translation G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5a31f923b8d0f420e9e52e12ac3b563c68e8f1b567cc7a1ccb74f228d093eb8f",
+      "evidence/G1-1.json": "1aeb621f769989fb6d90bc22d907566e45440828f55a8079ddd5c2b0dfd785d0",
+      "reproduce.py": "6de9922c19fc9049ce1734af32986464cb6f9a4958a466d6fbd4ff0865f6bffa"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0019/G3-a-claude-20261205T081639Z",
+    "packet_sha256": "618cadee55d2fe88ee779ba23304be93bd6e38a9d12aaa0839b075f8719feac0",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "eae8058de47147060c56bea26f070596dd98d5758cac0dabbcff703fb7d3be6a",
+  "result": {
+    "citations": [
+      {
+        "quote": "The interval ``[domain[0], domain[1]]`` is mapped\n        to the interval ``[window[0], window[1]]`` by shifting and scaling.",
+        "source": "numpy/polynomial/polynomial.py:1634-1635"
+      },
+      {
+        "quote": "The returned values define a linear map ``off + scl*x`` that is\n        applied to the input arguments before the series is evaluated.",
+        "source": "numpy/polynomial/_polybase.py:819-820 (also https://numpy.org/doc/stable/reference/generated/numpy.polynomial.polynomial.Polynomial.mapparms.html as quoted in the packet)"
+      },
+      {
+        "quote": "If the current domain is the interval ``[l1, r1]`` and the window\n        is ``[l2, r2]``, then the linear mapping function ``L`` is\n        defined by the equations::\n\n            L(l1) = l2\n            L(r1) = r2",
+        "source": "numpy/polynomial/_polybase.py:835-840"
+      },
+      {
+        "quote": "Return the parameters of the linear map ``offset + scale*x`` that maps\n    `old` to `new` such that ``old[i] -> new[i]``, ``i = 0, 1``.",
+        "source": "numpy/polynomial/polyutils.py:245-246"
+      },
+      {
+        "quote": "Effectively, this implements:\n\n    .. math::\n        x\\\\_out = new[0] + m(x - old[0])",
+        "source": "numpy/polynomial/polyutils.py:316-319"
+      },
+      {
+        "quote": "off = (old[1] * new[0] - old[0] * new[1]) / oldlen",
+        "source": "numpy/polynomial/polyutils.py:284"
+      },
+      {
+        "quote": "Note that the conversion\n        generally loses precision.",
+        "source": "numpy/polynomial/polynomial.py:1631-1632"
+      },
+      {
+        "quote": "assert_almost_equal(res, tgt)",
+        "source": "numpy/polynomial/tests/test_polyutils.py:116"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary floating-point cancellation in a contrived, badly conditioned setup. Domain and window are both unit-width intervals about 1e9 from the origin, and the coefficients [-1e9, 1] cancel heavily too. The docs define the domain-to-window map mathematically and, in the docstrings I read, give no accuracy bound for it. A window is not expected to sit that far from the origin. With the default window, the same large domain gives mapparms = (-2000000001.0, 2.0), which is correct. A maintainer could call a different offset formula an optional robustness improvement, not a broken promise.",
+    "why": "Reproduced on the installed NumPy 2.6.0.dev0+git20261129.61ae52f. series(coordinates) returns [0.0, 0.5, 1.0], and mapparms() returns (0.0, 1.0) where the exact answer is (1, 1). The cause is polyutils.py:284: the two cross products are about 1e18, above 2^53, so their true difference of 1 rounds away to 0. In a probe of the same unit translation, origins 1e3, 1e5, 1e6 and 1e7 gave the correct (1, 1), while 1e8 and 1e9 gave (0, 1). So the trigger needs large magnitudes, which the claim summary leaves out.\n\nContract: the docs say domain is mapped to window, with L(l1)=l2 and L(r1)=r2. The computed map sends 1e9 to 1e9 instead of 1e9+1. The documented mathematical behavior is therefore not delivered.\n\nInputs: domain and window are documented only as (2,) array_like, with no limit on magnitude or position that I found. All values here are finite, and the inputs and correct results are exact float64.\n\nCounterargument: it is not decisively defeated. The mapping equations state exact mathematics and do not say how much rounding error is acceptable. The strongest rebuttal is the mapdomain Notes formula new[0] + m(x - old[0]), which gives the expected [1.0, 1.5, 2.0] in float64 on these inputs. However, it is introduced with \"Effectively, this implements\", which reads as mathematical equivalence, not a promise about evaluation order or accuracy. The precision warning at polynomial.py:1631-1632 concerns conversion, not evaluation, so it does not document this behavior as intended either. The mapping test I read uses approximate comparison on small values and says nothing about this regime.\n\nMy judgment, not a documented fact: losing the whole offset looks like an avoidable numerical weakness, since the exact off and scl would evaluate exactly. Whether NumPy treats it as a bug depends on an accuracy expectation the docs leave unstated, so the verdict is inconclusive.\n\nLimits: I checked quotes against the installed source and did not open the public documentation URL or the narrative reference docs. I did not read the agent mail inbox, to keep this review independent."
+  },
+  "run_at": "2026-12-05T08:18:20Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

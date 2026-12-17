@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "sievary --repo-root . gate candidates/SV-0067-bradford-small-shape-moments G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "reproduce.py": "7215407b658dab8bb4871e714d0b3edbd516983ecc92512214c274ff7790d4cc"
+    }
+  },
+  "record_sha256": "a68e0ebdf1757982ab69fa887dde209970c381b595d1de9e9196c154d9507cd3",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T11:59:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

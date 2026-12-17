@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0041",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0041-slerp-coincident-off-sphere G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "evidence/G1-1.json": "14259e9c201ef4df470be0983ccdaaf40e56ac2c670c343ea371d03210a9ea3a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0041/G2-b-claude-20261205T094151Z",
+    "packet_sha256": "0173c7da2f0f5e7fa3aff2dab7fee9667cfab54e7c03d19397779db2d747df09",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "6a4b3846830caa33a40be5d929829ef9254b1b1bd04821a820a330556ad01e63",
+  "result": {
+    "agrees_with_claim": null,
+    "agrees_with_library": null,
+    "assumptions": "The expected outcome is an exception, so derived_expected names the exception class instead of giving a numeric literal. I read the \"Raises\" clause (\"If start or end are not on the unit n-sphere\") as applying to every call, including when start equals end, because the docs state no exemption for coincident endpoints. They also do not describe any automatic normalization or any other radius: interpolation is along a unit-radius great circle arc. The tol parameter is documented only for detecting antipodes, so it does not relax the unit-sphere requirement. The docs give no numeric tolerance for that requirement, but a norm of 2 fails under any reasonable one.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nstart = [Fraction(2), Fraction(0)]\nend = [Fraction(2), Fraction(0)]\nt = [Fraction(0), Fraction(1, 2), Fraction(1)]\n\n# Documented input requirements: 1-D, same n > 1, both points on the unit n-sphere.\nassert len(start) == len(end) and len(start) > 1\n\nsq_norms = [sum(x * x for x in v) for v in (start, end)]\nprint(\"exact squared norms (start, end):\", sq_norms)\n\n# Docs, \"Raises\": ValueError if start or end are not on the unit n-sphere.\n# Squared norm 4 (norm 2, distance 1 from the sphere) is outside any rounding tolerance.\n# Coincident endpoints are not documented as an exemption from this requirement.\nif any(s != 1 for s in sq_norms):\n    print(\"expected: ValueError\")\nelse:\n    print(\"expected: interpolated path of shape\", (len(t), len(start)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "ValueError",
+    "method": "I applied the documented input precondition using exact rational arithmetic. Both start and end are [2, 0], with squared norm exactly 4 (norm 2), so neither lies on the unit n-sphere. The docs say ValueError is raised in that case, so the call should return no array. I did not run call.py or call any SciPy function. I also did not read the shared agent mail, to keep this gate blind.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:42:25Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Could not compare: the derived value or a claimed value is not a numeric literal under 'exact'.",
+  "verdict": "inconclusive"
+}

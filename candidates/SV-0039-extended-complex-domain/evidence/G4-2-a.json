@@ -1,0 +1,386 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0039",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0039-extended-complex-domain G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "51bd295ee0ec33b018141c8c7d7610d7426355e3c94c7cd570347ef789cf05c7",
+      "evidence/G1-1.json": "63816cf8a7777bf895e38770628adf75241cba7c654c69b528bd243093b6748b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0039/G4-a-codex-20261205T101239Z",
+    "packet_sha256": "14c845d56bda991de4b8ebadc8946f1049b056a821a417c877d949d1dad4317b",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/numpy/numpy/issues/33437 (no); https://github.com/numpy/numpy/pull/33468 (no); https://github.com/numpy/numpy/pull/33443 (no)",
+  "record_sha256": "c30715720bcec0ed7a1a6d777123e14540d7d8a1337318ef207f5c9f3c2fe9a5",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "A single root produces a zero-width inferred domain and division by zero in numpy/polynomial/polyutils.py::mapparms. The merged fix in #33468 changes numpy/polynomial/_polybase.py::ABCPolyBase.fromroots, which the candidate also runs. In the candidate, getdomain rounds distinct roots to equal endpoints and the fix's \u00b11 adjustment leaves them equal.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/33437"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "Merge 32491452979efb6a01baa539ca6411604ba6962c adds a \u00b11 adjustment in numpy/polynomial/_polybase.py::ABCPolyBase.fromroots for equal inferred endpoints. The candidate runs that guard, but both adjustments round away in the complex128 domain returned by numpy/polynomial/polyutils.py::getdomain. mapparms still divides by zero.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/33468"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "The closed, unmerged diff proposes the same \u00b11 guard in numpy/polynomial/_polybase.py::ABCPolyBase.fromroots. The candidate runs that function and numpy/polynomial/polyutils.py::getdomain and mapparms. The proposed guard would leave both rounded endpoints equal.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/33443"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "A single fit abscissa produces a zero-width inferred domain and division by zero in numpy/polynomial/polyutils.py::mapparms. The linked fix in #25984 changes numpy/polynomial/_polybase.py::ABCPolyBase.fit. The candidate runs ABCPolyBase.fromroots and the shared getdomain and mapparms helpers.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/25982"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merge d3b12739aae575c740e552f9bb64f490cec50ba6 widens a zero-width inferred domain in numpy/polynomial/_polybase.py::ABCPolyBase.fit. The candidate runs ABCPolyBase.fromroots and numpy/polynomial/polyutils.py::getdomain and mapparms, which the patch leaves untouched.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/25984"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merge 3cf93948797fb81fc251c26cb90d6c44f8374c54 backports #25984. It patches numpy/polynomial/_polybase.py::ABCPolyBase.fit. The candidate runs ABCPolyBase.fromroots and numpy/polynomial/polyutils.py::getdomain and mapparms.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/27234"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports ill-conditioning when finding repeated roots from coefficients. The discussion uses fromroots and an explicit domain to illustrate root-finding accuracy.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/9170"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Maintainers explain the intended mapping from an explicitly supplied domain to the polynomial window. That discussion concerns the meaning and display of the coordinates.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/9533"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Clarifies domain and window in the polynomial representation and documentation following #9533.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/9536"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports that fromroots with an explicit non-default domain returned a polynomial with the wrong normalization.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/3467"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes the monic normalization in #3467 by compensating for the domain-to-window scale in the coefficients.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/3495"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Consolidates the coefficient-building implementations behind the polynomial families' fromroots helpers.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/13078"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External registry entry NUMPY-016 documents the distinct-root domain collapse. Its linked finding cites upstream #33437 and #33468 for the zero-width-domain failure. Both upstream links were independently reviewed above.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness#findings"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:issue \"Polynomial.fromroots\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr \"Polynomial.fromroots\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy is:issue \"fromroots\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy is:pr \"fromroots\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy is:issue \"fromroots\" \"domain\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:pr \"fromroots\" \"domain\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"getdomain\" \"clongdouble\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"getdomain\" \"clongdouble\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 14,
+        "query": "repo:numpy/numpy is:issue \"polyutils\" \"precision\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"polyutils\" \"precision\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"zero-width domain\" polynomial",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"zero-width domain\" polynomial",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"degenerate domain\" polynomial",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:pr \"degenerate domain\" polynomial",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"mapparms\" \"divide by zero\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr \"mapparms\" \"divide by zero\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"clongdouble\" \"fromroots\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"clongdouble\" \"fromroots\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue \"getdomain\" \"complex\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"getdomain\" \"complex\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy is:issue \"polynomial\" \"extended precision\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"polynomial\" \"extended precision\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:issue \"getdomain\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr \"getdomain\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"mapdomain\" \"cancellation\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"mapdomain\" \"cancellation\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:issue \"complex domain\" polynomial",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"complex domain\" polynomial",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"getdomain\" \"precision\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"getdomain\" \"precision\"",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "Read default-branch numpy/polynomial/polyutils.py, _polybase.py, and polynomial.py",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "gh api, then GitHub Contents API connector"
+      },
+      {
+        "hits": 2,
+        "query": "Read polyutils.py and _polybase.py at 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub Contents API connector"
+      },
+      {
+        "hits": 1,
+        "query": "Search doc/source/release.rst and selected 1.14.0 and 2.1\u20132.7 notes for fromroots, getdomain, mapparms, polyutils, clongdouble, degenerate domain, and linked report and PR numbers",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "NumPy release notes on main"
+      },
+      {
+        "hits": 0,
+        "query": "Look up doc/release/upcoming_changes/33437.bugfix.rst from the closed PR",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "NumPy release notes on main"
+      },
+      {
+        "hits": 5,
+        "query": "Read NumPy #25982, #33437, #9170, #9533, and #3467 with discussion",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub issue and comment reads"
+      },
+      {
+        "hits": 7,
+        "query": "Read NumPy #25984, #33443, #33468, #27234, #3495, #9536, and #13078",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub PR, discussion, and diff reads"
+      },
+      {
+        "hits": 3,
+        "query": "Read merge commits d3b12739, 32491452, and 3cf93948",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "GitHub commit API"
+      },
+      {
+        "hits": 0,
+        "query": "Check the findings page for fromroots, clongdouble, polynomial, or a relevant NumPy report",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Check README, ATLAS, and upstream reports for polynomial domain inference or clongdouble fromroots",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 1,
+        "query": "Check the NumPy findings for inferred complex domains",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "1337isnot1337/scientific-correctness#findings"
+      },
+      {
+        "hits": 2,
+        "query": "Check the indexed finding's links to NumPy upstream",
+        "run_at": "2026-12-05T10:16:21Z",
+        "where": "Scientific correctness registry, NUMPY-016"
+      }
+    ],
+    "why": "Upstream has reported the same failure mechanism: a zero-width inferred domain reaches mapparms and causes division by zero. The earlier reports start with a singleton or identical inputs. This candidate starts with distinct clongdouble roots and loses their separation when getdomain builds the endpoints with Python complex(). The two relevant source files on main are byte-identical to the pinned versions. Running the fetched main functions with the packet interpreter confirmed a root separation of 4, a complex128 domain of width zero before and after the merged \u00b11 guard, and nan+nanj at the midpoint. Supplying the original roots as the explicit domain returned -4+0j. The search found no exact upstream report or release-note fix for that precision loss. Licklider Engineering and ulpaudit had no relevant finding or NumPy report link. The direct gh request could not connect and its approval retry failed, so the GitHub Contents API connector supplied the default-branch source."
+  },
+  "run_at": "2026-12-05T10:16:21Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 41 queries, 3 blocking upstream matches, 3 in other code to cite, fixed on main=False.",
+  "verdict": "inconclusive"
+}

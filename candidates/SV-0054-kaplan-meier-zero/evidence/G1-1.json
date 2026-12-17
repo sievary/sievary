@@ -1,0 +1,144 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0054",
+  "command": "sievary --repo-root . reproduce candidates/SV-0054-kaplan-meier-zero --review-root ~/.cache/sievary-w5-20261205/verified/statsmodels-pinned --main-review-root ~/.cache/sievary-w5-20261205/snapshots/statsmodels-9ff95549a1cf97c7eb9fd322836230d0f2d06e32 --pinned-build-receipt ~/.cache/sievary-w5-20261205/receipts/statsmodels-pinned.json --main-build-receipt ~/.cache/sievary-w5-20261205/snapshots/statsmodels-9ff95549a1cf97c7eb9fd322836230d0f2d06e32/receipt.json",
+  "env": {
+    "build_receipt": {
+      "build_command": "SOURCE_DATE_EPOCH=1787812223 ~/.cache/sievary-w5-20261205/build-env/bin/python -m pip wheel --disable-pip-version-check --no-deps --no-cache-dir --wheel-dir ~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/wheel ~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/source",
+      "built_at": "2026-12-05T07:13:35.913512+00:00",
+      "commit": "278ff9950636cdd4939b4055e339a8e681d79cab",
+      "installed_record_sha256": "7b5652d0df5fa1518c69a4ef267d4eba45528ee8d3b3913390b60213e35a761d",
+      "project": "statsmodels",
+      "receipt_sha256": "b3cda36ec4ef196521f1f897c77b5b9e329a7433a2ca5c432b8e4afa9ada786c",
+      "repo": "https://github.com/statsmodels/statsmodels",
+      "schema": "sievary.wheel-build/v0",
+      "source_tree_clean": true,
+      "wheel_sha256": "d79e3100a1d9f2de411ea741a6406d6da5ddd98669fb81dcbe4161211bb5a8bb"
+    },
+    "packages": {
+      "statsmodels": "0.15.0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "review_installations",
+      "main": {
+        "build_receipt": {
+          "build_command": "SOURCE_DATE_EPOCH=1796458908 ~/.cache/sievary-w5-20261205/snapshots/statsmodels-9ff95549a1cf97c7eb9fd322836230d0f2d06e32/sp/bin/python -m pip wheel --disable-pip-version-check --no-cache-dir --no-deps --wheel-dir ~/.cache/sievary-w5-20261205/snapshots/statsmodels-9ff95549a1cf97c7eb9fd322836230d0f2d06e32/wheels -Ccompile-args=-j2 ~/.cache/sievary-w5-20261205/snapshots/statsmodels-9ff95549a1cf97c7eb9fd322836230d0f2d06e32/source",
+          "built_at": "2026-12-05T08:44:23.050655+00:00",
+          "commit": "9ff95549a1cf97c7eb9fd322836230d0f2d06e32",
+          "installed_record_sha256": "fe605f6ae3ff504e48d1a308caddd9c81327deab9d181cff7a29396038fa7edb",
+          "project": "statsmodels",
+          "receipt_sha256": "288e56297eaeb071b491f1e6058c76f53d4710dfa848bae467a570e1fb539230",
+          "repo": "https://github.com/statsmodels/statsmodels",
+          "schema": "sievary.wheel-build/v0",
+          "source_tree_clean": true,
+          "wheel_sha256": "51a666bb5679f175d4963ee72982b7b037f3827eb84dbd451c4acb68acdf3d0e"
+        },
+        "packages": {
+          "statsmodels": "0.16.0.dev3568+g9ff95549a"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": null,
+          "in_review_environment": true,
+          "installed_files_verified": true,
+          "installed_record_sha256": "fe605f6ae3ff504e48d1a308caddd9c81327deab9d181cff7a29396038fa7edb",
+          "origin": "/opt/env/lib/python3.14/site-packages/statsmodels/__init__.py",
+          "version": "0.16.0.dev3568+g9ff95549a",
+          "wheel_sha256": "51a666bb5679f175d4963ee72982b7b037f3827eb84dbd451c4acb68acdf3d0e"
+        }
+      },
+      "pinned": {
+        "build_receipt": {
+          "build_command": "SOURCE_DATE_EPOCH=1787812223 ~/.cache/sievary-w5-20261205/build-env/bin/python -m pip wheel --disable-pip-version-check --no-deps --no-cache-dir --wheel-dir ~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/wheel ~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/source",
+          "built_at": "2026-12-05T07:13:35.913512+00:00",
+          "commit": "278ff9950636cdd4939b4055e339a8e681d79cab",
+          "installed_record_sha256": "7b5652d0df5fa1518c69a4ef267d4eba45528ee8d3b3913390b60213e35a761d",
+          "project": "statsmodels",
+          "receipt_sha256": "b3cda36ec4ef196521f1f897c77b5b9e329a7433a2ca5c432b8e4afa9ada786c",
+          "repo": "https://github.com/statsmodels/statsmodels",
+          "schema": "sievary.wheel-build/v0",
+          "source_tree_clean": true,
+          "wheel_sha256": "d79e3100a1d9f2de411ea741a6406d6da5ddd98669fb81dcbe4161211bb5a8bb"
+        },
+        "packages": {
+          "statsmodels": "0.15.0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": null,
+          "in_review_environment": true,
+          "installed_files_verified": true,
+          "installed_record_sha256": "7b5652d0df5fa1518c69a4ef267d4eba45528ee8d3b3913390b60213e35a761d",
+          "origin": "/opt/env/lib/python3.14/site-packages/statsmodels/__init__.py",
+          "version": "0.15.0",
+          "wheel_sha256": "d79e3100a1d9f2de411ea741a6406d6da5ddd98669fb81dcbe4161211bb5a8bb"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": null,
+      "in_review_environment": true,
+      "installed_files_verified": true,
+      "installed_record_sha256": "7b5652d0df5fa1518c69a4ef267d4eba45528ee8d3b3913390b60213e35a761d",
+      "origin": "/opt/env/lib/python3.14/site-packages/statsmodels/__init__.py",
+      "version": "0.15.0",
+      "wheel_sha256": "d79e3100a1d9f2de411ea741a6406d6da5ddd98669fb81dcbe4161211bb5a8bb"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "ce3d8a7a480121a07539d6d9a2223ad917ef560f1d1362bfa053376c7d0cdbb3",
+      "reproduce.py": "ee9cd83bef4ea33edf254a4d7ee0e54a972c744a65e566026421e8bb22a9ea66"
+    }
+  },
+  "record_sha256": "e1b2b832d3ff4f3bee5986ab068cd119ddff6cec53f15e40799910c2b9f5c458",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "9ff95549a1cf97c7eb9fd322836230d0f2d06e32",
+      "detail": "At time 1 one subject is at risk and fails (factor 0); at time 3 two are at risk and one fails (factor 1/2). The product-limit estimates are 0 and 0.",
+      "expected": "[0.0, 0.0]",
+      "head_checked_at": "2026-12-05T09:35:36Z",
+      "observed": "[0.0, 4.9999999999999734e-17]",
+      "protocol_valid": true,
+      "requested_commit": "9ff95549a1cf97c7eb9fd322836230d0f2d06e32",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"[0.0, 4.9999999999999734e-17]\", \"expected\": \"[0.0, 0.0]\", \"detail\": \"At time 1 one subject is at risk and fails (factor 0); at time 3 two are at risk and one fails (factor 1/2). The product-limit estimates are 0 and 0.\"}\n",
+      "stdout_sha256": "18232e970d0bf8b53ac195553cfe173706c9571edb155674cd26fb825858de22",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "278ff9950636cdd4939b4055e339a8e681d79cab",
+      "detail": "At time 1 one subject is at risk and fails (factor 0); at time 3 two are at risk and one fails (factor 1/2). The product-limit estimates are 0 and 0.",
+      "expected": "[0.0, 0.0]",
+      "observed": "[0.0, 4.9999999999999734e-17]",
+      "protocol_valid": true,
+      "requested_commit": "278ff9950636cdd4939b4055e339a8e681d79cab",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"[0.0, 4.9999999999999734e-17]\", \"expected\": \"[0.0, 0.0]\", \"detail\": \"At time 1 one subject is at risk and fails (factor 0); at time 3 two are at risk and one fails (factor 1/2). The product-limit estimates are 0 and 0.\"}\n",
+      "stdout_sha256": "18232e970d0bf8b53ac195553cfe173706c9571edb155674cd26fb825858de22",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T09:35:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0054",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0054-kaplan-meier-zero G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ce3d8a7a480121a07539d6d9a2223ad917ef560f1d1362bfa053376c7d0cdbb3",
+      "evidence/G1-1.json": "2557a00e761a67ef97f0c596b06223d705ff0e0be800f21aa880ec023faf3c5e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0054/G2-a-codex-20261205T100334Z",
+    "packet_sha256": "0a9b8f4c81682fabdd60343d7b12222b6f102ec81cb1bfdabb020f6af761aef0",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "a29fad05d9138697a959bb091348900fc57a8ae02ac325556ed0e03dd783d222",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "I report one value per distinct observed event time, including time 3 after the estimate reaches zero. If the documentation\u2019s phrase \u201cpoints where the survival function changes\u201d is read literally, only time 1 is reported and the output is [0.0].",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nsubjects = list(zip([0, 2, 2], [1, 3, 4], [1, 1, 0]))\nevent_times = sorted({end for _, end, status in subjects if status == 1})\n\nsurvival = Fraction(1)\nevent_time_values = []\nfor time in event_times:\n    at_risk = sum(entry < time <= end for entry, end, _ in subjects)\n    events = sum(end == time and status == 1 for _, end, status in subjects)\n    survival *= Fraction(at_risk - events, at_risk)\n    event_time_values.append(float(survival))\n\nprint(repr(event_time_values))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "[0.0, 0.0]",
+    "method": "Computed the Kaplan\u2013Meier product with exact rational arithmetic. The risk sets at event times 1 and 3 contain 1 and 2 subjects, respectively. Each time has one event, so the first factor is 0 and the second is 1/2. The cumulative product is 0 at both times.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:04:07Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived [0.0, 0.0] without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

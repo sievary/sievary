@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0020",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0020-cov-weight-mutation G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2ec05cc1e902b0cbc91c590a6ea47cd3b7166fa04c3f67d59488d49d70b4abe0",
+      "evidence/G1-1.json": "92d815d05f63f484e0be6f5ff19923c58374dd7ba521f86738261a46a08281fd"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0020/G2-a-codex-20261205T081858Z",
+    "packet_sha256": "a0d2df6de984889f97917725257b1f75b0d1ac545ff6415c147907138c66170d",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "ee6fbdc80061909d77b02870945f0910c6aadd4a7de241037056cf5ddaf1aa90",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "I interpreted the exactly integral floating-point fweights as integer repetition counts. The documentation leaves the admissibility of a floating-point dtype implicit.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nobservations = [0, 1, 3]\nfrequency = [2, 1, 1]\nanalytic = [2, 1, 1]\nddof = 1\n\nweights = [f * a for f, a in zip(frequency, analytic)]\nv1 = sum(weights)\nv2 = sum(w * a for w, a in zip(weights, analytic))\nmean = Fraction(sum(w * x for w, x in zip(weights, observations)), v1)\nweighted_scatter = sum(w * (x - mean) ** 2 for w, x in zip(weights, observations))\ncovariance = weighted_scatter * Fraction(v1, v1**2 - ddof * v2)\nprint(covariance)\nprint(repr(float(covariance)))",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "1.6923076923076923",
+    "method": "Exact rational arithmetic using the documented weighted covariance formula. The default ddof is 1. The combined weights are [4, 1, 1], v1 is 6, v2 is 10, and the weighted mean is 2/3. The weighted sum of squared deviations is 22/3, giving an exact variance of 22/13."
+  },
+  "run_at": "2026-12-05T08:19:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.6923076923076923 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

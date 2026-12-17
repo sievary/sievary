@@ -1,0 +1,465 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0049",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0049-binomial-variance-near-one G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f10a09f9007ffb0d5e2893b27153bf50d5e6a21bd9a546fa33e4bf29f8f10e1c",
+      "evidence/G1-1.json": "b25f817915cacc32ffc65a97feb00f46b3fc73ab77d8c252d2703a8f4cb58aa4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0049/G4-a-codex-20261205T095812Z",
+    "packet_sha256": "be1bbdb06321be4cd0d8c589db65d3b800c3b4df9fb13ebfd5d1b8fd2e8ce35e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "ea36edc9afbb11c92379ef27c257e6cd4aab06808c5de213aa09b603a31081b5",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports divide-by-zero warnings in binomial skewness and kurtosis calculations when callers request the mean or standard deviation at exactly p=0 or p=1. The candidate uses an interior probability and loses variance when two rounded products become equal.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/3817"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports an incorrect binom.ppf result at exactly p=1 and discusses the intended ppf convention at q=0. Both concern quantiles.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17388"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The Boost.Math update includes regression coverage for the ppf boundary case in #17388 and the extreme-input pmf case in #17146. The candidate's main-branch variance calculation runs in Python.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/17432/files"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports binomial PMF probabilities summing to more than one for very large n and very small p. The reported error occurs during mass evaluation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17146"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports incorrect binomial quantiles for very small success probabilities.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/1603"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a broadcasting error in binom.ppf when array arguments are supplied at q=1.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/18919"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Documents binomial accuracy improvements for cdf, sf, isf, and ppf.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/blob/main/doc/source/release/1.17.0-notes.rst"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports inaccurate generalized Pareto variance near zero shape. The old genpareto_gen._munp implementation used an alternating sum for raw moments whose error was amplified by inverse powers of the shape parameter. The binomial case cancels two rounded products directly in binom_gen._stats.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/11168"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Default-branch blame attributes the current subtraction in scipy/stats/_discrete_distns.py, binom_gen._stats, to this stats._boost migration. SciPy 1.13 delegated variance to _boost._binom_variance. The 1.14 notes identify the migration as PR #20393. The PR discussion and diff were unavailable.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/commit/5cb9a2c30092d841d9e7d7a505a882d3b19cc53b"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "gh api repos/scipy/scipy",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "GitHub CLI, connection failed"
+      },
+      {
+        "hits": 0,
+        "query": "gh api repos/scipy/scipy/contents/scipy/stats/_discrete_distns.py",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "GitHub CLI, access request rejected"
+      },
+      {
+        "hits": 0,
+        "query": "gh search issues 'binom variance' --repo scipy/scipy",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "GitHub CLI, connection failed"
+      },
+      {
+        "hits": 0,
+        "query": "gh search prs 'binom variance' --repo scipy/scipy",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "GitHub CLI, access request rejected"
+      },
+      {
+        "hits": 0,
+        "query": "scipy/scipy/issues?q=binom+variance",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "GitHub web, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "scipy/scipy/pulls?q=binom+variance",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "GitHub web, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy binom variance, search type issues",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "GitHub web, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "GET /search/issues?q=repo:scipy/scipy binom variance",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "GitHub API via browser, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "GET /repos/scipy/scipy/contents/scipy/stats/_discrete_distns.py",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "GitHub API via browser, unavailable"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy binom variance zero p near 1 Boost binom.var cancellation scipy",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy binom variance binom.var _binom_variance scipy precision",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/scipy/scipy/issues \"binom.var\"",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/scipy/scipy/pull \"binom.var\"",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/issues binom binomial variance returns zero scipy",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/pull binom binomial variance returns zero scipy",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/issues binom \"near 1\" precision rounding cancellation",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/pull binom \"near 1\" precision rounding cancellation",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/issues binom _binom_variance n p Boost moments stats",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/pull binom _binom_variance n p Boost moments stats",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:www.licklider.ai/engineering scipy binom variance correctness",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/bahumanyarg11/ulpaudit scipy binom variance",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/1337isnot1337/scientific-correctness scipy binom variance",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/doc/source/release binom variance Boost binomial stats release notes",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 2,
+        "query": "site:github.com/scipy/scipy \"binom\" \"array api\" \"moments\" port stats",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/scipy/scipy/pull \"stats.binom\" \"array API\"",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 1,
+        "query": "site:github.com/scipy/scipy \"np.square(p)\" \"binom\" \"variance\"",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy \"binomial variance\" cancellation",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy \"binom\" \"cancellation\" \"variance\"",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy \"binom\" \"variance\" \"precision\" is:pr",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/scipy/scipy \"binom.stats\" \"variance\"",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 13,
+        "query": "site:github.com/scipy/scipy Bernoulli variance cancellation binomial scipy",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"Remove stats._boost\" \"distribution related\" scipy pull",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 18,
+        "query": "scipy scipy \"avoid spurious warnings\" \"binom\" 3820",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 0,
+        "query": "scipy scipy \"5cb9a2c\" \"binom\"",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 16,
+        "query": "scipy scipy \"Improve genpareto stats calculations\" \"11177\"",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/issues bernoulli binom cancellation variance moments near one",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 13,
+        "query": "site:github.com/scipy/scipy/pull binomial moments bug variance binom n near one",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 0,
+        "query": "\"binom.var\" \"returns zero\" scipy",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 0,
+        "query": "\"binom.var\" \"1 - 2**-53\" site:github.com/scipy/scipy",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 18,
+        "query": "\"binomial\" \"variance\" \"catastrophic cancellation\" scipy scipy github",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/pull scipy binom variance subtract rounding moments",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/pull scipy binom skewness kurtosis binomial variance",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 9,
+        "query": "site:github.com/scipy/scipy \"binom\" \"p - p\" \"variance\"",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 1,
+        "query": "GET scipy/stats/_discrete_distns.py and inspect binom_gen._stats",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "SciPy default-branch source"
+      },
+      {
+        "hits": 1,
+        "query": "GET scipy/stats/_distn_infrastructure.py and trace var through stats",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "SciPy default-branch source"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_discrete_distns.py, introducing commit for the variance expression",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "SciPy default-branch blame"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_discrete_distns.py, binom_gen._stats",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "SciPy v1.13.0 source"
+      },
+      {
+        "hits": 0,
+        "query": "1.18.0-notes.rst, binom",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "SciPy default-branch release notes"
+      },
+      {
+        "hits": 2,
+        "query": "1.17.0-notes.rst, binom",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "SciPy default-branch release notes"
+      },
+      {
+        "hits": 1,
+        "query": "1.14.0-notes.rst, removal of stats._boost",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "SciPy default-branch release notes"
+      },
+      {
+        "hits": 1,
+        "query": "1.11.0-notes.rst, 17388",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "SciPy default-branch release notes"
+      },
+      {
+        "hits": 1,
+        "query": "1.9.0-notes.rst, binom",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "SciPy default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "binom",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "SciPy GitHub releases"
+      },
+      {
+        "hits": 0,
+        "query": "binomial variance",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "binom.var",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "binom",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "ulpaudit README"
+      },
+      {
+        "hits": 0,
+        "query": "binom",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "ulpaudit ATLAS.md, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "binomial",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "scientific-correctness registry index"
+      },
+      {
+        "hits": 0,
+        "query": "binom.var",
+        "run_at": "2026-12-05T10:02:17Z",
+        "where": "scientific-correctness registry index"
+      }
+    ],
+    "why": "GitHub-native issue and PR searches were unavailable. The public web index surfaced related reports but provided incomplete PR coverage. Index hit counts are returned results before relevance filtering. The pages reviewed yielded no exact or same-mechanism report or maintainer decision about this behavior. There were no previous leads. The Licklider index, ulpaudit README, and scientific-correctness registry index showed no matching entry or upstream link for this case. Current main still routes binom.var through stats to binom_gen._stats. Evaluating its variance expression with the packet interpreter gave two rounded products of 4.999999999999999 and a difference of 0.0. The exact rational reference rounds to 5.551115123125782e-16. [Variance dispatch](https://github.com/scipy/scipy/blob/main/scipy/stats/_distn_infrastructure.py) \u00b7 [Binomial implementation](https://github.com/scipy/scipy/blob/main/scipy/stats/_discrete_distns.py)"
+  },
+  "run_at": "2026-12-05T10:02:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 59 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "inconclusive"
+}

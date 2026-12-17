@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0007",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0007-corrwith-min-periods G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "f3944a98f98d426cd19e0cd3338b841551d90b092dadee433c28aba129d99fd1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0007/G2-a-codex-20261205T073229Z",
+    "packet_sha256": "3b8e2d173b33c351533997fec229c0d6732eda255d3b2701a32641aaa5fbb994",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "531a5b79e31904d838b3c8bb125bc2dc5c202aa93ec6f8286c275e96a69555e0",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The axis wording is ambiguous, so I followed the default-axis example, which returns one result per column. An observation is an aligned pair with both values present.",
+    "called_code_under_test": false,
+    "code": "left_a = {0: 1, 1: 2, 2: 3, 3: None}\nright_a = {0: 10, 1: 20, 2: None, 3: 40}\nmin_periods = 3\n\npairs = [\n    (left_a[i], right_a[i])\n    for i in sorted(left_a.keys() & right_a.keys())\n    if left_a[i] is not None and right_a[i] is not None\n]\nassert pairs == [(1, 10), (2, 20)]\nassert len(pairs) < min_periods\nprint(float('nan'))",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "float('nan')",
+    "method": "Independent alignment by row index and exact counting of complete pairs. Column 'a' has two valid pairs, (1, 10) and (2, 20). The required minimum is three, so its correlation is NaN."
+  },
+  "run_at": "2026-12-05T07:32:55Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived float('nan') without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

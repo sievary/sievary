@@ -1,0 +1,27 @@
+diff --git a/pandas/tests/window/test_ewm.py b/pandas/tests/window/test_ewm.py
+index 455d03f..c0044c1 100644
+--- a/pandas/tests/window/test_ewm.py
++++ b/pandas/tests/window/test_ewm.py
+@@ -118,6 +118,22 @@ def test_ewma_with_times_variable_spacing(tz_aware_fixture, unit, adjust):
+     tm.assert_frame_equal(result, expected)
+ 
+ 
++def test_ewma_with_sub_microsecond_halflife():
++    # Epoch nanoseconds in 2026 lose a 1 ns gap when converted to float64
++    # before subtracting.
++    times = pd.date_range("2026-01-01", periods=2, freq="1ns", unit="ns")
++    result = pd.Series([0.0, 1.0]).ewm(halflife="1ns", times=times).mean()
++    tm.assert_series_equal(result, pd.Series([0.0, 2 / 3]))
++
++
++def test_ewma_with_timestamp_difference_exceeding_int64():
++    last_tick = np.iinfo(np.int64).max
++    times = np.array([-last_tick, last_tick], dtype="datetime64[ns]")
++    halflife = pd.Timedelta(last_tick, unit="ns")
++    result = pd.Series([0.0, 1.0]).ewm(halflife=halflife, times=times).mean()
++    tm.assert_series_equal(result, pd.Series([0.0, 4 / 5]))
++
++
+ def test_ewm_with_nat_raises(halflife_with_times):
+     # GH#38535
+     ser = pd.Series(range(1))

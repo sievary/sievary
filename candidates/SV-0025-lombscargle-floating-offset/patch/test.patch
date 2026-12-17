@@ -1,0 +1,38 @@
+diff --git a/scipy/signal/tests/test_spectral.py b/scipy/signal/tests/test_spectral.py
+index 6194e5c..3a1de69 100644
+--- a/scipy/signal/tests/test_spectral.py
++++ b/scipy/signal/tests/test_spectral.py
+@@ -1287,6 +1287,33 @@ class TestLombscargle:
+         # check if offset removal works as expected
+         assert_allclose(pgram, pgram_offset)
+ 
++    @pytest.mark.parametrize("offset", [-1e12, 1e9, 1e12])
++    @pytest.mark.parametrize("tail_weight", [None, 0.0, 1e-30])
++    def test_large_floating_mean_offset(self, offset, tail_weight):
++        t = np.arange(9) / 4
++        y = np.array([0., 0., 1., 2., 1., 0., 0., 2., -1.])
++        weights = np.ones_like(y)
++        shifted = y + offset
++        if tail_weight is not None:
++            weights[-1] = tail_weight
++            shifted[-1] = y[-1]
++        freqs = np.array([0.5, 1.0, 2.0])
++        # Fit the signal and intercept directly at each frequency and compare
++        # the residual sum of squares to that of the constant-only model.
++        y = shifted - offset
++        root_weights = np.sqrt(weights)
++        target = y * root_weights
++        null_sse = np.sum(weights * (y - np.average(y, weights=weights))**2)
++        expected = []
++        for freq in freqs:
++            design = np.column_stack([np.cos(freq * t), np.sin(freq * t), np.ones_like(t)])
++            design *= root_weights[:, None]
++            params = np.linalg.lstsq(design, target, rcond=None)[0]
++            expected.append(1 - np.sum((target - design @ params)**2) / null_sse)
++        result = lombscargle(t, shifted, freqs, weights=weights, normalize=True,
++                             floating_mean=True)
++        assert_allclose(result, expected, rtol=1e-10)
++
+     def test_floating_mean_false(self):
+         # Verify that when disabling the floating_mean, the calculations are correct
+ 

@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0064",
+  "command": "sievary --repo-root . gate candidates/SV-0064-xarray-weighted-quantile-overflow G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4d22dd200f33eec6e7d28af19ba6d4153f8d01da49e286daa0208ded59de7d2c",
+      "reproduce.py": "873f379c714d95dd43c3cf48c1bca55cd5d3bd4051e10e027d2cf63121f04bca"
+    }
+  },
+  "record_sha256": "5ffa2fd446b77a7654ccbbe03a196b30e9344bf79ff761c35ec70f0673af7648",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T11:46:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

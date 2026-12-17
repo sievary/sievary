@@ -1,0 +1,80 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-7-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "92daaa351ab0d809d3bb514978709adcba1a7ba8c9dc7ad42e54363dc444fc80",
+      "evidence/G6-7-script.json": "c79aa3f04b19d32aaa7f0433513471edaa20dc73045f2e17cfb639d3401fbe09",
+      "patch/fix.patch": "6a4b2af744140a1acdcb17b96da9a17f0344a96ccf11c902ee77206a17165dbd",
+      "patch/test.patch": "2d1b6fdf61c7687261f77b0f4f327ba28ec7705c54500a513447fd325db827f1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G6-review-claude-20261205T091429Z",
+    "packet_sha256": "dca7d3a55b54d234d6cfa7e327e19cebcd81dbd167d43639c5a24ebfd817d05c",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "0b2d021fd13f3b3543650e1e3d8d72d82861b457c9f1790a390e3a6473572688",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "randint_gen._stats, width part: for integer endpoints, takes high - low as a uint64 difference and converts it to float64 before it is squared. The float path keeps d = m2 - m1.",
+        "why": "This fixes the claim: randint.var(0, 2**32) goes from -0.0833 to 1.537e18. It also fixes the same width overflow or precision loss for int8, uint8, int16, int32, uint32, int64, uint64, int8/uint8 mixes and int64/uint64 pairs near 2**63. Kurtosis changes too because it uses the same d."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "The np.where line adds 2**64 back when a negative signed low and a non-negative high span 2**64 or more.",
+        "why": "It is needed only because of the new uint64 path. For example, (-2**63, 2**64 - 1) already gives the correct variance unpatched, through int64/uint64 promotion to float64, and the modular difference would break it without this correction. An exact-integer width would make the line unnecessary."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": false,
+        "summary": "randint_gen._stats, mean part: for integer endpoints, replaces (m2 + m1 - 1.0) / 2 with m1 // 2 + m2 // 2 + (m1 % 2 + m2 % 2 - 1.0) / 2, and moves the old formula into the else branch.",
+        "why": "The claim is about variance, and the mean of the claim's input is already correct unpatched (2147483647.5). This repairs a separate endpoint-sum overflow in another statistic (unpatched randint.mean(np.int8(100), np.int8(116)) is -20.5) and belongs in its own report. It is also not exact for every mixed int64/uint64 pair: patched randint.mean(-2**63, 2**63 + 3) gives 0.0, while the exact value is 1.0."
+      }
+    ],
+    "left_unfixed": [
+      "np.float16 integral endpoints (unusual input): patched randint.var(np.float16(0), np.float16(1000)) is inf (exact 83333.25) and kurtosis is nan, because the float branch still squares d in float16. For 30000..40000 the mean is inf as well.",
+      "np.float32 integral endpoints (unusual input): patched randint.var(np.float32(0), np.float32(100000)) is 833333312.0 (exact 833333333.25) because d*d is rounded in float32.",
+      "No integer-dtype input among those probed still gives a wrong variance: signed and unsigned widths, mixed dtypes, near-limit values, arrays and loc."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only dtype.kind, astype, np.where and basic integer and float arithmetic and comparisons, all available with requires-python >=3.12 and numpy>=2.0.0; no newer feature was found (checked by reading the code, not by running the minimum versions).",
+    "minimal_alternative": "Leave `mu = (m2 + m1 - 1.0) / 2` unchanged and unconditional, drop the three mean assertions, and report the mean overflow separately. Only the width needs to change, and an exact-integer difference avoids both the dtype branch and the np.where correction: `d = np.asarray(m2.astype(object) - m1.astype(object), dtype=np.float64)`, with var and g2 unchanged. On a scratch monkeypatch of _stats, this gave correct variance for every integer, float16 and float32 case I compared (including int8, full int64 and uint64, and mixed int64/uint64), plus a mixed-width int64 array, and left the mean as upstream computes it. I did not run the SciPy test suite on it, and object arithmetic is slower on large arrays. If maintainers prefer to avoid object dtype, keep the patch's uint64 width code and np.where line and remove only the mu changes.",
+    "scope_ok": false,
+    "unrelated_changes": [
+      "The integer-endpoint mean formula is rewritten in _stats. This changes randint.mean and the 'm' output of randint.stats, which the variance claim does not mention.",
+      "test.patch adds three randint.mean assertions (int8 100..116, the full int64 range, and 2**62..2**62+10) that exist to cover the separate mean change.",
+      "test.patch also asserts kurtosis. This is a side effect of the shared width d, not part of the variance claim.",
+      "Style nit: the randint.var(-2**63, 2**64 - 1) assertion line is 90 characters, over the 88-character limit SciPy normally uses (its lint config is not in the packet). That assertion's variance is already correct unpatched."
+    ],
+    "why": "The width fix is correct and needed, and no probed integer input still gives a wrong variance. However, the patch also rewrites the integer mean calculation, a different statistic that is already correct for the claimed input, and adds tests for that change. The claim's variance is fixed without it, so a maintainer would likely ask for the mean fix to be split out. The float16 and float32 leftovers are unusual inputs and do not drive the verdict."
+  },
+  "run_at": "2026-12-05T09:16:37Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 3 hunks needed; 4 unrelated changes; 3 inputs left wrong.",
+  "verdict": "fail"
+}

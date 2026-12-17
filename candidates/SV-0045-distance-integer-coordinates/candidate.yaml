@@ -1,0 +1,52 @@
+schema: sievary.candidate/v0
+id: SV-0045
+title: wasserstein_distance returns 0 for unit point masses at two adjacent int64 timestamps
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.wasserstein_distance
+  source_paths:
+  - scipy/stats/_stats_py.py
+claim:
+  summary: wasserstein_distance([1700000000000000000], [1700000000000000001]) returns 0.0, as if the two
+    point masses were at the same place. All the mass moves one unit, so the distance is 1.0; energy_distance
+    on the same input also returns 0.0 instead of sqrt(2).
+  observed: '0.0'
+  expected: '1.0'
+  derivation: Each distribution is a single point mass of weight 1. The only transport plan moves the
+    whole mass from x = 1700000000000000000 to y = 1700000000000000001, so the cost is 1 * |y - x| = 1,
+    computed in exact integer arithmetic.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L9934-L9937
+    quote: In the discrete case, the Wasserstein distance can be understood as the cost of an optimal
+      transport plan to convert one distribution into the other. The cost is calculated as the product
+      of the amount of probability mass being moved and the distance it is being moved.
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L9944-L9947
+    quote: A sample from a probability distribution or the support (set of all possible values) of a probability
+      distribution. Each element is an observation or possible value.
+  supported_input: Each argument is a one-element 1-D list of a Python integer that fits in int64 (a nanosecond
+    Unix timestamp in November 2023), as the 1d array_like parameters allow. No weights are given, so
+    each value has weight 1.
+  call: |
+    from scipy.stats import wasserstein_distance
+
+    epoch = 1_700_000_000_000_000_000
+    print(wasserstein_distance([epoch], [epoch + 1]))
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: int64_coordinates
+  neighbor_selector: scipy/stats/tests/test_stats.py::TestWassersteinDistance
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: SCIPY-017 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-017-empirical-distance-coordinates
+security: false

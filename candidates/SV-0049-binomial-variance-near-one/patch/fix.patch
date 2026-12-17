@@ -1,0 +1,14 @@
+diff --git a/scipy/stats/_discrete_distns.py b/scipy/stats/_discrete_distns.py
+index 32f01e3..08301be 100644
+--- a/scipy/stats/_discrete_distns.py
++++ b/scipy/stats/_discrete_distns.py
+@@ -104,7 +104,8 @@ class binom_gen(rv_discrete):
+ 
+     def _stats(self, n, p, moments='mv'):
+         mu = n * p
+-        var = mu - n * np.square(p)
++        # n*p and n*p**2 can round to the same number when p is near 1.
++        var = mu * (1 - p)
+         g1, g2 = None, None
+         if 's' in moments:
+             pq = p - np.square(p)

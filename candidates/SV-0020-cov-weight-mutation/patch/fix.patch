@@ -1,0 +1,13 @@
+diff --git a/numpy/lib/_function_base_impl.py b/numpy/lib/_function_base_impl.py
+index 893728c..a8eeebf 100644
+--- a/numpy/lib/_function_base_impl.py
++++ b/numpy/lib/_function_base_impl.py
+@@ -2905,7 +2905,7 @@ def cov(m, y=None, rowvar=True, bias=False, ddof=None, fweights=None,
+         if w is None:
+             w = aweights
+         else:
+-            w *= aweights
++            w = w * aweights
+ 
+     avg, w_sum = average(X, axis=1, weights=w, returned=True)
+     w_sum = w_sum[0]

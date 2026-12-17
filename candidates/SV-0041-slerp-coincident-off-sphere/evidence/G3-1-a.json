@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0041",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0041-slerp-coincident-off-sphere G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "evidence/G1-1.json": "14259e9c201ef4df470be0983ccdaaf40e56ac2c670c343ea371d03210a9ea3a",
+      "reproduce.py": "108a9c74637c3ab3cd70ad01a83a66f0b441c51b1ccdb0bafd7ca4e69732cb4d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0041/G3-a-claude-20261205T094217Z",
+    "packet_sha256": "dff62a9f6ed3965d7bd8dac1b6107fd781d278f47e0ad5cee5378bd5797f87e6",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "fd39a4fc0ea157ef4b45495b238021fd8e913d9149aa92ca941961858e5504ee",
+  "result": {
+    "citations": [
+      {
+        "quote": "ValueError\n        If ``start`` or ``end`` are not on the\n        unit n-sphere, or for a variety of degenerate conditions.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/spatial/_geometric_slerp.py:80-82 (packet URL: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/spatial/_geometric_slerp.py#L78-L82)"
+      },
+      {
+        "quote": "The interpolation occurs along a unit-radius\n    great circle arc in arbitrary dimensional space.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/spatial/_geometric_slerp.py:44-45 (packet URL: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/spatial/_geometric_slerp.py#L44-L45)"
+      },
+      {
+        "quote": "if np.array_equal(start, end):\n        return np.linspace(start, start, t.size)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/spatial/_geometric_slerp.py:220-221"
+      },
+      {
+        "quote": "# for points that violate equation for n-sphere\n    for coord in [start, end]:\n        if not np.allclose(np.linalg.norm(coord), 1.0,\n                           rtol=1e-9,\n                           atol=0):\n            raise ValueError(\"start and end are not\"\n                             \" on a unit n-sphere\")",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/spatial/_geometric_slerp.py:223-229"
+      },
+      {
+        "quote": "# geometric_slerp() should raise on input that clearly\n        # cannot be on an n-sphere of radius 1",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/spatial/tests/test_slerp.py:245-246"
+      },
+      {
+        "quote": "@pytest.mark.parametrize('start', [\n        np.array([1, 0, 0]),\n        np.array([0, 1]),\n    ])",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/spatial/tests/test_slerp.py:340-343"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "Identical endpoints are handled on purpose by an early return (lines 220-221), and test_degenerate_input expects a constant path when start equals end. A zero-length arc needs no great-circle construction, so a maintainer could say the unit-sphere requirement only matters when something is actually interpolated. Off-sphere points are caller error anyway, and echoing them back is a harmless degenerate case that arguably falls under the vague phrase 'degenerate conditions'.",
+    "why": "The Raises section promises ValueError whenever start or end is not on the unit n-sphere, and gives no exception for identical endpoints. The phrase 'or for a variety of degenerate conditions' adds reasons to raise; it does not exempt anything. The summary also says interpolation is along a unit-radius arc.\n\nThe inputs have documented shapes and types: two finite 1-D length-2 arrays, with t in [0, 1]. They are off the sphere, but that is exactly the condition the function says it rejects, and no documentation tells callers to validate it themselves.\n\nThe early return for equal endpoints comes before the norm check. The test that covers equal endpoints (test_degenerate_input) uses only unit vectors, so it supports the constant path for valid points and does not show that off-sphere points are meant to be accepted. I found no docstring text or test in the installed slerp test file that permits them.\n\nVerified locally with the packet's interpreter on 2.0.0.dev0+git20261201.9542bb9:\n- (2,0),(2,0) returns three copies of (2,0).\n- (0,0),(0,0) returns three copies of the origin.\n- (2,0),(1,0) raises 'start and end are not on a unit n-sphere'.\n- (2,0) paired with the next representable value above 2 also raises.\n\nLimits: practical impact looks small, since the output just echoes the invalid input; this gate does not judge whether it is worth reporting. I did not consult upstream history, issues or online docs, so any maintainer discussion of the shortcut is unchecked. I also did not read agent mail, to keep this review confined to the run directory."
+  },
+  "run_at": "2026-12-05T09:43:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

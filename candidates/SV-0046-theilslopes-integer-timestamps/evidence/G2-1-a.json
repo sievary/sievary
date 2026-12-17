@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0046",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0046-theilslopes-integer-timestamps G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5c1420feecd31d44f527837f3029a3d4868ede87e2dab43d10108fc185d41ef1",
+      "evidence/G1-1.json": "f388d5893291a06c84e1778c6724d31a741f7d8011e21e7d36e6f2e872707196"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0046/G2-a-codex-20261205T095314Z",
+    "packet_sha256": "0ec9b3da8d681e9e14e19ab2a4ee124d9e15c8658615af7fb3eea7fe582ce5d3",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "7fb60782422c62e865a93819da0513fa6f0a7ecabec70e9f4fb54e7374eef021",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom itertools import combinations\nfrom statistics import median\n\nticks = range(4)\npoints = [(2**53 + tick, 7 * tick) for tick in ticks]\nslopes = [\n    Fraction(y2 - y1, x2 - x1)\n    for (x1, y1), (x2, y2) in combinations(points, 2)\n]\nprint(repr(float(median(slopes))))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "7.0",
+    "method": "Computed all six pairwise slopes with exact rational arithmetic and took their median. Every pair has a slope of 7.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:53:33Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 7.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

@@ -1,0 +1,15 @@
+diff --git a/pandas/core/missing.py b/pandas/core/missing.py
+index dfac225..0a82a51 100644
+--- a/pandas/core/missing.py
++++ b/pandas/core/missing.py
+@@ -653,6 +653,10 @@ def _extrapolate_linear(
+         # where int64 can overflow (e.g. ns timestamps over 292 years apart)
+         new_x = new_x.astype(np.uint64)
+         xvalid = xvalid.astype(np.uint64)
++    elif xvalid.dtype.kind == "f" and xvalid.dtype.itemsize < 8:
++        # Widen before subtracting coordinates, as np.interp does for its inputs.
++        new_x = new_x.astype(np.float64)
++        xvalid = xvalid.astype(np.float64)
+     yvalid = yvalid.astype(np.result_type(yvalid.dtype, np.float64))
+     for outside, edge, inner in [(left, 0, 1), (right, -1, -2)]:
+         if not outside.any():

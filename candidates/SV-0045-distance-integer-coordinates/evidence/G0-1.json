@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0045",
+  "command": "sievary --repo-root . gate candidates/SV-0045-distance-integer-coordinates G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "ea8b34ca980bdbf4e3da794cddb6c56ccb8f42f89e8700b88980379b0d820733",
+      "reproduce.py": "a3d755b251a3fa791ea880af2849f999eb3407583b40f94d342f373af84d6edd"
+    }
+  },
+  "record_sha256": "a1f20faf61f6f198ef9ba29b7c833e757f1a9fba281c67ae28f2bcd195a95c5c",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:39:07Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

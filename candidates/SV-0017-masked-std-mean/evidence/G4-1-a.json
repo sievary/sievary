@@ -1,0 +1,355 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0017",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0017-masked-std-mean G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "67b7029ef41f50c2fe56f64334dd26eb80df9e2aa5f3c870090da75f2ac3c74a",
+      "evidence/G1-1.json": "fcb093c1f97e929dae4af03a79d802075cb3f6e3a33f52b94391456fc0f23155"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0017/G4-a-codex-20261205T081336Z",
+    "packet_sha256": "81af96e53df9fa06bbb50182657efbb53369ca8ff2f26f4175b4831c78a8d5f5",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "Upstream has a report with the same root cause, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/numpy/numpy/pull/24126#discussion_r1253732362 (no)",
+  "record_sha256": "8d0ba2fe5df4b968a1e8a77675d8b23b6e496024750fc90f42a30be6585050e1",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "fix_covers_claim": "no",
+        "note": "A reviewer flagged silent loss of a supplied mean for ndarray subclasses during implementation review, explicitly discussing MaskedArray. The merged commit ab2178b47c0ee834180c318db196976623710691 forwards mean from numpy/core/fromnumeric.py's std and implements it in numpy/ma/core.py's MaskedArray.var. In that same file it adds mean to MaskedArray.std's signature but leaves its call to self.var without mean. The candidate runs today's numpy/_core/fromnumeric.py std, then numpy/ma/core.py MaskedArray.std and MaskedArray.var, so the merged change leaves the reported failure in place.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/24126#discussion_r1253732362"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Announces the precalculated mean keyword for numpy.std and numpy.var and links to #24126.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/blob/main/doc/source/release/2.0.0-notes.rst#L1313"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The feature request that led to #24126 sought to avoid recomputing the mean when calculating variance or standard deviation.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/23741"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The open PR for #12461 changes result-mask propagation in numpy/ma/core.py's MaskedArray.var for slices containing NaN. The candidate uses finite unmasked values and fails when MaskedArray.std drops the supplied mean.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33399"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Follows #21023 on float32 result dtype. Its diff changes division and casting in numpy/ma/core.py's MaskedArray.mean and MaskedArray.var. The supplied-mean forwarding step is separate.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/21814"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a TypeError in NumPy 1.26.4 for a list input. The discussion confirms that the documentation gave the wrong introduction version for mean.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/27677"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds mean to the MaskedArray.std and MaskedArray.var type stubs in numpy/ma/core.pyi. The patch concerns static signatures.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/29381"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Requests support for where on MaskedArray reductions, which currently raise for that keyword. The linked PR #32194 concerned where on MaskedArray.sum.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/32126"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "External registry entry for the same failure. Its prior-art section links to upstream PR #24126 and its review, classified above. The registry describes its patch as a local draft and reports that it was never submitted upstream.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-001-masked-std-mean/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "GET repos/numpy/numpy, default branch",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "gh API"
+      },
+      {
+        "hits": -1,
+        "query": "GET repos/numpy/numpy/contents/numpy/ma/core.py",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 14,
+        "query": "repo:numpy/numpy is:issue \"std\" \"MaskedArray\" \"mean\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 14,
+        "query": "repo:numpy/numpy is:issue \"MaskedArray\" \"std\" \"mean\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:issue \"masked\" \"standard deviation\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"precomputed mean\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 12,
+        "query": "repo:numpy/numpy is:pr \"MaskedArray\" \"std\" \"mean\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr \"masked\" \"standard deviation\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"precomputed mean\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"supplied mean\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"supplied mean\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:issue \"ignores\" \"mean\" \"std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:numpy/numpy is:pr \"ignores\" \"mean\" \"std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 8,
+        "query": "repo:numpy/numpy is:issue \"mean keyword\" \"std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 9,
+        "query": "repo:numpy/numpy is:pr \"mean keyword\" \"std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 8,
+        "query": "repo:numpy/numpy is:issue \"masked\" \"float32\" \"std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy is:pr \"masked\" \"float32\" \"std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"maskedarray.std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"maskedarray.std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 22,
+        "query": "repo:numpy/numpy is:issue \"masked array\" \"mean=\" \"std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 16,
+        "query": "repo:numpy/numpy is:pr \"masked array\" \"mean=\" \"std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue \"precalculated mean\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr \"precalculated mean\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy \"mean keyword\" \"std\"",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/numpy numpy/ma/core.py and numpy/_core/fromnumeric.py",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub contents, default branch"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/numpy@61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb numpy/ma/core.py and numpy/_core/fromnumeric.py",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub contents, pinned commit"
+      },
+      {
+        "hits": 10,
+        "query": "doc/source/release.rst and doc/source/release/2.0.0-notes.rst, 2.1.0-notes.rst, 2.2.0-notes.rst, 2.3.0-notes.rst, 2.4.0-notes.rst, 2.5.0-notes.rst, 2.5.5-notes.rst, 2.6.0-notes.rst, 2.7.0-notes.rst",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub contents, default branch release notes"
+      },
+      {
+        "hits": 3,
+        "query": "Read PR metadata for #24126, #32194 and #33399",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 71,
+        "query": "Read comments and reviews on #24126, #29381 and #33399",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PR reviews"
+      },
+      {
+        "hits": 5,
+        "query": "List changed files and inspect relevant hunks on #20914, #21814, #24126, #29381 and #33399",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub PR diffs"
+      },
+      {
+        "hits": 1,
+        "query": "Read merged patch ab2178b47c0ee834180c318db196976623710691 for #24126",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub commit"
+      },
+      {
+        "hits": 1,
+        "query": "Read #23741",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issue"
+      },
+      {
+        "hits": 18,
+        "query": "Read comments on #12461, #21023, #23741, #27677 and #32126",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub issue comments"
+      },
+      {
+        "hits": 2,
+        "query": "Open numpy/numpy PR #24126, PR #33399 and issue #12461",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "Public GitHub pages"
+      },
+      {
+        "hits": -1,
+        "query": "Open PR #24126 review comment 1253732362 and its commit list",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "Public GitHub pages and review API"
+      },
+      {
+        "hits": 0,
+        "query": "Open engineering index and check for masked reductions and numpy/numpy upstream links",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Inspect Reported upstream and search for MaskedArray",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "ulpaudit public GitHub README"
+      },
+      {
+        "hits": -1,
+        "query": "Open linked ATLAS.md and STATUS.md",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "ulpaudit public GitHub pages"
+      },
+      {
+        "hits": 0,
+        "query": "Read ATLAS.md and STATUS.md and check for masked standard deviation or a corresponding NumPy report",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub contents, bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 1,
+        "query": "Find MaskedArray in the findings index",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "Scientific Correctness public registry"
+      },
+      {
+        "hits": -1,
+        "query": "Open the indexed NUMPY-001 record",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "Scientific Correctness public GitHub page"
+      },
+      {
+        "hits": 7,
+        "query": "Check the NUMPY-001 record and its linked prior-art section for NumPy issue, PR and commit URLs",
+        "run_at": "2026-12-05T08:18:04Z",
+        "where": "GitHub contents, Scientific Correctness"
+      }
+    ],
+    "why": "NumPy PR #24126 contains prior review of the same silent keyword-forwarding failure. Its merged change fixed the top-level handoff and made MaskedArray.var honor mean, but MaskedArray.std still drops it before calling var. The named interpreter at the pinned revision reproduced 5.656854249492381 with numpy.std and returned 4.0 with the square root of numpy.var using the same supplied mean. The relevant method bodies agree with the default branch. Licklider and ulpaudit yielded no matching upstream report. A hit count of -1 marks an unsuccessful retrieval. GitHub connector reads supplied the source, review and diffs after the CLI and direct page lookups failed."
+  },
+  "run_at": "2026-12-05T08:18:04Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 42 queries, 1 upstream matches (0 elsewhere), fixed on main=False.",
+  "verdict": "inconclusive"
+}

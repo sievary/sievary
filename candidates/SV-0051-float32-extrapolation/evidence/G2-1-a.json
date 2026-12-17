@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0051",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0051-float32-extrapolation G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "38e92773bd878ed9377e9d9a241602fc13aeb4c8995c18291806fd62b85c4cdc",
+      "evidence/G1-1.json": "3c3b1aefb5224e1679daac8270c49e622e4a130e4f3fd6d014ead9cc7fc60a8a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0051/G2-a-codex-20261205T095957Z",
+    "packet_sha256": "ab0d7ea0b55690c1422f194f813cc6dc25b17f8588109513a99b84b55869b062",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "f135313606d8aa0832ce55a3eff888f4debe490913c1761669f82190b50a0d4c",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom struct import pack, unpack\n\nh = 2.0**126\nindex = [-3 * h, 2 * h, 3 * h]\ntarget, left, right = (\n    Fraction(unpack(\">f\", pack(\">f\", x))[0]) for x in index\n)\nleft_value, right_value = Fraction(1), Fraction(2)\nslope = (right_value - left_value) / (right - left)\nexpected = left_value + slope * (target - left)\nprint(repr(float(expected)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "-4.0",
+    "method": "Exact rational arithmetic. The float32 index coordinates are all exactly representable. The target lies five index intervals to the left of the first valid point, and the line rises by 1 per interval, giving 1 - 5 = -4.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:00:16Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived -4.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

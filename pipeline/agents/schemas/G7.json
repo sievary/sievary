@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["report_markdown"],
+  "properties": {
+    "report_markdown": {"type": "string", "description": "The complete report following the template."}
+  }
+}

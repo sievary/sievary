@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0003",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0003-histogram-signed-width G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "46ce616b68bce8b2e173ad937de92aff5605cf75c232a2e12a7e5e368aa41648",
+      "reproduce.py": "69e89f15666ebc66432deaca959b9b4c6477fda96562e6d6a9449617b486badf"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0003/G3-refuter-codex-20261205T071324Z",
+    "packet_sha256": "646627f201d857ec8c1a979ae1f55194c796dca2e4ae25ca57acc35066460a1c",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "912508e28457ae099be6bc92f0b20184ff25164f4e4a4296b7b6ca303bbd4639",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "type of the output is the same as the type of the difference\n        between any two elements of `a`.",
+        "source": "numpy/lib/_function_base_impl.py:1454"
+      },
+      {
+        "quote": "sequence, it defines a monotonically increasing array of bin edges,\n        including the rightmost edge, allowing for non-uniform bin widths.",
+        "source": "numpy/lib/_histograms_impl.py:708"
+      },
+      {
+        "quote": "probability *density* function at the bin, normalized such that\n        the *integral* over the range is 1.",
+        "source": "numpy/lib/_histograms_impl.py:734"
+      },
+      {
+        "quote": "db = np.array(np.diff(bin_edges), float)",
+        "source": "numpy/lib/_histograms_impl.py:907"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "Callers supplying fixed-width integer edges could be expected to choose a dtype that can represent adjacent edge differences. The endpoints fit in int8, but their width of 200 does not. NumPy documents this dtype behavior for np.diff, which histogram uses internally.",
+    "why": "The histogram docstring accepts increasing edges and gives no requirement that the width fit the edge dtype. The installed build counted both samples correctly, then computed the width in int8, where 200 wrapped to -56 before conversion to float. The resulting density was -0.017857142857142856 and integrated to about -3.57 over the actual bin. Changing only the edges to int16 yielded 0.005 and an integral of 1."
+  },
+  "run_at": "2026-12-05T07:14:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

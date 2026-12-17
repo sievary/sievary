@@ -1,0 +1,321 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0024",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0024-chatterjee-integer-order G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a38d9192171562c3bdd04daaafd383f8d2883759a409aeb67c95bde826e9bd18",
+      "evidence/G1-1.json": "aca98267ee4f4384af89eaa072c0484521cff3a78aa133a4750a7248e8b7b9f0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0024/G4-a-codex-20261205T085751Z",
+    "packet_sha256": "7065feb3d2fd6b85417e441b8c885dca59145d42da05dddcb83b77bf1599c69f",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report must cite it under Related: https://github.com/scipy/scipy/issues/26658; https://github.com/scipy/scipy/pull/26667; https://github.com/scipy/scipy/pull/26659; https://github.com/scipy/scipy/pull/26660",
+  "record_sha256": "2192a8a7b1af05631eccf82c1bd3096516ed4b92f81deeda0609a80308776a9e",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Reports that `xp_promote(..., force_floating=True)` collapses distinct large int64 observations into ties in `scipy/stats/_mannwhitneyu.py::_mwu_input_validation`. The linked proposals change that function and `mannwhitneyu`. The timestamp case runs `scipy/stats/_correlation.py::chatterjeexi` and `_xi_statistic`, where the forced promotion precedes sorting. The maintainer closed the Mann\u2013Whitney U issue as not planned and invited evidence of downstream use.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/26658"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Closed unmerged. The diff defers floating conversion until after ranking by changing `_mwu_input_validation` and `mannwhitneyu` in `scipy/stats/_mannwhitneyu.py`. The timestamp case still reaches the pre-sort cast in `scipy/stats/_correlation.py::chatterjeexi` before `_xi_statistic`.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26667"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Closed unmerged. The diff preserves integer inputs through ranking in `scipy/stats/_mannwhitneyu.py::_mwu_input_validation` and `mannwhitneyu`. The timestamp case sorts through `scipy/stats/_correlation.py::chatterjeexi` and `_xi_statistic`, whose pre-sort promotion is unaffected.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26659"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Closed unmerged. The diff retains exact inputs in `scipy/stats/_mannwhitneyu.py::_mwu_input_validation` and promotes rank outputs in `mannwhitneyu`. The timestamp case still converts its inputs in `scipy/stats/_correlation.py::chatterjeexi` before `_xi_statistic`.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26660"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The reproducer supplies genuinely tied values in `x`. The maintainer explains why NumPy versions can order those ties differently. The timestamp case supplies distinct integer values that become tied inside SciPy.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/23355"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged diff changes the `chatterjeexi` docstring in `scipy/stats/_correlation.py` to describe how users can handle genuine ties. It leaves the calculation unchanged.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/23427"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged Array API diff added the forced floating promotion in `scipy/stats/_correlation.py::chatterjeexi`. The PR and its review discuss backend support and dtype behavior without identifying artificial ties from large integer timestamps.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/23849"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds shared sample promotion to the axis and NaN wrapper in `scipy/stats/_axis_nan_policy.py`. That path can also lose integer precision with mixed dtypes. The PR addresses Array API support.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/22857"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces `spearmanrho`, another rank correlation using the shared axis and NaN wrapper. The PR addresses the new API and earlier Spearman issues.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/23851"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses dtype selection in `xp_result_type` and `xp_promote` across backends. The examples concern promotion rules rather than ranking failures.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/24277"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Refactors dtype promotion helpers. Review discusses possible integer precision loss when selecting a float dtype. The PR addresses promotion semantics and does not report a rank-order failure.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/22695"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External write-up of artificial ties in Mann\u2013Whitney U. It links directly to upstream issue #26658 and PR #26667, both classified above.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/scipy-mannwhitneyu-integer-order-loss/"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The owner's external registry records the same 0.0 versus 0.4 failure and a local draft patch. It says nothing was submitted upstream. Its upstream links point to the genuine-tie issue #23355, documentation PR #23427, and Array API PR #23849.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-003-chatterjee-false-ties/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External registry record for loss of integer order in `spearmanrho` through mixed-dtype promotion. It links the upstream implementation PRs #23851 and #22857 and identifies no upstream bug report for that finding.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-002-spearman-mixed-dtypes/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:issue \"chatterjeexi\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr \"chatterjeexi\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"Chatterjee\" ties",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"Chatterjee\" ties",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:issue \"xp_promote\" \"precision\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:scipy/scipy is:pr \"xp_promote\" \"precision\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:issue \"int64\" \"float64\" \"ties\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:pr \"int64\" \"float64\" \"ties\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy is:issue \"mannwhitneyu\" \"integer\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 20,
+        "query": "repo:scipy/scipy is:pr \"mannwhitneyu\" \"integer\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"chatterjeexi\" timestamp",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"chatterjeexi\" timestamp",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:issue \"integer\" \"precision loss\" \"rank\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr \"integer\" \"precision loss\" \"rank\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"artificial ties\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr \"artificial ties\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue \"false ties\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr \"false ties\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"spearmanrho\" \"precision\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"spearmanrho\" \"precision\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"chatterjeexi\" \"large integers\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"chatterjeexi\" \"large integers\"",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "Look for Chatterjee, artificial or false ties, #26658, and #26667 in notes for 1.15.0, 1.16.0, 1.17.0, 1.17.1, 1.18.0, 1.18.1, and 2.0.0. Count files with matches.",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "scipy/scipy default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy and GET repos/scipy/scipy/contents/scipy/stats/_correlation.py. Count successful fetches.",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "Local gh CLI, connection failed"
+      },
+      {
+        "hits": 3,
+        "query": "Fetch scipy/stats/_correlation.py, scipy/stats/_axis_nan_policy.py, and scipy/_lib/_array_api.py.",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub repository contents API, default branch"
+      },
+      {
+        "hits": 3,
+        "query": "Fetch scipy/stats/_correlation.py, scipy/stats/_axis_nan_policy.py, and scipy/_lib/_array_api.py.",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "GitHub repository contents API, pinned commit 9542bb9269102777b3498661380d3b7dc3ab591c"
+      },
+      {
+        "hits": 1,
+        "query": "Look for chatterjeexi, Chatterjee, or conversion of large integers to artificial ties in SciPy.",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "Look for Chatterjee, chatterjeexi, or a SciPy report on artificial ties from integer conversion.",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "bahumanyarg11/ulpaudit README and STATUS.md"
+      },
+      {
+        "hits": 2,
+        "query": "Look for chatterjeexi and loss of integer order in SciPy rank correlations. Count matching records.",
+        "run_at": "2026-12-05T09:02:12Z",
+        "where": "1337isnot1337/scientific-correctness findings index"
+      }
+    ],
+    "why": "SciPy issue #26658 already reports the same mechanism in `mannwhitneyu`. That satisfies the gate's fail rule even though all three proposed fixes are confined to Mann\u2013Whitney U and none of their discussions names `chatterjeexi`. I found no exact upstream report or maintainer decision about artificial ties in `chatterjeexi`. The default-branch correlation and axis-wrapper files match the pinned blobs, and the relevant promotion functions are unchanged. The packet's Python reproduced 0.0 on a synthetic four-timestamp int64 example and 0.4 after subtracting the common epoch in integer arithmetic. The current source still forces floating promotion before sorting. The release notes record the API introduction, genuine-tie documentation, and Array API work. Direct gh access failed, so I used the GitHub connector for repository search and default-branch contents. ulpaudit's published findings concern special-function accuracy and yielded no relevant report. The packet supplied no previous leads. [Current correlation source](https://github.com/scipy/scipy/blob/main/scipy/stats/_correlation.py#L220-L229) \u00b7 [SciPy 1.17 release notes](https://github.com/scipy/scipy/blob/main/doc/source/release/1.17.0-notes.rst)"
+  },
+  "run_at": "2026-12-05T09:02:12Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 29 queries, 0 blocking upstream matches, 4 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

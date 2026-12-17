@@ -1,0 +1,283 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0055",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0055-study-intervals G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "85f0d5fff61711f9cfe1e8136cde7766aa67be0d8a698960936683d7f87dfb10",
+      "evidence/G1-1.json": "f63cc5dbffdaf2173b76096c9a910fee9fdec880cf8dd4d3bd7eb9e4ca863de6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0055/G4-a-codex-20261205T100608Z",
+    "packet_sha256": "9de6c62d1829d8a69bff3c876e7e039d6cfca09bb90229a1e1d9bd99b22df9f1",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "2d1b1fc85fd458250d979fc44236e96df3dc51ddaace7f8c6d52fb889dfab4c8",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "yes",
+        "note": "The open PR reports that CombineResults.conf_int_samples ignores a newly supplied nobs and returns stale intervals. Its example starts with cached t intervals. The candidate starts with a normal fallback cached by CombineResults.summary_frame through summary_array. The proposed diff changes CombineResults.conf_int_samples in statsmodels/stats/meta_analysis.py, the same method the reproducer calls indirectly and then directly. The second call bypasses the cache because nobs=8 and computes the Student t interval with 7 degrees of freedom.",
+        "relation": "exact",
+        "url": "https://github.com/statsmodels/statsmodels/pull/11460"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The original implementation discussion recommends calling conf_int_samples before summary_frame to supply study information that CombineResults lacks. The comment describes how to prime the cache. It gives no disposition on a later explicit nobs being ignored.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/6632#issuecomment-612077838"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The implementation commit introduced the cache and its (alpha, use_t) key in statsmodels/stats/meta_analysis.py, along with the summary methods that use it.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/commit/3eb95fce8f"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The meta-analysis follow-up discusses retaining individual-study information and the naming of conf_int_samples. Its discussion concerns API design and sample metadata.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/6873"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The design discussion notes that the summary can produce normal intervals for individual studies and that computing further study statistics would require additional inputs.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/6585"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The forest plot enhancement discusses forwarding alpha and use_t to summary_frame. It concerns plot options and back-transformation.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/7771"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry records the same normal-fallback sequence using an array of study sizes. It links upstream implementation discussion in PR #6632, commit 3eb95fce8f, and follow-up issue #6873. The registry does not link an upstream report of the stale-cache failure. PR #11460 was found independently in the upstream PR search.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/statsmodels/statsmodels-002-study-intervals/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "gh api repos/statsmodels/statsmodels --jq .default_branch (connection failed)",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": 1,
+        "query": "repo:statsmodels/statsmodels \"conf_int_samples\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:statsmodels/statsmodels \"CombineResults\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:statsmodels/statsmodels \"meta_analysis\" \"cache\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:statsmodels/statsmodels \"summary_frame\" \"use_t\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 16,
+        "query": "repo:statsmodels/statsmodels \"nobs\" \"meta-analysis\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 21,
+        "query": "repo:statsmodels/statsmodels \"meta-analysis\" \"confidence intervals\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:statsmodels/statsmodels \"ci_sample_distr\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:statsmodels/statsmodels \"cache_ci\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:statsmodels/statsmodels \"study confidence intervals\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:statsmodels/statsmodels \"nobs\" \"meta_analysis\" \"t-distribution\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:statsmodels/statsmodels \"conf_int_samples\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:statsmodels/statsmodels \"CombineResults\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:statsmodels/statsmodels \"summary_frame\" \"use_t\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:statsmodels/statsmodels \"meta_analysis\" \"cache\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:statsmodels/statsmodels \"meta-analysis\" \"confidence intervals\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:statsmodels/statsmodels \"ci_sample_distr\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:statsmodels/statsmodels \"cache_ci\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:statsmodels/statsmodels \"study confidence intervals\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:statsmodels/statsmodels \"nobs\" \"meta_analysis\" \"t-distribution\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "GET repos/statsmodels/statsmodels/contents/statsmodels/stats/meta_analysis.py",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub connector, statsmodels default branch"
+      },
+      {
+        "hits": 1,
+        "query": "Proposed diff",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub connector, statsmodels PR #11460"
+      },
+      {
+        "hits": 0,
+        "query": "Conversation comments, submitted reviews, and inline review threads",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub connector, statsmodels PR #11460"
+      },
+      {
+        "hits": 1,
+        "query": "Commit 3eb95fce8f and its patch",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub connector, statsmodels repository"
+      },
+      {
+        "hits": 0,
+        "query": "docs/source/release index and versions 0.12 through 0.16.0 for conf_int_samples, cache_ci, study confidence intervals, and #11460",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub connector, statsmodels main release notes"
+      },
+      {
+        "hits": 0,
+        "query": "docs/upcoming_changes/11460.behavior.rst (404)",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub connector, statsmodels main"
+      },
+      {
+        "hits": 0,
+        "query": "meta-analysis in the rendered 0.16.0 release notes",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "statsmodels development release notes"
+      },
+      {
+        "hits": 0,
+        "query": "statsmodels, meta-analysis, and study confidence intervals, checked for reports about this API or cache behavior",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "statsmodels and confidence intervals",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "bahumanyarg11/ulpaudit README and upstream report list"
+      },
+      {
+        "hits": 0,
+        "query": "repo:1337isnot1337/scientific-correctness \"conf_int_samples\" in:title,body,comments",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "GitHub issues, external registry"
+      },
+      {
+        "hits": 1,
+        "query": "statsmodels study intervals, including the linked STATSMODELS-002 report and review issue #35",
+        "run_at": "2026-12-05T10:10:03Z",
+        "where": "scientific-correctness findings index"
+      }
+    ],
+    "why": "Open upstream PR #11460 reports the stale nobs cache behavior and proposes a fix that covers the packet's call sequence. Running that sequence against the default-branch source returned the cached normal interval (-0.1919927969080109, 0.591992796908011). Applying the PR's source diff returned the expected t interval (-0.2729248503185569, 0.672924850318557) to floating-point precision. The default-branch release notes contain no entry for the fix. The GitHub connector supplied repository data after the CLI connection failed. Licklider and ulpaudit had no matching report. The packet listed no previous leads."
+  },
+  "run_at": "2026-12-05T10:10:03Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 31 queries, 1 blocking upstream matches, fixed on main=False.",
+  "verdict": "fail"
+}

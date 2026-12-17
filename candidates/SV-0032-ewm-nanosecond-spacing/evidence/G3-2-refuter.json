@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G1-1.json": "73686bc330bcbb56b4dbe8b59fc10b3b18c87dabacc23f4a4a721569e8777cad",
+      "reproduce.py": "bdf80be5d53b3b2d14b91da391aafb57d1f517f7b52a8192bfba89fa597b80e6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G3-refuter-codex-20261205T100901Z",
+    "packet_sha256": "9d2b7c060f6b52ac723188ced37cd2c1e98c4c19f415f698a430e2d52d02c2bb",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "refuter",
+  "record_sha256": "ad824df79fb58c9ebc7dc20d6f0b630a51e1d0678abed2c1e8bc77df1db4dc1f",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "_times = np.asarray(times.view(np.int64), dtype=np.float64)",
+        "source": "Installed pandas/core/window/ewm.py:121"
+      },
+      {
+        "quote": "Times corresponding to the observations. Must be monotonically increasing and\n        ``datetime64[ns]`` dtype.",
+        "source": "Installed pandas/core/window/ewm.py:207"
+      },
+      {
+        "quote": "If ``times`` is specified, a timedelta convertible unit over which an\n        observation decays to half its value.",
+        "source": "Installed pandas/core/window/ewm.py:155"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The strongest defense is that pandas computes time gaps in float64, which has a spacing of 256 ns at the supplied date. Under that arithmetic, the two timestamps round to the same value and receive equal weight.",
+    "why": "The input meets the documented requirements. The float64 conversion erases the entire gap before pandas calculates the weights. I reproduced 0.5 for the 2026 timestamps and obtained 0.6666666666666666 after moving both timestamps to the Unix epoch while preserving the 1 ns gap. The docstring defines decay by elapsed time, so both pairs should yield the same result."
+  },
+  "run_at": "2026-12-05T10:09:40Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is weak.",
+  "verdict": "pass"
+}

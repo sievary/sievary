@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0003",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0003-histogram-signed-width G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "46ce616b68bce8b2e173ad937de92aff5605cf75c232a2e12a7e5e368aa41648",
+      "reproduce.py": "69e89f15666ebc66432deaca959b9b4c6477fda96562e6d6a9449617b486badf"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0003/G3-a-claude-20261205T071206Z",
+    "packet_sha256": "524349d52c886a8b2c886b0c38f6672bceb5640971966ca8d3d3aa4c8b5f08a8",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "10fd7c33749a25762fdfbc052c480a79e98efa5826ad4f5daede9eddf8b784a7",
+  "result": {
+    "citations": [
+      {
+        "quote": "If ``True``, the result is the value of the\n        probability *density* function at the bin, normalized such that\n        the *integral* over the range is 1.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_histograms_impl.py:733-735 (also https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/lib/_histograms_impl.py#L731-L737)"
+      },
+      {
+        "quote": "If `bins` is a\n        sequence, it defines a monotonically increasing array of bin edges,\n        including the rightmost edge, allowing for non-uniform bin widths.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_histograms_impl.py:707-709"
+      },
+      {
+        "quote": "Subtract two values where a >= b, and produce an unsigned result\n\n    This is needed when finding the difference between the upper and lower\n    bound of an int16 histogram",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_histograms_impl.py:340-344"
+      },
+      {
+        "quote": "def do_signed_overflow_bounds(self, dtype):\n        exponent = 8 * np.dtype(dtype).itemsize - 1\n        arr = np.array([-2**exponent + 4, 2**exponent - 4], dtype=dtype)\n        hist, e = histogram(arr, bins=2)\n        assert_equal(e, [-2**exponent + 4, 0, 2**exponent - 4])\n        assert_equal(hist, [1, 1])",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/tests/test_histograms.py:342-347"
+      },
+      {
+        "quote": "db = np.array(np.diff(bin_edges), float)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_histograms_impl.py:907"
+      },
+      {
+        "quote": "For unsigned integer arrays, the results will also be unsigned. This\n    should not be surprising, as the result is consistent with\n    calculating the difference directly:",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1469-1480 (np.diff Notes, basis of the counterargument)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary fixed-width integer overflow. The caller chose int8 edges, and the width 200 does not fit in int8, so np.diff keeps the dtype and returns -56. NumPy documents that np.diff preserves integer type, and for the unsigned case it tells callers to cast to a larger integer type first. A maintainer could say the same applies to signed edges passed to histogram. The returned edges are also int8, so the docstring's check np.sum(hist * np.diff(bin_edges)) still gives 1.0 in that arithmetic (I confirmed this). The workaround is easy: pass float or wider-integer edges.",
+    "why": "I reproduced this on the packet's NumPy (2.6.0.dev0+git20261129.61ae52f). int8 edges [-100, 100] with density=True give -0.01785714 (-1/56). The same edges as int16, int64 or float64 give 0.005. The counts with density=False are correct ([2]). Float samples with int8 edges also give the negative value.\n\nThe cause is at _histograms_impl.py:907: np.diff runs in int8 and wraps 200 to -56 before the conversion to float.\n\nContract: the histogram docstring promises a probability density whose integral over the range is 1. A negative value is not a density, and over the real range of width 200 it integrates to about -3.57. The 1.0 obtained from int8 np.diff relies on the same wrapped, negative width.\n\nInputs: `bins` is documented as any monotonically increasing sequence of edges. No integer dtype is excluded, nothing asks callers to widen the edges, both edges are representable, and the call raises no error.\n\nCounterargument: the np.diff note describes np.diff's own type-preserving return. It does not qualify histogram's promise of a float density. Within histogram, the project also treats signed-range overflow as something the library must handle: the _unsigned_subtract helper exists for that, and a regression test covers int8 and wider signed types.\n\nLimits: that helper and test cover the uniform-bin path (the test uses bins=2 and checks counts), not explicit edges with density=True. They show intent, and the density docstring carries the contract. I did not check upstream for an existing report or a maintainer position, since this gate does not allow it."
+  },
+  "run_at": "2026-12-05T07:13:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

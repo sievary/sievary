@@ -1,0 +1,65 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 5,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-review.json",
+      "evidence/G6-8-script.json",
+      "evidence/G7-6-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G6-4-review.json": "5b64d864482b287beb611425218ce225b7ec996f9b283edbfe0e2a1a84b61a41",
+      "evidence/G6-8-script.json": "a76bb5fb6fa0c4de1df2e3f66ffdcb91fdd1ff0f52d97500affc60d2888c88a4",
+      "evidence/G7-6-a.json": "9f9b6e639bc3c0893885f5a9a9851cbb0d36cbbbd8f96bf3c854a8ce06480d54",
+      "patch/fix.patch": "c595e6db4cb735eece986e209f50c135dd2a0db9a1c0318656e81144e206eb02",
+      "patch/test.patch": "53a1b59141541ecfe984a2c15631273829949f228c27725fe6a96f09c7b46f16",
+      "report.md": "e2e545d8d0ba60174b0b49b6dcafb0ca20ac7819d9026148d7cda34154f3fbe0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G8-a-claude-20261205T102409Z",
+    "packet_sha256": "33a2c950fb365a1cefd77aefd1da655540eff571f7766acc932d2d1045c2e201",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "87e5318e1c0e2283aada75f5358fe8a1747470fcbba57afcfcd91b772c626a37",
+  "result": {
+    "confusions": [
+      "\"Mean overflow comes from a separate endpoint sum\" is too cryptic. It does not say that the mean is wrong or that this patch leaves it wrong. After the patch, randint.mean(np.int8(100), np.int8(116)) is still -20.5 (expected 107.5), mean(2**62, 2**62+10) is about -4.6e18, and mean(2**63-10, 2**63-1) is -6.0. State this plainly with one example, as a known limitation not fixed here.",
+      "\"The variance test covers Python integers inferred as `int64` pairs or mixed `int64`/`uint64` pairs, plus NumPy `int32` and `int8` endpoints\" is hard to parse and mostly repeats the diff. It can be cut or shortened.",
+      "Expected values are given only for the first call. The correct results for the other four lines (about 2.836e37, 8.25, 833333333.25, 21.25) appear only inside the collapsed patch's test.",
+      "The Cause paragraph explains the int64 and mixed int64/uint64 cases but not the int32 and int8 lines, where the square (and for other inputs the width) overflows the narrow dtype. Only the patch comment hints at this.",
+      "The Output block omits the RuntimeWarning (divide by zero in g2) that the reproducer prints. \"Silent wrong variance\" holds for the first call, but the script as a whole is not warning-free.",
+      "\"The first call also returns the negative variance on main commit 8eb5fdd..., the patch base\" is buried in the Fix paragraph. It belongs next to the reproducer's version line.",
+      "\"The fourth-moment fix introduced the integer square in the variance formula\" does not say which fourth-moment fix or what changed, and relies entirely on the PR #2904 link. It was not verifiable offline; it should be confirmed or dropped.",
+      "The SciPy 1.18.1 claim could not be checked in this replay.",
+      "The footer says a person reviewed the report before posting. That must actually be true before it is sent."
+    ],
+    "observed_output": "Installed SciPy 2.0.0.dev0+git20261201.9542bb9, Python 3.14.10. The report's reproducer printed exactly the reported lines: actual -0.08333333333333333; expected 1.5372286728091292e+18; full signed range 0.0; mixed signed/unsigned -0.083; int32 117505450.58; int8 -0.083. stderr also showed \"RuntimeWarning: divide by zero encountered in divide\" at _discrete_distns.py:1278, which the report's output block does not show. For (0, 2**32), std was nan and excess kurtosis +1.2.",
+    "patch_check": "1. Applied patch/fix.patch with `patch -p1` to a scratch copy of upstream/, and loaded the pristine and patched _discrete_distns.py as modules inside scipy.stats. The installed file is byte-identical to the upstream/ copy.\n- Pristine: the reproducer gave the wrong values, and the regression test body failed.\n- Patched: 1.5372286728091292e+18, 2.8356863910078204e+37, 8.250, 833333333.25 and 21.250, and the test body passed. For (0, 2**32), std was 1239850262.25 and kurtosis -1.2.\n\n2. Copied the installed scipy and scipy.libs into scratch/full, applied test.patch and fix.patch, and confirmed scipy.__file__ pointed at that copy.\n- test_discrete_distns.py: 90 passed.\n- -k randint in test_distributions.py and test_discrete_basic.py: 22 passed.\n- The reproducer gave the correct values.\n- With the source fix reverted and the new test kept: 1 failed (test_integer_endpoint_variance), 89 passed.\n\nThe first pytest and import attempts in scratch/full failed only because scipy.libs had not yet been copied. The report's inline diff matches the two patch files. No wheels are listed.\n\nThe mean is still wrong after the patch: int8(100), int8(116) gives -20.5; (2**62, 2**62+10) gives about -4.6e18; (2**63-10, 2**63-1) gives -6.0.\n\nNot checked: the SciPy 1.18.1 behaviour and PR #2904. The main-commit claim was checked only through the supplied upstream/ file, taken to be the patch base; I did not confirm its commit hash.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer showed the reported wrong output exactly. The patch fixes all five variance cases, the new test fails without the fix and passes with it, and test_discrete_distns.py passes (90 tests). The report alone explains the problem (a negative or wrong variance for a uniform integer distribution), its cause (overflow or rounding of the width and its square) and the fix. The remaining issues are about clarity; the most important is that the report should say plainly that mean overflow remains unfixed."
+  },
+  "run_at": "2026-12-05T10:25:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

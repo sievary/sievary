@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0011",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0011-round-halfway G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c97fe8e05219afb6657b167ad9c38c041a05fc1416a9d243b411da536670a40a",
+      "evidence/G1-1.json": "c6b07e68cd4ec6d3e54a33c0aa9eecb91ef17c369058a1e4a571616b74117a21"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0011/G2-a-codex-20261205T082025Z",
+    "packet_sha256": "b6b10c28dde5b947dcf2f54ec8a279cbb41126b8080404ca1540f5ecf2f77f13",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "a0b01a546d6009ff0bd7ecf04c1dacd95877c11cb124026dc0997950a167d3ae",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nvalue = Fraction(4.5)\nquotient, remainder = divmod(value.numerator, value.denominator)\ntwice_remainder = 2 * remainder\nif twice_remainder > value.denominator or (\n    twice_remainder == value.denominator and quotient % 2 == 1\n):\n    quotient += 1\nprint(float(quotient))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "4.0",
+    "method": "Exact rational arithmetic. The default of zero decimal places makes 4.5 a tie between 4 and 5. The documented ties-to-even rule selects 4, and rounding a float returns a float."
+  },
+  "run_at": "2026-12-05T08:20:45Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

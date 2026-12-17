@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G1-1.json": "f90931b9ad3b605aa1d542e9ef5db36d0623bd3a332434a76e566dc5f61c1595",
+      "reproduce.py": "7215407b658dab8bb4871e714d0b3edbd516983ecc92512214c274ff7790d4cc"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G3-refuter-codex-20261205T115953Z",
+    "packet_sha256": "35cb481c738c9701b58a5e415b995756538f298312e25b25fc65ebb27832df6b",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "339e8ad26359ab6f5efb96e6f06695223b2d951d4ff75a25814f95e0f5272c7d",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "Correct, but potentially slow defaults exist for the remaining\n    methods but for speed and/or accuracy you can over-ride::",
+        "source": "scipy/stats/_distn_infrastructure.py:1771"
+      },
+      {
+        "quote": "k = np.log(1.0+c)",
+        "source": "scipy/stats/_continuous_distns.py:1128"
+      },
+      {
+        "quote": "for :math:`0 <= x <= 1` and :math:`c > 0`.",
+        "source": "scipy/stats/_continuous_distns.py:1105"
+      },
+      {
+        "quote": "'k' = (Fisher's) kurtosis.",
+        "source": "scipy/stats/_distn_infrastructure.py:1164"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "Bradford uses a direct closed-form calculation for kurtosis. The best defense is that this is a speed trade-off whose cost is loss of precision for small positive shape parameters. SciPy's distribution infrastructure mentions speed as a reason to override generic methods, but the Bradford source gives no indication that this loss of accuracy was accepted.",
+    "why": "The documented domain includes c = 0.001. The supplied reproducer returned \u221217.4652776706976, while independent numerical integration of the documented density gave approximately \u22121.199999868702738. The fourth central moment is at least the square of the variance, so Fisher excess kurtosis cannot fall below \u22122. Cancellation in the closed form produces a mathematically impossible result for a supported input."
+  },
+  "run_at": "2026-12-05T12:00:41Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is weak.",
+  "verdict": "pass"
+}

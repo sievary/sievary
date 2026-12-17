@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0043",
+  "command": "sievary --repo-root . reproduce candidates/SV-0043-dlaplace-extreme-moments --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "reproduce.py": "9544298057dbcde6d723a24feae04f00439c501e9c4437ce667379e42f69bca3"
+    }
+  },
+  "record_sha256": "71e6e89a3879ba44f893a9929764e3e009ff11c171252220c070a9556e00b6f7",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "With q = exp(-a), the PMF tanh(a/2)*exp(-a|k|) has variance 2q/(1-q)**2 and fourth central moment 2q(1+10q+q**2)/(1-q)**4. Their ratio minus 3 is 2 + cosh(a), evaluated at a = 180 with 60-digit decimal arithmetic.",
+      "expected": "7.446921003909191e+77",
+      "head_checked_at": "2026-12-05T09:35:04Z",
+      "observed": "-3.0",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1540: RuntimeWarning: overflow encountered in power\n  mu4 = 2.*ea*(ea**2+10.*ea+1.) / (ea-1.)**4\n",
+      "stderr_sha256": "8f7017ca35a445e40e94e552892dc1427253367593aa09942ce0003ee329a568",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"-3.0\", \"expected\": \"7.446921003909191e+77\", \"detail\": \"With q = exp(-a), the PMF tanh(a/2)*exp(-a|k|) has variance 2q/(1-q)**2 and fourth central moment 2q(1+10q+q**2)/(1-q)**4. Their ratio minus 3 is 2 + cosh(a), evaluated at a = 180 with 60-digit decimal arithmetic.\"}\n",
+      "stdout_sha256": "7ef32a4702f9cfe787a22758d124c5363908eb7495b49649833fe84e90b7805d",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "With q = exp(-a), the PMF tanh(a/2)*exp(-a|k|) has variance 2q/(1-q)**2 and fourth central moment 2q(1+10q+q**2)/(1-q)**4. Their ratio minus 3 is 2 + cosh(a), evaluated at a = 180 with 60-digit decimal arithmetic.",
+      "expected": "7.446921003909191e+77",
+      "observed": "-3.0",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1540: RuntimeWarning: overflow encountered in power\n  mu4 = 2.*ea*(ea**2+10.*ea+1.) / (ea-1.)**4\n",
+      "stderr_sha256": "8f7017ca35a445e40e94e552892dc1427253367593aa09942ce0003ee329a568",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"-3.0\", \"expected\": \"7.446921003909191e+77\", \"detail\": \"With q = exp(-a), the PMF tanh(a/2)*exp(-a|k|) has variance 2q/(1-q)**2 and fourth central moment 2q(1+10q+q**2)/(1-q)**4. Their ratio minus 3 is 2 + cosh(a), evaluated at a = 180 with 60-digit decimal arithmetic.\"}\n",
+      "stdout_sha256": "7ef32a4702f9cfe787a22758d124c5363908eb7495b49649833fe84e90b7805d",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T09:35:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

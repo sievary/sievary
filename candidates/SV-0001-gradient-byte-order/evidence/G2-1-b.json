@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G2-b-claude-20261205T070048Z",
+    "packet_sha256": "8dd743d9561c8be7bdf279c2e7d1e64f33c0084dd892c9b4f6a359aac625ecaa",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "c0c88576a4466619b258592acff9eb22f176f00a2315b5bae60c373fdd5a2e33",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The non-native byte order of the int64 coordinate array only affects storage. Its logical values are 0, 1, 2, 3 (checked by decoding the raw bytes and with tolist), and the documentation defines the result in terms of coordinate values. The single array vararg gives the coordinates along the only axis, and edge_order takes its documented default of 1. I did not read the agent-mail inbox, to avoid contaminating this blind review.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nimport sys\nimport numpy as np  # used only to build the input and read back its logical values\n\n# Confirm the logical coordinate values held by the byte-swapped int64 array.\nxa = np.array([0, 1, 2, 3], dtype=np.dtype(\"int64\").newbyteorder(\"S\"))\norder = \"big\" if sys.byteorder == \"little\" else \"little\"\nraw = xa.tobytes()\ndecoded = [int.from_bytes(raw[i:i + 8], order, signed=True) for i in range(0, len(raw), 8)]\nprint(\"dtype:\", xa.dtype.str, \"decoded:\", decoded, \"tolist:\", xa.tolist())\nassert decoded == [0, 1, 2, 3] == xa.tolist()\n\nx = [F(v) for v in decoded]\nf = [F(v) for v in (0, 1, 2, 3)]\nn = len(f)\n\n\ndef solve(A, b):\n    \"\"\"Exact Gauss-Jordan elimination.\"\"\"\n    m = len(b)\n    M = [row[:] + [v] for row, v in zip(A, b)]\n    for c in range(m):\n        p = next(r for r in range(c, m) if M[r][c] != 0)\n        M[c], M[p] = M[p], M[c]\n        M[c] = [v / M[c][c] for v in M[c]]\n        for r in range(m):\n            if r != c:\n                M[r] = [a - M[r][c] * q for a, q in zip(M[r], M[c])]\n    return [M[r][m] for r in range(m)]\n\n\ndef deriv(i, stencil):\n    \"\"\"First derivative at x[i] from weights exact for polynomials of degree < len(stencil).\"\"\"\n    h = [x[j] - x[i] for j in stencil]\n    A = [[hj ** k for hj in h] for k in range(len(stencil))]\n    b = [F(1) if k == 1 else F(0) for k in range(len(stencil))]\n    return sum(w * f[j] for w, j in zip(solve(A, b), stencil))\n\n\n# Defaults: edge_order=1 (two-point one-sided at ends); three-point central inside.\ng = [deriv(0, [0, 1])]\ng += [deriv(i, [i - 1, i, i + 1]) for i in range(1, n - 1)]\ng += [deriv(n - 1, [n - 2, n - 1])]\n\n# Cross-check interior points against the closed form printed in the docs' Notes.\nfor i in range(1, n - 1):\n    hs, hd = x[i] - x[i - 1], x[i + 1] - x[i]\n    c = (hs**2 * f[i + 1] + (hd**2 - hs**2) * f[i] - hd**2 * f[i - 1]) / (hs * hd * (hd + hs))\n    assert c == g[i]\n\nprint(\"exact:\", g)\nprint(\"derived:\", [float(v) for v in g])\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "[1.0, 1.0, 1.0, 1.0]",
+    "method": "Independent implementation from the documented definition, in exact rational arithmetic (fractions.Fraction). Finite-difference weights were obtained by solving the Taylor/polynomial-exactness system: two-point one-sided differences at both ends (default edge_order=1) and three-point non-uniform central differences inside. The interior values were cross-checked against the closed form in the docs' Notes. This agrees with the analytic result, since f = x gives a derivative of exactly 1 at every point. call.py was run only after the derivation was recorded. It printed a 4-element 1-D float array, so the shape matches, but each value was 1.38777878e-17 rather than 1.0. The derivation was not changed."
+  },
+  "run_at": "2026-12-05T07:01:29Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation (Independent implementation from the documented definition, in exact rational ari) agrees with the claim, not the library.",
+  "verdict": "pass"
+}

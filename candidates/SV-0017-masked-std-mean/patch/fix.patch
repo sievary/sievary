@@ -1,0 +1,13 @@
+diff --git a/numpy/ma/core.py b/numpy/ma/core.py
+index ab1bb6c..4e674c6 100644
+--- a/numpy/ma/core.py
++++ b/numpy/ma/core.py
+@@ -5625,6 +5625,8 @@ def std(self, axis=None, dtype=None, out=None, ddof=0,
+         numpy.std : Equivalent function
+         """
+         kwargs = {} if keepdims is np._NoValue else {'keepdims': keepdims}
++        if mean is not np._NoValue:
++            kwargs['mean'] = mean
+ 
+         dvar = self.var(axis, dtype, out, ddof, **kwargs)
+         if dvar is not masked:

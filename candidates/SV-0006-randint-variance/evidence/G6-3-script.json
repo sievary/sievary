@@ -1,0 +1,109 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 3,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/g6.py candidates/SV-0006-randint-variance",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "52eae648c0c8724988e52198d6837201e87bc2bf664a3b95b92446d9a32e3d43",
+      "patch/fix.patch": "268e6973f9de2a70c438a5116916e492c27ab21f43149256fd1ab76e58355a30",
+      "patch/test.patch": "c82db49e093fdb53f4562be01be2ad006d929bb1fc8352a1d0e742da9a917676"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G6-script-20261205T081739Z",
+    "packet_sha256": "3c03c0382d989ce74eac1b87e10c9aa4b2c79621d9ee4d8ac0965227c3acce29",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "script",
+  "record_sha256": "8088c7b3ca36ec986839dbc794aeff16de03495be79820bf34137538a6facc5f",
+  "result": {
+    "diff_stats": {
+      "fix": {
+        "added": 6,
+        "files": [
+          "scipy/stats/_discrete_distns.py"
+        ],
+        "removed": 2
+      },
+      "test": {
+        "added": 7,
+        "files": [
+          "scipy/stats/tests/test_discrete_distns.py"
+        ],
+        "removed": 0
+      }
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 89
+      },
+      "baseline_failures": [],
+      "command": "~/sc-review/sp/bin/python -m pytest -p no:cacheprovider -q -rf -o addopts= scipy/stats/tests/test_discrete_distns.py",
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 90
+      },
+      "patched_failures": []
+    },
+    "regression_test": {
+      "after": {
+        "command": "~/sc-review/sp/bin/python -m pytest -p no:cacheprovider -q -rf -o addopts= scipy/stats/tests/test_discrete_distns.py -k integer_endpoint_moments",
+        "counts": {
+          "deselected": 89,
+          "passed": 1
+        },
+        "exit": 0,
+        "failed": [],
+        "parsed": true,
+        "tail": "1 passed, 89 deselected in 0.89s"
+      },
+      "before": {
+        "command": "~/sc-review/sp/bin/python -m pytest -p no:cacheprovider -q -rf -o addopts= scipy/stats/tests/test_discrete_distns.py -k integer_endpoint_moments",
+        "counts": {
+          "deselected": 89,
+          "failed": 1
+        },
+        "exit": 1,
+        "failed": [
+          "scipy/stats/tests/test_discrete_distns.py::TestRandInt::test_integer_endpoint_moments"
+        ],
+        "parsed": true,
+        "tail": "1 failed, 89 deselected in 0.81s"
+      }
+    },
+    "runtime": {
+      "env": "sp",
+      "package": "scipy",
+      "version": "2.0.0.dev0"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        8,
+        60
+      ],
+      "test_lines": [
+        7,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0006/G6-script-20261205T081739Z/upstream"
+  },
+  "run_at": "2026-12-05T08:17:47Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Test fails before (1 failed, 89 deselected in 0.81s) and passes after (1 passed, 89 deselected in 0.89s); no new neighbor failures; fix 8 lines, test 7.",
+  "verdict": "pass"
+}

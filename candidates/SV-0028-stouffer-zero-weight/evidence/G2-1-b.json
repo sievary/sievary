@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0028",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0028-stouffer-zero-weight G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f015ff38db178f9564e6d032cfdb77fb7010e75e0a43fdd171bf7f3d41e6dc8a",
+      "evidence/G1-1.json": "1bedcc8ea3c99ab80c9440c54b121baf34c54e1ac507d7b140c428f9b21330b4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0028/G2-b-claude-20261205T090650Z",
+    "packet_sha256": "a5b13f8d99e07d9d73439dbd4a3bbda368fa852c0b6421f26daccf74eaf0dff4",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "d1009bc7a6e84c0637a0bf76aaa8cb1380bf2453bcf7e822c7f489e21ffcc11b",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "1. The docs do not give the weighted formula; they only say Stouffer uses sum Phi^-1(p_i) and that weights are easy to introduce. I used the standard weighted Z-method (Whitlock 2005; Zaykin 2011): sum(w_i z_i)/sqrt(sum w_i^2). The sign convention does not change the combined p-value, by symmetry of the normal distribution.\n\n2. The docs say nothing about zero weights or p-values exactly equal to 0. I took a zero weight to mean the study contributes nothing, that is, 0*Phi^-1(0) = 0. This is the usual measure-theoretic 0*inf = 0 convention, and it matches the limit p_1 -> 0 with w_1 = 0 held fixed.\n\n3. This is a convention, not something the documentation forces. The expression is discontinuous at (p_1=0, w_1=0): for any w_1 > 0 with p_1 = 0 the combined p is 0, so the limit w_1 -> 0+ at fixed p_1 = 0 would give 0. A literal IEEE-754 evaluation of 0*inf gives nan. An argument that the input is undefined, with result nan, is therefore possible.\n\n4. The docs restrict use to p-values from continuous tests, where p = 0 has probability zero under the null. They still describe the support as the closed interval [0, 1] and do not reject this input.",
+    "called_code_under_test": false,
+    "code": "\"\"\"Independent reference for weighted Stouffer on p=[0.0, 0.05], w=[0, 1].\n\nZ = sum(w_i * z_i) / sqrt(sum(w_i^2)),  z_i = Phi^-1(1 - p_i),  p = 1 - Phi(Z).\nA term with w_i == 0 is identically 0 for every p_i in (0, 1), so it is dropped\n(extension by continuity in p_i to the endpoint p_i = 0).\n\"\"\"\nfrom fractions import Fraction\nfrom mpmath import mp, mpf, erfc, sqrt, findroot, inf\n\nmp.dps = 400\n\n\ndef sf(x):\n    return erfc(x / sqrt(2)) / 2\n\n\ndef isf(p):\n    if p == 0:\n        return inf\n    # Solve log sf(x) = log p; start from the asymptotic tail approximation.\n    from mpmath import log\n    x0 = sqrt(-2 * log(p)) if p < mpf(\"0.01\") else mpf(1)\n    return findroot(lambda x: log(sf(x)) - log(p), x0)\n\n\ndef stouffer(ps, ws):\n    terms = [(mpf(w), p) for p, w in zip(ps, ws) if w != 0]\n    num = sum(w * isf(p) for w, p in terms)\n    den = sqrt(sum(w * w for w, _ in terms))\n    return sf(num / den)\n\n\np2 = mpf(0.05)  # exact binary value of the float 0.05\nres = stouffer([mpf(0), p2], [0, 1])\nprint(\"exact float 0.05      :\", Fraction(0.05))\nprint(\"reference p (mp)      :\", mp.nstr(res, 40))\nprint(\"reference p (float)   :\", repr(float(res)))\n\n\n# Limit check: keep both terms, weight 0 on p1, let p1 -> 0+.\ndef full(ps, ws):\n    num = sum(mpf(w) * isf(p) for p, w in zip(ps, ws))\n    den = sqrt(sum(mpf(w) ** 2 for w in ws))\n    return sf(num / den)\n\n\nfor e in (1, 10, 50, 100):\n    print(\"w1=0, p1=1e-%d        :\" % e, repr(float(full([mpf(10) ** -e, p2], [0, 1]))))\n\n# Literal IEEE-754 evaluation of the unguarded product, for the record.\nprint(\"IEEE 0.0 * inf        :\", 0.0 * float(\"inf\"))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "0.05",
+    "method": "I derived this independently from the definition of the weighted Z-method, using mpmath at 400 digits, with my own normal survival function (erfc) and its inverse (findroot). The definition is Z = sum(w_i*z_i)/sqrt(sum(w_i^2)), z_i = Phi^-1(1-p_i), and combined p = 1-Phi(Z).\n\nThe first study has weight 0, so its term is 0 for every p_1 in (0,1). Extending this to p_1 = 0 leaves Z = Phi^-1(1-0.05), so the combined p equals the second p-value. For the binary float input this is exactly 3602879701896397/72057594037927936, whose repr is 0.05.\n\nA limit check with w_1 = 0 and p_1 = 1e-1, 1e-10, 1e-50 and 1e-100 gave 0.05 each time.\n\nI did not run call.py. I also did not read the agent-mail inbox, to keep this gate blind.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:07:36Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.05 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

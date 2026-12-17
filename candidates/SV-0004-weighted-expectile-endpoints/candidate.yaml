@@ -1,0 +1,43 @@
+schema: sievary.candidate/v0
+id: SV-0004
+title: SciPy expectile includes observations with zero frequency at the endpoints
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.expectile
+  source_paths:
+  - scipy/stats/_stats_py.py
+claim:
+  summary: Zero-frequency observations set the endpoints of a weighted sample. The input with integer
+    weights represents the expanded sample [2, 5, 5].
+  observed: '[0.0, 9.0]'
+  expected: '[2.0, 5.0]'
+  derivation: Expand the integer counts by hand. The endpoint limits of the expectile are the minimum
+    and maximum of the three retained observations.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L10507-L10517
+    quote: An integer valued weight element acts like repeating the corresponding observation in `a` that
+      many times.
+  supported_input: All four values are finite. The nonnegative integer weights have the same length and
+    positive total. The levels are 0 and 1.
+  call: |
+    from scipy.stats import expectile
+    print([expectile([0., 2., 5., 9.], a, weights=[0, 1, 2, 0]) for a in (0., 1.)])
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: endpoint_with_zero_weights
+  neighbor_selector: scipy/stats/tests/test_stats.py::TestExpectile
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry. Codex adapted the public-API
+    example and replayed it on the pinned development wheel.
+  origin: SCIPY-007 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-007-expectile-zero-weight-endpoints
+security: false

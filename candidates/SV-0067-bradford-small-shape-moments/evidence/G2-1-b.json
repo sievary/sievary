@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G1-1.json": "f90931b9ad3b605aa1d542e9ef5db36d0623bd3a332434a76e566dc5f61c1595"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G2-b-claude-20261205T115937Z",
+    "packet_sha256": "e3a598634e42599831af97b6c4349c3ee50790bcb858c79ee97194fd6ee7d676",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "54d838c297c970339afcf586453cc732550654a97a21a764b2ea585aa5ec98ba",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "docs.txt is the generic rv_continuous.stats docstring and does not give the density. I assumed the standard SciPy/Johnson\u2013Kotz Bradford density f(x;c) = c/(ln(1+c)(1+cx)) for 0\u2264x\u22641 and c>0, with shape c=0.001, loc=0 and scale=1. moments='k' means Fisher (excess) kurtosis, as documented. I ran call.py only after the derivation, to check the output. It printed a single scalar, -17.4652776706976, and I did not adjust the derived value in response.",
+    "called_code_under_test": false,
+    "code": "from mpmath import mp, mpf, log, quad, binomial\nmp.dps=80\ndef kurt(c):\n    L=log(1+c)\n    f=lambda x:c/(L*(1+c*x))\n    m=quad(lambda x:x*f(x),[0,1])\n    mu=[quad(lambda x:(x-m)**n*f(x),[0,1]) for n in (2,4)]\n    return mu[1]/mu[0]**2-3\ndef series(c,N=60):\n    I=[sum((-c)**k/(n+k+1) for k in range(N)) for n in range(5)]\n    r=[I[n]/I[0] for n in range(5)]\n    m=r[1]\n    mu=lambda p:sum(binomial(p,j)*r[j]*(-m)**(p-j) for j in range(p+1))\n    return mu(4)/mu(2)**2-3\nfor c in (mpf(0.001), mpf(1)/1000):\n    a,b=kurt(c),series(c)\n    print(a); print(b); print(repr(float(a)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "-1.1999998687027384",
+    "method": "I used the standard Bradford density f(x;c) = c/(ln(1+c)\u00b7(1+cx)) on [0,1] and computed Fisher (excess) kurtosis, mu4/mu2^2 - 3, with 80-digit mpmath. Two independent routes were used: numerical quadrature of the central moments, and a power series in c for the raw moments, converted to central moments by binomial expansion. They agree to about 78 digits. The result is the same float whether c is the binary double 0.001 or the exact decimal 1/1000. It is also consistent with the c\u21920 uniform limit of -1.2.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T11:59:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived -1.1999998687027384 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

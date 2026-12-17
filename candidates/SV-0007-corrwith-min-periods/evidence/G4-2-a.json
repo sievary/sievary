@@ -1,0 +1,336 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0007",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0007-corrwith-min-periods G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f3944a98f98d426cd19e0cd3338b841551d90b092dadee433c28aba129d99fd1",
+      "evidence/G1-1.json": "6e854ff51261bdb792620fabc55520d49c923675d158b8858b8a3e3fa820d8be"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0007/G4-a-codex-20261205T081742Z",
+    "packet_sha256": "fbd947f7e1bdc0928050774a0004e49a07bb81d47d6e51dc29394bdeb93a633c",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "7367b94096a04d3298c6eb1f7f3697790654a20254250677ac96596eb5771f53",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "fix_covers_claim": "yes",
+        "note": "This closed, unmerged enhancement proposed enforcing min_periods on the path exercised by the reproducer. It replaces the frame-to-frame Pearson formula in pandas/core/frame.py::DataFrame.corrwith with per-column calls to pandas/core/nanops.py::nancorr, passing the threshold. nancorr counts complete pairs before computing the coefficient, so the two-pair column would return NaN.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/15573"
+      },
+      {
+        "fix_covers_claim": "yes",
+        "note": "This closed, unmerged proposal replaces the matching-column Pearson path the reproducer runs in pandas/core/frame.py::DataFrame.corrwith with per-column calls to pandas/core/series.py::Series.corr and forwards min_periods. The delegated pair-count check would return NaN for the two-pair column.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/22622"
+      },
+      {
+        "fix_covers_claim": "no",
+        "note": "Merged commit 0f9adf86858a428ff7fc63d3b48f6dbc8321ba52 adds min_periods to pandas/core/frame.py::DataFrame.corrwith and forwards it to pandas/core/series.py::Series.corr when the right operand is a Series. The reproducer takes the frame-to-frame Pearson branch of DataFrame.corrwith, where the diff adds no threshold check.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/58231"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The issue closed by #58231 requested a choice of correlation method. Its discussion concerns supporting alternative methods.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/9490"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes unifying corr and corrwith. The discussion mentions min_periods in a possible signature.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/11260"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses standardizing Pearson implementations. The maintainer response addresses numerical accuracy in DataFrame.corr and the performance tradeoff of sharing an implementation.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/63030"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports inconsistent correlation results for constant inputs, where variance is zero. The candidate uses a nonconstant column with too few complete pairs.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/53633"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The release notes announce the addition of min_periods to DataFrame.corrwith and point to #9490. The announcement describes the option added by #58231.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/blob/main/doc/source/whatsnew/v3.0.0.rst"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry records the same symptom and links upstream PRs #15573, #22622, and #58231. Those upstream diffs supply the prior art.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/pandas/pandas-002-corrwith-min-periods/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "gh api repos/pandas-dev/pandas --jq .default_branch (connection failed before a result was returned)",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": 1,
+        "query": "Default branch of pandas-dev/pandas",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub repository metadata"
+      },
+      {
+        "hits": 50,
+        "query": "is:issue corrwith (first 50 returned)",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 50,
+        "query": "is:pr corrwith (all states)",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 4,
+        "query": "is:issue is:open corrwith",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 29,
+        "query": "is:issue is:closed corrwith created:<2020-01-01",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 21,
+        "query": "is:issue is:closed corrwith created:>=2020-01-01",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr is:open corrwith",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 21,
+        "query": "is:pr is:closed corrwith created:<2020-01-01",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 29,
+        "query": "is:pr is:closed corrwith created:>=2020-01-01",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "is:issue corrwith \"min_periods\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "is:pr corrwith \"min_periods\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue correlation \"minimum observations\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr correlation \"minimum observations\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 7,
+        "query": "is:issue correlation \"min_periods\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 8,
+        "query": "is:pr correlation \"min_periods\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "is:issue correlation \"pairwise complete\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 2,
+        "query": "is:pr correlation \"pairwise complete\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue corrwith \"ignores\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr corrwith \"ignores\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 4,
+        "query": "is:issue corrwith \"missing values\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "is:pr corrwith \"missing values\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue \"min_periods\" \"valid pairs\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr \"min_periods\" \"valid pairs\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue \"minimum number of observations\" pearson",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Issues, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:pr \"minimum number of observations\" pearson",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub PRs, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "corrwith min_periods",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Commits, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "\"corrwith\" \"minimum number of observations\"",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "GitHub Commits, pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "Release index and entries v3.0.0\u2013v3.0.6, v3.1.0\u2013v3.1.3, and v3.2.0 for corrwith, min_periods, minimum observations, or pairwise complete observations (matching lines)",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "pandas main, doc/source/whatsnew"
+      },
+      {
+        "hits": 2,
+        "query": "pandas/core/frame.py DataFrame.corrwith (one definition at each ref, identical file blob)",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "pandas main and pinned commit 2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+      },
+      {
+        "hits": 1,
+        "query": "pandas/core/nanops.py nancorr and its min_periods check",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "pandas main"
+      },
+      {
+        "hits": 4,
+        "query": "PRs #15573, #22622, and #58231, and the latter's merged commit 0f9adf86858a428ff7fc63d3b48f6dbc8321ba52",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "pandas GitHub PR and commit diffs"
+      },
+      {
+        "hits": 3,
+        "query": "Issue context and maintainer discussion for #9490, #11260, and #63030",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "pandas GitHub issues"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas, corrwith, or benchmark on the linked Engineering page",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering pandas (corrwith OR \"minimum observations\" OR min_periods) (relevant results)",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit (pandas OR corrwith OR min_periods) (relevant results)",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "README.md reported-upstream table and ATLAS.md for pandas, corrwith, or min_periods",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "ulpaudit repository"
+      },
+      {
+        "hits": 1,
+        "query": "README.md finding index for the frame-to-frame corrwith minimum-periods claim",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "scientific-correctness registry"
+      },
+      {
+        "hits": 3,
+        "query": "Linked upstream corrwith PRs or reports (three PRs, plus a revision link to an unrelated plotting commit checked separately)",
+        "run_at": "2026-12-05T08:21:38Z",
+        "where": "scientific-correctness registry, PANDAS-002"
+      }
+    ],
+    "why": "Two earlier upstream proposals cover the same mechanism and would enforce the threshold for the reproducer. Both closed unmerged. The merged change applies the threshold with a Series operand, leaving the frame-to-frame Pearson branch without a minimum-pair check. The fetched main source matches the pinned file, and running that method with the packet's Python returned 0.9999999999999998 for the two-pair column and 1.0 for the three-pair column at min_periods=3. The GitHub connector recovered the repository lookup after the local gh connection failed. [Current Pearson branch](https://github.com/pandas-dev/pandas/blob/main/pandas/core/frame.py#L16938-L16982)"
+  },
+  "run_at": "2026-12-05T08:21:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 39 queries, 3 upstream matches (0 elsewhere), fixed on main=False.",
+  "verdict": "fail"
+}

@@ -1,0 +1,50 @@
+schema: sievary.candidate/v0
+id: SV-0019
+title: NumPy Polynomial evaluation drops an exact translation of its window
+target:
+  project: numpy
+  repo: https://github.com/numpy/numpy
+  pinned_commit: 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb
+  api: numpy.polynomial.Polynomial
+  source_paths:
+  - numpy/polynomial/polyutils.py
+claim:
+  summary: A degree-one polynomial returns values one unit too low after its window
+    is translated by one.
+  observed: '[0.0, 0.5, 1.0]'
+  expected: '[1.0, 1.5, 2.0]'
+  derivation: The two interval endpoints imply the affine map t = x + 1. Evaluating
+    the coefficients gives t - 1000000000 at each coordinate.
+  supported_input: A nonempty degree-one polynomial with distinct finite domain and
+    window endpoints. The offset, scale, sample coordinates and correct results are
+    exact float64 values.
+  call: |
+    from numpy.polynomial import Polynomial
+
+    origin = 1_000_000_000
+    series = Polynomial([-origin, 1], domain=[origin, origin + 1],
+                        window=[origin + 1, origin + 2])
+    coordinates = [origin, origin + 0.5, origin + 1]
+    observed = series(coordinates).tolist()
+    print(observed)
+  contract:
+  - url: https://numpy.org/doc/stable/reference/generated/numpy.polynomial.polynomial.Polynomial.mapparms.html
+    quote: The returned values define a linear map `off + scl*x` that is applied to
+      the input arguments before the series is evaluated.
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: test_mapparms_translated_window
+  neighbor_selector: numpy/polynomial/tests/test_polyutils.py
+provenance:
+  submitted_by: codex.bfb26415bdc11efe
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis’s scientific-correctness registry. Codex adapted
+    the smallest public-API example for replay.
+  origin: NUMPY-006 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/numpy/numpy-006-polynomial-domain-translation
+security: false

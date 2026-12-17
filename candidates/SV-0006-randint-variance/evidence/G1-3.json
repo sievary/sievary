@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 3,
+  "candidate": "SV-0006",
+  "command": "sievary reproduce candidates/SV-0006-randint-variance --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "52eae648c0c8724988e52198d6837201e87bc2bf664a3b95b92446d9a32e3d43",
+      "reproduce.py": "dd008d84fd769164f35ded96e99193059a602da725b59da7de0402a6410126e4"
+    }
+  },
+  "record_sha256": "9425c0f70b631fee3cc8f07e8b2e7cc0faf57bf4e015870835ceeb4ca6f13129",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "Closed form (n**2 - 1)/12, checked against exact enumeration for n up to 64.",
+      "expected": "1.5372286728091292e+18",
+      "head_checked_at": "2026-12-05T08:28:17Z",
+      "observed": "-0.08333333333333333",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"-0.08333333333333333\", \"expected\": \"1.5372286728091292e+18\", \"detail\": \"Closed form (n**2 - 1)/12, checked against exact enumeration for n up to 64.\"}\n",
+      "stdout_sha256": "f05356ac0e86618265f0fe708211b675ca0b32d3524e507bf40e316765650743",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "Closed form (n**2 - 1)/12, checked against exact enumeration for n up to 64.",
+      "expected": "1.5372286728091292e+18",
+      "observed": "-0.08333333333333333",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"-0.08333333333333333\", \"expected\": \"1.5372286728091292e+18\", \"detail\": \"Closed form (n**2 - 1)/12, checked against exact enumeration for n up to 64.\"}\n",
+      "stdout_sha256": "f05356ac0e86618265f0fe708211b675ca0b32d3524e507bf40e316765650743",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:28:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

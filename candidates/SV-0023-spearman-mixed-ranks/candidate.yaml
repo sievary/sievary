@@ -1,0 +1,49 @@
+schema: sievary.candidate/v0
+id: SV-0023
+title: Integer timestamps lose their rank order in Spearman correlation
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.spearmanrho
+  source_paths:
+  - scipy/_lib/_array_api.py
+  - scipy/stats/_axis_nan_policy.py
+  - scipy/stats/_correlation.py
+  - scipy/stats/_stats_py.py
+claim:
+  summary: Four strictly increasing integer timestamps paired with four increasing float measurements
+    give a rank correlation below one.
+  observed: '0.7745966692414834'
+  expected: '1.0'
+  derivation: Both samples have ranks [1, 2, 3, 4]. Their Pearson correlation is 1, so the Spearman coefficient
+    is 1.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_correlation.py#L259-L264
+    quote: Coefficients of -1 or +1 are associated with an exact monotonic relationship.
+  supported_input: Both one-dimensional samples have four distinct, finite observations. Each timestamp
+    is exactly representable as int64.
+  call: |
+    import numpy as np
+    from scipy.stats import spearmanrho
+
+    x = 1_700_000_000_000_000_000 + np.array([0, 64, 128, 256], dtype=np.int64)
+    y = np.array([1., 2., 3., 4.])
+    print(spearmanrho(x, y).statistic)
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: mixed_dtype_preserves_ranks
+  neighbor_selector: scipy/stats/tests/test_correlation.py::TestSpearmanRho
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry. Codex adapted the public-API
+    example and replayed it on the pinned development wheel.
+  origin: SCIPY-002 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-002-spearman-mixed-dtypes
+security: false

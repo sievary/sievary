@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 2,
+  "candidate": "SV-0014",
+  "command": "sievary gate candidates/SV-0014-g-test-zero-count G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "ad20b1845156d17ed614675519c8722e3243d414c8cf6c7dbabec1a1339506e4",
+      "reproduce.py": "ecc1630882873847fe498994b6d31d46aa15d9876484f40987ab16e4d6f726d3"
+    }
+  },
+  "record_sha256": "3e79855ba76573091cc4f88a42ae84201e7f00cc75f9e6a6072e889e59a5e1cd",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T08:57:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

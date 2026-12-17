@@ -1,0 +1,144 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0063",
+  "command": "sievary --repo-root . reproduce candidates/SV-0063-networkx-multigraph-neighbor-degree --review-root ~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06 --pinned-build-receipt ~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/receipt.json --main-review-root ~/.cache/sievary-w5-20261205/current/networkx --main-build-receipt ~/.cache/sievary-w5-20261205/current/networkx/receipt.json",
+  "env": {
+    "build_receipt": {
+      "build_command": "SOURCE_DATE_EPOCH=1796344714 ~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/sp/bin/python -I -m pip --isolated --disable-pip-version-check wheel --no-cache-dir --no-deps --wheel-dir ~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/wheels ~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/source",
+      "built_at": "2026-12-05T11:30:33.536697+00:00",
+      "commit": "ca5b71c1ae9cc146dc0f16b3e796769da6502f06",
+      "installed_record_sha256": "5e4a22dd95a2860a1ba82303e9d96a79d4fc75ac780a96bb7f29fc7eb67f65f2",
+      "project": "networkx",
+      "receipt_sha256": "6375484c709db1baf2c70d73c996f0f465444cfdbf4cc9b74f2a61e098b687d8",
+      "repo": "https://github.com/networkx/networkx",
+      "schema": "sievary.wheel-build/v0",
+      "source_tree_clean": true,
+      "wheel_sha256": "fc9fc7d84f864e077d9ed21840fb190611b4529645d025fb65b137a0cb7d1616"
+    },
+    "packages": {
+      "networkx": "3.7.1rc0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "review_installations",
+      "main": {
+        "build_receipt": {
+          "build_command": "SOURCE_DATE_EPOCH=1796446172 ~/.cache/sievary-w5-20261205/snapshots/networkx-b09a78d3536eb08b0874abe621c22eb7771a5c7c/sp/bin/python -I -m pip --isolated --disable-pip-version-check wheel --no-cache-dir --no-deps --wheel-dir ~/.cache/sievary-w5-20261205/snapshots/networkx-b09a78d3536eb08b0874abe621c22eb7771a5c7c/wheels ~/.cache/sievary-w5-20261205/snapshots/networkx-b09a78d3536eb08b0874abe621c22eb7771a5c7c/source",
+          "built_at": "2026-12-05T11:30:31.793184+00:00",
+          "commit": "b09a78d3536eb08b0874abe621c22eb7771a5c7c",
+          "installed_record_sha256": "c14d2ba4a4f6642b6c4b44671061d196f12ac610e2bd44b93e65b1bf595f0c8a",
+          "project": "networkx",
+          "receipt_sha256": "a45369e2db2f21cc47bea9721768961b0862fc01b9eae55065c89976853b5eca",
+          "repo": "https://github.com/networkx/networkx",
+          "schema": "sievary.wheel-build/v0",
+          "source_tree_clean": true,
+          "wheel_sha256": "1f819ba5d41cdbc1c8c4325d1d9978c791dd1cfd0a734912ef532eb669e012a6"
+        },
+        "packages": {
+          "networkx": "3.7.1rc0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": null,
+          "in_review_environment": true,
+          "installed_files_verified": true,
+          "installed_record_sha256": "c14d2ba4a4f6642b6c4b44671061d196f12ac610e2bd44b93e65b1bf595f0c8a",
+          "origin": "/opt/env/lib/python3.14/site-packages/networkx/__init__.py",
+          "version": "3.7.1rc0.dev0",
+          "wheel_sha256": "1f819ba5d41cdbc1c8c4325d1d9978c791dd1cfd0a734912ef532eb669e012a6"
+        }
+      },
+      "pinned": {
+        "build_receipt": {
+          "build_command": "SOURCE_DATE_EPOCH=1796344714 ~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/sp/bin/python -I -m pip --isolated --disable-pip-version-check wheel --no-cache-dir --no-deps --wheel-dir ~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/wheels ~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/source",
+          "built_at": "2026-12-05T11:30:33.536697+00:00",
+          "commit": "ca5b71c1ae9cc146dc0f16b3e796769da6502f06",
+          "installed_record_sha256": "5e4a22dd95a2860a1ba82303e9d96a79d4fc75ac780a96bb7f29fc7eb67f65f2",
+          "project": "networkx",
+          "receipt_sha256": "6375484c709db1baf2c70d73c996f0f465444cfdbf4cc9b74f2a61e098b687d8",
+          "repo": "https://github.com/networkx/networkx",
+          "schema": "sievary.wheel-build/v0",
+          "source_tree_clean": true,
+          "wheel_sha256": "fc9fc7d84f864e077d9ed21840fb190611b4529645d025fb65b137a0cb7d1616"
+        },
+        "packages": {
+          "networkx": "3.7.1rc0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": null,
+          "in_review_environment": true,
+          "installed_files_verified": true,
+          "installed_record_sha256": "5e4a22dd95a2860a1ba82303e9d96a79d4fc75ac780a96bb7f29fc7eb67f65f2",
+          "origin": "/opt/env/lib/python3.14/site-packages/networkx/__init__.py",
+          "version": "3.7.1rc0.dev0",
+          "wheel_sha256": "fc9fc7d84f864e077d9ed21840fb190611b4529645d025fb65b137a0cb7d1616"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": null,
+      "in_review_environment": true,
+      "installed_files_verified": true,
+      "installed_record_sha256": "5e4a22dd95a2860a1ba82303e9d96a79d4fc75ac780a96bb7f29fc7eb67f65f2",
+      "origin": "/opt/env/lib/python3.14/site-packages/networkx/__init__.py",
+      "version": "3.7.1rc0.dev0",
+      "wheel_sha256": "fc9fc7d84f864e077d9ed21840fb190611b4529645d025fb65b137a0cb7d1616"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "d2f1790474cb8b0f7787c3fa697239ba39cf97d22929b7a7b90923f870030c68",
+      "reproduce.py": "fad20f0a632d508ed46b6574f5513ab34db9c11d63e4814e387734128425d41b"
+    }
+  },
+  "record_sha256": "89325264bd13aac26670e06e4a544960c94a0eac2c928619dfe4dcc15c828af6",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "b09a78d3536eb08b0874abe621c22eb7771a5c7c",
+      "detail": "Documented weighted average (1/s_i) * sum w_ij k_j computed exactly from the edge list.",
+      "expected": "1.7142857142857142",
+      "head_checked_at": "2026-12-05T11:44:37Z",
+      "observed": "0.42857142857142855",
+      "protocol_valid": true,
+      "requested_commit": "b09a78d3536eb08b0874abe621c22eb7771a5c7c",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.42857142857142855\", \"expected\": \"1.7142857142857142\", \"detail\": \"Documented weighted average (1/s_i) * sum w_ij k_j computed exactly from the edge list.\"}\n",
+      "stdout_sha256": "78e6a754a65df9ecbba9b5d03e207538648594c4531c3a6eea6c7998536670f0",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "ca5b71c1ae9cc146dc0f16b3e796769da6502f06",
+      "detail": "Documented weighted average (1/s_i) * sum w_ij k_j computed exactly from the edge list.",
+      "expected": "1.7142857142857142",
+      "observed": "0.42857142857142855",
+      "protocol_valid": true,
+      "requested_commit": "ca5b71c1ae9cc146dc0f16b3e796769da6502f06",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.42857142857142855\", \"expected\": \"1.7142857142857142\", \"detail\": \"Documented weighted average (1/s_i) * sum w_ij k_j computed exactly from the edge list.\"}\n",
+      "stdout_sha256": "78e6a754a65df9ecbba9b5d03e207538648594c4531c3a6eea6c7998536670f0",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T11:44:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

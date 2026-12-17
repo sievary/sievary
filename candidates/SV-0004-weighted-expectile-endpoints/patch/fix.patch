@@ -1,0 +1,26 @@
+diff --git a/scipy/stats/_stats_py.py b/scipy/stats/_stats_py.py
+index dd17794..5b8a392 100644
+--- a/scipy/stats/_stats_py.py
++++ b/scipy/stats/_stats_py.py
+@@ -10566,7 +10566,9 @@ def expectile(a, alpha=0.5, *, weights=None, axis=None):
+ 
+     For :math:`\alpha=0.5`, this simplifies to the weighted average.
+     Furthermore, the larger :math:`\alpha`, the larger the value of the
+-    expectile.
++    expectile. At :math:`\alpha=0` and :math:`\alpha=1`, the limiting
++    expectiles are the minimum and maximum observations with nonzero weight,
++    respectively.
+ 
+     As a final remark, the expectile at level :math:`\alpha` can also be
+     written as a minimization problem. One often used choice is
+@@ -10628,6 +10630,10 @@ def expectile(a, alpha=0.5, *, weights=None, axis=None):
+     # axis is -1 per the decorator. Use mean to produce NaNs of the correct shape/type.
+     x0 = xp.min(a, axis=-1)
+     x1 = xp.max(a, axis=-1)
++    if weights is not None and alpha == 0:
++        x0 = xp.min(xp.where(weights == 0, x1[:, xp.newaxis], a), axis=-1)
++    if weights is not None and alpha == 1:
++        x1 = xp.max(xp.where(weights == 0, x0[:, xp.newaxis], a), axis=-1)
+ 
+     # Note that the expectile is the unique solution, so no worries about
+     # finding a wrong root.

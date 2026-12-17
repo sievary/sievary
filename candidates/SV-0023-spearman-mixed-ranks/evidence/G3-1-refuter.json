@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0023",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0023-spearman-mixed-ranks G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c55c3044f5ffc4e119dad8241363fb8a4ad7a996fbafb7fffd83edc071b4c7d5",
+      "evidence/G1-1.json": "eaec83419393d2bdff028074e2412f769c7e2388123f224de1c5872eca7a8363",
+      "reproduce.py": "204513f0e1eb2a10a592dd4480fd718cba8ea49cd8be89f73be3ff343bfe0b76"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0023/G3-refuter-codex-20261205T085522Z",
+    "packet_sha256": "bb385239baee40cc2ae994260c4b4dcdce77cbe8f6b30fb4352cb1c74f733919",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "815d4bb2953490f22d2f07b2f543c0691edb761d7b807d8ae99b9b57a1ce52fe",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "samples = xp_promote(*samples, xp=xp)",
+        "source": "Installed scipy/stats/_axis_nan_policy.py:529"
+      },
+      {
+        "quote": "Promotes elements of *args to result dtype, ignoring `None`s.",
+        "source": "Installed scipy/_lib/_array_api.py:498"
+      },
+      {
+        "quote": "x, y : array-like\n        The samples: corresponding observations of the independent and\n        dependent variable. The (N-d) arrays must be broadcastable.",
+        "source": "Installed scipy/stats/_correlation.py:271-273"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The result follows SciPy\u2019s shared dtype-promotion rule. The wrapper promotes the mixed int64 and float64 samples to float64 before ranking, which rounds the first three timestamps to the same value. For the resulting ranks [2, 2, 2, 4] and [1, 2, 3, 4], 0.7745966692414834 is the correct Spearman coefficient.",
+    "why": "The promotion rule explains the result, but the public input documentation gives no same-dtype requirement or warning that integer ranks can change. I reproduced the reported value and verified that ranking the original int64 timestamps yields [1, 2, 3, 4]. Bypassing the wrapper returned 1.0, as did the public call after subtracting the first timestamp in integer arithmetic. Converting the samples to a shared dtype before ranking changes which observations are tied even though both samples meet the documented input requirements."
+  },
+  "run_at": "2026-12-05T08:56:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

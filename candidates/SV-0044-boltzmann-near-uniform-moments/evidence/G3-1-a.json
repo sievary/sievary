@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df",
+      "reproduce.py": "54b155987670abd5409f467d8f6c2d77413bb8b3e2b7acf7eb04a823b4d5318b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G3-a-claude-20261205T095022Z",
+    "packet_sha256": "f76dc1ac2cfb281040bbc458362eaad39af51f0ee15e33b8831ad4eaf39c4910",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "be8cd43770a350178dbb10db5fc8330a5abb99ae5fceba349d79d46b6689e27f",
+  "result": {
+    "citations": [
+      {
+        "quote": "f(k) = (1-\\exp(-\\lambda)) \\exp(-\\lambda k) / (1-\\exp(-\\lambda N))\n\n    for :math:`k = 0,..., N-1`.",
+        "source": "stats/_discrete_distns.py:1127-1129 (under source_root)"
+      },
+      {
+        "quote": "`boltzmann` takes :math:`\\lambda > 0` and :math:`N > 0` as shape parameters.",
+        "source": "stats/_discrete_distns.py:1131 (under source_root)"
+      },
+      {
+        "quote": "return (lambda_ > 0) & (N > 0) & _isintegral(N)",
+        "source": "stats/_discrete_distns.py:1143 (under source_root)"
+      },
+      {
+        "quote": "return self.a, N - 1",
+        "source": "stats/_discrete_distns.py:1146 (under source_root)"
+      },
+      {
+        "quote": "\"\"\"Mean of the distribution.\n...\n        mean : float\n            the mean of the distribution",
+        "source": "stats/_distn_infrastructure.py:1401 and 1415-1416 (under source_root)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary floating-point cancellation in an extreme corner. `_stats` computes z/(1-z) - N*zN/(1-zN), a difference of two terms of about 1e12 whose true result is of order 1. SciPy documents no accuracy guarantee for distribution moments, and lambda = 1e-12 is practically the uniform limit, where a user could use randint instead. The PMF at this lambda is itself only accurate to a few times 1e-5 (it sums to 0.999972), so a maintainer might call the whole region a known precision limit.",
+    "why": "I reproduced the behavior on SciPy 2.0.0.dev0+git20261201.9542bb9: boltzmann.mean(1e-12, 4) returns 27756036.256835938.\n\n**Contract:** The docstring defines the PMF on k = 0..N-1, and `support(1e-12, 4)` returns (0, 3). `mean` is documented to return the mean of that distribution, which must lie in [0, 3].\n\n**Inputs:** lambda = 1e-12 satisfies the documented lambda > 0 and passes `_argcheck`, and N = 4 is a positive integer. I found no documented lower bound on lambda or precision caveat in this distribution's docstring.\n\n**Counterargument:** A rounding or tolerance defense cannot cover a result about seven orders of magnitude outside the documented support. The cited PMF and support rule that value out. The error also shows at less extreme values: mean(1e-10, 4) = 3.0; var(1e-8, 4) is about 2.2e7; var(1e-6, 4) is about 7.1, where the near-uniform value is about 1.25. `stats` also returns a variance of about 5.55e19 at lambda = 1e-12, which is impossible on a support of 0 to 3. What is defeated is the claim that this output is acceptable. No documentation promises any particular relative accuracy, such as the 1e-12 tolerance used in reproduce.py.\n\n**Correction to the claim's wording:** The expected value 1.49999999999875 comes from exact high-precision evaluation of the formula. Summing SciPy's own `pmf` over the four points gives 1.4999583668676317, as does `expect`, because `_pmf` also loses precision here. A report should not say that summing SciPy's PMF gives the expected value to full precision.\n\nThis gate did not check whether the problem has already been reported upstream."
+  },
+  "run_at": "2026-12-05T09:50:50Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

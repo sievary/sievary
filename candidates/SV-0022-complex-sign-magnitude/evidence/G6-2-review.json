@@ -1,0 +1,77 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G6-4-script.json": "0b695a0fdd3ff2486e6a6d731c5113542267ded0f96a578a910b332ef2f25eb5",
+      "patch/fix.patch": "2e092051a690705d0a2a736187f03dd1b579243264d0de0c4a8eb28c1681b8ce",
+      "patch/test.patch": "ccad73313c3f8b2f424e303653a8d259a6a333b316622643041a7d5489d8ce81"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G6-review-claude-20261205T101600Z",
+    "packet_sha256": "e07922c5000c74101fddbde58926abeff3b9a73e4ae625578eaa709ac72ff543",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "01853810a511b9525f66184059136a1926294209633ee550a81330f943dc16eb",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/_core/src/umath/loops.c.src",
+        "needed": true,
+        "summary": "Adds #include <float.h>.",
+        "why": "It provides the FLT_/DBL_/LDBL_ MAX and MIN limits used by the rescaling guard."
+      },
+      {
+        "file": "numpy/_core/src/umath/loops.c.src",
+        "needed": true,
+        "summary": "Adds the template variable LIM = FLT, DBL, LDBL to the complex-type repeat block.",
+        "why": "It selects the correct per-precision limits for CFLOAT, CDOUBLE and CLONGDOUBLE; it changes nothing else in the block."
+      },
+      {
+        "file": "numpy/_core/src/umath/loops.c.src",
+        "needed": true,
+        "summary": "In @TYPE@_sign, makes in_r and in_i mutable. For finite inputs whose largest component exceeds MAX/2, or is nonzero and below the smallest normal, divides both by that component before hypot.",
+        "why": "The large branch fixes the claim: hypot overflows to inf and the inf handling returns 1j. The subnormal branch fixes the same inaccurate magnitude in the same function, which gives 1+1j for equal smallest-subnormal components on the unpatched build, and the test exercises it. Zero, inf and nan handling is unchanged."
+      },
+      {
+        "file": "numpy/_core/tests/test_umath.py",
+        "needed": true,
+        "summary": "Adds test_sign_complex_finite_range, covering three complex dtypes, the max and smallest_subnormal limits, and all four quadrants.",
+        "why": "It checks the claimed wrong direction and the subnormal case of the same operation, plus the result dtype, and nothing unrelated."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only standard C <float.h> macros and existing npy_* helpers, and the test uses long-standing pytest and NumPy testing features, so nothing newer than requires-python >=3.12 or the build requirements is introduced.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Every hunk serves the faulty magnitude normalization in complex sign, with no refactor, signature change or unrelated behavior change. I did not rebuild NumPy. Instead, a standalone C replica of the patched loop was run on 3 million random inputs each for float, double and long double on this x86-64 Linux machine, including near-max, near-min-normal, subnormal and mixed magnitudes. Worst absolute component error was about 0.75 eps for float and double and 1.5 eps for long double, with no overflow or invalid flags. The installed unpatched build reproduces 1j at max and 1+1j at smallest_subnormal for all three dtypes. One optional nit: the test's errstate(over/under='ignore') wrapper would also hide a spurious warning from the patched loop and could probably be dropped or narrowed."
+  },
+  "run_at": "2026-12-05T10:16:45Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 4 of 4 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

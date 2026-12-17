@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0069",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0069-randint-variance-overflow G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "9401b3fddb9f01f1991cdcbf5aeea215f92e924c36ee198aa7cbb7f0bdb2f9cd",
+      "evidence/G6-4-script.json": "f12aeb836e5690ddb9f21280675fa65e63b74b9967c54b8b704ded4cec9b0df8",
+      "patch/fix.patch": "6c53df2034959d3a00bffab208d7b2824395c66bc8cdfad608cef642076c9839",
+      "patch/test.patch": "c38e5482fbe572b33289242cba6b2ee6aaf3b87566f0eaf882673249cbcc14ae"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0069/G6-review-claude-20261205T174145Z",
+    "packet_sha256": "04488185df37f2e94ca9c4a8d819129fda2f71cf60ca0d4841b348437e2f37d2",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "ee9daf16444e6027edf2f4f6639d242bc6850950b999aa6e2907b177c9071101",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In randint_gen._stats, when both bounds are integer dtypes and neither is uint64, compute high - low after casting to int64, then reinterpret the result as uint64. Otherwise keep m2 - m1.",
+        "why": "high - low is the quantity being squared and can itself wrap. randint(-5e18, 5e18) exceeds int64, and int8, int16 and uint32 bounds gave wrong variances before the patch (for example int8(-100, 100) gave 5.25) and are correct after it. A direct float64 subtraction would lose small differences between large bounds, such as (2**62, 2**62+10)."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "Convert d to float64 before computing var and g2.",
+        "why": "This fixes the claimed int64 wrap in d*d: randint(0, 2**32).var() goes from -0.0833 to 1.537e18. g2 uses the same d, and its wrong value (+1.2 instead of -1.2 for this case) is corrected by the same change."
+      },
+      {
+        "file": "scipy/stats/tests/test_distributions.py",
+        "needed": true,
+        "summary": "Add a parametrized test_stats_large_range that checks variance and excess kurtosis against exact Python-integer arithmetic for wide and narrow-dtype bounds.",
+        "why": "It tests the claimed variance on the claim's examples and neighbouring inputs of the same operation. Kurtosis depends on the same d."
+      }
+    ],
+    "left_unfixed": [
+      "Edge case, not ordinary input: mixed int64/uint64 NumPy scalar bounds above 2**53 are promoted to float64 by m2 - m1 and lose the difference. randint(np.int64(2**62), np.uint64(2**62+10)) still gives var -0.0833 (exact 8.25), and (np.int64(2**53+1), np.uint64(2**53+11)) gives 11.92. The cause is promotion rounding rather than the int64 squaring, and the behaviour is unchanged from upstream.",
+      "Edge case, not ordinary input: float16 bounds whose difference exceeds the float16 range, such as (np.float16(-60000), np.float16(60000)), still overflow in m2 - m1 and give var inf and kurtosis nan."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only asarray, astype, dtype.kind and dtype comparisons, all available under requires-python >=3.12 and numpy>=2.0.0; no newer features were found.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Both source changes serve the claimed bug, with no refactor, signature, warning or message changes. I applied the patch to a copy of upstream and ran it: the claim's cases, the full int64 range, int8, uint8, int16, int32 and uint32 bounds, and array inputs now give correct variances. Float and ordinary small inputs gave the same results as before. The only remaining variance failures I found are the unusual mixed int64/uint64 and float16 cases. Python integers of 2**70 raise the same TypeError before and after.\n\nA separate defect in the same method is outside this claim and untouched: the mean's (high + low - 1) sum still wraps. randint(2**62, 2**62+10) has mean -4.6e18, randint(np.int8(100), np.int8(120)) has mean -18.5, and bounds (2**63, 2**63+10), held as uint64, give mean 4.5. It is a different expression and statistic, so I did not count it against this patch; it could be reported separately."
+  },
+  "run_at": "2026-12-05T17:42:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 3 of 3 hunks needed; 0 unrelated changes; 2 inputs left wrong.",
+  "verdict": "pass"
+}

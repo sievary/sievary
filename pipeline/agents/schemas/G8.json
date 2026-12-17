@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reproduced", "observed_output", "patch_verified", "patch_check", "report_self_contained", "confusions", "verdict", "why"],
+  "properties": {
+    "reproduced": {"type": "boolean", "description": "Running the report's reproducer showed the reported wrong output."},
+    "observed_output": {"type": "string"},
+    "patch_verified": {"type": "boolean", "description": "You applied the patch to the provided source copy and the reproducer or regression test then gave the correct result."},
+    "patch_check": {"type": "string", "description": "What you did to check the patch, or why you could not."},
+    "report_self_contained": {"type": "boolean", "description": "A maintainer could understand the problem, its cause and the fix from the report alone."},
+    "confusions": {"type": "array", "items": {"type": "string"}, "description": "Anything unclear, missing, wrong or longer than it needs to be."},
+    "verdict": {"type": "string", "enum": ["pass", "fail", "inconclusive"]},
+    "why": {"type": "string"}
+  }
+}

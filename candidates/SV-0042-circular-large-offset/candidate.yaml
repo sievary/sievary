@@ -1,0 +1,51 @@
+schema: sievary.candidate/v0
+id: SV-0042
+title: circvar gives 0.268 instead of 0.293 for two angles a quarter turn apart near 2**52
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.circvar
+  source_paths:
+  - scipy/stats/_circstats.py
+claim:
+  summary: With low = 2**52 and high = 2**52 + 8, the observations 2**52 + 2 and 2**52 + 4 are a quarter
+    turn apart, but circvar returns 0.26831 instead of 1 - sqrt(1/2) = 0.29289. The same data shifted
+    to low = 0 give the correct value.
+  observed: '0.2683111311261791'
+  expected: '0.2928932188134525'
+  derivation: A full angle is high - low = 8 units, so the observations are at phases 2/8 and 4/8 of a
+    turn, pi/2 and pi radians. The mean of the unit vectors (0, 1) and (-1, 0) is (-1/2, 1/2), whose length
+    is sqrt(1/2). The circular variance is 1 - sqrt(1/2), rounded to binary64 from 40-digit decimal arithmetic.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_circstats.py#L419-L434
+    quote: 1 - \left| \frac{1}{n} \sum_{k=1}^n e^{i x_k} \right|
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_circstats.py#L432-L438
+    quote: Input array of angle observations.  The value of a full angle is equal to ``(high - low)``.
+  supported_input: low and high are finite scalars with low < high, as required. Both observations, low
+    and high are integers below 2**53, so all are exactly representable in binary64, and the observations
+    lie inside [low, high].
+  call: |
+    import numpy as np
+    from scipy.stats import circvar
+
+    low = 2.0**52
+    x = low + np.array([2.0, 4.0])
+    print(circvar(x, high=low + 8, low=low))
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: circfuncs_large_offset
+  neighbor_selector: scipy/stats/tests/test_circstats.py::TestCircFuncs
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: SCIPY-012 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-012-circular-large-offset
+security: false

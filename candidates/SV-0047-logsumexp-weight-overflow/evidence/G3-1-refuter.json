@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0047",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0047-logsumexp-weight-overflow G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "31a5e3a4caddda3108ca3249223897644d339fa5e74345ab7b982e698661547b",
+      "evidence/G1-1.json": "409eba79e2cab41043418215040e5a41c9545a3686c0b88307955665ca8a2b72",
+      "reproduce.py": "0cba3c6670cc82ba4771151532f894c073f75b10f46bfa2330baa91c6e8d6c83"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0047/G3-refuter-codex-20261205T095459Z",
+    "packet_sha256": "0fb283ba18057f11c0c8409f106be45973cc44e19312f5834688b583d9308bcc",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "e83d38f4e1f7e3a79e817cb9fc2e1a35288096d310e0dcaeb8cd28ac57f14d10",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "The result, ``np.log(np.sum(np.exp(a)))`` calculated in a numerically more stable way. If `b` is given then ``np.log(np.sum(b*np.exp(a)))`` is returned.",
+        "source": "scipy/special/_logsumexp.py:50\u201352"
+      },
+      {
+        "quote": "Possible enhancement: include log of `b` magnitude in `a`.",
+        "source": "scipy/special/_logsumexp.py:209"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "SciPy promises a \u201cnumerically more stable\u201d calculation without specifying an overflow-free range. The implementation shifts by the largest exponent and explicitly describes accounting for weight magnitudes in that shift as a \u201cPossible enhancement.\u201d This supports treating the extreme weight ratio as a limitation of the current algorithm.",
+    "why": "The implementation comment describes a potential algorithm change, and the docstring places no magnitude restriction on these finite, same-shaped inputs. I reproduced the overflow in the division at line 223, where SciPy divides the shifted sum of about 3.68e249 by 1e-250. The direct fallback also overflows. The supplied high-precision calculation and a separate log-domain evaluation both yield 1575.6462732485115, so the infinity is an avoidable intermediate-overflow error."
+  },
+  "run_at": "2026-12-05T09:55:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

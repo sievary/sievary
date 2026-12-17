@@ -1,0 +1,65 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-8-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G6-8-script.json": "a76bb5fb6fa0c4de1df2e3f66ffdcb91fdd1ff0f52d97500affc60d2888c88a4",
+      "patch/fix.patch": "c595e6db4cb735eece986e209f50c135dd2a0db9a1c0318656e81144e206eb02",
+      "patch/test.patch": "53a1b59141541ecfe984a2c15631273829949f228c27725fe6a96f09c7b46f16"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G6-review-claude-20261205T101536Z",
+    "packet_sha256": "323e439bd6564a7056fd76fb70802f2aeabd62525a8cace5d96386d1f3335d0f",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "b9e9ca288f5ec226793a74bc485ff2c58436f22f625f3783f1b75cc6950ab77d",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In randint_gen._stats, replaces d = m2 - m1 with an exact subtraction on Python objects converted to float64, so the width and d*d are no longer computed in the endpoints' dtype. Adds a two-line comment explaining this.",
+        "why": "Without it var(0, 2**32) stays -0.083 because d*d wraps in int64. Exact subtraction also covers width overflow (int8, int32, full int64 range) and large nearby endpoints, where converting to float before subtracting would round. The shared d also corrects excess kurtosis, which came from the same faulty width and square."
+      },
+      {
+        "file": "scipy/stats/tests/test_discrete_distns.py",
+        "needed": true,
+        "summary": "Adds TestRandInt.test_integer_endpoint_variance, covering the claim's input, a full int64-range width, endpoints near 2**63, and int32 and int8 endpoints.",
+        "why": "It is the regression test. Every assertion checks randint.var against the same width and square fault, and nothing unrelated."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only ndarray.astype(object), np.asarray with dtype=np.float64 and long-standing test helpers, all available with requires-python >=3.12 and numpy>=2.0.0.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The fix is a single change to the width computation that the claimed wrong variance depends on, with no signature, warning or refactor changes.\n\nI applied the patched _stats to the installed scipy build by monkeypatching it. Variance and excess kurtosis matched exact integer arithmetic for the tested int8, uint8, int16, int32, int64, uint64, mixed int/uint, float32, float64 and array inputs, including endpoints near 2**63 and the full int64 and uint64 ranges. I did not rerun the test files.\n\nPython-int endpoints of 2**64 or beyond raise a TypeError from rint both before and after the patch. This happens in the argument check, not in the claimed operation. The var(0, 1) kurtosis divide-by-zero warning and the infinite-endpoint results were the same before and after.\n\nA separate pre-existing bug remains in the same function: mu = m2 + m1 - 1.0 adds in the endpoint dtype. For example, mean(2**62, 2**63 - 1) returns -2.3e18 instead of 6.9e18, and mean(np.int8(100), np.int8(116)) returns -20.5 instead of 107.5. It is a different statistic and operation (the sum, not the width), so I did not count it against this patch. It may merit its own report or a mention to the maintainer."
+  },
+  "run_at": "2026-12-05T10:16:14Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

@@ -1,0 +1,127 @@
+diff --git a/pandas/core/array_algos/masked_reductions.py b/pandas/core/array_algos/masked_reductions.py
+index 9de1463..890c9bf 100644
+--- a/pandas/core/array_algos/masked_reductions.py
++++ b/pandas/core/array_algos/masked_reductions.py
+@@ -18,7 +18,10 @@ from pandas._libs import (
+     missing as libmissing,
+ )
+ 
+-from pandas.core.nanops import check_below_min_count
++from pandas.core.nanops import (
++    _center_int64_values,
++    check_below_min_count,
++)
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable
+@@ -230,6 +233,7 @@ def var(
+     if not values.size or (mask.all() and (axis is None or values.ndim == 1)):
+         return libmissing.NA
+ 
++    values = _center_int64_values(values, axis, mask)
+     with warnings.catch_warnings():
+         warnings.simplefilter("ignore", RuntimeWarning)
+         return _reductions(
+@@ -248,6 +252,7 @@ def std(
+     if not values.size or (mask.all() and (axis is None or values.ndim == 1)):
+         return libmissing.NA
+ 
++    values = _center_int64_values(values, axis, mask)
+     with warnings.catch_warnings():
+         warnings.simplefilter("ignore", RuntimeWarning)
+         return _reductions(
+diff --git a/pandas/core/nanops.py b/pandas/core/nanops.py
+index 1897da4..f01bdc2 100644
+--- a/pandas/core/nanops.py
++++ b/pandas/core/nanops.py
+@@ -156,6 +156,10 @@ class bottleneck_switch:
+         return cast("F", f)
+ 
+ 
++def _is_64bit_integer(dtype: DtypeObj) -> bool:
++    return dtype.kind in "iu" and dtype.itemsize == 8
++
++
+ def _bn_ok_dtype(dtype: DtypeObj, name: str) -> bool:
+     # Bottleneck chokes on datetime64, PeriodDtype (or an EA)
+     if dtype != object and not needs_i8_conversion(dtype):
+@@ -180,7 +184,12 @@ def _bn_ok_dtype(dtype: DtypeObj, name: str) -> bool:
+         # GH#70945 bottleneck accumulates float32 nanvar/nanstd in float32,
+         #  losing nearly all precision for large inputs
+         # crossref: https://github.com/pydata/bottleneck/issues/462
+-        return not (name in ["nanvar", "nanstd"] and dtype == np.float32)
++        # The integer path centers in integer precision before converting
++        # large coordinates to float64.
++        return not (
++            name in ["nanvar", "nanstd"]
++            and (dtype == np.float32 or _is_64bit_integer(dtype))
++        )
+     return False
+ 
+ 
+@@ -1191,6 +1200,30 @@ def _get_empty_reduction_result(
+     return ret
+ 
+ 
++def _center_int64_values(
++    values: np.ndarray, axis: AxisInt | None, mask: npt.NDArray[np.bool_] | None
++) -> np.ndarray:
++    """Translate 64-bit integer samples before computing floating-point moments."""
++    if not _is_64bit_integer(values.dtype):
++        return values
++
++    # Avoid a temporary when the original values convert exactly.
++    exact_limit = 2**53
++    if (values.dtype.kind == "u" or values.min(initial=0) >= -exact_limit) and (
++        values.max(initial=0) <= exact_limit
++    ):
++        return values
++
++    valid = True if mask is None else ~mask
++    origin = values.min(
++        axis=axis, keepdims=True, where=valid, initial=np.iinfo(values.dtype).max
++    )
++    # The unmasked differences are nonnegative and fit in uint64 even for
++    # signed data spanning both ends of int64. Unsigned subtraction gives
++    # those exact differences modulo 2**64.
++    return np.subtract(values, origin, dtype=np.uint64, casting="unsafe")
++
++
+ def _get_counts_nanvar(
+     values_shape: Shape,
+     mask: npt.NDArray[np.bool_] | None,
+@@ -1349,6 +1382,7 @@ def nanvar(
+     keep_dtype = dtype.kind == "f" and dtype != np.float16
+ 
+     preferred_order: Literal["F", "C"] = "F" if axis == 0 else "C"
++    values = _center_int64_values(values, axis, mask)
+     if values.dtype != np.float64:
+         values = values.astype(np.float64, order=preferred_order)
+ 
+@@ -1411,8 +1445,8 @@ def nansem(
+      np.float64(0.5773502691896258)
+     """
+     preferred_order: Literal["F", "C"] = "F" if axis == 0 else "C"
+-    # Convert to bottleneck return a float
+-    if values.dtype.kind not in "fc":
++    # Keep integers intact until nanvar computes their differences.
++    if values.dtype.kind not in "fc" and not _is_64bit_integer(values.dtype):
+         values = values.astype("f8", order=preferred_order)
+     mask = _maybe_get_mask(values, skipna, mask)
+ 
+@@ -1751,6 +1785,7 @@ def nanskew(
+     """
+     preferred_order: Literal["F", "C"] = "F" if axis == 0 else "C"
+     dtype = values.dtype
++    values = _center_int64_values(values, axis, mask)
+     if values.dtype != np.float64:
+         values = values.astype(np.float64, order=preferred_order)
+ 
+@@ -1812,6 +1847,7 @@ def nankurt(
+     """
+     preferred_order: Literal["F", "C"] = "F" if axis == 0 else "C"
+     dtype = values.dtype
++    values = _center_int64_values(values, axis, mask)
+     if values.dtype != np.float64:
+         values = values.astype(np.float64, order=preferred_order)
+ 

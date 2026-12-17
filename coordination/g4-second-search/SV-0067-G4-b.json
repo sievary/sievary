@@ -1,0 +1,284 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py /tmp/claude-1000/s/504240237900/scratchpad/g4audit/candidates/SV-0067-bradford-small-shape-moments G4 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G1-1.json": "f90931b9ad3b605aa1d542e9ef5db36d0623bd3a332434a76e566dc5f61c1595"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G4-b-claude-20261205T121250Z",
+    "packet_sha256": "14facbb0c0cd92af60d49c740324bb02a428f39acb5985c26fff12c321f143a9",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "2b01a0c1fb71b1ad6f728b36f6649bd52448b1271dca2c492a8706eacde2343e",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports poor accuracy of bradford _cdf/_ppf for small x and c. It does not mention stats or moments. The reproducer here runs bradford_gen._stats in scipy/stats/_continuous_distns.py.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/6216"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Merged fix for gh-6216. It changed bradford_gen._pdf, _cdf and _ppf to use log1p/expm1 and added a cdf/ppf test. The diff shows _stats only as trailing context and does not change it.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/6239"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Release-note entry listing gh-6216 (ppf/cdf roundtrip); line 790 lists PR 6239. These are the only bradford hits in the release notes.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/blob/main/doc/source/release/0.18.0-notes.rst#L494"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "invgamma moments PR. A review comment shows stats.bradford.stats([1,2,3], 3) while discussing array broadcasting, not small-c accuracy of skew, kurtosis or variance.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/2849"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Open tracking issue for custom distribution methods. Its table has a bradford row marking which methods are overridden. It reports no accuracy failure.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17832"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Small-shape-parameter cancellation in stats.argus. Similar class of numerical problem, but a different distribution and different code.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/11699"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes ARGUS pdf, cdf, sf and stats for small parameters. It is ARGUS work and does not address bradford_gen._stats.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/13370"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Open docs-only PR adding references to bradford and other distributions. It makes no numerical change.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/25834"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 18,
+        "query": "bradford",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "bradford kurtosis",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "bradford variance",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 17,
+        "query": "bradford stats",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 5,
+        "query": "bradford moments",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 5,
+        "query": "bradford skew",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "Bradford distribution precision",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 9,
+        "query": "bradford in:comments",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "bradford_gen",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 27,
+        "query": "negative variance small shape parameter",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "kurtosis cancellation stats distribution",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 7,
+        "query": "stats moments catastrophic cancellation",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 7,
+        "query": "skew kurtosis wrong small shape parameter",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 42,
+        "query": "kurtosis less than -2",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "_stats loss of precision kurtosis distribution",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 56,
+        "query": "negative variance distribution stats",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "is:open in:title stats moments inaccurate",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "stats distribution skewness inaccurate small shape",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "moments numerically unstable shape parameter close to zero",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "_stats catastrophic cancellation distribution mpmath variance",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "truncexpon kurtosis precision",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "is:pr is:open stats moments in:title",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "kurtosis distribution created:>2025-06-01 is:issue",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "bradford",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "GitHub search/commits, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "bradford",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "doc/source/release/*notes* on default branch (local grep of downloaded files)"
+      },
+      {
+        "hits": 1,
+        "query": "class bradford_gen / _stats",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "scipy/stats/_continuous_distns.py on main (gh api contents)"
+      },
+      {
+        "hits": 0,
+        "query": "bradford / kurtosis / skewness",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "https://www.licklider.ai/engineering/ (WebFetch)"
+      },
+      {
+        "hits": 0,
+        "query": "bradford",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "bahumanyarg11/ulpaudit tarball (grep)"
+      },
+      {
+        "hits": 0,
+        "query": "bradford",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "1337isnot1337/scientific-correctness tarball (grep)"
+      },
+      {
+        "hits": 10,
+        "query": "scipy bradford distribution stats kurtosis wrong small c cancellation issue",
+        "run_at": "2026-12-05T12:18:08Z",
+        "where": "WebSearch (standard)"
+      }
+    ],
+    "why": "I found no upstream report, fix or maintainer decision about bradford_gen._stats losing accuracy at small c. Main (HEAD 8eb5fdd, 2026-12-05) still has the unmodified closed forms with k = np.log(1.0+c). The installed build at the pinned commit gives kurtosis -17.4652776706976 at c=0.001, and variance -82.18 with NaN skew at c=1e-6.\n\nPrevious leads, all read or checked:\n- gh-6216, PR 6239, the 0.18.0 notes line, PR 2849, gh-17832, gh-11699, PR 13370: related only, listed in matches.\n- gh-18838: not related. The burr12 negative variance comes from returning values for moments that do not exist (c*d <= order), not from cancellation, and it does not touch bradford.\n- PR 15905: not related. It adds a cancellation warning to stats._moment for sample data in skew and kurtosis, not to distribution closed-form _stats.\n\nOther hits such as PR 15723, gh-7311, gh-3802 and gh-15666 mention bradford only in timing logs, class lists or build logs. The open moment PRs seen by title (26902 invweibull, 26994 truncweibull_min) concern other distributions.\n\nThe external sources (the licklider page, ulpaudit and the owner's registry tarball) showed no bradford mention. The licklider check was a single fetch summarised by a small model. None of these would count as upstream prior art anyway."
+  },
+  "run_at": "2026-12-05T12:18:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 30 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

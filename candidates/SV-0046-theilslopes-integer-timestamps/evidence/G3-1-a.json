@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0046",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0046-theilslopes-integer-timestamps G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5c1420feecd31d44f527837f3029a3d4868ede87e2dab43d10108fc185d41ef1",
+      "evidence/G1-1.json": "f388d5893291a06c84e1778c6724d31a741f7d8011e21e7d36e6f2e872707196",
+      "reproduce.py": "2eb8efbc2810e3a658a50f1d97119fb120e27949444e3b3a14ed4436f82339f6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0046/G3-a-claude-20261205T095333Z",
+    "packet_sha256": "0074bd73365ad338a2a6924373f6a6be58d2000fb991b761d69ed59641509129",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "c4e627733609fc10ff658b9f1fa814aa717d79cfe2be53dbd2bd8c2c871004c7",
+  "result": {
+    "citations": [
+      {
+        "quote": "computes the slope as the median of all slopes between paired values.",
+        "source": "scipy/stats/_correlation.py:403 (installed source; docstring of theilslopes)"
+      },
+      {
+        "quote": "y : array_like",
+        "source": "scipy/stats/_correlation.py:407 (parameter y; x at the following lines is likewise array_like)"
+      },
+      {
+        "quote": "slope : float",
+        "source": "scipy/stats/_correlation.py:438 (Returns)"
+      },
+      {
+        "quote": "y, x = xp_promote(y, x, force_floating=True, xp=xp)",
+        "source": "scipy/stats/_correlation.py:632 (_robust_slopes)"
+      },
+      {
+        "quote": "- There is a `force_floating` argument that ensures that the result type\n      is floating point, even when all args are integer.",
+        "source": "scipy/_lib/_array_api.py:451-452 (xp_result_type docstring)"
+      },
+      {
+        "quote": "x = np.array(x, dtype=float, copy=True).ravel()",
+        "source": "scipy/stats/_mstats_basic.py:1298 (_theilslopes, the mstats implementation)"
+      },
+      {
+        "quote": "# `theilslopes` returned unexpected results when `y` was an unsigned type.\n        # Check that this is resolved.",
+        "source": "scipy/stats/tests/test_correlation.py:290-291"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "theilslopes is a floating-point routine that deliberately converts integer input to floating point (force_floating=True; the mstats version likewise uses dtype=float). 2**53+1 and 2**53+3 have no float64 representation, so the x values become 2**53 + {0, 0, 2, 4}. For that converted data, 3.5 is the correct median of the pairwise slopes, and passing float64 x gives the identical result. The docstring defines the estimator mathematically and returns a float; it promises no exact integer arithmetic or lossless handling of int64 values beyond 2**53. A caller with nanosecond-scale integers can subtract an offset first: x - x[0] gives exactly 7.0.",
+    "why": "I reproduced the result on the packet's build: slope 3.5 against an exact-arithmetic value of 7.0. Passing x as float64 also gives 3.5, and passing x - x[0] gives 7.0. The loss therefore comes from the conversion to float64 at _correlation.py:632.\n\nNeither cited quote promises what the claim needs. \"Median of all slopes between paired values\" defines the estimator and says nothing about integer precision. The x parameter text only describes the default used when x is None. The theilslopes docstring I read says nothing about integer dtypes, exactness or magnitude limits.\n\nThe conversion to floating point is explicit in the code, and float64 cannot hold these x values. The int64 dtype is not excluded by the docs, so I marked the input as supported. That is weaker than a promise that integers above 2**53 are handled exactly. The uint8 regression test covers a different problem (unsigned values) and does not establish exactness for large int64.\n\nI found no citation that defeats the float64-limitation argument. The behaviour follows from deliberate floating-point promotion rather than a broken documented contract. At most this could be a request to difference or centre integer x before conversion. I searched only the installed source and the packet docs, not the wider online documentation."
+  },
+  "run_at": "2026-12-05T09:54:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "fail"
+}

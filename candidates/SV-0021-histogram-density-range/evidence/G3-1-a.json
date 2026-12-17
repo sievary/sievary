@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0021",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0021-histogram-density-range G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2a07f3cdfec73db01f8722dd639aee7ca6346f449234c58f3450f1345332130d",
+      "evidence/G1-1.json": "e0e26972a91bdd24fd789e7a570912d95faaba0f6d6679495877c810046c4d06",
+      "reproduce.py": "de7db23a2830a71baa2a5493b21d76134a2b8b02e5a44fd924cc8ed62f606129"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0021/G3-a-claude-20261205T082254Z",
+    "packet_sha256": "0409adbb9617a7b40888ca36a3bd190d53fe83b12e154c4b5e71f55f40a98595",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "e50f8df42c8b0a5717c87ac273d35fb45ca6ac84180f0ec72061d0dc048e2ab9",
+  "result": {
+    "citations": [
+      {
+        "quote": "If True, returns the probability density function at the bin, `bin_count / sample_count / bin_volume`.",
+        "source": "https://numpy.org/devdocs/reference/generated/numpy.histogramdd.html (as quoted in packet.json)"
+      },
+      {
+        "quote": "If True, returns the probability *density* function at the bin,\n        ``bin_count / sample_count / bin_volume``.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_histograms_impl.py:960-961"
+      },
+      {
+        "quote": "* A sequence of arrays describing the monotonically increasing bin\n          edges along each dimension.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_histograms_impl.py:946-947"
+      },
+      {
+        "quote": "for i in _range(D):\n            shape = np.ones(D, int)\n            shape[i] = nbin[i] - 2\n            hist = hist / dedges[i].reshape(shape)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_histograms_impl.py:1086-1089"
+      },
+      {
+        "quote": "- Overflow: result too large to be expressed.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/_core/_ufunc_config.py:66"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is an ordinary float64 range limit, not a broken contract. The docstring formula defines the mathematical density. It does not promise overflow-safe, underflow-safe or axis-order-independent evaluation. The code divides by one width at a time, so in the claimed order the intermediate 2**1400 overflows. Under default error settings NumPy reports this with RuntimeWarning \"overflow encountered in divide\", which the claim's call suppresses with errstate(over='ignore'). Forming bin_volume first is no automatic fix: np.prod of the widths in the same order underflows to 0.0, so evaluating the documented expression naively in float64 would also fail. Bin widths of 2**-700 and 2**700 (about 1e-211 and 1e211) in one histogram are a contrived extreme, and a maintainer could reasonably decline to add scaled or log-space arithmetic for it.",
+    "why": "I reproduced the claim on NumPy 2.6.0.dev0+git20261129.61ae52f: the documented quantity is 1/1/1 = 1.0, but the call returns inf.\n\nContract: the docstring defines the density return value as bin_count / sample_count / bin_volume, and inf does not match that definition for a bin of exact volume 1. This is not a small tolerance difference. The promise covers the mathematical quantity only.\n\nInputs: the edges are finite, monotonically increasing float64 arrays, and the bins documentation states no limit on magnitude or width.\n\nCounterargument: I found no citation that defeats it. The histogramdd docstring says nothing about intermediate overflow or underflow, numerical range, or evaluation order, and a search of _histograms_impl.py for overflow and underflow turned up no such statement. The seterr text describes overflow as a result too large to be expressed. Here the final result is expressible and only an intermediate is not, so that text does not clearly make this behavior documented or intended either.\n\nFurther probing: across the six distinct axis orders of the same widths, four return 1.0, the claimed order returns inf, and the order (700, 700, -700, -700) returns 0.0. I ran those permutations with floating-point errors ignored. NumPy's default for underflow is ignore, so the 0.0 case is likely silent, but I did not check it separately under default settings. This shows the result depends on evaluation order, but it does not establish a documented guarantee against that.\n\nThe documentation neither excludes the input nor settles whether the formula must survive intermediate overflow, so the verdict is inconclusive rather than pass or fail."
+  },
+  "run_at": "2026-12-05T08:24:00Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G2-b-claude-20261205T094951Z",
+    "packet_sha256": "1f6212d8818e06e2e9379d5888bdf98cb7c93b328ccbedcbad4307e353591acb",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "fd4ce4762edc628d23203cdb8fe9d65ee7cec225479dd0e1ad4232c491e39ec8",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "loc takes its default of 0, so the support is k = 0..3 with lambda_ = 1e-12 > 0 and N = 4. \"mean\" is the ordinary expectation of the documented pmf. Reading lambda_ as the binary double 1e-12 or as the exact decimal 10^-12 gives the same double result. The expected output is a scalar float.",
+    "called_code_under_test": false,
+    "code": "# Independent derivation of E[K] for the documented truncated discrete exponential:\n# f(k) = (1-e^-lam) e^(-lam k) / (1-e^(-lam N)),  k = 0..N-1.   No scipy used.\nfrom fractions import Fraction\nfrom math import factorial\nimport mpmath as mp\n\nLAM = 1e-12\nN = 4\n\nmp.mp.dps = 100\n\ndef direct(lam):\n    w = [mp.exp(-lam * k) for k in range(N)]\n    return mp.fsum(k * wk for k, wk in enumerate(w)) / mp.fsum(w)\n\ndef from_documented_pmf(lam):\n    p = [(1 - mp.exp(-lam)) * mp.exp(-lam * k) / (1 - mp.exp(-lam * N)) for k in range(N)]\n    return mp.fsum(k * pk for k, pk in enumerate(p)), mp.fsum(p)\n\ndef closed(lam):\n    z = mp.exp(-lam)\n    return z / (1 - z) - N * z**N / (1 - z**N)\n\nlam_bin = mp.mpf(LAM)                 # exact binary value of the double 1e-12\nlam_dec = mp.mpf(1) / mp.mpf(10)**12  # exact decimal 1e-12\n\nfor name, lam in ((\"binary\", lam_bin), (\"decimal\", lam_dec)):\n    a = direct(lam)\n    b, tot = from_documented_pmf(lam)\n    c = closed(lam)\n    print(name, \"direct    \", mp.nstr(a, 50))\n    print(name, \"doc pmf   \", mp.nstr(b, 50), \"total prob\", mp.nstr(tot, 30))\n    print(name, \"closed    \", mp.nstr(c, 50))\n    print(name, \"float     \", repr(float(a)))\n\n# Exact rational cross-check: Taylor series of exp(-lam k) with many terms.\nx = Fraction(LAM)\ndef expneg(t, terms=12):\n    s, p = Fraction(0), Fraction(1)\n    for n in range(terms):\n        s += p / factorial(n)\n        p *= -t\n    return s\nw = [expneg(x * k) for k in range(N)]\nm = sum(k * wk for k, wk in enumerate(w)) / sum(w)\nprint(\"fraction float\", repr(float(m)))\n# series check: 3/2 - lam*(N^2-1)/12\nprint(\"series float  \", repr(float(Fraction(3, 2) - x * Fraction(N * N - 1, 12))))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.49999999999875",
+    "method": "I computed E[K] = sum_{k=0}^{3} k*exp(-lambda*k) / sum_{k=0}^{3} exp(-lambda*k), with lambda = 1e-12, straight from the documented pmf using mpmath at 100 digits. Three forms agree: the normalised-weights sum, the literal documented pmf (total probability 1), and the closed form z/(1-z) - N*z^N/(1-z^N) with z = exp(-lambda). Two further checks round to the same double: exact Fraction arithmetic with a truncated Taylor series for exp, and the small-lambda expansion 3/2 - lambda*(N^2-1)/12. The high-precision value for the binary double 1e-12 is 1.4999999999987500000000000000251416908175971474576. I did not run call.py.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:50:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.49999999999875 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

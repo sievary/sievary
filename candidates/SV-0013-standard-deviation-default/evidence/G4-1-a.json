@@ -1,0 +1,249 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0013",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0013-standard-deviation-default G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "a969ed03f0f3126527bf15d5d9cf5586fb88a86e3e21add176df13e8ef9bef55"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0013/G4-a-codex-20261205T074521Z",
+    "packet_sha256": "12f03e994f51de5479b7424e87e25f2ea64d1e6a4a645435b35ab4ec2bb3923d",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "c4bcd7d1dfacd2ee657d323f837d1f75daa1b6f0a7ff01197a6619a8fce6bf8d",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "note": "Reports the same pandas.Series.std versus NumPy default discrepancy on different input values and identifies the different ddof defaults.",
+        "relation": "exact",
+        "url": "https://github.com/pandas-dev/pandas/issues/35985"
+      },
+      {
+        "note": "Merged documentation change for #35985. It specifies ddof=0 to match NumPy's normalization and retains the pandas default of ddof=1.",
+        "relation": "exact",
+        "url": "https://github.com/pandas-dev/pandas/pull/35986"
+      },
+      {
+        "note": "Pandas maintainer Tom Augspurger confirmed that N\u22121 normalization is intended for DataFrame.std and pointed to ddof=0 for N normalization.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/12230#issuecomment-180162532"
+      },
+      {
+        "note": "Reports a nonzero Series.std result for constant float64 data with ddof held fixed. The mechanism is floating-point roundoff.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/67022"
+      },
+      {
+        "note": "Documents a separate difference between pandas and NumPy reductions involving default handling of missing values.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/65441"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 13,
+        "query": "repo:pandas-dev/pandas is:issue \"Series.std\"",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub issues, pandas-dev/pandas, open and closed"
+      },
+      {
+        "hits": 8,
+        "query": "repo:pandas-dev/pandas is:pr \"Series.std\"",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub PRs, pandas-dev/pandas, open and closed"
+      },
+      {
+        "hits": 24,
+        "query": "repo:pandas-dev/pandas is:issue \"standard deviation\" \"ddof\" \"numpy\"",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub issues, pandas-dev/pandas, open and closed"
+      },
+      {
+        "hits": 5,
+        "query": "repo:pandas-dev/pandas is:pr \"standard deviation\" \"ddof\" \"numpy\"",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub PRs, pandas-dev/pandas, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pandas-dev/pandas is:issue \"population standard deviation\"",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub issues, pandas-dev/pandas, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr \"population standard deviation\"",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub PRs, pandas-dev/pandas, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr \"35985\"",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub PRs, pandas-dev/pandas, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "Read #35985 and #10489 and inspect the issue text for the default-ddof discrepancy",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub issue pages, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "Read comments on #35985",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub issue comments, pandas-dev/pandas"
+      },
+      {
+        "hits": 5,
+        "query": "Read comments on #12230",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub issue comments, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "Read the patch for merged PR #35986",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub PR files, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "Read #65441 on missing-value defaults",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub PR page, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "Open #35986 directly, page unavailable. Search metadata and patch were available through GitHub.",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub public PR page"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/pandas-dev/pandas for default_branch, connection failed",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "gh CLI"
+      },
+      {
+        "hits": 1,
+        "query": "GET /repos/pandas-dev/pandas and look for default_branch",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub REST through public web"
+      },
+      {
+        "hits": 0,
+        "query": "GET /repos/pandas-dev/pandas/contents/pandas/core/series.py and /contents/doc/source/whatsnew, both unavailable through the public web reader",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub REST through public web"
+      },
+      {
+        "hits": 0,
+        "query": "GET /repos/pandas-dev/pandas/issues/35985/comments, no response surfaced in the web results",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub REST through public web"
+      },
+      {
+        "hits": 1,
+        "query": "pandas/core/series.py, locate def std and its sample-standard-deviation documentation",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub raw main branch"
+      },
+      {
+        "hits": 1,
+        "query": "pandas/core/series.py, inspect the Series.std signature, docstring and forwarding of ddof",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub default-branch file reader"
+      },
+      {
+        "hits": 1,
+        "query": "doc/source/whatsnew/index.rst, release-note index",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub raw main branch and default-branch file reader"
+      },
+      {
+        "hits": 4,
+        "query": "doc/source/whatsnew/v3.2.0.rst for Series.std, ddof, population standard deviation and #35985/#35986. Four entries concern Series.std and none changes its default.",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/whatsnew/v3.1.3.rst for Series.std, ddof, population standard deviation and #35985/#35986",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "Find ddof",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "Published pandas development release-note index"
+      },
+      {
+        "hits": 10,
+        "query": "Batch search for site:pandas.pydata.org/docs \"35985\" ddof pandas whatsnew and site:pandas.pydata.org/docs/dev/whatsnew pandas \"std\" \"ddof\" \"default\" series",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "Public web search, pandas documentation"
+      },
+      {
+        "hits": 1,
+        "query": "pandas.Series.std default and the ddof=0 note",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "Published pandas API documentation"
+      },
+      {
+        "hits": 1,
+        "query": "numpy.std default ddof and correction parameter",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "Published NumPy API documentation"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas or standard deviation in the report index",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "Licklider Engineering public report index"
+      },
+      {
+        "hits": 0,
+        "query": "Check audit scope and find pandas or Upstream reports",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "bahumanyarg11/ulpaudit public README"
+      },
+      {
+        "hits": 0,
+        "query": "Inspect standard-deviation entries for the pandas default-ddof mechanism",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "1337isnot1337/scientific-correctness public README"
+      },
+      {
+        "hits": 2,
+        "query": "repo:1337isnot1337/scientific-correctness (\"Series.std\" OR \"ddof\" OR \"population standard deviation\")",
+        "run_at": "2026-12-05T07:47:43Z",
+        "where": "GitHub issues, owner's scientific-correctness registry"
+      }
+    ],
+    "why": "Pandas already received the same report and merged a documentation clarification. The current default-branch source still defines Series.std with ddof=1 and forwards that value to the reduction. This intentionally uses the sample divisor N\u22121 and accounts for the reported 1.4142135623730951 versus 1.0. Use ddof=0 for the population divisor N. The GitHub connector verified the source and upstream records after the CLI connection failed."
+  },
+  "run_at": "2026-12-05T07:47:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 30 queries, 5 matches, fixed on main=False.",
+  "verdict": "fail"
+}

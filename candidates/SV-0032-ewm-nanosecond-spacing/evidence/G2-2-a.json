@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G1-1.json": "73686bc330bcbb56b4dbe8b59fc10b3b18c87dabacc23f4a4a721569e8777cad"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G2-a-codex-20261205T100757Z",
+    "packet_sha256": "c5241932957bf35f4fbf635d675a60028cdbf1a4aef8ec56460ece5644192923",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "fe5be8f90d255dcfe51177a2a2914a3b738906afd26b76d9f07f1aabd1312b66",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nvalues = [0, 1]\n# A 1 ns frequency places the two timestamps 1 ns apart.\nelapsed_ns = 1\nhalflife_ns = 1\nolder_weight = Fraction(1, 2) ** (elapsed_ns // halflife_ns)\nnewest_weight = Fraction(1)\nmean = (values[0] * older_weight + values[1] * newest_weight) / (\n    older_weight + newest_weight\n)\nprint(repr(float(mean)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.6666666666666666",
+    "method": "Exact rational arithmetic. The observations are one half-life apart, so the default adjusted mean gives them weights 1/2 and 1. The resulting mean is exactly 2/3, reported as the Python float repr.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:08:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.6666666666666666 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

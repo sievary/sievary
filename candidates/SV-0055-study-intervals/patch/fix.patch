@@ -1,0 +1,24 @@
+diff --git a/statsmodels/stats/meta_analysis.py b/statsmodels/stats/meta_analysis.py
+index 13d8fd9..48320de 100644
+--- a/statsmodels/stats/meta_analysis.py
++++ b/statsmodels/stats/meta_analysis.py
+@@ -116,15 +116,13 @@ class CombineResults:
+         CombineResults currently only has information from the combine_effects
+         function, which does not provide details about individual samples.
+         """
+-        # this is a bit messy, we don't have enough information about
+-        # computing conf_int already in results for other than normal
+-        # TODO: maybe there is a better
+-        if (alpha, use_t) in self.cache_ci:
+-            return self.cache_ci[(alpha, use_t)]
+-
+         if use_t is None:
+             use_t = self.use_t
+ 
++        # Reuse cached intervals only when no new study information is given.
++        if nobs is None and ci_func is None and (alpha, use_t) in self.cache_ci:
++            return self.cache_ci[(alpha, use_t)]
++
+         if ci_func is not None:
+             kwds = {"use_t": use_t} if use_t is not None else {}
+             ci_eff = ci_func(alpha=alpha, **kwds)

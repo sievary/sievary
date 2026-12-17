@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0060",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0060-weighted-window-zero-crash G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "68edc789ad08994b1ac8388396c6b645eeeb49f66adc76e60cf334640e483f22",
+      "evidence/G1-1.json": "4ee586e8332837769ca10b162c19d7c564fd80610e67a8e9fa9b5f148382b942",
+      "reproduce.py": "dd5f11be5b329b3aa32eda6f0f5f869319185ef8a41c1afe39afc354cf217ac7"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0060/G3-refuter-codex-20261205T102723Z",
+    "packet_sha256": "dffb6e408e213eb64bde40bb02b13119e098b797050c0975d1abccae6149d00d",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "refuter",
+  "record_sha256": "661252b4628f73c862b8284d9a96e731e8be7a20d47ad9674f6e03c8e0e56c4c",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "ddof : int, default 1\n    Delta Degrees of Freedom.  The divisor used in calculations\n    is ``N - ddof``, where ``N`` represents the number of elements.",
+        "source": "pandas/core/window/rolling.py:1447"
+      },
+      {
+        "quote": "if not is_integer(self.window) or self.window < 0:\n    raise ValueError(\"window must be an integer 0 or greater\")",
+        "source": "pandas/core/window/rolling.py:1156"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "A zero-width window falls outside the mathematical domain of weighted sample variance. The `Window.var` docstring describes the calculation and leaves the empty-window result unspecified, so the case for requiring NaN rests on consistency with related operations.",
+    "why": "Pandas explicitly accepts zero in weighted-window validation. I reproduced the interpreter exit via SIGFPE and confirmed that unweighted variance, weighted sum, and weighted mean all return NaN at every position for the same zero-width input. The crash is a bug regardless of how pandas chooses to represent the undefined variance."
+  },
+  "run_at": "2026-12-05T10:28:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

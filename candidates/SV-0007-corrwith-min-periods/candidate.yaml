@@ -1,0 +1,42 @@
+schema: sievary.candidate/v0
+id: SV-0007
+title: pandas frame-to-frame correlation returns a value below the minimum observation count
+target:
+  project: pandas
+  repo: https://github.com/pandas-dev/pandas
+  pinned_commit: 2e82c4ed4bdeec5ed13253a20421e25b8571955d
+  api: pandas.DataFrame.corrwith
+  source_paths: []
+claim:
+  summary: With a minimum of three paired observations, a column with two valid pairs receives a finite
+    Pearson coefficient. Another column genuinely has three complete pairs.
+  observed: '0.9999999999999998'
+  expected: nan
+  derivation: In column a only the first two rows are complete in both frames. Two is below three, so
+    this correlation is missing.
+  contract:
+  - url: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/frame.py#L16898-L16899
+    quote: Minimum number of observations needed to have a valid result.
+  supported_input: The frames have matching default row indices and matching numeric column names. The
+    inputs contain finite values and ordinary missing observations.
+  call: |
+    import pandas as pd
+    left = pd.DataFrame({"a": [1, 2, 3, None], "b": [1, 2, 3, 4]})
+    right = pd.DataFrame({"a": [10, 20, None, 40], "b": [10, 20, 30, None]})
+    print(left.corrwith(right, min_periods=3)["a"])
+  tolerance: missing versus finite
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  test: patch/test.patch
+  strip: 1
+  test_selector: corrwith_frame_min_periods
+  neighbor_selector: pandas/tests/frame/methods/test_cov_corr.py
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry. Codex adapted the public-API
+    example and replayed it on the pinned development wheel.
+  origin: PANDAS-002 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/pandas/pandas-002-corrwith-min-periods
+security: false

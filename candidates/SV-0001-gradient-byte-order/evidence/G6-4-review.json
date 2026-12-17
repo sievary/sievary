@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G6-3-script.json": "70be2bdebb3bdced822571ea7c9768fc5fd0031ac777c09fc19adb4ccb2fc05e",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G6-review-claude-20261205T104417Z",
+    "packet_sha256": "d47c15d812e2f6b4a0168e37b95176bb971a653ac1f472836f8872377022d8c3",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "f0afd99406f6765789c1b4ebdc0158b81f7ac5aa6b0c46aa0ce741a21293e418",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/lib/_function_base_impl.py",
+        "needed": true,
+        "summary": "In gradient's integer-coordinate branch, the zero-copy `distances.view(np.uint64)` shortcut is now taken only for native-byte-order 8-byte integers. Non-native ones go through `distances.astype(np.uint64)`, which converts values correctly.",
+        "why": "Viewing byte-swapped int64 or uint64 data as native uint64 reinterprets the bytes and gives wrong differences, which is the claimed wrong slope."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The only new construct is `dtype.isnative`, a long-standing NumPy attribute that needs nothing beyond requires-python >=3.12.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The fix is a one-condition change at the root cause. I applied it to a scratch copy and tested every integer type code (b through Q) in both byte orders, with increasing, decreasing, uneven, near-limit and full-range coordinates at edge_order 1 and 2. Results were compared with native-order input and, for small spacings, with float coordinates built from exact differences. The unpatched code mismatched on the byte-swapped 64-bit types (>i8 and >u8; some of these comparisons involve large or degenerate spacings), and the patched code had no mismatches in 320 cases. Its list of failing dtypes in that run showed only >i8 and >u8. The regression test covers non-native int64 and uint64 and nothing else, and the patch contains no unrelated changes."
+  },
+  "run_at": "2026-12-05T10:44:47Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

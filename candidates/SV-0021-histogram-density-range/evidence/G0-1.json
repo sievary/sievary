@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0021",
+  "command": "sievary gate candidates/SV-0021-histogram-density-range G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "2a07f3cdfec73db01f8722dd639aee7ca6346f449234c58f3450f1345332130d",
+      "reproduce.py": "de7db23a2830a71baa2a5493b21d76134a2b8b02e5a44fd924cc8ed62f606129"
+    }
+  },
+  "record_sha256": "255950dbe17da83e8590e45920a7bfe94dd8945da6af593d719e907c4f15daab",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T08:09:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

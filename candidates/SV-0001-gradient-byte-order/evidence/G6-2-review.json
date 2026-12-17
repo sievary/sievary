@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G6-2-script.json": "269df33162b0ae5b4501b0f94f79fe744be4f7f9766d87d7f86de672c1ae651f",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G6-review-claude-20261205T093935Z",
+    "packet_sha256": "2f5f280bc4156e509c3cb21b345f88898d4eba5b8f125406ce1bdca3cfc5501d",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "e56a8bece6cc685e7f77f0c7be8ebf8576781369d75ba4a41ce65dee78d5d9f6",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/lib/_function_base_impl.py",
+        "needed": true,
+        "summary": "In the integer-coordinate branch of gradient, the no-copy shortcut `distances.view(np.uint64)` is now taken only when the 8-byte dtype is also native byte order (`and distances.dtype.isnative`). Non-native 64-bit input falls through to the existing `distances.astype(np.uint64)`, which converts byte order.",
+        "why": "The view reinterprets byte-swapped data as native uint64. On the unpatched code, big-endian int64 coordinates 0..3 give 1.39e-17 on this little-endian host; with this condition they give 1.0. Native input takes the same path as before."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The fix adds only `dtype.isnative` and the test uses `np.dtype(...).newbyteorder('S')`, both long-standing APIs of NumPy itself, with no Python syntax or library feature newer than `requires-python >= 3.12`.",
+    "minimal_alternative": "None needed: the single added condition is already the smallest complete fix for the integer-coordinate bug.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The patch is one condition on the faulty operation, with no refactor, signature, warning or message change. I applied it to a scratch copy of the upstream file and compared it with native-byte-order results.\n\n- **Integer coordinates:** 4776 comparisons covered the integer type codes, native, '<', '>' and swapped byte order, edge_order 1 and 2, values near type limits and random full-range values. The unpatched code differed from the patched reference only for '>i8' and '>u8'. The patched code had no differences between non-native and native input.\n- **Unit-slope lines:** ascending, descending, strided and unaligned coordinates near the type limits gave exactly +1 or -1.\n- **Other inputs through the same branch:** non-native timedelta64 coordinates (timedelta64 counts as np.integer) are also fixed, with 848 native-parity checks including NaT and no mismatches. Big-endian memmap, masked, frombuffer, 2-D and axis= inputs gave correct results.\n- **Test:** it checks only non-native int64 and uint64 coordinates on a unit-slope line, which is the changed branch. I ran its body against the patched function and it passed; I did not run the project's test suite.\n\nSeparate defect, not counted against this patch: big-endian datetime64 samples `f` still give 72057594037927936 s instead of 1 s, both before and after the patch. It comes from a different line, `f.view(otype)`, where `otype` is rebuilt from `dtype.name` and so loses byte order. It affects the sample argument rather than integer coordinates, so it should be reported on its own."
+  },
+  "run_at": "2026-12-05T09:41:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

@@ -1,0 +1,359 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0038",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0038-stone-histogram-range G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "65c7857723373e26584ad9e2e56c8236d0685ef35fbba5d1e8564c94d9f9dabb",
+      "evidence/G1-1.json": "f8d48d247deecb86635b01e3bcfaa0bf14d6134e35c5ef44f14c171402f58ec1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0038/G4-a-codex-20261205T095915Z",
+    "packet_sha256": "d8d8e03c94857f0c6809067d05fe5d53ac70e19b2582a1d1340eacd098f33e7b",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/numpy/numpy/pull/8923 (no)",
+  "record_sha256": "b1d3260fac49634deae66665891a7826213819145a91fefc069918e1f0447478",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "Review identified that Stone can score one grid and return another when an explicit range is used. The merged change in numpy/lib/histograms.py passes the processed range from _get_bin_edges to _hist_bin_stone and on to the histogram used for scoring. It still derives width from the data span and converts that width to a count over the full requested span. The reproducer runs histogram_bin_edges, _get_bin_edges and _hist_bin_stone in numpy/lib/_histograms_impl.py. The merged implementation still turns the selected two bins into four for this input. The PR also adds Stone to the histogram_bin_edges docstring. [Range review](https://github.com/numpy/numpy/pull/8923#discussion_r175303182) \u00b7 [Merged commit](https://github.com/numpy/numpy/commit/1d38e41a2acf67c59a3515af2abecbdbf280dc04)",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/8923"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Explains why rounding up the bin count changes the width for the Freedman\u2013Diaconis estimator. The Stone example's width-to-count division is already exactly four, so rounding causes no change.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/18319"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged diff documents the generic width-to-count conversion in the histogram_bin_edges docstring in numpy/lib/histograms.py. The change leaves Stone's scoring and returned width as they were.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/18344"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses filling the requested range using a width estimated from the data within it. The discussion predates Stone and concerns the earlier estimators.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/7411"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces full-range bin-count conversion for earlier automatic estimators and explicitly increases the count when the requested range extends beyond the data. Stone was added later and scores candidate grids over the requested range.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/7416"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "A wide explicit range combined with a Doane width estimate leads to excessive allocation. Doane does not score alternative grids on that range.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/15332"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes string estimators for multivariate histograms. The diff changes Stone's argument and return shapes while retaining its data-span width calculation.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/31276"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Announces the Stone cross-validation estimator. The entry gives no decision about whether the returned grid must preserve its selected count on a wider range.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/blob/main/doc/source/release/1.16.0-notes.rst"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Covers Stone on constant data and auto and Freedman\u2013Diaconis behavior on limited-variance data. It does not exercise the widened-range Stone case.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/blob/main/numpy/lib/tests/test_histograms.py#L515-L543"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a MemoryError from an extremely small Freedman\u2013Diaconis width used by auto, even with range omitted.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/11879"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports duplicate edges when a requested fixed count exceeds the floating-point resolution of a narrow span. PR #27148 adds an edge-validity check.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/27142"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports excessive allocation with bins='auto'. PR #28426 bounds the auto estimator's minimum width using Sturges.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/28400"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Requests an equal-frequency binning option and lists Stone among the existing equal-width selectors.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/32599"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports floating-point overflow while constructing edges for a fixed integer bin count on extreme finite inputs.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33499"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Compares how Astropy and NumPy fit Scott and Freedman\u2013Diaconis bin widths to the requested range. It links NumPy source and documentation and contains no upstream Stone report link.",
+        "relation": "related",
+        "url": "https://github.com/astropy/astropy/issues/8011"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry lists NumPy histogram density findings involving signed integer edges, axis order and weight scale. Its index has no Stone entry or link to an upstream report on the claimed failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy is:issue \"histogram_bin_edges\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 9,
+        "query": "repo:numpy/numpy is:pr \"histogram_bin_edges\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:issue \"stone\" \"histogram\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:numpy/numpy is:pr \"stone\" \"histogram\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"_hist_bin_stone\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"_hist_bin_stone\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue \"leave-one-out\" \"histogram\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"leave-one-out\" \"histogram\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 14,
+        "query": "repo:numpy/numpy is:issue \"bin width\" \"range\" \"histogram\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 12,
+        "query": "repo:numpy/numpy is:pr \"bin width\" \"range\" \"histogram\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue \"bin edges\" \"explicit range\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"bin edges\" \"explicit range\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue \"stone\" \"bin width\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr \"stone\" \"bin width\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:issue \"histogram_bin_edges\" \"range\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr \"histogram_bin_edges\" \"range\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"cross-validation\" \"histogram\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"cross-validation\" \"histogram\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/numpy/numpy",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "gh API, connection failed"
+      },
+      {
+        "hits": 0,
+        "query": "GET https://api.github.com/repos/numpy/numpy/contents/numpy/lib/_histograms_impl.py",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "Public web, API URL unavailable"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/lib/_histograms_impl.py on the default branch and at 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub contents connector"
+      },
+      {
+        "hits": 0,
+        "query": "Find histogram in the latest releases listing",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub public releases page"
+      },
+      {
+        "hits": 0,
+        "query": "Search 2.6.0, 2.5.5, 2.5.0 and 2.4.0 release notes for histogram or cross-validation",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "NumPy main, doc/source/release"
+      },
+      {
+        "hits": 2,
+        "query": "Search 1.16.0 and 1.12.0 release notes for Stone and automatic histogram range handling",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "NumPy main, doc/source/release"
+      },
+      {
+        "hits": 12,
+        "query": "Read all previous_leads URLs, using the GitHub contents and PR connector where the public page was unavailable",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub and public web, supplied leads"
+      },
+      {
+        "hits": 2,
+        "query": "Read the merged diffs for #8923 and #18344",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "GitHub merged commits"
+      },
+      {
+        "hits": 0,
+        "query": "histogram",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "Licklider Engineering report index"
+      },
+      {
+        "hits": 0,
+        "query": "histogram",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "ulpaudit README and upstream report list"
+      },
+      {
+        "hits": 0,
+        "query": "Stone",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "scientific-correctness registry index"
+      },
+      {
+        "hits": 12,
+        "query": "site:licklider.ai/engineering NumPy histogram Stone histogram_bin_edges",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/bahumanyarg11/ulpaudit histogram histogram_bin_edges",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 10,
+        "query": "site:github.com/numpy/numpy/blob/main/doc/source/release histogram \"stone\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/numpy/numpy \"stone\" \"histogram\" \"range\"",
+        "run_at": "2026-12-05T10:02:46Z",
+        "where": "Web search, results returned"
+      }
+    ],
+    "why": "NumPy PR #8923 reviewed the same Stone grid mismatch under an explicit range. Its merged change aligned the range used for counting observations, but retained the data-span width conversion that makes this reproducer return four bins. GitHub's default-branch contents and the pinned commit have the same histogram implementation blob. The packet interpreter returned [0, 0.5, 1, 1.5, 2], and the loss over the requested range was uniquely minimized at two bins across the selector's search interval of 1 through 100. I found no exact report of this wider-range case. Licklider Engineering and ulpaudit yielded no matching report or upstream link. The local gh connection failed and the escalation request failed, so I verified the source and searched the repository through the GitHub connector. [Stone PR review](https://github.com/numpy/numpy/pull/8923#discussion_r175303182) \u00b7 [Default-branch implementation](https://github.com/numpy/numpy/blob/main/numpy/lib/_histograms_impl.py#L148-L163)"
+  },
+  "run_at": "2026-12-05T10:02:46Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 33 queries, 1 blocking upstream matches, fixed on main=False.",
+  "verdict": "inconclusive"
+}

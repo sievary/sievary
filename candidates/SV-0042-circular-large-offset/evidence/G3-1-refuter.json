@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0042",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0042-circular-large-offset G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "606ff75ff0a7cf585694f48be702f2116261cbd2abaeaa2ff66919f0c5ff49ae",
+      "evidence/G1-1.json": "4b3b08fc33116d6719457015d77a09a07394702a45f7524958e0a2227c422368",
+      "reproduce.py": "afed1e4da1adb0ba8444f489b8ff90de0c4e8da224ef2b4e1ded2275bb522f03"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0042/G3-refuter-codex-20261205T094543Z",
+    "packet_sha256": "15961e207efb097abfa54015a31187c748e608d7fa99111f61105ce30a4855d2",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "40ece2ab1a321cddda15f3607bd056fcc9be73d49996214cc274d18f131a1644",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "scaled_samples = samples * ((2.0 * pi) / period)",
+        "source": "[Installed _circstats.py, shared conversion](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_circstats.py:309)"
+      },
+      {
+        "quote": "above formula with the input scaled by ``(2*pi)/(high-low)``",
+        "source": "[Installed _circstats.py, circstd docstring](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_circstats.py:555)"
+      },
+      {
+        "quote": "Input array of angle observations.  The value of a full angle is equal to ``(high - low)``.",
+        "source": "[Installed _circstats.py, circvar docstring](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_circstats.py:432)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "Directly scaling the samples to radians is mathematically valid because a common phase shift preserves the mean resultant length. The shared conversion is documented for circstd, and circvar specifies no numerical error bound for very large angles. A maintainer could treat the discrepancy as a limitation of finite-precision scaling.",
+    "why": "The sources establish the scaling method and give no indication that SciPy accepts this loss of accuracy. I reproduced 0.2683111311261791 with the supplied inputs. The bounds and samples are exactly representable in binary64, and subtracting low before scaling gives 0.2928932188134524, within one binary64 step of the expected value. The absolute error of 0.02458 is avoidable for these documented inputs."
+  },
+  "run_at": "2026-12-05T09:46:29Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

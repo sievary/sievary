@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0027",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0027-circvar-close-angles G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "917dbeda169f786e7080ce5bae86b75ed22e73242a233ff299312df19a8a2db0",
+      "evidence/G1-1.json": "2a0e3735f3e0b1373c5fa6e18184a56db5d007710e6c76eb547011ebe584823c",
+      "reproduce.py": "aa54acec034f742d593b9aebcfd309dceb6540af3d2068af35bc36086b4dcb55"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0027/G3-a-claude-20261205T090458Z",
+    "packet_sha256": "5c5a5976866c80e1c3a60fc2f63174d449ef841b9c9465b4d1fe71c7d0163ab3",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "4f165d1d5ef875336cf8e232d75515387eabf78ccf0afe9c22a769a43f5b1b35",
+  "result": {
+    "citations": [
+      {
+        "quote": "1 - \\left| \\frac{1}{n} \\sum_{k=1}^n e^{i x_k} \\right|",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_circstats.py#L419-L425 (installed copy: ~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_circstats.py:424)"
+      },
+      {
+        "quote": "Circular variance.  The returned value is in the range ``[0, 1]``,\n        where ``0`` indicates no variance and ``1`` indicates large variance.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_circstats.py:443-444"
+      },
+      {
+        "quote": "In the limit of small angles, the circular variance is close to\n    half the 'linear' variance if measured in radians.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_circstats.py:455-456"
+      },
+      {
+        "quote": "hypotenuse = (sin_mean**2. + cos_mean**2.)**0.5\n    # hypotenuse can go slightly above 1 due to rounding errors\n    R = xp.clip(hypotenuse, max=1.)\n\n    res = 1. - R",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_circstats.py:499-503"
+      },
+      {
+        "quote": "# circfuncs should handle very similar inputs (gh-12740)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/tests/test_circstats.py:221"
+      },
+      {
+        "quote": "xp_assert_close(circstat, normal, atol=2e-8)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/tests/test_circstats.py:225"
+      },
+      {
+        "quote": "xp_assert_close(V2, V1, rtol=1e-4)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/tests/test_circstats.py:198"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary binary64 cancellation in 1 - R, not a wrong formula. The code evaluates the documented definition directly. R = 1 - 5e-19 rounds to 1.0, so the result is 0.0, with an absolute error of 5e-19, far below machine epsilon (2.2e-16) for a statistic whose documented range is [0, 1]. The docs give a mathematical definition and promise no relative accuracy for tiny spreads. The project's test for very similar inputs asks only for absolute agreement (atol=2e-8). Rounding noise of this order also appears elsewhere: in my run, circvar([1.0, 1.0, 1.0]) returned 1.1e-16 rather than 0. Resolving variances this small would need a different algorithm, which a maintainer could reasonably call an accuracy enhancement.",
+    "why": "Reproduced on the installed build (2.0.0.dev0+git20261201.9542bb9): circvar([0.0, 2e-9]) returns 0.0, while the exact value of the documented formula is about 5e-19. The inputs are ordinary finite floats inside the default [0, 2\u03c0] interval, so they are supported.\n\nThe cited formula defines the statistic but says nothing about relative floating-point accuracy. The closest thing to a promise, which the claim does not cite, is the Notes sentence that circular variance is close to half the linear variance for small angles. Here half the linear variance is 5e-19 and the function returns 0.0; a separation of 2e-8 also returns 0.0. I read that sentence as describing the mathematical statistic rather than guaranteeing numerical precision. The related small-angle test uses roughly degree-scale spreads with rtol=1e-4, so it does not cover this regime. The test with atol=2e-8 suggests absolute tolerance is acceptable for near-identical inputs, but a test is not a documented limitation.\n\nI found no accuracy or cancellation statement in the circvar docstring or _circstats.py that either promises or disclaims this precision. With the documentation silent on it, neither a contract violation nor documented intent is established. At most this looks like a possible small-spread accuracy improvement, not a demonstrated contract bug."
+  },
+  "run_at": "2026-12-05T09:06:07Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

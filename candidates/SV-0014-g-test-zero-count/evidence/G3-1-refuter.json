@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0014",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0014-g-test-zero-count G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "4831bb953fed4aa9707bd4555315b9c83f982ad04a2e4ddcf88b5b0c984dd638",
+      "evidence/G1-2.json": "86b0f4fe46ab310a94bf89d9f296ea4193ef415c088252ac4a6cc017aadcc84a",
+      "reproduce.py": "fe94dc6e827820d54dc91e4638a343afee67fad63ec4c7b9078c12f17cf2f743"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0014/G3-refuter-codex-20261205T084256Z",
+    "packet_sha256": "fc0f33ae8cd92b07822cba473da2f44c47a11165bb9b312dd852e4e2e23078b9",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "refuter",
+  "record_sha256": "d7647dd6f0e9841f5b73826c152412d44e8d2ef0a1b0f70ac7b2c13d5ba6c2d8",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": ">>> observed = np.array([ 2.,  4.,  2.,  1.,  1.])",
+        "source": "source_root/stats/gof.py:87"
+      },
+      {
+        "quote": "observed = np.array([2.0, 4.0, 2.0, 1.0, 1.0])",
+        "source": "source_root/stats/tests/test_gof.py:24"
+      },
+      {
+        "quote": "observed : array_like\n        Observed values\n    expected : array_like\n        Expected values\n    lambd : float or {'loglikeratio', 'freeman_tukey', 'pearson', 'modified_loglikeratio', 'cressie_read'}, optional\n        * float : exponent `a` for power discrepancy\n        * 'loglikeratio': a = 0",
+        "source": "source_root/stats/gof.py:46\u201352"
+      },
+      {
+        "quote": "D_obs = 2*n * np.sum(o/(1.0*nt) * np.log(o/e), axis=axis)",
+        "source": "source_root/stats/gof.py:177"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "A caller might be expected to supply strictly positive observed counts for the logarithmic modes. The documented likelihood-ratio example and the alias test both use positive counts, and the implementation evaluates the logarithm directly.",
+    "why": "The positivity argument rests on examples and implementation. The docstring identifies lambda=0 as the likelihood-ratio statistic and states no positive-count precondition. With positive expected counts, an empty observed bin contributes zero by continuity. The pinned interpreter reproduced (nan, nan) because the implementation multiplies zero by log(0). Evaluating the same statistic with the zero term handled by continuity gave G = 24.327906486489862 and an asymptotic p-value of approximately 5.21509505084657e-06."
+  },
+  "run_at": "2026-12-05T08:43:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

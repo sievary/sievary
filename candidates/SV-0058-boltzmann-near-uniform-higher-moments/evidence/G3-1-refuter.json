@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0058",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0058-boltzmann-near-uniform-higher-moments G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "8c76a5d245d2a18f073789f92a21941247abb21904f73b44cde13af8b4e41bcc",
+      "evidence/G1-1.json": "61367f3140cbf330ed36e6aa5c0cbf2f013bf71245fffff653f45df1cd80729f",
+      "reproduce.py": "0d414d9e8f5e398bd1bcc9b7b67d15594e56fb4bc3e95e423f003a289bca3b2d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0058/G3-refuter-codex-20261205T110011Z",
+    "packet_sha256": "d2d19337cc02fb30a6f00e6ff3bb905bb2c64f4c07809fa61e3f620c360b2c41",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "b47cc9cf8e492c92e96b1ff89611999d88722d5bf7c57c89c4a33159ef45462d",
+  "result": {
+    "argument_type": "none_found",
+    "citations": [
+      {
+        "quote": "z = exp(-lambda_)\n        zN = exp(-lambda_*N)\n        mu = z/(1.0-z)-N*zN/(1-zN)\n        var = z/(1.0-z)**2 - N*N*zN/(1-zN)**2",
+        "source": "scipy/stats/_discrete_distns.py:1166\u20131169"
+      },
+      {
+        "quote": "for :math:`k = 0,..., N-1`.\n\n    `boltzmann` takes :math:`\\lambda > 0` and :math:`N > 0` as shape parameters.",
+        "source": "scipy/stats/_discrete_distns.py:1129\u20131131"
+      },
+      {
+        "quote": "'v' = variance,\n            's' = (Fisher's) skew,\n            'k' = (Fisher's) kurtosis.",
+        "source": "scipy/stats/_distn_infrastructure.py:1162\u20131164"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The closed-form moment calculation takes a fixed number of operations as N grows, so preserving that performance is a plausible reason to tolerate some roundoff at very small positive rates. The source gives no indication that errors of this magnitude were accepted.",
+    "why": "The input meets the documented shape constraints. I reproduced a variance of 5.55e19, while the four-point PMF gives 1.25 and any distribution supported on [0, 3] has variance at most 2.25. The implementation subtracts two terms near 1e24, so cancellation overwhelms the true variance. The support bound establishes the bug independently of the reference calculation or any chosen tolerance."
+  },
+  "run_at": "2026-12-05T11:00:55Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (none_found) is weak.",
+  "verdict": "pass"
+}

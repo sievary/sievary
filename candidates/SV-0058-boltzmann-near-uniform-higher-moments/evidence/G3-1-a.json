@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0058",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0058-boltzmann-near-uniform-higher-moments G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "8c76a5d245d2a18f073789f92a21941247abb21904f73b44cde13af8b4e41bcc",
+      "evidence/G1-1.json": "61367f3140cbf330ed36e6aa5c0cbf2f013bf71245fffff653f45df1cd80729f",
+      "reproduce.py": "0d414d9e8f5e398bd1bcc9b7b67d15594e56fb4bc3e95e423f003a289bca3b2d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0058/G3-a-claude-20261205T105952Z",
+    "packet_sha256": "34fc66bf5231e2961a6f5dfe93eb06581028be20e1c027bba47a36d72cb0dc77",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "15fdb8bd08177ea116768f7239766a57cc40dfcba332598d6bbac8f727760a1d",
+  "result": {
+    "citations": [
+      {
+        "quote": "f(k) = (1-\\exp(-\\lambda)) \\exp(-\\lambda k) / (1-\\exp(-\\lambda N))\n\n    for :math:`k = 0,..., N-1`.",
+        "source": "scipy/stats/_discrete_distns.py:1127-1129 (installed 2.0.0.dev0+git20261201.9542bb9)"
+      },
+      {
+        "quote": "`boltzmann` takes :math:`\\lambda > 0` and :math:`N > 0` as shape parameters.",
+        "source": "scipy/stats/_discrete_distns.py:1131"
+      },
+      {
+        "quote": "def _argcheck(self, lambda_, N):\n        return (lambda_ > 0) & (N > 0) & _isintegral(N)",
+        "source": "scipy/stats/_discrete_distns.py:1142-1143"
+      },
+      {
+        "quote": "moments : str, optional\n            composed of letters ['mvsk'] defining which moments to compute:\n            'm' = mean,\n            'v' = variance,\n            's' = (Fisher's) skew,\n            'k' = (Fisher's) kurtosis.",
+        "source": "scipy/stats/_distn_infrastructure.py:1159-1164 (packet URL L1159-L1170)"
+      },
+      {
+        "quote": "var = z/(1.0-z)**2 - N*N*zN/(1-zN)**2",
+        "source": "scipy/stats/_discrete_distns.py:1169 (implementation)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary double-precision cancellation at an extreme parameter. The closed form in _stats subtracts two terms of size about 1/lambda^2 (about 1e24 here). lambda = 1e-12 is practically the uniform limit, where a user would use randint. The docs promise no accuracy tolerance for moments, so a maintainer could call this a numerical limitation and not a contract breach.",
+    "why": "The docstring accepts any lambda > 0, gives no lower bound or precision caveat, and _argcheck accepts the input without a warning or NaN. The documented support is k = 0..N-1, so with N=4 every value lies in [0, 3]. The mean must then lie in [0, 3] and the variance cannot exceed 2.25. A reported variance of 5.55e19, and a mean of 2.78e7 from the same call path, cannot be moments of the documented distribution. No accuracy tolerance covers that. These citations about the support and the accepted domain defeat the precision-limit argument, although the docs make no explicit accuracy promise.\n\nI reproduced the observed tuple with the packet's script. The failure is not confined to the extreme input: at lambda=1e-6 the skew is about 9.3e5 and the kurtosis about 1.4e12, and at lambda=1e-4 the kurtosis is about -10712. The reference values match the uniform-on-4 limit (variance 1.25, excess kurtosis -1.36).\n\nSide observation: pmf at lambda=1e-12 is also slightly inaccurate (it sums to 0.999972). That is far smaller than the moment error. This gate did not search upstream for existing reports."
+  },
+  "run_at": "2026-12-05T11:00:21Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

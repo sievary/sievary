@@ -1,0 +1,55 @@
+schema: sievary.candidate/v0
+id: SV-0051
+title: Series.interpolate extrapolates to negative infinity on a float32 index where the line gives -4
+target:
+  project: pandas
+  repo: https://github.com/pandas-dev/pandas
+  pinned_commit: 2e82c4ed4bdeec5ed13253a20421e25b8571955d
+  api: pandas.Series.interpolate
+  source_paths:
+  - pandas/core/missing.py
+claim:
+  summary: With method="index" and fill_value="extrapolate", a float32 index makes the leading value
+    -inf because the coordinate differences overflow float32. The two observations lie on y = x/2**126 - 1,
+    which gives -4 at the first index value.
+  observed: '-inf'
+  expected: '-4.0'
+  derivation: Let h = 2**126. The observations (2h, 1) and (3h, 2) define the line y = 1 + (x - 2h)/h.
+    At x = -3h it gives 1 - 5 = -4. All three coordinates are exactly representable in float32, so
+    the line can be evaluated in exact rational arithmetic.
+  contract:
+  - url: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/generic.py#L8306-L8307
+    quote: '''index'': The interpolation uses the numerical values of the DataFrame''s index to linearly
+      calculate missing values.'
+  - url: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/generic.py#L8354-L8357
+    quote: NaNs before the first or after the last valid value are filled with the nearest valid value
+      by the NumPy-based methods and left as NaN by the `scipy.interpolate.interp1d` methods. Pass ``fill_value="extrapolate"``
+      to extrapolate them instead.
+  supported_input: The index is a strictly increasing numeric float32 Index. Its values -3*2**126, 2**127
+    and 3*2**126 are exactly representable and finite in float32. The values are float64 with one leading
+    NaN, and limit_direction="both" is the documented way to fill leading NaNs.
+  call: |
+    import numpy as np
+    import pandas as pd
+
+    h = 2.0**126
+    x = pd.Index([-3 * h, 2 * h, 3 * h], dtype="float32")
+    y = pd.Series([np.nan, 1.0, 2.0], index=x)
+    print(y.interpolate(method="index", fill_value="extrapolate", limit_direction="both").iat[0])
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: interpolate_extrapolate_float32_index
+  neighbor_selector: pandas/tests/series/methods/test_interpolate.py::TestSeriesInterpolateData
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: PANDAS-004 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/pandas/pandas-004-float32-extrapolation
+security: false

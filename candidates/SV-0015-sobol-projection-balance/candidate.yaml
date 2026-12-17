@@ -1,0 +1,38 @@
+schema: sievary.candidate/v0
+id: SV-0015
+title: A two-coordinate Sobol projection leaves half of a rectangular grid empty
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 527eb7fd7953a1de068f94bf8b322f249b9405ae
+  api: scipy.stats.qmc.Sobol
+claim:
+  summary: The projection of 32 three-dimensional Sobol points onto coordinates 0 and 2 occupies 16 of
+    32 dyadic boxes. The balance claim under review predicts one occupied point in every box.
+  call: |
+    from scipy.stats import qmc
+    x = qmc.Sobol(d=3, scramble=False).random_base2(5)
+    print(len({(int(4 * row[0]), int(8 * row[2])) for row in x}))
+  tolerance: exact
+  observed: '16'
+  expected: '32'
+  derivation: For a (0,5,2)-net, every elementary interval of volume 1/32 contains exactly one point.
+    Applying this condition to coordinates 0 and 2 gives 32 occupied boxes.
+  contract:
+  - url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.qmc.Sobol.html
+    quote: This method guarantees the balance properties of the sequence.
+  supported_input: The unscrambled sequence has three dimensions and a power-of-two sample size. The cells
+    divide the half-open unit square.
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Codex reconstructed a published report and measured this input on the named build. The expected
+    result records the original claim for blind review.
+  origin: https://github.com/scipy/scipy/issues/24955
+security: false
+calibration:
+  known_outcome: not_a_bug
+  source: https://github.com/scipy/scipy/issues/24955#issuecomment-4183139022

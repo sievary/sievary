@@ -1,0 +1,314 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0011",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0011-round-halfway G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c97fe8e05219afb6657b167ad9c38c041a05fc1416a9d243b411da536670a40a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0011/G4-a-codex-20261205T074255Z",
+    "packet_sha256": "6be6dd7196fd07dfcd2e2a4865293d96bb7df121734853fad157a7adb6d91de6",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "df8dde468a91becc43019d154c8ebe59a34da8679ebd3a05bf5c2c6c8277dabf",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "note": "Closed issue #3382 reports the identical numpy.round(4.5) result of 4.0 and asks why it does not return 5.0. NumPy maintainer Robert Kern confirmed that ties-to-even is intentional.",
+        "relation": "exact",
+        "url": "https://github.com/numpy/numpy/issues/3382#issuecomment-18692720"
+      },
+      {
+        "note": "Reports numpy.round(33436.5) returning 33436.0 where the reporter expected 33437.0. The archived maintainer response identifies ties-to-even as intentional.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/1602#issuecomment-9618130"
+      },
+      {
+        "note": "Reports numpy.round, numpy.around and numpy.rint choosing the even integer for exact half-integers, including 0.5 and 2.5.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/2257"
+      },
+      {
+        "note": "Discusses the same 4.5 to 4 tie at the rint entry point. A NumPy maintainer confirms the choice of ties-to-even.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/10305#issuecomment-354622820"
+      },
+      {
+        "note": "Documents ties-to-even in numpy.rint, which is the operation PyArray_Round calls for floating-point inputs at zero decimals.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/18630"
+      },
+      {
+        "note": "The current numpy.round docstring specifies ties-to-even and explicitly shows 4.5 rounding to 4.0.",
+        "relation": "exact",
+        "url": "https://github.com/numpy/numpy/blob/main/numpy/_core/fromnumeric.py#L3912-L3961"
+      },
+      {
+        "note": "The current implementation calls rint on the zero-decimal floating-point path.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/blob/main/numpy/_core/src/multiarray/calculation.c#L644-L665"
+      },
+      {
+        "note": "Asks about numpy.round at four decimal places, where the code scales the input. A maintainer reiterates the ties-to-even convention.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/20469"
+      },
+      {
+        "note": "Discusses a disagreement with Python round at four decimal places involving binary representation and scaling.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/23870"
+      },
+      {
+        "note": "Updates documentation for the rounding aliases numpy.around and numpy.round_.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/22527"
+      },
+      {
+        "note": "Records a change to whether numpy.round returns a copy.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/blob/main/doc/source/release/2.4.0-notes.rst#L238"
+      },
+      {
+        "note": "Proposes exact rounding for large integer inputs at negative decimal positions and retains ties-to-even.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33544"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "gh api repos/numpy/numpy --jq '.default_branch' (connection error)",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": 1,
+        "query": "GET /repos/numpy/numpy",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub REST"
+      },
+      {
+        "hits": 1,
+        "query": "GET /repos/numpy/numpy/branches/main",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub REST"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"numpy.round\" \"rounding\" (HTTP 422, retried with explicit issue and PR qualifiers)",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"numpy.round\" \"rounding\"",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:pull-request \"numpy.round\" \"rounding\"",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:issue \"round\" \"half up\"",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:pull-request \"round\" \"half up\"",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 13,
+        "query": "repo:numpy/numpy is:issue \"round\" \"nearest even\"",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy is:pull-request \"round\" \"nearest even\"",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy is:issue \"round\" \"4.5\"",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy is:pull-request \"round\" \"4.5\"",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"round\" \"banker's rounding\"",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pull-request \"round\" \"banker's rounding\"",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 7,
+        "query": "Read issues #3382, #1602, #10305, #20469, #23870, #2257 and #18556",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub REST, numpy/numpy"
+      },
+      {
+        "hits": 13,
+        "query": "Read comments on #3382 (2), #1602 (1), #10305 (1), #20469 (2), #23870 (3), #2257 (4) and #18556 (0)",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub REST, numpy/numpy"
+      },
+      {
+        "hits": 5,
+        "query": "Read PRs #21853, #22527, #18630, #29137 and #33544",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub REST, numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "GET /repos/numpy/numpy/pulls/22527/files",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub REST, numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "Read numpy/_core/fromnumeric.py and locate the numpy.round docstring and 4.5 example",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub Contents API, numpy/numpy default branch"
+      },
+      {
+        "hits": 1,
+        "query": "Read numpy/_core/src/multiarray/calculation.c and locate the zero-decimal path in PyArray_Round",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub Contents API, numpy/numpy default branch"
+      },
+      {
+        "hits": 0,
+        "query": "Read numpy/_core/tests/test_multiarray.py and look for TestRound or rint tests",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub Contents API, numpy/numpy default branch"
+      },
+      {
+        "hits": 138,
+        "query": "List doc/source/release",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub Contents API, numpy/numpy default branch"
+      },
+      {
+        "hits": 1,
+        "query": "Read doc/source/release.rst",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub Contents API, numpy/numpy default branch"
+      },
+      {
+        "hits": 4,
+        "query": "Scan release notes 2.7.0, 2.6.0, 2.5.0 through 2.5.5, 2.4.0, 2.3.0, 2.2.0, 2.1.0, 2.0.0 and 1.17.0 for round, around, rint and tie-breaking terms. Four files had keyword matches and none described a change to the claimed behavior.",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub Contents API, numpy/numpy default branch"
+      },
+      {
+        "hits": 1,
+        "query": "Read https://www.licklider.ai/engineering/",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find numpy.round",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find np.round",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 2,
+        "query": "Find rounding (repeated to retrieve matching lines)",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find 4.5",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find nearest even",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find round half up",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 22,
+        "query": "Read repository metadata and list the root (11 entries), docs (1) and docs/outreach (9)",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub REST, bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 0,
+        "query": "Scan README.md, STATUS.md and ATLAS.md for NumPy round and tie-breaking terms",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub Contents API, bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 129,
+        "query": "Read repository metadata and list the root (10 entries), findings (16), findings/numpy (18), prior-art (5), prior-art/scipy-numpy (63) and screening (16)",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub REST, 1337isnot1337/scientific-correctness"
+      },
+      {
+        "hits": 0,
+        "query": "Scan README.md and inspect the listed NumPy finding and prior-art titles for the claim",
+        "run_at": "2026-12-05T07:45:27Z",
+        "where": "GitHub Contents API, 1337isnot1337/scientific-correctness"
+      }
+    ],
+    "why": "NumPy issue #3382 already reports the identical input, output and half-up expectation. A maintainer confirmed that 4.0 is intentional because 4 is the even integer at the tie. Current main explicitly documents the 4.5 to 4.0 example and still uses rint for rounding floating-point inputs at zero decimals. The successful GitHub API searches recovered the initial CLI connection failure. The selected release notes and the listed external indexes showed no additional exact match."
+  },
+  "run_at": "2026-12-05T07:45:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 35 queries, 12 matches, fixed on main=False.",
+  "verdict": "fail"
+}

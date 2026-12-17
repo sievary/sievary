@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G1-1.json": "f90931b9ad3b605aa1d542e9ef5db36d0623bd3a332434a76e566dc5f61c1595"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G2-a-codex-20261205T115937Z",
+    "packet_sha256": "b050970c17a460285bcc8d720a7f84bbc01ab021324d5802ce6e2f0f447b6fad",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "5b12bfae61b7df1af3ad61cc8712ce9fc0ee629638ad010c65e1360d88326cac",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied documentation omits the distribution density, so I used the standard Bradford parameterization with density c / ((1 + c*x) * log(1 + c)) on [0, 1]. I represented the single requested statistic for a scalar shape parameter as a scalar.",
+    "called_code_under_test": false,
+    "code": "import mpmath as mp\n\ndef bradford_excess_kurtosis(precision):\n    with mp.workdps(precision):\n        shape = mp.mpf(0.001)\n        support = [0, 1]\n        log_normalizer = mp.log1p(shape)\n\n        def density(x):\n            return shape / (log_normalizer * (1 + shape * x))\n\n        mean = mp.quad(lambda x: x * density(x), support)\n        variance = mp.quad(lambda x: (x - mean)**2 * density(x), support)\n        fourth_moment = mp.quad(lambda x: (x - mean)**4 * density(x), support)\n        return fourth_moment / variance**2 - 3\n\nexpected = float(bradford_excess_kurtosis(100))\nassert expected == float(bradford_excess_kurtosis(60))\nprint(repr(expected))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "-1.1999998687027384",
+    "method": "High-precision mpmath quadrature of the Bradford density to compute the mean, variance, and fourth central moment. Fisher kurtosis is the fourth central moment divided by the squared variance, minus 3. Calculations at 60 and 100 decimal digits gave the same Python float.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T12:00:07Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived -1.1999998687027384 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

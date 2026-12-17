@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0057",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0057-holm-missing-decisions G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c34bf70daf1a7ea816c2ca7a0745b3be9890f0dad4e8c0131dc5084ff61977f",
+      "evidence/G1-1.json": "3948ce1d9dfeb2655c2ce76993fb6ef6ea5485cf230db46ff3b5e9496b6004b1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0057/G2-b-claude-20261205T100827Z",
+    "packet_sha256": "327bdcaca1702e66e1f8350e71aa7de0e48b15a2cd598c7fc9c4759b1455202a",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "b",
+  "record_sha256": "aec7ea3d51101e0906ff35dbf46e402c635d09eea7a265fcc7fd72564ae93a67",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "docs.txt says nothing about NaN p-values. I assumed a NaN (undefined) p-value can never be rejected, since the comparison NaN <= threshold is false. The finite p-values 0.001 and 0.002 are rejected under Holm at alpha=0.05 whether the family size is 2 or 3. Other conventions are possible, such as raising an error or letting NaN spread to every result (which for a boolean reject array would give all False). After writing the derivation, I ran call.py: it printed [True, True, True], which differs from my value at the NaN position. I did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nimport math\ndef holm(p, a=F(5,100)):\n    m=len(p); r=[False]*m\n    for k,i in enumerate(sorted(range(m),key=lambda i:p[i])):\n        if p[i] <= a/(m-k): r[i]=True\n        else: break\n    return r\na,b=F(2,1000),F(1,1000)\n# NaN omitted from the family (m=2)\nr=holm([a,b]); print(\"omit\",[r[0],False,r[1]])\n# NaN counted in the family: any possible value in [0,1] for the missing p\nseen=[holm([a,F(j,10000),b]) for j in range(10001)]\nprint(\"observed always rejected\", all(s[0] and s[2] for s in seen))\n# NaN treated as never rejectable (p=1), m=3\nprint(\"as1\",holm([a,F(1),b]))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "[True, False, True]",
+    "method": "Independent Holm step-down in exact rational arithmetic (fractions.Fraction). The NaN was handled three ways: left out of the family (m=2), counted as p=1 (m=3), and replaced by a grid of 10001 values in [0,1] to check that the two observed p-values are rejected whatever its value. The first two give the same vector. A missing p-value gives no evidence against its hypothesis, so it is not rejected.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:08:47Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived [True, False, True] without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

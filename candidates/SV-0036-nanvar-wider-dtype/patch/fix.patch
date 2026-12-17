@@ -1,0 +1,16 @@
+diff --git a/numpy/lib/_nanfunctions_impl.py b/numpy/lib/_nanfunctions_impl.py
+index 9c61374..ce47598 100644
+--- a/numpy/lib/_nanfunctions_impl.py
++++ b/numpy/lib/_nanfunctions_impl.py
+@@ -1843,6 +1843,11 @@ def nanvar(a, axis=None, dtype=None, out=None, ddof=0, keepdims=np._NoValue,
+                      keepdims=_keepdims, where=where)
+         avg = _divide_by_count(avg, cnt)
+ 
++    # A wider dtype must also be used for the deviations and their squares.
++    # Preserve the imaginary component when the reduction dtype is real.
++    if dtype is not None and arr.dtype.kind in "fc":
++        arr = arr.astype(np.result_type(arr.dtype, dtype), copy=False)
++
+     # Compute squared deviation from mean.
+     np.subtract(arr, avg, out=arr, casting='unsafe', where=where)
+     arr = _copyto(arr, 0, mask)

@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0058",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0058-boltzmann-near-uniform-higher-moments G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-1-a.json",
+      "evidence/G2-1-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "8c76a5d245d2a18f073789f92a21941247abb21904f73b44cde13af8b4e41bcc",
+      "evidence/G1-1.json": "61367f3140cbf330ed36e6aa5c0cbf2f013bf71245fffff653f45df1cd80729f",
+      "evidence/G2-1-a.json": "85acb5b85aa1266ee490357bb407175eb50ad2b2dcfa29626b8dc494f2e492f8",
+      "evidence/G2-1-b.json": "5a080e7e3dbc0ab53a0633e6617fc8db41d17f161ebfe97e85660fac3dd3e310",
+      "evidence/G3-1-a.json": "efb07cd8dc2b6539bd094a09fbb99a3b57a82ad93b3085ce4d6e815b4e349f6f",
+      "evidence/G3-1-refuter.json": "336139be97f398984f28a43bcef4f3319993a2591da0cc4cbdba9931c2ceab85",
+      "evidence/G4-1-a.json": "40ec3c6e065a9c2784a47347aba86dcc3e0fba6ac91fe37127a5b990d1c62968"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0058/G5-a-claude-20261205T110639Z",
+    "packet_sha256": "007544aad7cad7d60056889382a2ae98b471d06501f7ebd050ecf6d57ff1c0a9",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "772f20171bf9ea1fcf52c4f80b32511b48170addbf5de383d7e7c16bed89bcaa",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "(5.5512527165838066e+19, 402.65151342116303, 216170.98836011896)",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "a reported statistic or estimate",
+        "score": 2,
+        "why": "The wrong values are the variance, skewness and kurtosis returned to the user by boltzmann.stats (the mean is also wrong), with no demonstrated effect on a downstream test or fit."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "A rate of 1e-12 is a documented-valid but near-uniform edge case; a local probe shows material kurtosis error still at 1e-3 for N=4 (-0.94 vs -1.36), but I found no evidence that such small rates are common, and the latest release 1.18.1 is affected."
+      },
+      "silence": {
+        "anchor": "plausible-looking but odd output (NaN, obvious overflow)",
+        "score": 2,
+        "why": "No warning or exception is reported, but at the claimed input a variance of 5.55e19 on four points is visibly absurd, so I take the lower anchor even though some nearby rates give less obviously wrong values."
+      },
+      "wrongness": {
+        "anchor": "answer on the wrong side of a decision (sign flip, p-value across 0.05, estimate outside its valid range, probability outside [0, 1])",
+        "score": 3,
+        "why": "A distribution supported on {0,1,2,3} can have variance at most 2.25, yet 5.55e19 is returned where the correct value is 1.25, so the estimate is far outside its valid range."
+      }
+    },
+    "scores": {
+      "consequence": 2,
+      "reach": 1,
+      "silence": 2,
+      "wrongness": 3
+    },
+    "severity": "S2",
+    "total": 8,
+    "why": "Total is 8 of 12 (3+2+1+2), band S2.\n\n- **Bug fix:** Making the moments numerically stable, for example with expm1 or a small-rate treatment, changes no API or documented behavior and needs no deprecation cycle. Using expm1 alone may not cure the cancellation between the two large terms, especially for the higher moments, so a fix needs testing across small rates.\n- **Likely acceptance:** G4 records that SciPy merged expm1 accuracy fixes for the closely related Planck distribution (commit d422fc4c, PR 9670). It found no blocking upstream report or maintainer decision on this case. I judged acceptance from that evidence and did not separately read the contributing guide or recent triage.\n- **Supported input:** Any rate above 0 is documented and accepted, and nothing documents small rates as unsupported.\n- **Severity beyond the headline input:** A local probe on the pinned build against 100-digit sums shows the failure is not limited to 1e-12. For N=4, the mean is about 2.8e7 at 1e-12. At 1e-6 the variance is 7.10 instead of 1.25. At 1e-4 the excess kurtosis is about -10712 instead of -1.36, which is impossible. Similar failures occur for N=10 and N=100. By rate 0.1 the results agree closely with the reference.\n- **Releases:** The latest stable release, 1.18.1, reproduces the reported output.\n- **Limit:** Reach is narrow because it needs small rates, so the report should be short and should not overstate how common this is. G4 also notes an external registry entry with a draft patch for the same case, which is not an upstream report.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T11:07:04Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 8/12); worth reporting: True.",
+  "verdict": "pass"
+}

@@ -1,0 +1,62 @@
+diff --git a/pandas/core/window/rolling.py b/pandas/core/window/rolling.py
+index 4167d83..90b6a17 100644
+--- a/pandas/core/window/rolling.py
++++ b/pandas/core/window/rolling.py
+@@ -1196,35 +1196,45 @@ class Window(BaseWindow):
+         -------
+         y : type of input
+         """
++        # Weight the positions FixedWindowIndexer selects: [start, end) around
++        # each label, after applying center and closed.
++        end = 1 + ((self.window - 1) // 2 if self.center or self.window == 0 else 0)
++        start = end - self.window
++        if self.closed in ["left", "both"]:
++            start -= 1
++        if self.closed in ["left", "neither"]:
++            end -= 1
++        offset = end - 1
+         # "None" not callable  [misc]
+         window = self._scipy_weight_generator(  # type: ignore[misc]
+-            self.window, **kwargs
++            max(end - start, 0), **kwargs
+         )
+-        offset = (len(window) - 1) // 2 if self.center else 0
++        min_periods = self.window if self.min_periods is None else self.min_periods
+ 
+         def homogeneous_func(values: np.ndarray):
+             # calculation function
+ 
+             if values.size == 0:
+                 return values.copy()
++            if len(window) == 0:
++                # No observations (window=0, or window=1 with closed="neither").
++                # The weighted kernels index the weights modulo their length.
++                return np.full_like(values, np.nan)
+ 
+             def calc(x):
+-                additional_nans = np.full(offset, np.nan)
++                additional_nans = np.full(max(offset, 0), np.nan)
+                 x = np.concatenate((x, additional_nans))
+-                return func(
+-                    x,
+-                    window,
+-                    self.min_periods if self.min_periods is not None else len(window),
+-                )
++                return func(x, window, min_periods)
+ 
+             with np.errstate(all="ignore"):
+                 # Our weighted aggregations return memoryviews
+                 result = np.asarray(calc(values))
+ 
+-            if self.center:
+-                result = self._center_window(result, offset)
+-
+-            return result
++            if offset < 0:
++                # The window ends before the label: shift results later.
++                result = np.concatenate((np.full(-offset, np.nan), result))
++                return result[: len(values)]
++            return self._center_window(result, offset)
+ 
+         return self._apply_columnwise(homogeneous_func, name, numeric_only)[
+             :: self.step

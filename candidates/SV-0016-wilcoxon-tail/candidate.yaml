@@ -1,0 +1,39 @@
+schema: sievary.candidate/v0
+id: SV-0016
+title: An exact Wilcoxon test rounds a representable tail probability to zero
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 527eb7fd7953a1de068f94bf8b322f249b9405ae
+  api: scipy.stats.wilcoxon
+claim:
+  summary: The two-sided signed-rank p-value for 100 distinct nonzero differences is zero. Enumerating
+    the sign-assignment distribution gives a positive value well within the binary64 range.
+  call: |
+    from scipy.stats import wilcoxon
+    negative = [2, 9, 34, 39, 56, 60, 68, 98]
+    x = [-k if k in negative else k for k in range(1, 101)]
+    print(wilcoxon(x, method="exact").pvalue)
+  tolerance: rtol=1e-12, atol=0
+  observed: '0.0'
+  expected: '8.12511917099255e-17'
+  derivation: For ranks 1 through 100, count subsets with rank sum at most the observed negative sum by
+    integer recurrence. Symmetry gives two equal tails out of 2^100 sign assignments.
+  contract:
+  - url: https://docs.scipy.org/doc/scipy-1.17.1/reference/generated/scipy.stats.wilcoxon.html
+    quote: the exact p-value
+  supported_input: The differences are a permutation of signed ranks 1 through 100 with no tied absolute
+    values or zeros. Sorting the original input by absolute rank preserves the signed-rank statistic.
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Codex reconstructed a published report and measured this input on the named build. The expected
+    result records the original claim for blind review.
+  origin: https://github.com/scipy/scipy/issues/26026
+security: false
+calibration:
+  known_outcome: real_bug
+  source: https://github.com/scipy/scipy/pull/26027

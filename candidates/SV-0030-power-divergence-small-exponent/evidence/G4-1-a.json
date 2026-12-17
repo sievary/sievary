@@ -1,0 +1,330 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0030",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0030-power-divergence-small-exponent G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b63c98b552d904fabad2a7b0653cbbcaa82f694ef82a9ec1bd2511a95980bdad",
+      "evidence/G1-1.json": "3f82cccef7e8ac475eb3d4ac4e1cefb47830ca71733c456d1e5cfd956e3b970d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0030/G4-a-codex-20261205T091442Z",
+    "packet_sha256": "432dc04981093649fad5e2c3e5dd56e2678823b9aa8b17cec3322729d9d6c035",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/pull/3229; https://github.com/scipy/scipy/pull/3225; https://github.com/scipy/scipy/pull/18852",
+  "record_sha256": "02c3779509d704ed9de7f40372187bfdd5af8a5c165dae63bbbf05189c524013",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged diff replaces the direct power-minus-one calculation in boxcox and adds boxcox1p in scipy/special/_boxcox.pxd. The discussion in PR #3225 identifies the instability for small nonzero exponents. The reproducer runs power_divergence and _power_divergence in scipy/stats/_stats_py.py, where the direct power-minus-one calculation remains.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/3229"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged diff changes genpareto_gen._ppf in scipy/stats/_continuous_distns.py to use boxcox1p instead of subtracting one from a power that rounds toward one as the shape parameter approaches zero. The reproducer runs power_divergence and _power_divergence in scipy/stats/_stats_py.py, which do not call that code.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/3225"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged diff replaces direct power-minus-one expressions with expm1 and log1p in _yeojohnson_transform in scipy/stats/_morestats.py. The reproducer runs the general-exponent branch of _power_divergence via power_divergence in scipy/stats/_stats_py.py. That branch does not call the Yeo\u2013Johnson transform.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/18852"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The original implementation introduced the general Cressie\u2013Read expression that the reproducer exercises.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/2559"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses whether observed and expected counts must have equal totals. Both totals in this claim are 40.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/12282"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds validation of count totals. The reproducer passes that validation and reaches the statistic calculation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/13193"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a ValueError introduced by the equal-totals check when the input totals differ.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/13362"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds Array API support to power_divergence and chisquare while retaining the general-exponent formula.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20753"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed soft_l1 fix addresses a small residual term lost when added to one before a fixed square root. The divergence failure arises when a tiny exponent makes the computed power round to one.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26489"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the same cancellation in SciPy with the same count vectors and a different small exponent. Its write-up links the original implementation, count-total validation and Array API work. It links no SciPy report or proposed SciPy fix for this cancellation.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/issues/60"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Licklider links this Statsmodels report and uses SciPy as a reference. The report concerns a zero observed count producing NaN at exactly lambda=0 in statsmodels.stats.gof.powerdiscrepancy. Licklider links no SciPy report for the small nonzero exponent case.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/10703"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 16,
+        "query": "repo:scipy/scipy \"power_divergence\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 16,
+        "query": "repo:scipy/scipy \"power_divergence\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy \"Cressie-Read\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy \"Cressie-Read\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy cancellation \"lambda\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy cancellation \"lambda\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy \"small lambda\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy \"small lambda\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy \"expm1\" \"power\" \"cancellation\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy \"expm1\" \"power\" \"cancellation\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 22,
+        "query": "repo:scipy/scipy \"power divergence\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 29,
+        "query": "repo:scipy/scipy \"power divergence\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"power_divergence\" \"cancellation\" in:title,body,comments",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"power_divergence\" \"cancellation\" in:title,body,comments",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"cancellation\" \"boxcox\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy \"cancellation\" \"boxcox\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy \"expm1\" \"boxcox\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy \"expm1\" \"boxcox\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy \"power_divergence\" \"1e-15\" in:title,body,comments",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"power_divergence\" \"1e-15\" in:title,body,comments",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"power_divergence\" \"expm1\" in:title,body,comments",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"power_divergence\" \"expm1\" in:title,body,comments",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/scipy/scipy \"power_divergence\" \"cancellation\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy scipy/stats/_stats_py.py, general Cressie\u2013Read calculation",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Contents API via connector, default branch"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy scipy/stats/_stats_py.py, general Cressie\u2013Read calculation",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Contents API via connector, pinned commit 9542bb9269102777b3498661380d3b7dc3ab591c"
+      },
+      {
+        "hits": 0,
+        "query": "power_divergence, power divergence, Cressie\u2013Read",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "SciPy release notes on main, 1.18.0, 1.18.1 and draft 2.0.0"
+      },
+      {
+        "hits": 2,
+        "query": "Box\u2013Cox and Yeo\u2013Johnson changes corresponding to PRs #3229 and #18852",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "SciPy release notes on main, 0.14.0 and 1.12.0"
+      },
+      {
+        "hits": 0,
+        "query": "power_divergence, power divergence, Cressie",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "site:licklider.ai/engineering \"power_divergence\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai \"Cressie-Read\" cancellation",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "power_divergence, Cressie\u2013Read",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "ulpaudit README, ATLAS.md and STATUS.md"
+      },
+      {
+        "hits": 0,
+        "query": "repo:bahumanyarg11/ulpaudit \"power_divergence\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:1337isnot1337/scientific-correctness \"power_divergence\"",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "power_divergence and _power_divergence in SciPy PRs #3229, #3225 and #18852",
+        "run_at": "2026-12-05T09:19:06Z",
+        "where": "GitHub PR discussions, including reviews"
+      }
+    ],
+    "why": "SciPy has merged fixes for the same power-minus-one cancellation in Box\u2013Cox, generalized Pareto and Yeo\u2013Johnson code. None changes the path used by this reproducer or names it in the PR discussion. The packet interpreter returned statistic 0.0 and p-value 1.0, and 70-digit arithmetic gave statistic 0.903405746332953. GitHub Contents returned the same source blob for main and the pinned revision. Its general-exponent branch still subtracts one after both ratios raised to 2**-60 round to one. The local gh connection failed, so I verified the source and tracker through the GitHub connector. I found no exact SciPy report, release-note fix for this API or maintainer decision accepting this behavior. Ulpaudit covers other special functions and links no report for this case. previous_leads was empty."
+  },
+  "run_at": "2026-12-05T09:19:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 34 queries, 0 blocking upstream matches, 3 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

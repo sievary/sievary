@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-3-a.json",
+      "evidence/G2-3-b.json",
+      "evidence/G3-2-a.json",
+      "evidence/G3-2-refuter.json",
+      "evidence/G4-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G1-1.json": "066f98195881c32f9a362a62bdd45eb8e8b4c206dc2bef10dc1ab270f787f32a",
+      "evidence/G2-3-a.json": "58d305d81665bcdcd365416dd513d8008507d25003f367119f0e33a771a5484d",
+      "evidence/G2-3-b.json": "366f1944cc910741f2914beb158ecd7655ff7f9180be58c3a77e068ea4e5e04f",
+      "evidence/G3-2-a.json": "07238a251e117f5f364f8e5cdbb180d83675f8ba334a8fb7f41164d95459f99a",
+      "evidence/G3-2-refuter.json": "1f73d2c6136ac5d80c14fe917741a54005933cc0bced0abc6c492935de54c2e7",
+      "evidence/G4-2-a.json": "09ce10570b8e1442773552cba45617e2d1c62c1e04314bc4baf7437d45bbb515"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G5-a-claude-20261205T102427Z",
+    "packet_sha256": "c118152774e0569c7b7178189d7b65b758cf23cbfc612d7b44afc6b10cd53065",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "54d7ca1ada8a56b352562f421b93d1de023af3f9b7f5b0eee7943022084cd5e0",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "0.0",
+      "project": "numpy",
+      "uploaded": "2026-11-15T21:31:08.120574Z",
+      "version": "2.5.5",
+      "wheel_sha256": "c48960d420e90cf305cb1fde0d4e6082cc90512cda87a9acf0b6e04e91cf4abe"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "a reported statistic or estimate",
+        "score": 2,
+        "why": "The returned covariance or variance estimate is computed from the real parts only, and nothing in the packet shows a specific test result or decision being changed."
+      },
+      "reach": {
+        "anchor": "realistic data that some users have (large offsets such as timestamps, integer counts, tied values, zero weights)",
+        "score": 2,
+        "why": "Default arguments with any complex input, such as complex signal data, trigger the discard, but complex data passed to masked covariance is not common enough for 3; the latest stable release, 2.5.5, is also affected."
+      },
+      "silence": {
+        "anchor": "warning emitted",
+        "score": 1,
+        "why": "A ComplexWarning saying the imaginary part is discarded is emitted (reproduced locally), so the loss is not silent, although the returned 0.0 looks like an ordinary number."
+      },
+      "wrongness": {
+        "anchor": "badly wrong value, NaN or inf where a finite answer exists, or an error raised on valid input",
+        "score": 2,
+        "why": "np.ma.cov returns a variance of 0.0 where np.cov and both independent derivations give 1, and a variance is not a decision-side flip that would justify 3."
+      }
+    },
+    "scores": {
+      "consequence": 2,
+      "reach": 2,
+      "silence": 1,
+      "wrongness": 2
+    },
+    "severity": "S2",
+    "total": 7,
+    "why": "The total is 7 (2+1+2+2), band S2.\n\n**Bug fix, not a deprecation case.** `_covhelper` in `numpy/ma/extras.py` casts `x` and `y` with `dtype=float`. Preserving complex dtype would correct a wrong value and should leave real-input results unchanged if the dtype is chosen as `np.cov` chooses it. No fix was written or tested at this gate.\n\n**Local check on 2.6.0.dev0 at 61ae52f.** `np.ma.cov(1j*np.arange(3))` returns 0.0, while `np.cov` returns 1+0j. For a general complex vector, `np.ma.cov` gives 1.67 against 8.58 from `np.cov`. `np.ma.corrcoef` on a two-row complex array also disagrees with `np.corrcoef` (off-diagonal about -1.0 against -0.825).\n\n**Likely acceptance.** Per G4, NumPy fixed the same forced real cast in ordinary `np.cov` (issues #597 and #2680, commit 84c52d80). G4 found no upstream report of the masked case and no maintainer decision that it is intended. I did not read the contributing guide or do new triage online, so this rests on that precedent.\n\n**Documented support.** The docstring says `ma.cov` matches `numpy.cov` apart from missing-data handling, and nothing documents complex input as unsupported.\n\n**Points for the report.**\n- The ComplexWarning is emitted, so the report should not call the failure silent.\n- Neither docstring mentions complex dtype explicitly, so the contract rests on the equivalence sentence.\n- Cite the earlier `np.cov` fix as related.\n- G4 noted that open PR #32525 changes the same file but keeps the cast.\n- G4 also noted an external registry that already documents this failure with a draft patch. The owner should take that into account before filing.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T10:24:48Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 7/12); worth reporting: True.",
+  "verdict": "pass"
+}

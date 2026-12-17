@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-review.json",
+      "evidence/G6-4-script.json",
+      "evidence/G7-3-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G6-4-review.json": "a076b995488084f2b432087b5dd22967583be1385d06d562bfc363560f0acdea",
+      "evidence/G6-4-script.json": "4121dff2d5f1bd6e28e5dcb601f3e10f89993f085bce1c6db313f7d3adf3e441",
+      "evidence/G7-3-a.json": "d70b061ea3bfb59cbb3fa9a5d85755b164cb3acef584c962e2eca1b8ed4d18fc",
+      "patch/fix.patch": "557e9b13bed2c2bbbeccbde951f1f0ce7702957d817ef2b9c6e74ed3e17e4214",
+      "patch/test.patch": "12c9f1d732329a4f8927f81f8e54ae2f0182c20831152073ca9f946b579340bf",
+      "report.md": "c29cafaedad20b06b27ee9d3cb2f356b77c7226694342e4064431cf1dfa077b5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G8-a-claude-20261205T105737Z",
+    "packet_sha256": "7c517e2b8281761d9112c0915c0ce6097fe095bde10692f8fca3d72af5c360f5",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "e24dd0a9f09b838c564002fff1175f7f4686ca6d39443b2d1760c61fd483268f",
+  "result": {
+    "confusions": [
+      "Before the fix, only a of about 178 to 236 gives -3.0. From about 237 upward kurtosis is nan. float32(180), uint16(400) and 710.0 also return nan, not -3.0. The report never says this, and its Cause explains only the a=180.0 case, although three of the four regression cases fail with nan.",
+      "Cause for those nan cases (exp(a) overflowing in float32 for the NumPy inputs and at 710 in binary64, or the numerator overflowing at larger a) is not explained.",
+      "The reason for `np.result_type(a, np.float64)` ('at least float64') is not given. A maintainer has to infer that float32 and uint16 inputs would otherwise be evaluated in float32, where cosh overflows.",
+      "The variance is left unfixed: it underflows to 0 by a of about 356 and is nan at 710. The report only mentions residual warnings in kurtosis-only calls. The 'separate issue' remark appears only in a test comment inside the collapsed patch.",
+      "The 'Fix' paragraph is overloaded: one sentence of fix, followed by test results, commit applicability, residual warnings and the inf threshold. 'The patch pair applies to checked main commit' reads as pipeline jargon.",
+      "The 'Related' text is muddled: 'The follow-up restored a missing PMF normalization factor in the moment formula that overflows here' does not clearly say what #2562 followed up on or why it matters to this bug.",
+      "'Impact' states the behavior in SciPy 1.18.1 without showing output. I could not check that, the main-commit applicability or the linked issue and PR from the packet.",
+      "The footer says the report 'was reviewed by a person before posting'. Nothing in the packet shows this, so confirm it is true before the report is sent."
+    ],
+    "observed_output": "Unpatched SciPy 2.0.0.dev0+git20261201.9542bb9 (Python 3.14.10): \"_discrete_distns.py:1540: RuntimeWarning: overflow encountered in power\", then -3.0, then 7.446921003909191e+77. This matches the report. The installed _discrete_distns.py is byte-identical to the upstream/ copy.",
+    "patch_check": "I copied the installed SciPy package and scipy.libs into scratch/patched, put the pristine upstream/ _discrete_distns.py in it, and applied fix.patch to that file with git apply (clean). upstream/ has no test file, so I applied test.patch to a copy of the installed test_distributions.py (clean). The imported __file__ paths confirmed that the scratch copy ran.\n\n- Patched reproducer: 7.446921003909191e+77 on both lines, with no warning.\n- TestDLaplace, pristine copy with the new test: 4 failed, 3 passed.\n- TestDLaplace, patched copy: 7 passed.\n- Independent mpmath checks: direct PMF summation at a = 1, 5 and 180 confirms the mu2 and mu4 formulas and 2+cosh(a). Patched kurtosis agrees with 60-digit 2+cosh(a) to about double precision from a = 0.1 to 710.4.\n- At a = 1e-8 the patched result is 3.0.\n- At 710.48 and above it returns inf, where the true value exceeds the binary64 maximum.\n- The remaining exp-overflow and invalid-divide warnings for float32(180), uint16(400) and 710.0 are as the report describes.\n\nNot checked: applicability to main commit 8eb5fdd, behavior in SciPy 1.18.1, and the contents of #1272 and #2562.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows the reported -3.0 with the overflow warning. The expected value 2+cosh(a) is confirmed by high-precision summation of the documented PMF. The patch applies cleanly and gives the correct result, and the new tests go from 4 failures to all passing, with the 3 existing TestDLaplace tests passing both times. The report explains the problem, why it is a bug, the cause at a=180 and the fix. Its main gap is that it does not say the other regression inputs returned nan before the fix; this is an omission, not an incorrect claim."
+  },
+  "run_at": "2026-12-05T10:58:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

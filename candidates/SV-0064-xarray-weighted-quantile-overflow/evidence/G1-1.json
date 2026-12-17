@@ -1,0 +1,144 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0064",
+  "command": "sievary --repo-root . reproduce candidates/SV-0064-xarray-weighted-quantile-overflow --review-root ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da --pinned-build-receipt ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/receipt.json --main-review-root ~/.cache/sievary-w5-20261205/current/xarray --main-build-receipt ~/.cache/sievary-w5-20261205/current/xarray/receipt.json",
+  "env": {
+    "build_receipt": {
+      "build_command": "SOURCE_DATE_EPOCH=1796290190 ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python -I -m pip --isolated --disable-pip-version-check wheel --no-cache-dir --no-deps --wheel-dir ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/wheels ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/source",
+      "built_at": "2026-12-05T11:30:46.804312+00:00",
+      "commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da",
+      "installed_record_sha256": "4cfbfe9502e9ca0746d065b61fb4f92fe1ac227ca1d129882b50c06cf93a7b31",
+      "project": "xarray",
+      "receipt_sha256": "a467e1c4d05f939e04e34aabd182ad07ace7f3d10aa7113c38fd226741339f4e",
+      "repo": "https://github.com/pydata/xarray",
+      "schema": "sievary.wheel-build/v0",
+      "source_tree_clean": true,
+      "wheel_sha256": "be037a2bc071523e2d2b1f34349beb148ef28c11328fe00d98cc04b0ff93b403"
+    },
+    "packages": {
+      "xarray": "2026.12.1.dev1+g3539ba4f1"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "review_installations",
+      "main": {
+        "build_receipt": {
+          "build_command": "SOURCE_DATE_EPOCH=1796290190 ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python -I -m pip --isolated --disable-pip-version-check wheel --no-cache-dir --no-deps --wheel-dir ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/wheels ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/source",
+          "built_at": "2026-12-05T11:30:46.804312+00:00",
+          "commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da",
+          "installed_record_sha256": "4cfbfe9502e9ca0746d065b61fb4f92fe1ac227ca1d129882b50c06cf93a7b31",
+          "project": "xarray",
+          "receipt_sha256": "a467e1c4d05f939e04e34aabd182ad07ace7f3d10aa7113c38fd226741339f4e",
+          "repo": "https://github.com/pydata/xarray",
+          "schema": "sievary.wheel-build/v0",
+          "source_tree_clean": true,
+          "wheel_sha256": "be037a2bc071523e2d2b1f34349beb148ef28c11328fe00d98cc04b0ff93b403"
+        },
+        "packages": {
+          "xarray": "2026.12.1.dev1+g3539ba4f1"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": null,
+          "in_review_environment": true,
+          "installed_files_verified": true,
+          "installed_record_sha256": "4cfbfe9502e9ca0746d065b61fb4f92fe1ac227ca1d129882b50c06cf93a7b31",
+          "origin": "/opt/env/lib/python3.14/site-packages/xarray/__init__.py",
+          "version": "2026.12.1.dev1+g3539ba4f1",
+          "wheel_sha256": "be037a2bc071523e2d2b1f34349beb148ef28c11328fe00d98cc04b0ff93b403"
+        }
+      },
+      "pinned": {
+        "build_receipt": {
+          "build_command": "SOURCE_DATE_EPOCH=1796290190 ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python -I -m pip --isolated --disable-pip-version-check wheel --no-cache-dir --no-deps --wheel-dir ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/wheels ~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/source",
+          "built_at": "2026-12-05T11:30:46.804312+00:00",
+          "commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da",
+          "installed_record_sha256": "4cfbfe9502e9ca0746d065b61fb4f92fe1ac227ca1d129882b50c06cf93a7b31",
+          "project": "xarray",
+          "receipt_sha256": "a467e1c4d05f939e04e34aabd182ad07ace7f3d10aa7113c38fd226741339f4e",
+          "repo": "https://github.com/pydata/xarray",
+          "schema": "sievary.wheel-build/v0",
+          "source_tree_clean": true,
+          "wheel_sha256": "be037a2bc071523e2d2b1f34349beb148ef28c11328fe00d98cc04b0ff93b403"
+        },
+        "packages": {
+          "xarray": "2026.12.1.dev1+g3539ba4f1"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": null,
+          "in_review_environment": true,
+          "installed_files_verified": true,
+          "installed_record_sha256": "4cfbfe9502e9ca0746d065b61fb4f92fe1ac227ca1d129882b50c06cf93a7b31",
+          "origin": "/opt/env/lib/python3.14/site-packages/xarray/__init__.py",
+          "version": "2026.12.1.dev1+g3539ba4f1",
+          "wheel_sha256": "be037a2bc071523e2d2b1f34349beb148ef28c11328fe00d98cc04b0ff93b403"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": null,
+      "in_review_environment": true,
+      "installed_files_verified": true,
+      "installed_record_sha256": "4cfbfe9502e9ca0746d065b61fb4f92fe1ac227ca1d129882b50c06cf93a7b31",
+      "origin": "/opt/env/lib/python3.14/site-packages/xarray/__init__.py",
+      "version": "2026.12.1.dev1+g3539ba4f1",
+      "wheel_sha256": "be037a2bc071523e2d2b1f34349beb148ef28c11328fe00d98cc04b0ff93b403"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4d22dd200f33eec6e7d28af19ba6d4153f8d01da49e286daa0208ded59de7d2c",
+      "reproduce.py": "873f379c714d95dd43c3cf48c1bca55cd5d3bd4051e10e027d2cf63121f04bca"
+    }
+  },
+  "record_sha256": "8286628e4f2f87d9b232a45df3e42d3d61c4781e16fc7fe98fbb035d9dc3fd3c",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da",
+      "detail": "Equal weights: the weighted Type 7 quantile is the unweighted Type 7 quantile, computed exactly.",
+      "expected": "2.0",
+      "head_checked_at": "2026-12-05T11:46:41Z",
+      "observed": "nan",
+      "protocol_valid": true,
+      "requested_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/xarray/computation/weighted.py:381: RuntimeWarning: divide by zero encountered in scalar divide\n  nw = weights.sum() ** 2 / (weights**2).sum()\n/opt/env/lib/python3.14/site-packages/xarray/computation/weighted.py:399: RuntimeWarning: invalid value encountered in divide\n  u = np.maximum((h - 1) / nw, np.minimum(h / nw, weights_cum))\n",
+      "stderr_sha256": "e41926175c7c7a82e604501a125a8d9188f474bc700428192b972023fb6ef877",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"nan\", \"expected\": \"2.0\", \"detail\": \"Equal weights: the weighted Type 7 quantile is the unweighted Type 7 quantile, computed exactly.\"}\n",
+      "stdout_sha256": "c1660c0b9c2406df5b477800888ca8b26778368c0d289b8dbee59db125d61ad2",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da",
+      "detail": "Equal weights: the weighted Type 7 quantile is the unweighted Type 7 quantile, computed exactly.",
+      "expected": "2.0",
+      "observed": "nan",
+      "protocol_valid": true,
+      "requested_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/xarray/computation/weighted.py:381: RuntimeWarning: divide by zero encountered in scalar divide\n  nw = weights.sum() ** 2 / (weights**2).sum()\n/opt/env/lib/python3.14/site-packages/xarray/computation/weighted.py:399: RuntimeWarning: invalid value encountered in divide\n  u = np.maximum((h - 1) / nw, np.minimum(h / nw, weights_cum))\n",
+      "stderr_sha256": "e41926175c7c7a82e604501a125a8d9188f474bc700428192b972023fb6ef877",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"nan\", \"expected\": \"2.0\", \"detail\": \"Equal weights: the weighted Type 7 quantile is the unweighted Type 7 quantile, computed exactly.\"}\n",
+      "stdout_sha256": "c1660c0b9c2406df5b477800888ca8b26778368c0d289b8dbee59db125d61ad2",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T11:46:42Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

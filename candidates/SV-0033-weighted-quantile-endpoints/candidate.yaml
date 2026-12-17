@@ -1,0 +1,54 @@
+schema: sievary.candidate/v0
+id: SV-0033
+title: NumPy weighted quantile at probability 1 returns the second-largest value
+target:
+  project: numpy
+  repo: https://github.com/numpy/numpy
+  pinned_commit: 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb
+  api: numpy.quantile
+  source_paths:
+  - numpy/lib/_function_base_impl.py
+claim:
+  summary: With 4096 unit weights and a float16 probability of 1, np.quantile returns 4094, the
+    second-largest observation. The coverage conditions for probability 1 allow only the maximum,
+    4095.
+  observed: '4094'
+  expected: '4095'
+  derivation: All 4096 values 0, 1, ..., 4095 have weight 1. The weighted cumulative share at 4094
+    is 4095/4096, so P(Y <= 4094) < 1 and 4094 fails the coverage condition P(Y <= x) >= q for
+    q = 1. At 4095 the share is exactly 1 and P(Y < 4095) = 4095/4096 <= 1, so 4095 is the only
+    observation that satisfies both conditions. float16(1) is exactly 1.
+  supported_input: The docstring types q as an array_like of float with values between 0 and 1
+    inclusive, and float16 is a float dtype. Unit weights are the documented equivalent of
+    weights=None, and method="inverted_cdf" is the method documented to support weights. The data
+    are 4096 distinct integers.
+  call: |
+    import numpy as np
+
+    values = np.arange(4096)
+    print(np.quantile(values, np.float16(1), weights=np.ones(4096), method="inverted_cdf"))
+  contract:
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/lib/_function_base_impl.py#L4465-L4467
+    quote: For weighted quantiles, the coverage conditions still hold. The empirical cumulative
+      distribution is simply replaced by its weighted version
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/lib/_function_base_impl.py#L4451
+    quote: 'P(Y < x) \\leq q \\quad\\text{and}\\quad P(Y \\leq x) \\geq q'
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/lib/_function_base_impl.py#L4356-L4357
+    quote: Each value in `a` contributes to the quantile according to its associated weight.
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: test_weighted_endpoints_positive_support
+  neighbor_selector: numpy/lib/tests/test_function_base.py::TestQuantile
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: NUMPY-004 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/numpy/numpy-004-weighted-quantile-endpoints
+security: false

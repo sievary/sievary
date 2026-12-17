@@ -1,0 +1,66 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0013",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0013-standard-deviation-default G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "a969ed03f0f3126527bf15d5d9cf5586fb88a86e3e21add176df13e8ef9bef55",
+      "reproduce.py": "2d7ba0b48d3d0eee6119cde78fd9fabaab768ff234d037290f9a9dc8730c7f1f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0013/G3-a-claude-20261205T074417Z",
+    "packet_sha256": "7dcc5ed6cafb075f6740a4e59774caef7c95e1f6f6726d160f1250824dca9732",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "7507181ad1445031a0dbf5f0d29e99fd7d862f07296a21a43ec500affb5552ff",
+  "result": {
+    "citations": [
+      {
+        "quote": "Return sample standard deviation.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/series.py:10030"
+      },
+      {
+        "quote": "Normalized by N-1 by default. This can be changed using the ddof argument.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/series.py:10032"
+      },
+      {
+        "quote": "ddof : int, default 1\n            Delta Degrees of Freedom. The divisor used in calculations is N - ddof,\n            where N represents the number of elements.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/series.py:10041-10043"
+      },
+      {
+        "quote": "To have the same behaviour as ``numpy.std``, use ``ddof=0`` (instead of\n        the default ``ddof=1``) and ``skipna=False``.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/series.py:10066-10067"
+      },
+      {
+        "quote": "Alternatively, ``ddof=0`` can be set to normalize by $N$ instead of $N-1$:",
+        "source": "docs.txt:46"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is intended and documented behavior. pandas.Series.std is defined as the sample standard deviation, with ddof=1 and an N-1 divisor by default. For [0, 2] that gives sqrt(2/1) = 1.4142135623730951. The claimant's expected 1.0 is the population standard deviation, which the caller gets with ddof=0. The cited NumPy default applies to numpy.std, and the pandas docstring explicitly says its default differs from it.",
+    "why": "The pandas documentation promises the observed result, not the expected one. The docstring says \"sample standard deviation\", \"Normalized by N-1 by default\" and \"ddof : int, default 1\". Its Notes section says to pass ddof=0 and skipna=False to match numpy.std. The claim's only cited contract, \"By default ddof is zero.\", comes from the NumPy numpy.std page and makes no promise about pandas.Series.std. I did not fetch that page, and the verdict does not depend on it.\n\nOn the installed pandas 3.2.0.dev0+814.g2e82c4e, Series([0., 2.]).std() returns 1.4142135623730951. With ddof=0, with or without skipna=False, it returns 1.0. The input, two finite floats, is ordinary supported use. reproduce.py reports bug_present only because it compares the default sample estimator with statistics.pstdev, a population estimator. No citation defeats the counterargument that this is documented design."
+  },
+  "run_at": "2026-12-05T07:44:52Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "fail"
+}

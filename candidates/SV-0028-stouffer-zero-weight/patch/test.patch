@@ -1,0 +1,19 @@
+diff --git a/scipy/stats/tests/test_stats.py b/scipy/stats/tests/test_stats.py
+index c760bb9..5cdb169 100644
+--- a/scipy/stats/tests/test_stats.py
++++ b/scipy/stats/tests/test_stats.py
+@@ -8228,6 +8228,14 @@ class TestCombinePvalues:
+         xp_assert_close(res.statistic, xp.asarray(expected_statistic))
+         xp_assert_close(res.pvalue, xp.asarray(expected_pvalue))
+ 
++    @pytest.mark.parametrize('endpoint', [0., 1.])
++    def test_stouffer_zero_weight_at_endpoint(self, xp, endpoint):
++        pvalues = xp.asarray([endpoint, 0.05])
++        weights = xp.asarray([0., 1.])
++        res = stats.combine_pvalues(pvalues, method='stouffer', weights=weights)
++        xp_assert_close(res.statistic, xp.asarray(1.6448536269514722))
++        xp_assert_close(res.pvalue, xp.asarray(0.05))
++
+     methods = ["fisher", "pearson", "tippett", "stouffer", "mudholkar_george"]
+ 
+     @pytest.mark.parametrize("variant", ["single", "all", "random"])

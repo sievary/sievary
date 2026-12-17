@@ -1,0 +1,56 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0010",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0010-histogram-edge-precision G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "42de71dcf63447e0c033e6288a382a485dd7466997630634d3465def2dd3cd95",
+      "reproduce.py": "647c82a6db0b91bff035681c5042b2c1b5149f221200d31b07448cac63af7101"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0010/G3-refuter-codex-20261205T075217Z",
+    "packet_sha256": "981f09437975e0ab3fd4c9e31c783c7511ea8671361d99758bb58dce6888ad6f",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "refuter",
+  "record_sha256": "670c0b8f067f874a248d936bd5f9ee9c874aba7607933100bee67c1fe4a3144f",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "bin_type = np.result_type(first_edge, last_edge, a)\n        if np.issubdtype(bin_type, np.integer):\n            bin_type = np.result_type(bin_type, float)\n\n        # bin edges must be computed\n        bin_edges = np.linspace(\n            first_edge, last_edge, n_equal_bins + 1,\n            endpoint=True, dtype=bin_type)",
+        "source": "NumPy 1.26.4 installed source, numpy/lib/histograms.py:438\u2013448"
+      },
+      {
+        "quote": "All but the last (righthand-most) bin is half-open.",
+        "source": "NumPy 1.26.4 installed histogram docstring, numpy/lib/histograms.py:735"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "NumPy 1.26.4 generates the requested number of nominally equal bins with `linspace` in the dtype selected from the data and endpoints. Here that dtype is float64, and the endpoints are adjacent representable values. Preserving the endpoints, dtype, and requested bin count necessarily produces repeated edges, so the repeated edges alone can be explained by finite precision.",
+    "why": "The source explains the rounding and leaves this case undocumented. I reproduced nine zero-width bins and verified that the second bin contains 10 samples even though its returned interval is [1.0, 1.0), which is empty under the documented convention. Rejecting the request would prevent that inconsistency without requiring a change to the edge dtype."
+  },
+  "run_at": "2026-12-05T07:53:01Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

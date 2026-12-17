@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e",
+      "reproduce.py": "9544298057dbcde6d723a24feae04f00439c501e9c4437ce667379e42f69bca3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G3-refuter-codex-20261205T101922Z",
+    "packet_sha256": "f592df4d2f709c1ef0909ec51217d418dfa7e69c9064cac99e1ad48a12c086dc",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "395d1d2b0abf99b116b1c1a9d74c3d208ef161538aa0e48abbb042ada3546ff4",
+  "result": {
+    "argument_type": "none_found",
+    "citations": [
+      {
+        "quote": "RuntimeWarning: overflow encountered in power",
+        "source": "reproduce.py output from scipy/stats/_discrete_distns.py:1540"
+      },
+      {
+        "quote": "mu4 = 2.*ea*(ea**2+10.*ea+1.) / (ea-1.)**4",
+        "source": "scipy/stats/_discrete_distns.py:1540"
+      },
+      {
+        "quote": "for integers :math:`k` and :math:`a > 0`.",
+        "source": "scipy/stats/_discrete_distns.py:1501"
+      },
+      {
+        "quote": "'k' = (Fisher's) kurtosis.",
+        "source": "scipy/stats/_distn_infrastructure.py:1164"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "At a = 180, almost all probability mass is at zero, and the calculation emits an explicit overflow warning. That makes this a detectable numerical edge case and a plausible low-priority fix.",
+    "why": "The documented shape domain includes 180. I reproduced -3.0 and independently obtained 7.446921003909191e+77 by summing the installed PMF over the first four positive integers and using symmetry. The fourth-moment denominator overflows, turning the computed fourth moment into zero even though the true moment and excess kurtosis are representable in binary64. The warning identifies an avoidable intermediate overflow."
+  },
+  "run_at": "2026-12-05T10:20:12Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (none_found) is weak.",
+  "verdict": "pass"
+}

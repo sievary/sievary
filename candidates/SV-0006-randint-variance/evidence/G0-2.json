@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 2,
+  "candidate": "SV-0006",
+  "command": "sievary --repo-root . gate candidates/SV-0006-randint-variance G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "52eae648c0c8724988e52198d6837201e87bc2bf664a3b95b92446d9a32e3d43",
+      "reproduce.py": "dd008d84fd769164f35ded96e99193059a602da725b59da7de0402a6410126e4"
+    }
+  },
+  "record_sha256": "03dcc8b5766334690362981cea023ca880ca50395d8133eb34c0e9d0ca1464c7",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T08:16:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

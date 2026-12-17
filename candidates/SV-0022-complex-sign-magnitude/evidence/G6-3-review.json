@@ -1,0 +1,77 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-5-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G6-5-script.json": "71cad70159b0502468b64187eda306c9c3cbfedc679341ff3d75aba1d8492eb7",
+      "patch/fix.patch": "2e092051a690705d0a2a736187f03dd1b579243264d0de0c4a8eb28c1681b8ce",
+      "patch/test.patch": "ccad73313c3f8b2f424e303653a8d259a6a333b316622643041a7d5489d8ce81"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G6-review-claude-20261205T105906Z",
+    "packet_sha256": "e07922c5000c74101fddbde58926abeff3b9a73e4ae625578eaa709ac72ff543",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "656b3e20e15626c31f546bc2bd77d317c7410547000effd0bf525b623cb9f2b8",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/_core/src/umath/loops.c.src",
+        "needed": true,
+        "summary": "Adds #include <float.h>.",
+        "why": "It supplies the FLT/DBL/LDBL _MAX and _MIN constants that the rescaling condition uses."
+      },
+      {
+        "file": "numpy/_core/src/umath/loops.c.src",
+        "needed": true,
+        "summary": "Adds the template variable LIM = FLT, DBL, LDBL to the complex-type repeat block.",
+        "why": "It selects the limits matching each complex precision."
+      },
+      {
+        "file": "numpy/_core/src/umath/loops.c.src",
+        "needed": true,
+        "summary": "In @TYPE@_sign, makes in_r and in_i mutable and, for finite inputs whose larger magnitude exceeds MAX/2 or is nonzero and below MIN, divides both by that magnitude before hypot.",
+        "why": "The MAX/2 branch fixes the claimed hypot overflow, and the below-MIN branch fixes the same in_r/hypot(in_r, in_i) operation when hypot rounds to a subnormal; the test exercises both, and NaN, infinity and zero handling is unchanged."
+      },
+      {
+        "file": "numpy/_core/tests/test_umath.py",
+        "needed": true,
+        "summary": "Adds test_sign_complex_finite_range: all four quadrants with equal-magnitude components at max and smallest_subnormal, for complex64, complex128 and clongdouble, checking dtype and values.",
+        "why": "It tests the claimed wrong direction and its subnormal counterpart under the same root cause, and nothing else of substance (the over/under errstate only suppresses floating-point warnings)."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only standard C <float.h> constants and NumPy's existing npy_isfinite, npy_fabs/f/l, npy_hypot and NPY_UNLIKELY facilities, adding no Python or dependency feature beyond what pyproject.toml (requires-python >=3.12) allows.",
+    "minimal_alternative": "No smaller patch is needed. Dropping the below-MIN condition would fix the literal overflow example but leave the same normalisation wrong for subnormal inputs.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Every change serves the one faulty operation, dividing by a hypot result that overflows or loses precision, and I found no refactor, signature change or other behaviour change. The patch applies cleanly to the upstream copy. I did not rebuild NumPy; instead I compiled a hand-transcribed C copy of the patched loop for float, double and long double and ran about 1e6 random finite inputs per type, including near-max, near-min, subnormal, zero and mixed-magnitude values. The worst component error was at most 1 type epsilon against a long-double reference (which for long double is the same precision), with no overflow, invalid or divide-by-zero flags. That check covers this x86-64 Linux platform only."
+  },
+  "run_at": "2026-12-05T10:59:48Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 4 of 4 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

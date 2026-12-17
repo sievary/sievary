@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0005",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0005-russell-rao-weights G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4110d6582aeec140cc11c108ae630aed87c586adbae5c53c35aafa697c5bc71a",
+      "reproduce.py": "dde1413addaf97ffa5282956f054a2fe441ef4d48a99303f5288ca356f7759ea"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0005/G3-a-claude-20261205T072152Z",
+    "packet_sha256": "f8eaf9d5595f87e1d203565d91d51d6ea846ac376a78f2b5d2b1cfbe5edac4ac",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "6341df8754b39ba730284fa56719a3bf5e70c9c69bf48aa5356649daf8cb40b4",
+  "result": {
+    "citations": [
+      {
+        "quote": ".. math::\n\n      \\\\frac{n - c_{TT}}\n           {n}\n\n    where :math:`c_{ij}` is the number of occurrences of\n    :math:`\\\\mathtt{u[k]} = i` and :math:`\\\\mathtt{v[k]} = j` for\n    :math:`k < n`.",
+        "source": "scipy/spatial/distance/_distance.py:1476-1483 (russellrao docstring)"
+      },
+      {
+        "quote": "w : (...,N) array_like, optional\n        The weights for each value in `u` and `v`. Default is None,\n        which gives each value a weight of 1.0",
+        "source": "scipy/spatial/distance/_distance.py:1491-1493 (russellrao docstring; same text the packet cites)"
+      },
+      {
+        "quote": "dtype = xp_result_type(u, v, w, force_floating=True, xp=xp)",
+        "source": "scipy/spatial/distance/_distance.py:164 (_bool_inputs)"
+      },
+      {
+        "quote": "w = xp.asarray(_validate_weights(w, xp=xp), dtype=dtype)",
+        "source": "scipy/spatial/distance/_distance.py:176 (_bool_inputs)"
+      },
+      {
+        "quote": "return xp.sum(xp.astype(mask, dtype) * w, axis=-1)",
+        "source": "scipy/spatial/distance/_distance.py:187 (_bool_count)"
+      },
+      {
+        "quote": "If w is a numpy array, we also cast to float64. If w is lazy, we fill the",
+        "source": "scipy/spatial/distance/_distance.py:83 (_validate_weights, private helper docstring)"
+      },
+      {
+        "quote": "@pytest.mark.parametrize(\"dtype\", [\"float32\", \"float64\", \"int32\", \"int64\", \"bool\"])",
+        "source": "scipy/spatial/distance/tests/test_distance.py:2172"
+      },
+      {
+        "quote": "dtype = xp_result_type(x, force_floating=True, xp=xp)\n        xp_assert_close(russellrao(x, y), xp.asarray(expected, dtype=dtype))",
+        "source": "scipy/spatial/distance/tests/test_distance.py:2181-2182"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary finite-precision behaviour in a dtype the caller chose. Bool inputs with float16 weights promote to float16, and the function deliberately computes and returns in that dtype. Between 2048 and 4096, float16 can only represent even integers, so the weighted true-true count of 4095 rounds to 4096 and (n - c_TT)/n becomes 0. The code evaluates the documented formula as written. The docstring promises no accuracy, no float64 accumulation and no upcasting of low-precision weights. A caller who needs to resolve 1 part in 4096 can pass float64, integer or default weights, all of which return 0.000244140625.",
+    "why": "The claim reproduces on the packet's build (2.0.0.dev0+git20261201.9542bb9). With float16 unit weights the result is float16 0.0. Float64, int16, int64, list and default weights give 0.000244140625, and float32 weights give 0.00024414062. At length 2048 float16 is still correct, while length 2049 returns 0.\n\nThe cause is rounding in the weighted true-true sum, which cannot hold 4095 in float16. The final answer, 2^-12, would itself be representable, and summing the complement in float16 recovers it. A maintainer could therefore reasonably treat this as an avoidable cancellation and improve it.\n\nThe documentation does not promise that, however. The docstring gives the mathematical definition and says what w means, but says nothing about weight dtypes, result dtype, accumulation precision or tolerance. The quoted sentence about None meaning weight 1.0 describes the default. It does not guarantee that explicit float16 ones give an identical numerical result.\n\nThe inputs are not excluded: w is documented only as array_like, and the weights and their total (4096) are finite in float16. The russellrao dtype tests I read do not include float16.\n\nEvidence on intent is mixed. The code explicitly casts the weights back to the promoted dtype, and a test expects the result dtype to follow the input dtype (shown for unweighted calls). A private helper docstring mentions casting NumPy weights to float64, but its caller then casts them back. On the same input, cdist with 'russellrao' returns about 0.00024414, and hamming returns float64 0.000244140625. These are observed behaviours, not a documented precision promise for russellrao.\n\nNo citation either establishes the claimed guarantee or states that this precision loss is accepted, so the documentation is silent and the verdict is inconclusive. I used only the installed source and packet files, consulted no upstream pages, and left peer mail unread to keep the review independent."
+  },
+  "run_at": "2026-12-05T07:23:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

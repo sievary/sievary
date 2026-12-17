@@ -1,0 +1,21 @@
+diff --git a/numpy/lib/tests/test_function_base.py b/numpy/lib/tests/test_function_base.py
+index a6835a1..ff35be9 100644
+--- a/numpy/lib/tests/test_function_base.py
++++ b/numpy/lib/tests/test_function_base.py
+@@ -3475,6 +3475,16 @@ class TestInterp:
+         assert_raises(ValueError, interp, 0, [0], [1, 2], period=360)
+         assert_raises(ValueError, interp, [], [], [3, 4, 5])
+ 
++    @pytest.mark.parametrize("offset_axis", ["query", "knots", "both"])
++    @pytest.mark.parametrize("dtype, offset", [
++        (np.int64, -10**18), (np.uint64, 2**64 - 8)])
++    def test_periodic_integer_coordinates(self, offset_axis, dtype, offset):
++        t = np.arange(4, dtype=dtype)
++        x = t + offset if offset_axis in ("query", "both") else t
++        xp = t + offset if offset_axis in ("knots", "both") else t
++        fp = [0., 1., 2., 3.]
++        assert_array_equal(np.interp(x, xp, fp, period=4.), fp)
++
+     def test_empty_x(self):
+         # gh-30316
+         assert_array_equal(interp([], [], []), np.array([], dtype=np.float64))

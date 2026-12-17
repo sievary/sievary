@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0009",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0009-histogram-bin-count G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "38c06e2ddd452a9d09dd1d2c1a520a3c8398e4ebbba462f7d43fa6963b6c9507"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0009/G2-b-claude-20261205T074017Z",
+    "packet_sha256": "713f5320554650a2eed51362c50712fbfb09287736bf14edcaf97ae8cc139e51",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "b",
+  "record_sha256": "78d1136d8dac0f44fcfa244d3eef7606e27e6fa9f211d6c91325fd3ad6f2a3db",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "No interpretive choices were needed. The defaults density=False and weights=None give raw integer counts, the explicit bin edges determine the bins, and the Notes section specifies that only the last bin includes its right edge. The printed value is element [0] of the return, the counts array. I ran call.py only after the derivation, to confirm output shape and type.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\ndata = [1, 2, 2, 3, 3, 4, 4]\nedges = [1, 2, 3, 4]\n\nx = [Fraction(v) for v in data]\ne = [Fraction(v) for v in edges]\nassert all(lo < hi for lo, hi in zip(e, e[1:]))\n\nnbins = len(e) - 1\nmembership = []\nfor i in range(nbins):\n    lo, hi = e[i], e[i + 1]\n    last = i == nbins - 1\n    # all bins are [lo, hi) except the right-most, which is [lo, hi]\n    membership.append([v for v in x if lo <= v and (v <= hi if last else v < hi)])\n\nhist = [len(m) for m in membership]\nfor i, m in enumerate(membership):\n    print(i, (int(e[i]), int(e[i + 1])), [int(v) for v in m])\n\n# every in-range sample is counted exactly once\nassert sum(hist) == sum(1 for v in x if e[0] <= v <= e[-1])\nprint(hist)\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "[1, 2, 4]",
+    "method": "Independent exact implementation of the documented binning rule using fractions.Fraction. Every bin is half-open [lo, hi) except the right-most, which is closed [lo, hi]. The bins are [1,2) containing {1}, [2,3) containing {2,2}, and [3,4] containing {3,3,4,4}."
+  },
+  "run_at": "2026-12-05T07:40:40Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

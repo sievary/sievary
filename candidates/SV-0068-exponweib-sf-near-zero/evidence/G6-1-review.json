@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G6-1-script.json": "35cb405fc07874adb71a7f10d4302f2407f6fab9bd3ed7a6446aab311f5cc915",
+      "patch/fix.patch": "d1858464ba76f7a7be4ef42b2f9d498d6d65d9421e4d5d89778d7d3d709ac04c",
+      "patch/test.patch": "f54c59bf1ffdea8d91905eb60e8a8c3a4749a658eedc855560a0d2100c5f6c0b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G6-review-claude-20261205T173139Z",
+    "packet_sha256": "ff2fd6310168a57a0c6738eeed151859f96391624f9377b720331c7d5c5905a9",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "fb6fd26c26264f14977e8e522cfc28bdf004ce2ee17483cdee7cd3a2d2b0ff25",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "exponweib_gen._sf: when x**c < log 2, computes -expm1(a*log(-expm1(-x**c))) with divide warnings suppressed for log(0); otherwise keeps the old _pow1pm1 expression. Adds an explanatory comment.",
+        "why": "The old form returns 1.0 once exp(-x**c) rounds to 1, which is the claimed wrong result; the other branch keeps the existing accurate tail behaviour, and errstate covers the log(0) the new expression introduces when x**c is 0."
+      },
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "exponweib_gen._isf: forms u = log1p(-p)/a; for u < -log 2 computes x**c as -log1p(-exp(u)), otherwise keeps the old -log(-_pow1pm1(-p, 1/a)) expression; then raises to 1/c.",
+        "why": "The claim explicitly includes isf(0.5, 0.01, 10) returning 0.0 from the same rounding-to-1 cancellation, and the old expression is kept where it already works."
+      }
+    ],
+    "left_unfixed": [
+      "Extreme input, a different mechanism (x**c underflows to 0): sf(1e-40, 0.001, 10) still returns 1.0, true value about 0.602; sf(1e-300, 1e-8, 2) returns 1.0, true value about 1.4e-5. cdf at these points also underflows.",
+      "Extreme input (x**c subnormal, so precision is lost): sf(5e-33, 0.001, 10) gives 0.524670, true value 0.524676; sf(1e-32, 0.001, 10) is off by about 1e-8 relative.",
+      "Extreme tail with small a (exp(u), where u = log1p(-p)/a, underflows although x = x**c ** (1/c) is representable): isf(0.9999, 0.01, 10) returns 0.0, true value about 1e-40; isf(1e-5, 1e-8, 2) returns 0.0, true value about 7.1e-218; isf(0.7, 0.001, 10) returns 0.0, true value about 5.2e-53. These were also 0.0 before the patch, and ppf has the same underflow.",
+      "Extreme tail with subnormal exp(u): isf(0.9994, 0.01, 10) gives 6.036e-33, true value 6.047e-33."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only sc.expm1, sc.log1p, np.errstate and the vendored xpx.apply_where already used in this file, with nothing newer than requires-python >=3.12 or numpy >=2.0.0.",
+    "minimal_alternative": "No unrelated changes, so no smaller patch is proposed; both hunks are required to fix the claimed sf and isf results.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Both hunks fix the claimed cancellation in sf and isf, with no refactor, signature change or other behaviour change, and the added test rows check only those two methods. I applied the patched class to a scratch namespace and compared it with mpmath on 1120 sf and 840 isf grid points: no point was materially worse than before. The remaining errors found in that comparison (above 1e-11 relative, with true values above 1e-300) come from x**c or exp(u) underflowing at extreme combinations of tiny x or far-tail p with small a. I judge these not ordinary input, though a maintainer could ask about them, particularly the patch comment saying that the result is 1 when x**c underflows, which is inaccurate for very small a."
+  },
+  "run_at": "2026-12-05T17:32:28Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 0 unrelated changes; 4 inputs left wrong.",
+  "verdict": "pass"
+}

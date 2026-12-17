@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0012",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0012-wald-sample-support G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "7827b00b5c0757ec1399a63ee7b8e62ba795e6e3558be1643591859dae20f68e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0012/G2-b-claude-20261205T074930Z",
+    "packet_sha256": "5536e5d3beede515fafb774ea338a4cc309c9c5f9dbe947ad4a5b640afe289ca",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "b",
+  "record_sha256": "62825f16de948d6f7bfb0b5aedd5982b79d2097775b7886747a662e1c2eba4b1",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The docs do not state the support in words. I took it to be x > 0, as implied by the documented density (sqrt(scale/(2*pi*x^3)) is real only for positive x) and by the standard inverse Gaussian definition the docs cite. mean=1e9 and scale=2.25 satisfy the documented > 0 constraints, and the docs give no restriction on a large mean/scale ratio. The docs do not fix the individual sample values for a given seed, but the count of negative samples is determined regardless. The printed output is a single Python int.",
+    "called_code_under_test": false,
+    "code": "\"\"\"Reference for int((wald(mean=1e9, scale=2.25, size=1000) < 0).sum()).\n\nDerived from the documented inverse Gaussian density only. numpy is not imported.\nStandard library only (mpmath is not installed in the packet interpreter).\n\"\"\"\nimport math\nfrom fractions import Fraction\n\nmu = 1e9\nlam = 2.25\nN = 1000\n\n\ndef pdf(x):\n    # documented density; sqrt(scale/(2 pi x^3)) is real only for x > 0\n    return math.sqrt(lam / (2 * math.pi)) * x ** -1.5 * math.exp(-lam * (x / mu - 1) ** 2 / (2 * x))\n\n\ndef Phi(z):\n    return 0.5 * math.erfc(-z / math.sqrt(2))\n\n\ndef cdf(x):\n    # closed-form inverse Gaussian CDF, x > 0\n    a = math.sqrt(lam / x)\n    return Phi(a * (x / mu - 1)) + math.exp(2 * lam / mu) * Phi(-a * (x / mu + 1))\n\n\ndef integrate_log(lo, hi, n):\n    # Simpson rule in t = log x\n    a, b = math.log(lo), math.log(hi)\n    h = (b - a) / n\n    vals = []\n    for i in range(n + 1):\n        x = math.exp(a + i * h)\n        w = 1 if i in (0, n) else (4 if i % 2 else 2)\n        vals.append(w * pdf(x) * x)\n    return math.fsum(vals) * h / 3\n\n\n# 1. all probability mass lies on (0, inf)\nprint(\"integral of pdf over (0, inf):\", repr(integrate_log(1e-4, 1e22, 400000)))\n\n# 2. no mass at or below 0: CDF -> 0 as x -> 0+\nfor x in (1.0, 0.1, 0.01, 0.001, 1e-6):\n    print(\"F(%g) = %.10g\" % (x, cdf(x)))\n\n# 3. cross-check CDF against quadrature at one point\nprint(\"quad F(10) - closed F(10):\", integrate_log(1e-4, 10.0, 100000) - cdf(10.0))\n\n# 4. support is (0, inf), so P(X < 0) = 0 and the count over N draws is 0 for any stream\np_negative = Fraction(0)\np_count_zero = (1 - p_negative) ** N\nexpected_count = N * p_negative\nprint(\"P(count == 0) =\", p_count_zero, \" E[count] =\", expected_count)\nprint(\"derived_expected =\", int(expected_count))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "0",
+    "method": "Closed-form support argument from the documented inverse Gaussian density. The density is supported on x > 0, so P(X < 0) = 0 and the count of negative values among any 1000 correct draws is exactly 0, whatever the bit generator or seed. As numerical checks using only the standard library, Simpson quadrature of the documented pdf in log x over (0, inf) with mean=1e9 and scale=2.25 gave total mass 0.9999999999999999. The closed-form CDF goes to 0 as x -> 0+ (F(0.01) is about 7.3e-51), and it agreed with quadrature at x=10 to about 1e-16. I did not run call.py or import numpy."
+  },
+  "run_at": "2026-12-05T07:50:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

@@ -1,0 +1,66 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-review.json",
+      "evidence/G6-2-script.json",
+      "evidence/G7-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G6-2-review.json": "ccb4cd97f766f7e313a6585efdb3c0c4e368241542d1331af2d37f4707144c9e",
+      "evidence/G6-2-script.json": "2f2d57454e76c53713dc4d5d85580eee5aa61b96c4028196bcd0f1ed876a0c43",
+      "evidence/G7-1-a.json": "e69d0c312149e95d280393a79835f03116b2f8aa9cb7845ea9bb6e3977e7da1e",
+      "patch/fix.patch": "557e9b13bed2c2bbbeccbde951f1f0ce7702957d817ef2b9c6e74ed3e17e4214",
+      "patch/test.patch": "69df0afe186f892bd548f4d0d6b90d72e02ddbad206c07302e6eb7fcfb1430b4",
+      "report.md": "763418b196f2889f84845bb08fcfeac668b1b9f6edfd46090e9d960ab90493d2"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G8-a-claude-20261205T103321Z",
+    "packet_sha256": "618719fd0ea81ea3d34034fcaa6090760ee43454ddcb7d8902baa09795053db2",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "6765b6f944f3acaee16a8955a911fc44e02f104e584849084206191c62e59ce2",
+  "result": {
+    "confusions": [
+      "The proposed regression test is not warning-clean. With the fix applied and RuntimeWarnings treated as errors, 3 of the 4 new cases fail (float32(180), uint16(400), 710.0) at `ea = exp(a)` or the following variance code. As I recall, SciPy's repository pytest.ini sets `filterwarnings = error`; that file is not in the packet or the installed tree, so I did not verify it. If so, the patch would fail CI.",
+      "'The regression test fails before and passes after the fix' and 'TestDLaplace passes with the fix' hold only with default warning handling (7 passed, 6 RuntimeWarnings). The report does not mention the warnings.",
+      "The fix changes only kurtosis. After patching, the variance computed by the same `_stats` is still nan for float32(180), uint16(400) and Python float 710.0, with overflow and invalid-value warnings even when only moments='k' is requested. For int 400 it returns 0.0 with an overflow warning. The report does not disclose this, so a maintainer may see the fix as partial.",
+      "Before the fix, float32(180), uint16(400) and 710.0 return nan, not -3.0, because `exp(a)` itself overflows. The Cause section explains only the `(exp(a)-1)**4` overflow behind the -3.0 at a = 180.0, yet the Fix paragraph introduces float32 and uint16 cases without saying what was wrong with them.",
+      "The Fix paragraph lists test types as float, float32 and uint16 but does not mention the a = 710 case, which is in the patch.",
+      "The 'Expected' derivation is terse. One line showing mu4/mu2^2 = cosh(a) + 5, so excess kurtosis = 2 + cosh(a), would let a maintainer check it without redoing the algebra.",
+      "The reproducer's output block omits the RuntimeWarning that is printed ('overflow encountered in power'); it is mentioned only under Impact.",
+      "The 'Related' paragraph (#1272, #2562 about variance and PMF normalization) does not help explain this kurtosis overflow and reads as padding.",
+      "The footer says the report 'was reviewed by a person before posting' and that the patch was checked independently. This gate cannot confirm either, and the human-review statement should appear only if it is true when posted.",
+      "The claims about SciPy 1.18.1 and about the patch applying to main commit 8eb5fdd cannot be checked from the packet."
+    ],
+    "observed_output": "Unpatched (installed SciPy 2.0.0.dev0+git20261201.9542bb9, Python 3.14.10): \"RuntimeWarning: overflow encountered in power\" at _discrete_distns.py:1540, then \"Actual: -3.0\" and \"Expected: 7.446921003909191e+77\". Patched copy: \"Actual: 7.446921003909191e+77\". An independent 60-digit Decimal calculation of 2+cosh(a) matches the reference values for a = 180, 400 and 710.",
+    "patch_check": "I confirmed that upstream/_discrete_distns.py is byte-identical to the installed file. I copied the installed SciPy into scratch/pristine and scratch/patched (with a scipy.libs symlink) and applied fix.patch and test.patch to the patched copy with patch -p1. The pristine copy got the patched test file only. The printed __file__ paths confirm which copy ran. The diff embedded in the report is identical to the two patch files.\n\nReproducer: -3.0 on pristine, 7.446921003909191e+77 on patched.\n\nTestDLaplace with default warning handling (no SciPy pytest.ini is present in the installed tree): pristine had 4 failed and 3 passed (all 4 new cases fail); patched had 7 passed with 6 RuntimeWarnings.\n\nWith -W error or -W error::RuntimeWarning, the patched code has 3 failed and 4 passed. The float32(180), uint16(400) and 710.0 cases raise \"RuntimeWarning: overflow encountered in exp\" at _stats line 1538 (ea = exp(a)), which the patch leaves in place. Only the Python float 180 case passes.\n\nI could not check the claim that the patch applies to main commit 8eb5fdd, the presence in 1.18.1, or issues #1272 and #2562.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The bug is real and reproduces exactly, the 2+cosh(a) reference is correct, and the patch gives the right kurtosis. The report is understandable on its own. However, 3 of its 4 new test cases fail when RuntimeWarnings are errors, because the patched `_stats` still overflows in the variance code. The report's test-pass claim does not say this. If SciPy's test configuration treats warnings as errors, as I recall but could not verify here, the patch is not ready to send. Fix or suppress those warnings (or compute the variance stably), re-run under the repository's pytest configuration, and disclose any remaining variance problem."
+  },
+  "run_at": "2026-12-05T10:34:47Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "inconclusive"
+}

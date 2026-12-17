@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 3,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-5.json"
+    ],
+    "files": {
+      "candidate.yaml": "92daaa351ab0d809d3bb514978709adcba1a7ba8c9dc7ad42e54363dc444fc80",
+      "evidence/G1-5.json": "7ef2a18972831b38025c0faff5ea5a381aabe3630c375a81a5d0876c961e64d9",
+      "reproduce.py": "dd008d84fd769164f35ded96e99193059a602da725b59da7de0402a6410126e4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G3-refuter-codex-20261205T084705Z",
+    "packet_sha256": "7fb02c74837271c719216e3ef139e85f67cb2ba3ab3cbc4320628c5867a24a49",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "76a94169679e0ff6f7af39eef0722b4177d80470a3b1dfe6b417f9e0aea26ad5",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "d = m2 - m1\n        var = (d*d - 1) / 12.0",
+        "source": "[Installed randint variance calculation](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1272)"
+      },
+      {
+        "quote": "return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "[Installed randint argument validation](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1251)"
+      },
+      {
+        "quote": "the variance of the distribution",
+        "source": "[Installed variance docstring](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_distn_infrastructure.py:1441)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The strongest defense is an implicit fixed-width arithmetic limit. The variance calculation squares the interval width in its integer dtype, so callers would need to keep that square within the dtype\u2019s representable range. This limit is inferred from the implementation.",
+    "why": "The shape-parameter documentation gives no interval-width limit, and the validator accepts both endpoints. I reproduced the negative result with the packet\u2019s interpreter and confirmed that squaring the int64 width 2**32 wraps to zero before floating-point division. The resulting -0.08333333333333333 is negative, while the exact variance rounds to 1.5372286728091292e+18 in float64. The overflow comes from an intermediate calculation on accepted input."
+  },
+  "run_at": "2026-12-05T08:47:45Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

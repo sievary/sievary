@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-5.json"
+    ],
+    "files": {
+      "candidate.yaml": "92daaa351ab0d809d3bb514978709adcba1a7ba8c9dc7ad42e54363dc444fc80",
+      "evidence/G1-5.json": "7ef2a18972831b38025c0faff5ea5a381aabe3630c375a81a5d0876c961e64d9"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G2-b-claude-20261205T084627Z",
+    "packet_sha256": "87d123b2550bf89ee24a792bff5af6a7426047a87dcdfc2836cd8c209debcadd",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "d02d74d111b06cd50ac298138c811af0f958b7a9de782b5a5c65925f638ab053",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "docs.txt is the generic var docstring, so I took the distribution's definition from the randint instance docstring that it points to, printed via randint.__doc__ without computing anything. The arguments are low=0 and high=2**32, with high exclusive and loc=0 by default, so there are n = 2**32 equally likely integers, 0 through 2**32 - 1. The exact mathematical value is 1537228672809129301.25. A correct float64 return should be about 1.5372286728091292e+18, allowing for ordinary rounding of a few ulps.",
+    "called_code_under_test": false,
+    "code": "# Blind reference: variance of the discrete uniform on {low, ..., high-1} (+ loc), from the pmf 1/(high-low).\nfrom fractions import Fraction\nimport math\nimport mpmath as mp\n\ndef var_sums(low, high, loc=0):\n    # Exact raw moments via integer power sums (Faulhaber), no library statistics.\n    n = high - low\n    S1 = n * (n - 1) // 2                      # sum_{j=0}^{n-1} j\n    S2 = (n - 1) * n * (2 * n - 1) // 6        # sum_{j=0}^{n-1} j^2\n    a = low + loc\n    m1 = Fraction(n * a + S1, n)\n    m2 = Fraction(n * a * a + 2 * a * S1 + S2, n)\n    return m2 - m1 * m1\n\ndef var_brute(low, high, loc=0):\n    xs = [k + loc for k in range(low, high)]\n    mu = Fraction(sum(xs), len(xs))\n    return sum((x - mu) ** 2 for x in xs) / len(xs)\n\n# validate the power-sum formula against direct enumeration of the definition\nfor low in (-5, 0, 3, 17):\n    for width in range(1, 60):\n        assert var_sums(low, low + width) == var_brute(low, low + width)\nassert var_sums(0, 2**16) == var_brute(0, 2**16)\n\nlow, high = 0, 2**32\nv = var_sums(low, high)\nn = high - low\nassert v == Fraction(n * n - 1, 12)\nmp.mp.dps = 50\nprint(\"exact fraction :\", v)\nprint(\"50-digit       :\", mp.mpf(v.numerator) / v.denominator)\nf = float(v)  # correctly rounded to nearest binary64\nprint(\"nearest double :\", repr(f), int(f))\nprint(\"ulp            :\", math.ulp(f))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "1537228672809129301.25",
+    "method": "Exact rational arithmetic from the documented pmf f(k) = 1/(high - low), k in {low, ..., high-1}. I computed E[X^2] - E[X]^2 with integer power sums in fractions.Fraction and checked that formula against direct enumeration on small supports and on [0, 2**16). It also matches the closed form (n^2 - 1)/12 with n = 2**32, giving (2**64 - 1)/12 = 6148914691236517205/4. The nearest binary64 value is 1.5372286728091292e+18 (ulp 256). I did not run call.py. The documented return type is float."
+  },
+  "run_at": "2026-12-05T08:47:05Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1537228672809129301.25 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

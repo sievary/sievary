@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0015",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0015-sobol-projection-balance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/scipy-1.17.1/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b7f2d8603dafc30f95fc53c0250f13e5850c883c039984081e251136353050e5",
+      "evidence/G1-1.json": "7866e8aee6dc420b70e6c26ad102923c5caf245145a3f775dfe1b965c8cdf093",
+      "reproduce.py": "58d9f27838121bba5be4bfe84c8658404e54238f06ce5403cf39dd933edb3267"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0015/G3-a-claude-20261205T083524Z",
+    "packet_sha256": "2a4893e93888360d57a6357d5685794caabe851e647d7c3ca904fa539482e304",
+    "upstream_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae"
+  },
+  "lane": "a",
+  "record_sha256": "e4d02579d78bc5ad3ec650a2e1a9d622749dd7c9ac86cbf222b72b2ad18ca431",
+  "result": {
+    "citations": [
+      {
+        "quote": "This method guarantees the balance properties of the sequence.",
+        "source": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.qmc.Sobol.html"
+      },
+      {
+        "quote": "* `random_base2`: safely draw :math:`n=2^m` points. This method\n      guarantees the balance properties of the sequence.",
+        "source": "scipy/stats/_qmc.py:1615-1616"
+      },
+      {
+        "quote": "Sobol' sequences [1]_ provide :math:`n=2^m` low discrepancy points in\n    :math:`[0,1)^{d}`.",
+        "source": "scipy/stats/_qmc.py:1669-1670"
+      },
+      {
+        "quote": "There are many versions of Sobol' sequences depending on their\n    'direction numbers'. This code uses direction numbers from [4]_.",
+        "source": "scipy/stats/_qmc.py:1676-1677"
+      },
+      {
+        "quote": ".. [4] S. Joe and F. Y. Kuo, \"Constructing sobol sequences with better\n       two-dimensional projections.\"",
+        "source": "scipy/stats/_qmc.py:1706-1707"
+      },
+      {
+        "quote": "The most widely used QMC methods are Sobol' sequences [17]_.\nThese are digital nets.",
+        "source": "scipy/stats/qmc.py:118-119"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "SciPy promises the balance properties of the Sobol' sequence built from the documented Joe-Kuo direction numbers. It does not promise that every two-dimensional projection is a (0,m,2)-net. Coordinate 2 uses the degree-2 polynomial x^2+x+1 (poly = 7 in the shipped direction-number file). The (0,2) projection of 32 points has net quality t=1, not t=0: every dyadic box of area 1/16 holds exactly 2 points, but not every box of area 1/32 holds exactly 1. SciPy's points are the same set as an independent implementation of that construction, so the result of 16 is the intended sequence.",
+    "why": "The count reproduces on SciPy 1.17.1 (16 of 32 boxes), but the expected value of 32 depends on an unsupported premise: that coordinates 0 and 2 form a (0,5,2)-net. The docstring and module docs I read or searched say \"balance properties of the sequence\" and \"digital nets\". I found no statement that t=0, that every projection is a (0,m,2)-net, or that each box of volume 1/n holds one point. The cited sentence does not define \"balance properties\" that way.\n\nChecks run:\n- An independent 3D construction using initial numbers [1] and [1,3], matching the first rows of the shipped table, gives the same 32-point set as SciPy and also occupies 16 boxes in the 4\u00d78 partition.\n- For these 32 points, each of the five dyadic partitions of area 1/16 on coordinates 0 and 2 has exactly 2 points per box.\n- Of the six partitions of area 1/32, only the 4\u00d78 split (exponents 2,3) fails to put one point in every box.\n- Computed t for pair (0,2) is at most 1 for every m from 1 to 12, and equals 1 for m=5 to 12.\n- All three one-dimensional marginals have t=0 over the same range.\n\nThe inputs are supported: d=3, scramble=False and random_base2(5) are ordinary documented use. The behaviour follows from the documented construction, and no documented promise is broken. At most, the docs could define \"balance properties\" more precisely, which is not the bug claimed."
+  },
+  "run_at": "2026-12-05T08:36:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "fail"
+}

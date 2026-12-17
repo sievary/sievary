@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0002",
+  "command": "sievary reproduce candidates/SV-0002-masked-average-count --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/envs/numpy",
+  "env": {
+    "packages": {
+      "numpy": "2.6.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "numpy": "2.7.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+          "version": "2.7.0.dev0+git20261204.c8fa8d8"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "numpy": "2.6.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+          "version": "2.6.0.dev0+git20261129.61ae52f"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+      "version": "2.6.0.dev0+git20261129.61ae52f"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "d06fc040ce9ba09de27c4c426beff1102037be8372e9f34ee122b78dc3a04bc2",
+      "reproduce.py": "6ead9e762724b9dbd5e2cb303c4a1cbb3443a44f1b64a5a20966b4a1dbe90671"
+    }
+  },
+  "record_sha256": "c98d1245a82f1fb2482396f07c88b33b722f8c0c118764e10d515469aa9d1352",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "detail": "Mean=0.5, count dtype=float16",
+      "expected": "65536",
+      "head_checked_at": "2026-12-05T07:06:40Z",
+      "observed": "inf",
+      "protocol_valid": true,
+      "requested_commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/numpy/ma/extras.py:665: RuntimeWarning: overflow encountered in cast\n  scl = avg.dtype.type(a.count(axis))\n",
+      "stderr_sha256": "0708ffe6b501d0e739d67d7e8c918344cc632e2626310c35611e4aba2db157f4",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"inf\", \"expected\": \"65536\", \"detail\": \"Mean=0.5, count dtype=float16\"}\n",
+      "stdout_sha256": "58230ba4cc375c92bb0b2d5c36a4b2a5858db8496116a0caa9e29e0809d7d1dc",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "detail": "Mean=0.5, count dtype=float16",
+      "expected": "65536",
+      "observed": "inf",
+      "protocol_valid": true,
+      "requested_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/numpy/ma/extras.py:665: RuntimeWarning: overflow encountered in cast\n  scl = avg.dtype.type(a.count(axis))\n",
+      "stderr_sha256": "0708ffe6b501d0e739d67d7e8c918344cc632e2626310c35611e4aba2db157f4",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"inf\", \"expected\": \"65536\", \"detail\": \"Mean=0.5, count dtype=float16\"}\n",
+      "stdout_sha256": "58230ba4cc375c92bb0b2d5c36a4b2a5858db8496116a0caa9e29e0809d7d1dc",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T07:06:40Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

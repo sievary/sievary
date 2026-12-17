@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G6-3-script.json": "97ca01ea10e0ef80132cdf760e8cba656353ffd22b3756dc116c8b00b8b32f11",
+      "patch/fix.patch": "557e9b13bed2c2bbbeccbde951f1f0ce7702957d817ef2b9c6e74ed3e17e4214",
+      "patch/test.patch": "12c9f1d732329a4f8927f81f8e54ae2f0182c20831152073ca9f946b579340bf"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G6-review-claude-20261205T103825Z",
+    "packet_sha256": "741444f31a23308a723539ad79b1fb0c8db4292486928bbfdaa4e31ee3489768",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "3cd334539285690abbc45044f98a71bc3af41de365df2e81617606a8d0af0c53",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In dlaplace_gen._stats, replaces the excess kurtosis mu4/mu2**2 - 3 (and the now-unused mu4) with the algebraically identical 2 + cosh(a). It evaluates cosh in at least float64, silences the cosh overflow warning when the true value is inf, and adds a two-line comment. Mean, variance, skew and the signature are unchanged.",
+        "why": "The old ratio causes the claimed -3.0 through overflow, and mu4/mu2**2 reduces to (cosh a + 5)/2 * ... giving exactly 2 + cosh(a). The dtype promotion is needed because narrow inputs such as uint16(400) or float32(180) would otherwise be evaluated in lower precision and overflow. The errstate only covers the new cosh call, where inf is the correct rounded result."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.errstate, np.result_type, np.asarray and the already-imported numpy cosh, plus standard pytest and assert_allclose in the test, all available with requires-python >=3.12 and numpy>=2.0.0.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The single fix hunk changes only the kurtosis calculation, and the test checks only kurtosis. I put the patched _stats onto the installed 9542bb9 build and compared it with mpmath values of 2 + cosh(a). It matched, to displayed precision or within rounding, for a from 1e-300 to 1000 and inf, for Python int, float, bool, float16, float32, int8, uint8, int16 and uint16 scalars, and for float arrays and lists. It returns inf only where the true value exceeds float64. Invalid a (0, -1, nan) still gives nan. longdouble raises the same TypeError before and after the patch. The variance still uses the old exp(a) expression and still warns or breaks at extreme a (for example, overflow warnings at large a). That is a different statistic with its own formula, which the test comment names as a separate issue, so it is not counted against this kurtosis claim."
+  },
+  "run_at": "2026-12-05T10:38:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

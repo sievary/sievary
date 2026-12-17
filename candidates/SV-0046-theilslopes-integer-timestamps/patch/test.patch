@@ -1,0 +1,24 @@
+diff --git a/scipy/stats/tests/test_correlation.py b/scipy/stats/tests/test_correlation.py
+index ed2fca3..d3cc6e4 100644
+--- a/scipy/stats/tests/test_correlation.py
++++ b/scipy/stats/tests/test_correlation.py
+@@ -295,6 +295,19 @@ class RobustSlopesTest:
+         res = pfun(y, y)
+         xp_assert_close(res.slope, xp.asarray(1.))
+ 
++    def test_large_integer_coordinates(self, xp):
++        # Distinct int64 timestamps near 2**53 used to round together before
++        # being subtracted, which changed the slope of an exact line.
++        pfun = getattr(stats, self.pfun)
++        x = xp.arange(4, dtype=xp.int64) + 2**53
++        y = 7 * xp.arange(4, dtype=xp.int64)
++        res = pfun(y, x)
++        expected = xp.asarray(7., dtype=res.slope.dtype)
++        xp_assert_equal(res.slope, expected)
++        if pfun == stats.theilslopes:
++            xp_assert_equal(res.low_slope, expected)
++            xp_assert_equal(res.high_slope, expected)
++
+     @pytest.mark.parametrize("method", ['separate', 'other'])
+     @pytest.mark.parametrize("case_number", [0, 1, 2, 3])
+     def test_against_mstats(self, method, case_number, xp):

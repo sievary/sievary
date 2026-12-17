@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0012",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0012-wald-sample-support G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "7827b00b5c0757ec1399a63ee7b8e62ba795e6e3558be1643591859dae20f68e",
+      "reproduce.py": "cfce340c2a9624ee76b2cb4a1626babf998e72fb36b91b1f228acca97a082c06"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0012/G3-refuter-codex-20261205T075204Z",
+    "packet_sha256": "6b321233c15d2c6ec725ac6c9d181e7f067968b75071230e46b7a2bc78c920b6",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "refuter",
+  "record_sha256": "12fc8a92c091b6df9783407f06bd2faa5b0f32bdecd29a45d92939884082ea80",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "Draw samples from a Wald, or inverse Gaussian, distribution.",
+        "source": "docs.txt:3"
+      },
+      {
+        "quote": "Distribution mean, must be > 0.",
+        "source": "docs.txt:17"
+      },
+      {
+        "quote": "Scale parameter, must be > 0.",
+        "source": "docs.txt:19"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The strongest defense is to treat the sign errors as a floating-point limitation at an extreme mean-to-scale ratio. At roughly 4.4 \u00d7 10\u2078, the sampler subtracts nearly equal quantities and loses the precision needed to resolve a small positive result.",
+    "why": "The documented parameter limits admit this call and state no restriction on the mean-to-scale ratio. NumPy 1.26.4 returned three negative values, approximately \u2212106, \u221253, and \u2212106. I reconstructed the arithmetic from the installed binary and matched all 1,000 draws exactly. An algebraically equivalent evaluation using the same random draws returned positive values throughout, including approximately 0.70, 1.47, and 0.64 at the three affected positions. The loss of support is avoidable for this input."
+  },
+  "run_at": "2026-12-05T07:53:07Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is weak.",
+  "verdict": "pass"
+}

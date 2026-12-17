@@ -1,0 +1,492 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 5,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/g6.py candidates/SV-0022-complex-sign-magnitude",
+  "env": {
+    "python": "/job/env/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G1-1.json": "ad857fbfefc1dfacb713a15ca57d8460338b0009bee0050ef5053f46b834588c",
+      "patch/fix.patch": "2e092051a690705d0a2a736187f03dd1b579243264d0de0c4a8eb28c1681b8ce",
+      "patch/test.patch": "ccad73313c3f8b2f424e303653a8d259a6a333b316622643041a7d5489d8ce81",
+      "reproduce.py": "585f176bd8a3459c0d4e2821ebb8125e715473513daba60cc0252faeb0300004"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G6-script-20261205T104211368167Z",
+    "packet_sha256": "b60e280a3fe871ebe3ea225a363a5d50cfa6f4b0a8fabfe27cf4e0d60e425596",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "script",
+  "record_sha256": "f587eb58ee325ed6faa1bc628df7fb9a6fe4e081d3e3f1c12400c5077f1d92a0",
+  "result": {
+    "build_receipt": {
+      "commands": {
+        "after": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import sys; sys.path.insert(0,'/site'); import pytest; sys.exit(pytest.main(sys.argv[1:]))",
+          "-c",
+          "/pytest-config/pytest.ini",
+          "--rootdir=/site",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml=/out/results.xml",
+          "-q",
+          "-rf",
+          "--confcutdir=/site/numpy",
+          "/site/numpy/_core/tests/test_umath.py",
+          "-k",
+          "test_sign_complex_finite_range"
+        ],
+        "apply-fix": [
+          "git",
+          "-C",
+          "/job/source",
+          "apply",
+          "-p1",
+          "/inputs/fix.patch"
+        ],
+        "apply-test": [
+          "git",
+          "-C",
+          "/job/source",
+          "apply",
+          "-p1",
+          "/inputs/test.patch"
+        ],
+        "before": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import sys; sys.path.insert(0,'/site'); import pytest; sys.exit(pytest.main(sys.argv[1:]))",
+          "-c",
+          "/pytest-config/pytest.ini",
+          "--rootdir=/site",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml=/out/results.xml",
+          "-q",
+          "-rf",
+          "--confcutdir=/site/numpy",
+          "/site/numpy/_core/tests/test_umath.py",
+          "-k",
+          "test_sign_complex_finite_range"
+        ],
+        "build-base": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "wheel",
+          "--no-build-isolation",
+          "--no-deps",
+          "--wheel-dir=/out",
+          "-Cbuild-dir=/job/build",
+          "-Ccompile-args=-j2",
+          "-Csetup-args=-Dblas=blas",
+          "-Csetup-args=-Dlapack=lapack",
+          "/job/source"
+        ],
+        "build-full": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "wheel",
+          "--no-build-isolation",
+          "--no-deps",
+          "--wheel-dir=/out",
+          "-Cbuild-dir=/job/build",
+          "-Ccompile-args=-j2",
+          "-Csetup-args=-Dblas=blas",
+          "-Csetup-args=-Dlapack=lapack",
+          "/job/source"
+        ],
+        "build-tests": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "wheel",
+          "--no-build-isolation",
+          "--no-deps",
+          "--wheel-dir=/out",
+          "-Cbuild-dir=/job/build",
+          "-Ccompile-args=-j2",
+          "-Csetup-args=-Dblas=blas",
+          "-Csetup-args=-Dlapack=lapack",
+          "/job/source"
+        ],
+        "check-fix": [
+          "git",
+          "-C",
+          "/job/source",
+          "apply",
+          "-p1",
+          "--check",
+          "/inputs/fix.patch"
+        ],
+        "check-test": [
+          "git",
+          "-C",
+          "/job/source",
+          "apply",
+          "-p1",
+          "--check",
+          "/inputs/test.patch"
+        ],
+        "copy": [
+          "cp",
+          "-a",
+          "/upstream",
+          "/job/source"
+        ],
+        "environment": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "freeze",
+          "--all"
+        ],
+        "import-base": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import importlib,json,sys; from pathlib import Path; sys.path.insert(0,'/site'); p=importlib.import_module(sys.argv[1]); v=importlib.import_module(sys.argv[1]+'.version'); print(json.dumps(dict(version=p.__version__,revision=v.git_revision,origin=p.__file__,python=sys.version)))",
+          "numpy"
+        ],
+        "import-full": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import importlib,json,sys; from pathlib import Path; sys.path.insert(0,'/site'); p=importlib.import_module(sys.argv[1]); v=importlib.import_module(sys.argv[1]+'.version'); print(json.dumps(dict(version=p.__version__,revision=v.git_revision,origin=p.__file__,python=sys.version)))",
+          "numpy"
+        ],
+        "import-tests": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import importlib,json,sys; from pathlib import Path; sys.path.insert(0,'/site'); p=importlib.import_module(sys.argv[1]); v=importlib.import_module(sys.argv[1]+'.version'); print(json.dumps(dict(version=p.__version__,revision=v.git_revision,origin=p.__file__,python=sys.version)))",
+          "numpy"
+        ],
+        "install-base": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "install",
+          "--no-index",
+          "--no-deps",
+          "--target=/site",
+          "/wheels/numpy-2.6.0.dev0-cp314-cp314-linux_x86_64.whl"
+        ],
+        "install-full": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "install",
+          "--no-index",
+          "--no-deps",
+          "--target=/site",
+          "/wheels/numpy-2.6.0.dev0-cp314-cp314-linux_x86_64.whl"
+        ],
+        "install-tests": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "install",
+          "--no-index",
+          "--no-deps",
+          "--target=/site",
+          "/wheels/numpy-2.6.0.dev0-cp314-cp314-linux_x86_64.whl"
+        ],
+        "neighbors-base": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import sys; sys.path.insert(0,'/site'); import pytest; sys.exit(pytest.main(sys.argv[1:]))",
+          "-c",
+          "/pytest-config/pytest.ini",
+          "--rootdir=/site",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml=/out/results.xml",
+          "-q",
+          "-rf",
+          "--confcutdir=/site/numpy",
+          "/site/numpy/_core/tests/test_umath.py"
+        ],
+        "neighbors-full": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import sys; sys.path.insert(0,'/site'); import pytest; sys.exit(pytest.main(sys.argv[1:]))",
+          "-c",
+          "/pytest-config/pytest.ini",
+          "--rootdir=/site",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml=/out/results.xml",
+          "-q",
+          "-rf",
+          "--confcutdir=/site/numpy",
+          "/site/numpy/_core/tests/test_umath.py"
+        ],
+        "requirements": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "install",
+          "--only-binary=:all:",
+          "meson-python>=0.21.1",
+          "Cython>=3.1.0",
+          "ninja",
+          "patchelf",
+          "pytest",
+          "hypothesis",
+          "mpmath",
+          "pytest-timeout"
+        ],
+        "venv": [
+          "/usr/bin/python3",
+          "-m",
+          "venv",
+          "/job/env"
+        ]
+      },
+      "junit_sha256": {
+        "after.xml": "7fe35c8ac5b8eb5cf58cf647f1840297e4aa87d38629a3427b7933558674b0eb",
+        "before.xml": "c38679af5d05010841bf0352a8987eb98efefc0fc7e582bebd963bd0cf44bb5d",
+        "neighbors-base.xml": "d668ed58640e6cbd7b983fe4d182a169bc6c520f55f3b6db00c2f0a7841220e7",
+        "neighbors-full.xml": "31f724e934c8d00d506f95cea1c889a4018eba6cfbddd9d1ea117ecd6f6d748a"
+      },
+      "log_sha256": {
+        "after.log": "22a9bddb4062efb4d041a0a47bc7740d807648ca5d9beec0de20ed2bcc4f7064",
+        "apply-fix.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "apply-test.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "before.log": "2fbc91305e40081a8d2b31946ff9bd383ceffc366399dc8fb47aed1c38e23839",
+        "build-base.log": "cea1f7ff7e96ec9343f1c17f2dff65d9cf45e1a6b651230132f982c449a2dc42",
+        "build-full.log": "7e34d2309e30f752395e6167883d4530ee61663d5c63009ac0b2efb586723da0",
+        "build-tests.log": "d6a888ded3a2af5b634a1cbc0d6da163c202aa78a3bf0b4d82007d3580a64fa1",
+        "check-fix.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "check-test.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "copy.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "environment.log": "37ff6d9eb27be8f75bd118ec86e09e6eb37ff4c391bbb1ef64484bafe0763ba1",
+        "import-base.log": "d9ecbae14d91ffbcd3565e3e1344523c459661d1f45f6d0bc48787021995bac4",
+        "import-full.log": "d9ecbae14d91ffbcd3565e3e1344523c459661d1f45f6d0bc48787021995bac4",
+        "import-tests.log": "d9ecbae14d91ffbcd3565e3e1344523c459661d1f45f6d0bc48787021995bac4",
+        "install-base.log": "176cf4dfa800de6f5726a64d1f2a5ff7903fa657935896a388d1995c0f3cd786",
+        "install-full.log": "176cf4dfa800de6f5726a64d1f2a5ff7903fa657935896a388d1995c0f3cd786",
+        "install-tests.log": "176cf4dfa800de6f5726a64d1f2a5ff7903fa657935896a388d1995c0f3cd786",
+        "neighbors-base.log": "2367b1c5d5a9284c20f490937d29b109f4b4110dc3e3747803014220dd484f10",
+        "neighbors-full.log": "3fe6bf5d67b54ca752243e4c281734c0e9d7d4b3615a1b2e1924d3a6473b5465",
+        "requirements.log": "0312a026f2c9759844525048094a52b92720ab02ab61cce71ee2bab2ffea2b04",
+        "venv.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "patches": {
+        "fix": "2e092051a690705d0a2a736187f03dd1b579243264d0de0c4a8eb28c1681b8ce",
+        "test": "ccad73313c3f8b2f424e303653a8d259a6a333b316622643041a7d5489d8ce81"
+      },
+      "phases": {
+        "base": {
+          "changed_native_members": [],
+          "native_member_count": 20,
+          "native_members_sha256": "f281dddf14687f80a41dc5669f113000151b3dc04f2ba2b5eca2b03c0391ee83",
+          "runtime": {
+            "origin": "/site/numpy/__init__.py",
+            "python": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810]",
+            "revision": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+            "version": "2.6.0.dev0+git20261129.61ae52f"
+          },
+          "wheel": "numpy-2.6.0.dev0-cp314-cp314-linux_x86_64.whl",
+          "wheel_sha256": "5986f75094650f4569f1c28e17752e464f71eb43518b49d2afdc1a172b0a01a4"
+        },
+        "full": {
+          "changed_native_members": [
+            "numpy/_core/_multiarray_umath.cpython-314-x86_64-linux-gnu.so"
+          ],
+          "native_member_count": 20,
+          "native_members_sha256": "ee5ed9f787eec30852892dc8a019f29014361b8926b08968e95d380780a2dd71",
+          "runtime": {
+            "origin": "/site/numpy/__init__.py",
+            "python": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810]",
+            "revision": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+            "version": "2.6.0.dev0+git20261129.61ae52f"
+          },
+          "wheel": "numpy-2.6.0.dev0-cp314-cp314-linux_x86_64.whl",
+          "wheel_sha256": "41f68f0e5619494994645351e631e1e626a9b1923f900a726405dc2afb039fd3"
+        },
+        "tests": {
+          "changed_native_members": [],
+          "native_member_count": 20,
+          "native_members_sha256": "f281dddf14687f80a41dc5669f113000151b3dc04f2ba2b5eca2b03c0391ee83",
+          "runtime": {
+            "origin": "/site/numpy/__init__.py",
+            "python": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810]",
+            "revision": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+            "version": "2.6.0.dev0+git20261129.61ae52f"
+          },
+          "wheel": "numpy-2.6.0.dev0-cp314-cp314-linux_x86_64.whl",
+          "wheel_sha256": "68ea2cda35086079abd7908f09be640bb31a8ed17221e5d843329cf2c6910108"
+        }
+      },
+      "pin": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "project": "numpy",
+      "pytest_config": {
+        "commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "path": "pytest.ini",
+        "repo": "https://github.com/numpy/numpy",
+        "sha256": "49e4b32b64eef1a21de3a424067b4383480d1f439ffc3f1dfe3cc41577101627"
+      },
+      "remote": "https://github.com/numpy/numpy",
+      "runner_sha256": {
+        "g6.py": "aee4e0c576ce3e1f9c9f3977938dc67114f827b1d02a35935bcb5181351d12ca",
+        "native_g6.py": "df02cf8bb6e0138b0eb3ae35246e811f402e32a969507576bae5ee88835711c9",
+        "native_replay.py": "fad7b77feac46b457a063804cb8a6702256976eda2e822985b3dbdb16d6255fc",
+        "pytest_config.py": "a551209b53eb8a8ebff037619a0ad591dcb588cddba1b411bdac5e6d018f500f"
+      },
+      "source_date_epoch": "1795897232",
+      "submodules": {
+        "doc/source/_static/scipy-mathjax": "36f4c898f2255e0c98eb6949cd67381552d5ffea",
+        "numpy/_core/src/common/pythoncapi-compat": "b8fe76f597af6593dfcb43a6dd388bab98938b91",
+        "numpy/_core/src/highway": "ee36c837129310be19c17c9108c6dc3f6ae06942",
+        "numpy/_core/src/npysort/x86-simd-sort": "fa944efbea1a33426b3f8a9a21e23794ab8aa300",
+        "numpy/_core/src/umath/svml": "bd9d46e0c627ab16f3d2641f7cdb1bc15d303ba4",
+        "numpy/fft/pocketfft": "33ae5dc94c9cdc7f1c78346504a85de87cadaa12",
+        "vendored-meson/meson": "11ed55a4f364a81d7eeef740b27d73cfb4d36a05"
+      },
+      "wheelhouse": {
+        "beniget-0.5.1-py3-none-any.whl": "c57375e04fa8c812d2f3650900bbb393615810e49673e9a62de329e1b3696938",
+        "cython-3.3.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": "0b2b865e94b0464bc3e1b4aeee4b9224b19727e26ba2b53c535eb6c9729c1822",
+        "gast-0.7.0-py3-none-any.whl": "99cbf1365633a74099f69c59bd650476b96baa5ef196fec88032b00b31ba36f7",
+        "hypothesis-6.170.28-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "e07ee2747be6b7eba652cf771b7bf38f9374e571a3f56b9459538b7ba55a5a82",
+        "iniconfig-2.3.1-py3-none-any.whl": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+        "meson-1.12.1-py3-none-any.whl": "930bc7542cbd9f57009e182fd014eba48cf1a0180a7b9006d2d32d8f168d8b02",
+        "meson_python-0.22.1-py3-none-any.whl": "258fde948cf45aab5df23fcc9e17a9050ee73d4e1002fe6cf86519f61c414778",
+        "mpmath-1.4.1-py3-none-any.whl": "dc4f0ea2304480d4a9a48a94c1020571558ade522b44a6912efac63a586e140f",
+        "ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "65a24341b5ac09fcadcc37082660be40a94174e51a937fabf6e2cae26225fa2c",
+        "numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "c48960d420e90cf305cb1fde0d4e6082cc90512cda87a9acf0b6e04e91cf4abe",
+        "packaging-26.4-py3-none-any.whl": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+        "patchelf-0.19.3.0-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.musllinux_1_1_x86_64.whl": "1668a30fcc414debbb1604cd0a361b2f28a33a0ff6e74a74bc71766ee746e21f",
+        "pluggy-1.7.0-py3-none-any.whl": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+        "ply-3.11-py2.py3-none-any.whl": "096f9b8350b65ebd2fd1346b12452efe5b9607f7482813ffca50c22722a807ce",
+        "pybind11-3.1.0-py3-none-any.whl": "b8488090f8acffbcb6b5d6a85571a6827a0a2981ffb75e5a0b27b87c4a6b7dd0",
+        "pygments-2.21.0-py3-none-any.whl": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+        "pyproject_metadata-0.12.1-py3-none-any.whl": "f7162d580a96386a8eb096da06215f981f547d1490f03055ef99e323bc2da427",
+        "pytest-9.2.0-py3-none-any.whl": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+        "pytest_timeout-2.4.0-py3-none-any.whl": "c42667e5cdadb151aeb5b26d114aff6bdf5a907f176a007a30b940d3d865b5c2",
+        "pythran-0.19.0-py3-none-any.whl": "42ab2039b4eaec01084e92a2721a474e893047ba5ec87b14d45ee077ac883d08",
+        "setuptools-84.2.1-py3-none-any.whl": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+        "sortedcontainers-2.4.0-py2.py3-none-any.whl": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0"
+      }
+    },
+    "build_receipt_sha256": "325847aec8c269bb493018a875b91988761874d03200b39625c24ede0d6a233f",
+    "compiled_sources": [
+      "numpy/_core/src/umath/loops.c.src"
+    ],
+    "diff_stats": {
+      "fix": {
+        "added": 15,
+        "files": [
+          "numpy/_core/src/umath/loops.c.src"
+        ],
+        "removed": 2
+      },
+      "test": {
+        "added": 18,
+        "files": [
+          "numpy/_core/tests/test_umath.py"
+        ],
+        "removed": 0
+      }
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 4795,
+        "skipped": 60
+      },
+      "baseline_failures": [],
+      "command": "/job/env/bin/python -I -B -c 'import sys; sys.path.insert(0,'\"'\"'/site'\"'\"'); import pytest; sys.exit(pytest.main(sys.argv[1:]))' -c /pytest-config/pytest.ini --rootdir=/site -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/site/numpy /site/numpy/_core/tests/test_umath.py",
+      "lost_tests": [],
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 4801,
+        "skipped": 60
+      },
+      "patched_failures": []
+    },
+    "pytest_config": {
+      "commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "path": "pytest.ini",
+      "repo": "https://github.com/numpy/numpy",
+      "sha256": "49e4b32b64eef1a21de3a424067b4383480d1f439ffc3f1dfe3cc41577101627"
+    },
+    "regression_test": {
+      "after": {
+        "command": "/job/env/bin/python -I -B -c 'import sys; sys.path.insert(0,'\"'\"'/site'\"'\"'); import pytest; sys.exit(pytest.main(sys.argv[1:]))' -c /pytest-config/pytest.ini --rootdir=/site -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/site/numpy /site/numpy/_core/tests/test_umath.py -k test_sign_complex_finite_range",
+        "counts": {
+          "passed": 6
+        },
+        "exit": 0,
+        "failed": []
+      },
+      "before": {
+        "command": "/job/env/bin/python -I -B -c 'import sys; sys.path.insert(0,'\"'\"'/site'\"'\"'); import pytest; sys.exit(pytest.main(sys.argv[1:]))' -c /pytest-config/pytest.ini --rootdir=/site -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/site/numpy /site/numpy/_core/tests/test_umath.py -k test_sign_complex_finite_range",
+        "counts": {
+          "failed": 6
+        },
+        "exit": 1,
+        "failed": [
+          "numpy._core.tests.test_umath.TestSign::test_sign_complex_finite_range[max-clongdouble]",
+          "numpy._core.tests.test_umath.TestSign::test_sign_complex_finite_range[max-complex128]",
+          "numpy._core.tests.test_umath.TestSign::test_sign_complex_finite_range[max-complex64]",
+          "numpy._core.tests.test_umath.TestSign::test_sign_complex_finite_range[smallest_subnormal-clongdouble]",
+          "numpy._core.tests.test_umath.TestSign::test_sign_complex_finite_range[smallest_subnormal-complex128]",
+          "numpy._core.tests.test_umath.TestSign::test_sign_complex_finite_range[smallest_subnormal-complex64]"
+        ]
+      }
+    },
+    "runtime": {
+      "env": "sp",
+      "package": "numpy",
+      "python": "/job/env/bin/python",
+      "version": "2.6.0.dev0+git20261129.61ae52f"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        17,
+        60
+      ],
+      "test_lines": [
+        18,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0022/G6-script-20261205T104211368167Z/upstream"
+  },
+  "run_at": "2026-12-05T10:56:15Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "6 selected regression cases failed before and passed after. All 4795 passing baseline neighbors still pass.",
+  "verdict": "pass"
+}

@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0056",
+  "command": "sievary --repo-root . gate candidates/SV-0056-quantile-zero-frequency G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "8d3b6de36576a550e7c22903f19ba9d7efbb80a349b7e2d6fe8a468281ee01d9",
+      "reproduce.py": "c41ee7c68eb1e16a2221841bc865a0d98696872c47225140d32e0121b0b0034a"
+    }
+  },
+  "record_sha256": "8114c2fa90b1cc65d1a81b1ce979784896f4dcdabe306402701493f051309eec",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:40:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

@@ -1,0 +1,43 @@
+--- a/scipy/stats/_continuous_distns.py
++++ b/scipy/stats/_continuous_distns.py
+@@ -1125,18 +1125,38 @@
+         return sc.expm1(q * sc.log1p(c)) / c
+ 
+     def _stats(self, c, moments='mv'):
++        # The closed forms below cancel catastrophically as c -> 0 (at c=0.001 the
++        # excess kurtosis comes out as -17.5 instead of -1.2). For c < 3, use the
++        # moments e_n of y = x - 1/2: the density is r/(1 + 2*h*y) with h = c/(2+c)
++        # and r = 2*h/log(1+c), and expanding it in powers of y over [-1/2, 1/2]
++        # leaves s3 = sum h**(2i)/(2i+3) and s5 = sum h**(2i)/(2i+5). For c >= 3
++        # the closed forms are accurate to about 3e-14. Arithmetic is in at least
++        # binary64, and r and the skewness avoid h, which underflows at subnormal c.
++        c = np.asarray(c, dtype=np.result_type(c, np.float64))
++        small = c < 3
++        cs, c = np.where(small, c, 1.0), np.where(small, 3.0, c)
++        h = cs / (2 + cs)
++        s3 = s5 = 0
++        for i in range(39, -1, -1):  # h**80 < 2e-18 for c < 3
++            s3, s5 = 1/(2*i + 3) + h*h*s3, 1/(2*i + 5) + h*h*s5
++        r = (cs / np.log1p(cs)) * (2 / (2 + cs))
++        a, b = -r*s3/2, -r*s5/8
++        e1, e2, e3, e4 = a*h, r*s3/4, b*h, r*s5/16
+         k = np.log(1.0+c)
+-        mu = (c-k)/(c*k)
+-        mu2 = ((c+2.0)*k-2.0*c)/(2*c*k*k)
++        mu = np.where(small, 0.5 + e1, (c-k)/(c*k))
++        mu2 = np.where(small, e2 - e1**2, ((c+2.0)*k-2.0*c)/(2*c*k*k))
+         g1 = None
+         g2 = None
+         if 's' in moments:
+             g1 = np.sqrt(2)*(12*c*c-9*c*k*(c+2)+2*k*k*(c*(c+3)+3))
+             g1 /= np.sqrt(c*(c*(k-2)+2*k))*(3*c*(k-2)+6*k)
++            g1 = np.where(small, cs * ((b - 3*a*e2 + 2*a*e1**2)
++                                       / ((2 + cs)*mu2**1.5)), g1)
+         if 'k' in moments:
+             g2 = (c**3*(k-3)*(k*(3*k-16)+24)+12*k*c*c*(k-4)*(k-3) +
+                   6*c*k*k*(3*k-14) + 12*k**3)
+             g2 /= 3*c*(c*(k-2)+2*k)**2
++            g2 = np.where(small, (e4 - 4*e1*e3 + 6*e1**2*e2 - 3*e1**4) / mu2**2 - 3, g2)
+         return mu, mu2, g1, g2
+ 
+     def _entropy(self, c):

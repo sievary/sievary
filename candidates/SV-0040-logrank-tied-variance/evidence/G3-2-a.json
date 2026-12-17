@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0040",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0040-logrank-tied-variance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "evidence/G1-2.json": "7d365d1166433b46d13f79261398137adcbf7ad88a90d656d4a623d178bd7f55",
+      "reproduce.py": "e610f3371a42c0a59ae3155c975f820d5a43f450ec00685ecf291aa5acd0d8c9"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0040/G3-a-claude-20261205T102351Z",
+    "packet_sha256": "d84cb67b242a5d8255869533de117670b1f4ae68a05f76c9adfa3a9487bc8216",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "9ab053a7f98a787999a40fbd12fcb2f22441faab75caea69c2dd22ef348e9c2e",
+  "result": {
+    "citations": [
+      {
+        "quote": "x, y : array_like or CensoredData",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_survival.py:499"
+      },
+      {
+        "quote": "The logrank test [1]_ compares the observed number of events to\n    the expected number of events under the null hypothesis that the two\n    samples were drawn from the same distribution. The statistic is",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_survival.py:537-539"
+      },
+      {
+        "quote": "Z_i = \\frac{\\sum_{j=1}^J(O_{i,j}-E_{i,j})}{\\sqrt{\\sum_{j=1}^J V_{i,j}}}\n        \\rightarrow \\mathcal{N}(0,1)",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_survival.py#L543-L544"
+      },
+      {
+        "quote": "E_{i,j} = O_j \\frac{N_{i,j}}{N_j},\n        \\qquad\n        V_{i,j} = E_{i,j} \\left(\\frac{N_j-O_j}{N_j}\\right)\n        \\left(\\frac{N_j-N_{i,j}}{N_j-1}\\right),",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_survival.py#L550-L553"
+      },
+      {
+        "quote": "num = at_risk_x * at_risk_y * deaths_xy * (at_risk_xy - deaths_xy)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_survival.py:668"
+      },
+      {
+        "quote": "# In hope of\n    # better performance on large datasets, it also computes survival",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_survival.py:441-443"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is an extreme edge case that needs a very large tied risk set: with equal groups and half the subjects having an event at one time, the product exceeds int64 only above roughly 110,000 subjects. Real survival studies rarely have tens of thousands of events at a single time, and every numerical routine has finite-precision limits, so a maintainer could call it a scale limitation of the implementation rather than a broken promise.",
+    "why": "I ran reproduce.py on the packet's interpreter (SciPy 2.0.0.dev0+git20261201.9542bb9): logrank returned 2.2216 (p = 0.026), while the documented formula gives 0.7000.\n\nThe cause is confirmed. At _survival.py:668, the four-way int64 product for 80000^4 = 4.096e19 wraps to 4066511852580896768. Using that wrapped value in the variance reproduces the observed 2.221598817558578 exactly.\n\nContract: the docstring defines the statistic through explicit E and V formulas, and the returned value differs from them by about a factor of 3. This is not a rounding or tolerance matter.\n\nInputs: both samples are ordinary right-censored CensoredData objects, which the parameter list accepts. I saw no size or tie-count restriction in the logrank docstring or in the part of the CensoredData docstring I read. A search of _survival.py for overflow or sample-size terms showed no documented limit.\n\nCounterargument: the large scale makes the case uncommon, but the documented parameters and formula carry no such limit. The statistic is also documented as asymptotically normal, so large samples are not outside the method's intended use. The error is silent integer wraparound, not an inherent floating-point limit, since the documented ratio is easily representable. The source comment about large datasets refers to ecdf performance and is only weak supporting context.\n\nI did not search the upstream tracker for existing reports; that is outside this gate."
+  },
+  "run_at": "2026-12-05T10:24:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

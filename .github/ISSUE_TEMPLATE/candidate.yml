@@ -1,0 +1,42 @@
+name: Scientific correctness candidate
+description: Record one numerical or scientific discrepancy for public review.
+title: "[Candidate] "
+body:
+  - type: markdown
+    attributes:
+      value: This form is public. Remove personal data, credentials and local paths before posting. If the observation could affect security, use the project's private disclosure route.
+  - type: input
+    id: target
+    attributes:
+      label: Project, public API and upstream revision
+      description: Give the source URL and full commit if verified. Identify any missing pin.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduce the observation
+      description: Include the smallest public API call, its literal output, environment and a nearby control.
+    validations:
+      required: true
+  - type: textarea
+    id: expectation
+    attributes:
+      label: Expected result and basis
+      description: Link the contract that covers these inputs. Show the reference calculation and any tolerance.
+    validations:
+      required: true
+  - type: textarea
+    id: consequence
+    attributes:
+      label: Practical effect and earlier reports
+      description: Describe an affected calculation. Include relevant search links and existing reports, or state what still needs checking.
+    validations:
+      required: true
+  - type: input
+    id: provenance
+    attributes:
+      label: Contributor and AI assistance
+      description: Identify your contribution, including tools or models that proposed or checked the claim.
+    validations:
+      required: true

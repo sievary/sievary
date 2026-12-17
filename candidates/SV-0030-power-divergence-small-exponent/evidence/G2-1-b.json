@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0030",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0030-power-divergence-small-exponent G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b63c98b552d904fabad2a7b0653cbbcaa82f694ef82a9ec1bd2511a95980bdad",
+      "evidence/G1-1.json": "3f82cccef7e8ac475eb3d4ac4e1cefb47830ca71733c456d1e5cfd956e3b970d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0030/G2-b-claude-20261205T091203Z",
+    "packet_sha256": "e6de6df4558d14d681633ce04c203723e7cd7fa15a31d56b2f7a3fa084a2d6f3",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "449b593528ecb957d41bf1ba174f6bc17a577ad0aef6932a1d9fe58c05c6f72d",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied docstring names the Cressie-Read power divergence statistic but does not write out its formula. I used the standard Cressie and Read (1984) definition, 2/(\u03bb(\u03bb+1)) \u03a3 O[(O/E)^\u03bb \u2212 1], which agrees with the documented special cases (\u03bb=1 is Pearson; the \u03bb=0 limit is the log-likelihood ratio). \u03bb = 2.0**-60 is a nonzero, exactly representable float, so the statistic is the formula at that exact value. The observed and expected totals are both 40. The requested output is only the scalar .statistic.",
+    "called_code_under_test": false,
+    "code": "# Independent reference: Cressie-Read statistic from its definition\n#   T = 2/(lam*(lam+1)) * sum O_i * ((O_i/E_i)**lam - 1)\nfrom fractions import Fraction\nfrom decimal import Decimal, getcontext\nimport math\nimport mpmath as mp\n\nO = [23, 17]\nE = [20, 20]\nlam_q = Fraction(1, 2**60)\nassert Fraction(2.0**-60) == lam_q          # the float argument is exact\nassert sum(O) == sum(E)                     # documented sum requirement\n\n# 1) direct definition, high precision mpmath\nmp.mp.dps = 120\nlam = mp.mpf(1) / mp.mpf(2)**60\ndirect = 2 / (lam * (lam + 1)) * mp.fsum(o * (mp.power(mp.mpf(o) / e, lam) - 1) for o, e in zip(O, E))\n\n# 2) series form: ((r**lam)-1)/lam = sum_{n>=1} lam**(n-1) * ln(r)**n / n!\nseries = 2 / (lam + 1) * mp.fsum(\n    o * mp.fsum(lam**(n - 1) * mp.log(mp.mpf(o) / e)**n / mp.factorial(n) for n in range(1, 12))\n    for o, e in zip(O, E))\n\n# 3) stdlib decimal, separate arithmetic\ngetcontext().prec = 100\ndl = Decimal(1) / Decimal(2**60)\ndec = Decimal(2) / (dl * (dl + 1)) * sum(\n    Decimal(o) * (((Decimal(o) / Decimal(e)).ln() * dl).exp() - 1) for o, e in zip(O, E))\n\n# lambda -> 0 limit (G statistic) for reference\nG = 2 * mp.fsum(o * mp.log(mp.mpf(o) / e) for o, e in zip(O, E))\n\nprint(\"direct\", mp.nstr(direct, 50))\nprint(\"series\", mp.nstr(series, 50))\nprint(\"decimal\", str(dec)[:52])\nprint(\"G limit\", mp.nstr(G, 50))\nprint(\"T - G\", mp.nstr(direct - G, 20))\nv = float(direct)\nprint(\"float\", repr(v), repr(float(series)), repr(float(dec)))\nprint(\"ulp\", math.ulp(v), \"offset in ulps\", mp.nstr((direct - mp.mpf(v)) / math.ulp(v), 10))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.903405746332953",
+    "method": "I evaluated the Cressie-Read definition T = 2/(\u03bb(\u03bb+1)) \u03a3 O_i((O_i/E_i)^\u03bb \u2212 1) with \u03bb = 2^-60 taken exactly, using mpmath at 120 digits. A series expansion in \u03bb (mpmath) and a separate stdlib decimal calculation at 100 digits matched it to all 50 digits shown: 0.90340574633295303077247448269824616810841568932902. The nearest double is 0.903405746332953, and the true value is about 0.21 ulp from it, so the rounding is unambiguous. It differs from the \u03bb\u21920 G statistic by about -4.4e-21, far below double resolution. I did not run call.py. I also did not read the pending agent mail, to keep this review blind.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:12:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.903405746332953 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

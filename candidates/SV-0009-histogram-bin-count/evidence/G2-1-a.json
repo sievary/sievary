@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0009",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0009-histogram-bin-count G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "38c06e2ddd452a9d09dd1d2c1a520a3c8398e4ebbba462f7d43fa6963b6c9507"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0009/G2-a-codex-20261205T074017Z",
+    "packet_sha256": "1f2de1abe7a2a0fc1d469074208a3bac4be28e06abf3791f55b2c28423806cf7",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "f7ae6eb4c6b93601b6cd5320d448e9c9d900e751d62d43ae336034f57304fef5",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "samples = [1, 2, 2, 3, 3, 4, 4]\nedges = [1, 2, 3, 4]\ncounts = [\n    sum(left <= value < right for value in samples)\n    for left, right in zip(edges, edges[1:])\n]\ncounts[-1] += samples.count(edges[-1])\nprint(counts)\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "[1, 2, 4]",
+    "method": "Counted samples using exact integer comparisons over the documented bins [1, 2), [2, 3), and [3, 4]."
+  },
+  "run_at": "2026-12-05T07:40:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

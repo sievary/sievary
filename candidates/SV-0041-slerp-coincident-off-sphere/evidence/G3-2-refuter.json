@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0041",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0041-slerp-coincident-off-sphere G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "evidence/G1-1.json": "14259e9c201ef4df470be0983ccdaaf40e56ac2c670c343ea371d03210a9ea3a",
+      "reproduce.py": "108a9c74637c3ab3cd70ad01a83a66f0b441c51b1ccdb0bafd7ca4e69732cb4d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0041/G3-refuter-codex-20261205T104331Z",
+    "packet_sha256": "884edce753e6795f44ed0b60894b8536653f965c84fe8a46bd1862a86291a60f",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "9fcfafb7a38f62a4c56b5ced79f7f0bcc81dab838a4ec0111cd37ae713415f10",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "    if np.array_equal(start, end):\n        return np.linspace(start, start, t.size)",
+        "source": "scipy/spatial/_geometric_slerp.py:220"
+      },
+      {
+        "quote": "    @pytest.mark.parametrize('start', [\n        np.array([1, 0, 0]),\n        np.array([0, 1]),\n    ])",
+        "source": "scipy/spatial/tests/test_slerp.py:340"
+      },
+      {
+        "quote": "            shape = (t.size,) + start.shape\n            expected = np.full(shape, start)\n\n            actual = geometric_slerp(start=start, end=start, t=t)\n            assert_allclose(actual, expected)",
+        "source": "scipy/spatial/tests/test_slerp.py:358"
+      },
+      {
+        "quote": "    ValueError\n        If ``start`` or ``end`` are not on the\n        unit n-sphere, or for a variety of degenerate conditions.",
+        "source": "scipy/spatial/_geometric_slerp.py:80"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "SciPy deliberately handles coincident endpoints as a constant path. Since that path requires no great-circle calculation, the early return could be read as a deliberate shortcut that also skips the unit-sphere check.",
+    "why": "The test establishes constant-path behavior for coincident unit vectors only. The docstring promises ValueError for either off-sphere endpoint without qualifying that promise by endpoint equality. I reproduced three copies of (2, 0) for equal endpoints and the documented ValueError when the second endpoint was (1, 0). The early return explains the discrepancy, and the reviewed sources provide no evidence that skipping validation was intentional."
+  },
+  "run_at": "2026-12-05T10:43:58Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (intended_design) is weak.",
+  "verdict": "pass"
+}

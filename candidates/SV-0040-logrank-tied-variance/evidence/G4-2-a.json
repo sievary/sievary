@@ -1,0 +1,514 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0040",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0040-logrank-tied-variance G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "evidence/G1-2.json": "7d365d1166433b46d13f79261398137adcbf7ad88a90d656d4a623d178bd7f55"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0040/G4-a-codex-20261205T102419Z",
+    "packet_sha256": "27213316e5f248c91b2aeae2abf484b6a010a397d551b1da61cc0e09023e290a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/scipy/scipy/issues/2390 (unknown)",
+  "record_sha256": "e935cf0d5ec8cf10432816aa9eaaea756f5a6d4df0a943f0773cabcd7fea95c3",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Large tie counts overflow fixed-width products in Kendall tau's variance calculation before division. Merged PR #18193 changes kendalltau and its local count_rank_tie in scipy/stats/_stats_py.py. The reproducer runs logrank and ecdf in scipy/stats/_survival.py, with the overflowing products in logrank.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/18139"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged diff changes kendalltau and its local count_rank_tie in scipy/stats/_stats_py.py to use Python integers and floating-point intermediates for the tie terms. The candidate runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/18193"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The open patch converts int64 contingency counts to Python integers before multiplying and dividing in _sample_odds_ratio in scipy/stats/_odds_ratio.py. The candidate's int64 count products are in logrank in scipy/stats/_survival.py, with counts from ecdf.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/27009"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Fixed-width contingency-count arithmetic overflows in Somers' D. Merged PR #18137 casts the table to float in somersd in scipy/stats/_hypotests.py before calling _somers_d. The reproducer runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/18132"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged diff changes somersd in scipy/stats/_hypotests.py to pass a float table into _somers_d, avoiding overflow of count products. The candidate runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/18137"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The product of two counts wraps before division in Boost's hypergeometric mean. SciPy PR #18602 updates scipy/_lib/boost_math to widen the count types used by mean in include/boost/math/distributions/hypergeometric.hpp. The reproducer computes its variance directly in logrank using ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/18511"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged diff advances scipy/_lib/boost_math and adds regression tests. The vendored patch widens the count types used by Boost's mean in include/boost/math/distributions/hypergeometric.hpp. The reproducer runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/18602"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Cubing integer tie counts wraps before floating-point division. The report proposes widening tiecorrect in scipy/stats/_rank.pyx. Merged PR #5554 instead replaces it with float-based tiecorrect in scipy/stats/stats.py. The candidate runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/5553"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged patch moves tiecorrect from scipy/stats/_rank.pyx to scipy/stats/stats.py and converts counts to float64 before cubing. The reproducer runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/5554"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "An integer sample-size product in the denominator overflows before division. Merged PR #10845 makes totaln floating point in kruskal in scipy/stats/stats.py. The candidate runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/7759"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged patch computes totaln in floating point in kruskal in scipy/stats/stats.py before forming the denominator. The candidate runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/10845"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Integer powers wrap before floating-point statistical arithmetic. Open PR #27013 forces floating-point promotion inside kstat in scipy/stats/_morestats.py. The candidate runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/27002"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The open diff promotes input to floating point in kstat in scipy/stats/_morestats.py before computing power sums. The candidate runs logrank and ecdf in scipy/stats/_survival.py, where variance still uses integer products and a square.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/27013"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "unknown",
+        "note": "Squared tie counts overflow int32 during variance correction in wilcoxon in scipy/stats/morestats.py. A maintainer closed the report after checking a 32-bit build. The linked PR #2772 changes only tests, and the discussion does not identify a verified production fix. The candidate runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/2390"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Discussion traces a negative rank-test statistic to cubed integer counts in tiecorrect. The closing comment refers to #4017, whose fix was the #5554 rewrite of tiecorrect in scipy/stats/stats.py. The candidate runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/3611"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Mann\u2013Whitney gives an invalid p-value after integer overflow in tiecorrect. The closing comment confirms that the #5554 rewrite of tiecorrect in scipy/stats/stats.py resolved the example. The candidate runs logrank and ecdf in scipy/stats/_survival.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/4017"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Tracks Array API backend support and lists logrank as NumPy-only. The discussion concerns backend policy.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26936"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The stats Array API tracker discusses leaving logrank NumPy-only because of its dependency on ecdf and CensoredData. It gives no decision on variance overflow.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/20544"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Corrects when ecdf records the number at risk for uncensored data. This is an event-ordering correction.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/18187"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduced logrank and its variance formula. Review covers statistic sign, reference comparisons, and one-sided tests. The integer-overflow failure was absent from that discussion.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/18196"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Restructures ecdf results and adjusts logrank's use of the renamed attributes and its example plotting.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/18212"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes which cohort's survival curve is plotted in the logrank docstring example.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/19950"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports false p-values for tied data in Cram\u00e9r\u2013von Mises and Ansari\u2013Bradley. The cause is an exact null distribution that assumes distinct ranks.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26849"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The candidate owner's registry documents the identical SciPy failure and a local patch. It links SciPy source and docs plus scirust PR #1644, and states that nothing was submitted to SciPy.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-001-logrank-ties/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external Rust PR independently reproduces the same SciPy logrank overflow with different cohort counts. Its merged fix changes log_rank and adds hypergeometric_variance in scirust-stats/src/survival.rs. The PR links no SciPy report.",
+        "relation": "related",
+        "url": "https://github.com/Memorithm/scirust/pull/1644"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses tied event times and compares R and statsmodels. It links no SciPy report about logrank or integer overflow.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/guides/log-rank-vs-cox-regression/"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The engineering index links this article about exact tests on tied data. The article links SciPy #26849, which was checked and is listed separately.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/scipy-exact-tests-tied-data/"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy logrank (connection error; repeated through the GitHub connector below)",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 4,
+        "query": "logrank",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "logrank",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 7,
+        "query": "\"log-rank\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 9,
+        "query": "\"log-rank\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"log_rank\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"log_rank\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "\"survival\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "\"survival\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"integer overflow\" \"variance\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"integer overflow\" \"variance\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 7,
+        "query": "\"large\" \"ties\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "\"large\" \"ties\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"risk set\" \"variance\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"risk set\" \"variance\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"logrank\" \"ties\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"logrank\" \"ties\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"censoreddata\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"censoreddata\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"tied events\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"tied events\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"logrank\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"logrank\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"logrank\" \"variance\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"logrank\" \"variance\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"somersd\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 10,
+        "query": "\"kendalltau\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"tiecorrect\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 9,
+        "query": "\"kruskal\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"hypergeom\" \"overflow\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "logrank",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy commits"
+      },
+      {
+        "hits": 6,
+        "query": "wilcoxon committer-date:2013-03-01..2013-09-30",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy commits"
+      },
+      {
+        "hits": 1,
+        "query": "find_repeats committer-date:2013-01-01..2013-10-01",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub scipy/scipy commits"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy default branch",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub repository metadata"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/stats/_survival.py on main and at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub Contents API"
+      },
+      {
+        "hits": 3,
+        "query": "logrank, log-rank, log rank in feature releases 1.11.0 through 1.18.0, plus 1.18.1 and draft 2.0.0 (matching lines)",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "SciPy release notes on main"
+      },
+      {
+        "hits": 0,
+        "query": "1.19.0-notes.rst (file lookup returned 404; the release index lists 2.0.0)",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "SciPy release notes on main"
+      },
+      {
+        "hits": 4,
+        "query": "0.13.0, 0.18.0, and 1.4.0 notes for #2390, #2772, #5553, #5554, #7759, and #10845 (matching lines)",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "SciPy release notes on main"
+      },
+      {
+        "hits": 15,
+        "query": "Read every URL in packet.json previous_leads, using the GitHub Contents API or a second public web reader when the page reader failed",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "GitHub and public web"
+      },
+      {
+        "hits": 0,
+        "query": "logrank",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "log-rank",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "Tied-data report linking SciPy #26849",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "logrank",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "ulpaudit README and upstream report list"
+      },
+      {
+        "hits": 1,
+        "query": "SCIPY-001 logrank ties",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "scientific-correctness registry"
+      },
+      {
+        "hits": 12,
+        "query": "site:licklider.ai/guides/log-rank-vs-cox-regression",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "Public web search, results returned"
+      },
+      {
+        "hits": 4,
+        "query": "site:licklider.ai \"log-rank\" \"Cox regression\"",
+        "run_at": "2026-12-05T10:30:15Z",
+        "where": "Public web search, results returned"
+      }
+    ],
+    "why": "SciPy has upstream reports for the same mechanism, including fixed-width tie-count products overflowing in Kendall tau variance and int64 count products wrapping before division in the sample odds ratio. Their patches leave the logrank calculation unchanged, so the gate fails under its same-mechanism rule. I found no SciPy report of this specific logrank failure or maintainer statement accepting it. The default-branch source and the pinned source returned the same file blob. Both form the numerator and denominator in integer arithmetic, and the pinned build reproduced 2.221598817558578 against 0.699997812496582 from the documented formula. The release notes cover the feature and a plotting correction. All 15 supplied leads were read. Ulpaudit covers special functions and its report list contained no match. The Licklider engineering index had no logrank report, and the registry and scirust PR supplied no link to one in SciPy. Local gh could not connect, so I used the GitHub connector for the repository search and source reads. [Default-branch source](https://github.com/scipy/scipy/blob/main/scipy/stats/_survival.py#L651-L685)"
+  },
+  "run_at": "2026-12-05T10:30:15Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 46 queries, 1 blocking upstream matches, 15 in other code to cite, fixed on main=False.",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G6-2-script.json": "ed44659a7f54c144666c739e6edc0ab241aa340e4c68356c51c751a323bd423d",
+      "patch/fix.patch": "a349116b6db183871050754c136bf5dee23526c8b1f734fdb81a66856e73cfc0",
+      "patch/test.patch": "f54c59bf1ffdea8d91905eb60e8a8c3a4749a658eedc855560a0d2100c5f6c0b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G6-review-claude-20261205T173408Z",
+    "packet_sha256": "82160f661e52ffa293739849daa27aa98d1c80f2e11821d2d13c3d12592b400e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "a7199909c78fb45163bdb25a0254d4ece664ac375908d1f94f480df037d4c02d",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "exponweib_gen._sf: for x**c < log(2), computes -expm1(a*log(-expm1(-x**c))), with divide warnings suppressed for log(0). Otherwise it keeps the old _pow1pm1 formula.",
+        "why": "Without it sf(0.001, 0.01, 10) stays 1.0 (patched: 0.49881276637272776). It is still wrong (returns 1.0) once x**c underflows, e.g. sf(1e-33, 0.01, 10), true value 0.99949881."
+      },
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "exponweib_gen._isf: forms u = log1p(-p)/a and for u < -log(2) computes x**c = -log1p(-exp(u)) before taking the 1/c root. Otherwise it is algebraically the old formula.",
+        "why": "The claim covers isf(0.5, 0.01, 10) returning 0.0 (patched: 0.0009765625). Because exp(u) is formed before the root, it still returns 0.0 when exp(u) underflows although the quantile is representable."
+      }
+    ],
+    "left_unfixed": [
+      "isf with the claim's own shapes at ordinary probabilities: isf(0.9995, 0.01, 10) = 0.0 (mpmath 9.765625e-34); isf(0.9999, 0.01, 10) = 0.0 (true 1e-40); isf(0.999999, 0.01, 10) = 0.0 (true 1e-60).",
+      "isf whenever exp(log1p(-p)/a) underflows but its 1/c root does not: isf(0.9, 0.003, 10) = 0.0 (true 4.64e-34); isf(0.999, 0.009, 10) = 0.0 (true 4.64e-34); isf(0.5, 0.0005, 10) = 0.0 (true 6.22e-61).",
+      "sf whenever x**c underflows to 0: sf(1e-33, 0.01, 10) = 1.0 (true 0.9994988); sf(1e-33, 0.001, 10) = 1.0 (true 0.53226); sf(1e-200, 0.001, 2) = 1.0 (true 0.60189). These x values are extreme, but the results are badly wrong for small a.",
+      "sf loses some digits when x**c is subnormal: sf(1e-32, 0.01, 10) = 0.99936904273 (true 0.99936904266)."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.errstate, np.log/np.exp, sc.expm1/sc.log1p and the vendored xpx.apply_where already imported and used in this file, none of which needs anything beyond Python >=3.12 and numpy >=2.0.0.",
+    "minimal_alternative": "Keep the patch's structure and handle underflow in the same two methods. In _sf, when x**c is tiny (e.g. below about 1e-17), use log F = c*log(x) in place of log(-expm1(-x**c)), so sf = -expm1(a*c*log(x)). In _isf, when u = log1p(-p)/a is very negative (e.g. u < -40), return np.exp(u/c) directly instead of forming x**c = exp(u) and then taking the root. Add regression cases such as isf(0.9999, 0.01, 10) = 1e-40 and sf(1e-40, 0.01, 10) = 0.9999.",
+    "scope_ok": false,
+    "unrelated_changes": [],
+    "why": "Both hunks serve the claim, nothing unrelated is bundled, and the added tests check only the claimed behaviour. The fix is incomplete, though: an intermediate (exp(u) in _isf, x**c in _sf) still underflows. With the claim's own shapes a=0.01, c=10, isf(0.9995) still returns 0.0 against a true 9.77e-34. I confirmed this by running the patched methods, extracted into a scratch class, against mpmath at 1000 digits."
+  },
+  "run_at": "2026-12-05T17:35:05Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 0 unrelated changes; 4 inputs left wrong.",
+  "verdict": "fail"
+}

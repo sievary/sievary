@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0002",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0002-masked-average-count G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d06fc040ce9ba09de27c4c426beff1102037be8372e9f34ee122b78dc3a04bc2",
+      "evidence/G1-1.json": "fb1281dfbb25649a2d30409a18413898f9369445917517cee67cc508381d69ae"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0002/G2-b-claude-20261205T084641Z",
+    "packet_sha256": "df1facd48ae94d8c97a9970bc7d72d6bc44e589da35c701e919e4660c33f6056",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "4ba8aa4b4e7df609de63281b841ca95c07c850907444c921fc6f29f5f4a84a6f",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "With weights=None, the documented \"all data in a have a weight equal to one\" means the returned sum of weights is the number of included (unmasked) elements, here all 65536. The docs say the returned sum_of_weights is always float64, so the float16 input dtype should not limit it (65536 exceeds the float16 maximum of 65504). The docs' sentence about the average's return dtype is loosely worded, but it does not affect this value. I did not run call.py; the scalar float64 shape and type come from the documentation. I also did not read the pending Agent Mail, to keep this reference blind.",
+    "called_code_under_test": false,
+    "code": "# Independent derivation of np.ma.average(tile, returned=True)[1] from docs.txt.\n# tile: shape (256, 256), every entry 0.5, dtype float16, no mask.\n# Documented defaults: axis=None (all elements), weights=None (every datum weight 1).\n# Documented: avg = sum(a*w)/sum(w) over included (unmasked) elements;\n# returned sum_of_weights is float64. Pure Python exact arithmetic; no NumPy.\nfrom fractions import Fraction\nfrom itertools import product\nimport struct\n\nshape = (256, 256)\na_val = Fraction(1, 2)\n\nsum_w = Fraction(0)\nsum_aw = Fraction(0)\nfor _ in product(range(shape[0]), range(shape[1])):\n    w = Fraction(1)\n    sum_w += w\n    sum_aw += a_val * w\n\nprint(\"sum_of_weights exact:\", sum_w)\nprint(\"average exact:\", sum_aw / sum_w)\n\n# Documented type of sum_of_weights is float64: check exact representability.\nf64 = float(sum_w)\nprint(\"as float64:\", repr(f64), \"exact:\", Fraction(f64) == sum_w)\n\n# Context: largest finite IEEE binary16 value, for comparison with the result.\nmax_f16 = struct.unpack(\"<e\", struct.pack(\"<H\", 0x7BFF))[0]\nprint(\"max finite float16:\", max_f16, \"result exceeds it:\", f64 > max_f16)\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "65536.0",
+    "method": "Exact rational arithmetic in pure Python (fractions.Fraction, itertools.product), working from the documented definition. With axis=None, weights=None and no mask, each of the 256*256 elements has weight 1, so the sum of weights is exactly 65536. This is exactly representable in float64, the documented type of sum_of_weights. The matching average is exactly 1/2, but the call prints only element [1]."
+  },
+  "run_at": "2026-12-05T08:47:10Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 65536.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

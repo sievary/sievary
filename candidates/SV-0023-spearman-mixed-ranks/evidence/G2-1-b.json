@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0023",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0023-spearman-mixed-ranks G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c55c3044f5ffc4e119dad8241363fb8a4ad7a996fbafb7fffd83edc071b4c7d5",
+      "evidence/G1-1.json": "eaec83419393d2bdff028074e2412f769c7e2388123f224de1c5872eca7a8363"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0023/G2-b-claude-20261205T085453Z",
+    "packet_sha256": "b699c71317efc4b45c25635d009ab706ee6cbca4f701f652bcd0a4176cb9e91d",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "e3e37ede660597ced4d7fc1fc450e1d211cb794075fcebaf4313a9fd3f5a329f",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The samples are taken to be the exact int64 values passed in. Spearman rho depends only on the ordering within each variable, and docs.txt does not say that inputs are converted or promoted to float64 before ranking. It also gives no precision limit for large integers. x and y can be ranked separately, so broadcasting them does not require a common dtype.\n\nAlternative reading: if x were first rounded to binary64 (spacing 256 near 1.7e18), only 2 distinct values would remain. The x midranks would be (2,2,2,4), and rho would be sqrt(3/5) = 0.7745966692414834. I do not treat this as the correct value under the documented definition, because the documentation does not state such a conversion. Whether the library intends to support integer precision beyond float64 is a question of project policy that docs.txt does not settle.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom mpmath import mp, mpf, sqrt\n\nmp.dps = 50\n\n# Inputs from call.py as exact values (Python ints are unbounded; all fit in int64)\nx = [1_700_000_000_000_000_000 + d for d in (0, 64, 128, 256)]\ny = [Fraction(v) for v in (1, 2, 3, 4)]\nassert max(x) < 2**63\n\ndef midranks(a):\n    # rank = (# strictly smaller) + (# equal + 1)/2, using exact comparisons\n    return [Fraction(sum(b < v for b in a)) + Fraction(sum(b == v for b in a) + 1, 2) for v in a]\n\ndef spearman(a, b):\n    ra, rb = midranks(a), midranks(b)\n    n = len(ra)\n    ma, mb = sum(ra) / n, sum(rb) / n\n    sab = sum((p - ma) * (q - mb) for p, q in zip(ra, rb))\n    saa = sum((p - ma) ** 2 for p in ra)\n    sbb = sum((q - mb) ** 2 for q in rb)\n    r2 = sab * sab / (saa * sbb)  # exact\n    sign = (sab > 0) - (sab < 0)\n    rho = sign * sqrt(mpf(r2.numerator) / mpf(r2.denominator))\n    return ra, rb, sign, r2, float(rho)\n\nprint(\"exact integer inputs:\", spearman(x, y))\n# Sensitivity only: what the definition gives if x were first rounded to binary64\nprint(\"distinct x:\", len(set(x)), \"distinct float(x):\", len({float(v) for v in x}))\nprint(\"float64-rounded x:\", spearman([float(v) for v in x], y))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "I applied the definition independently, using exact arithmetic. Python integers hold the int64 x values, midranks come from exact comparisons, and Pearson correlation of the ranks is computed with fractions.Fraction, with mpmath (50 digits) for the square root. The four x values are distinct and strictly increasing, as is y, so both rank vectors are (1,2,3,4) and r^2 = 1 exactly with a positive sign. The printed value is the statistic only, so no p-value was derived. I did not run call.py. I also did not read the agent-mail inbox, to keep this review blind.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T08:55:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

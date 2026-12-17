@@ -1,0 +1,62 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 6,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json",
+      "evidence/G6-3-review.json",
+      "evidence/G7-6-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G6-2-script.json": "269df33162b0ae5b4501b0f94f79fe744be4f7f9766d87d7f86de672c1ae651f",
+      "evidence/G6-3-review.json": "02e357c4df8893b45d8e6ec2aab28d4f928aa009ce99e75da9871e44466645cd",
+      "evidence/G7-6-a.json": "eee581bf9efc64fbbc94a0bdccd64d63fa26586159faefc5ad3c70757bb01981",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b",
+      "report.md": "e1ff43466546fa0d661b16229c6bb711ad79659964e970f97e52fa7a2412195d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G8-a-claude-20261205T102409Z",
+    "packet_sha256": "d20704878fe8b63580fb4603ab46bef612489cb985b83cb44b7dd354e7bbec91",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "c7d36c8ebc827659fb55496d988ae3876608444473b6243ce567738b5b5bb961",
+  "result": {
+    "confusions": [
+      "Impact: 'The submitted example returned [1.0, 1.0, 1.0, 1.0] on NumPy 2.5.5' is unclear. 'Submitted' has no referent for a maintainer. The apparent point is that this is a regression from 2.5.5 introduced by #33174, and the report should say so plainly. I could not verify the 2.5.5 result.",
+      "Two commits are cited: the reproducer and links use 61ae52f, while the patch is said to apply to main c8fa8d8. Their relationship is not explained. The provided upstream source file is identical to the 61ae52f build, and its blob (b54f4da) differs from the patch's preimage index (893728c), so the patch applies to it with line offsets. c8fa8d8 could not be checked here.",
+      "Omission: timedelta64 coordinates in the opposite byte order take the same integer branch and also return 1.39e-17 before the fix. The patch fixes them, but the title, impact and tests mention only int64 and uint64.",
+      "'Closed, unmerged alternative for #33173 whose casts preserved swapped coordinates [#33255]' is awkwardly worded, and its relevance to this bug is marginal. It could be shortened or dropped.",
+      "The 'Why this is a bug' argument leans on a thin docstring quote. The stronger point, that native and swapped arrays with equal values must give equal results, is present but could lead.",
+      "The footer says the report 'was reviewed by a person before posting'. Nothing in the packet shows this, so it should only be kept if it is true at posting time."
+    ],
+    "observed_output": "Installed NumPy 2.6.0.dev0+git20261129.61ae52f, Python 3.14.10:\nOpposite byte order [1.3877787807814457e-17, 1.3877787807814457e-17, 1.3877787807814457e-17, 1.3877787807814457e-17]\nNative byte order [1.0, 1.0, 1.0, 1.0]\nExpected [1.0, 1.0, 1.0, 1.0]\nThis matches the report exactly.",
+    "patch_check": "I made two scratch copies of the installed NumPy package, including numpy.libs, and overlaid upstream/numpy/lib/_function_base_impl.py, which is byte-identical to the installed 61ae52f file. The pristine copy got test.patch only. The patched copy got fix.patch and test.patch via patch -p1; both applied, with line offsets of -1 for the source and -18 for the tests. Each run printed a __file__ path confirming which copy was imported.\n\nReproducer: pristine gives 1.39e-17 for the swapped coordinates; patched gives [1,1,1,1].\n\ntest_function_base.py: pristine has 2 failed (the new int64 and uint64 non-native cases), 1528 passed and 73 skipped. Patched has 1530 passed and 73 skipped, matching the report.\n\nExtra checks on patched code: swapped i8, u8, i4, u4, i2 and f8 coordinates give unit slopes. Non-uniform and near-2**62 swapped int64 coordinates with edge_order=2 match native results. Swapped timedelta64[s] coordinates were also wrong before the patch and give 1.0 after it.\n\nNot checked: application to main commit c8fa8d8 (that tree was not provided) and the NumPy 2.5.5 behaviour.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported wrong slopes on the 61ae52f build. The stated cause matches the source: a native uint64 view of byte-swapped data. The one-line fix gives correct results, and the regression tests fail before it and pass after it, with the reported 1530 passed and 73 skipped. The report alone explains the problem, cause and fix. The remaining issues are wording and an omitted timedelta64 case. Application to c8fa8d8 and the 2.5.5 comparison were not independently checked."
+  },
+  "run_at": "2026-12-05T10:24:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

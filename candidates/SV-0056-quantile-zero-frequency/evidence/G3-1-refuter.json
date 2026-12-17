@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0056",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0056-quantile-zero-frequency G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "8d3b6de36576a550e7c22903f19ba9d7efbb80a349b7e2d6fe8a468281ee01d9",
+      "evidence/G1-1.json": "052ca1d4a8806aade19572284298ddec3d8639bb7db934c8406ff7a353fc03f1",
+      "reproduce.py": "c41ee7c68eb1e16a2221841bc865a0d98696872c47225140d32e0121b0b0034a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0056/G3-refuter-codex-20261205T100723Z",
+    "packet_sha256": "071850b2bb3b0e2beb311fcecc7de471fed507df2a76a2fc01d4b6f99b1aef7c",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "refuter",
+  "record_sha256": "ddf98828568d06de787865d910585e2fb29ef31b67c6c51b603660ec689962e0",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "To compute the quantiles, first, the weights are summed over\n        exact ties yielding distinct data values y_1 < y_2 < ..., and\n        corresponding weights w_1, w_2, ....",
+        "source": "statsmodels/stats/weightstats.py:267"
+      },
+      {
+        "quote": "If pW = s_j then the estimated quantile is (y_j +\n        y_{j+1})/2.",
+        "source": "statsmodels/stats/weightstats.py:273"
+      },
+      {
+        "quote": "ii = np.searchsorted(cweights, targets)",
+        "source": "statsmodels/stats/weightstats.py:324"
+      },
+      {
+        "quote": "This is essentially the same as replicating each observations by its\n    weight, if the weights are integers, often called case or frequency weights.",
+        "source": "statsmodels/stats/weightstats.py:60"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The method-specific docstring applies the midpoint rule to adjacent distinct input values after summing weights over ties. With the zero-weight value 20 retained, the first cumulative weight equal to 2 occurs at 10, so the implementation's first-match convention gives (10 + 20) / 2 = 15.",
+    "why": "The midpoint rule leaves the choice of index unspecified when several cumulative weights equal the target. Here both 10 and 20 have cumulative weight 2, and the implementation's choice lets a level with zero occurrences change the result. I reproduced 15.0 with the zero-weight rows present and 20.0 with them removed. Both inputs expand to the same frequency sample, so the discrepancy conflicts with the class's documented frequency-weight interpretation."
+  },
+  "run_at": "2026-12-05T10:08:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (intended_design) is moderate.",
+  "verdict": "pass"
+}

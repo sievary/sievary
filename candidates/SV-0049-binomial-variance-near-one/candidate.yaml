@@ -1,0 +1,48 @@
+schema: sievary.candidate/v0
+id: SV-0049
+title: binom.var returns zero for five trials with success probability 1 - 2**-53
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.binom.var
+  source_paths:
+  - scipy/stats/_discrete_distns.py
+claim:
+  summary: binom.var(5, p) with p = 1 - 2**-53 returns 0.0. The count is not constant, and its variance
+    n*p*(1 - p) rounds to 5.551115123125782e-16.
+  observed: '0.0'
+  expected: '5.551115123125782e-16'
+  derivation: 'A binomial count has variance n*p*(1 - p). With n = 5 and the exact binary64 value p = 1
+    - 2**-53 this is 5*(1 - 2**-53)*2**-53, which rounds to 5.551115123125782e-16. Summing (k - mean)**2
+    times the exact rational pmf over k = 0..5 gives the same value. Counting failures instead (p = 2**-53)
+    must give the same variance, because the two counts add to 5.'
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_discrete_distns.py#L45-L49
+    quote: f(k) = \binom{n}{k} p^k (1-p)^{n-k}
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_distn_infrastructure.py#L1426-L1441
+    quote: the variance of the distribution
+  supported_input: n = 5 is a positive integer and p = 1 - 2**-53 (numpy.nextafter(1.0, 0.0)) satisfies
+    the documented 0 <= p <= 1. Both are ordinary float64 and integer arguments.
+  call: |
+    import numpy as np
+    from scipy.stats import binom
+
+    print(binom.var(5, np.nextafter(1.0, 0.0)))
+  tolerance: correctly rounded binary64
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: binom_variance_near_one
+  neighbor_selector: scipy/stats/tests/test_discrete_distns.py
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: SCIPY-021 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-021-binomial-moments
+security: false

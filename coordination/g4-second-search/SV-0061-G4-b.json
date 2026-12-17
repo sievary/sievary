@@ -1,0 +1,319 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0061",
+  "command": "pipeline/agents/run_gate.py /tmp/claude-1000/s/504240237900/scratchpad/g4audit/candidates/SV-0061-randint-mean-overflow G4 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6378f5cd9cbf3d365f13800751a61f535e384a0f419292f02ca3af553f9b38e0",
+      "evidence/G1-1.json": "87e1daa7008c5858a3a41291b59b5c461d61b9f8a6e111e592655c8914405426"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0061/G4-b-claude-20261205T112108Z",
+    "packet_sha256": "2111d79fd605896a47843f433bcc80e8f5da029181e632378722f50656f5e2bb",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/issues/19759; https://github.com/scipy/scipy/pull/21353",
+  "record_sha256": "e8d633686fb39b2aa08292ed7eaf3016a27a81f575a0d45f2935670a0c8a66a6",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "randint.pmf returned zero inside the support because high - low wrapped in native int32 arithmetic. This is fixed-width wraparound on randint's low/high, but in a different method, operation (subtraction) and dtype from the candidate's low + high int64 wrap in the mean. Closed by PR #21353, which changes only randint_gen._pmf in scipy/stats/_discrete_distns.py. The reproducer runs randint.mean, which goes to randint_gen._stats, so it still fails: it returns -4.611686018427388e+18 at pinned 9542bb9, which already contains the fix.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/19759"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged 2024-08-10 (33c5bfa), listed in the 1.15.0 release notes. It casts high to int64 in randint_gen._pmf and adds a pmf test. randint_gen._stats, which the reproducer runs, is untouched and still computes m2 + m1 - 1.0 in integer arithmetic on main. The diff and PR description concern pmf only; no review comments were returned.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/21353"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Integrality and dtype handling of discrete distribution parameters, including randint. In a 2025-05-08 comment, mdhaber says they don't think the old distribution code will be fixed, and treats integers beyond exact float64 range as a limitation of the new infrastructure to be addressed later through arbitrary-precision dtypes. This is not a statement that a wrapped, negative randint mean is intended, but it bears on how maintainers may receive the report.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17891"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "hypergeom.mean was wrong because of 32-bit unsigned overflow inside Boost. Different distribution and code.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/18511"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Integer wraparound in stats.kstat and kstatvar for integer input. Different functions.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/27002"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Not upstream. Entry SCIPY-022 (randint moments, integer wraparound in _stats) cites upstream #19759 and PR #21353 as related prior work, and says its searches found no exact upstream report. Both upstream items are classified above. Its review link is on the registry's own repository, not SciPy.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 71,
+        "query": "randint mean",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search issues+PRs, scipy/scipy"
+      },
+      {
+        "hits": 12,
+        "query": "randint overflow",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 14,
+        "query": "randint negative mean",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 33,
+        "query": "randint stats large",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "randint int64 overflow",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "randint variance overflow",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "randint _stats",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "randint wraparound",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 8,
+        "query": "randint large low high wrong",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 13,
+        "query": "discrete uniform mean overflow",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "randint.var",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy (rerun after rate limit)"
+      },
+      {
+        "hits": 0,
+        "query": "randint entropy overflow",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy (rerun after rate limit)"
+      },
+      {
+        "hits": 15,
+        "query": "stats distribution integer overflow shape parameters",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy (rerun after rate limit)"
+      },
+      {
+        "hits": 5,
+        "query": "randint dtype int32 stats",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy (rerun after rate limit)"
+      },
+      {
+        "hits": 0,
+        "query": "randint.stats",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "scipy.stats.randint",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy (rerun after rate limit)"
+      },
+      {
+        "hits": 12,
+        "query": "randint in:title",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy (rerun after rate limit)"
+      },
+      {
+        "hits": 5,
+        "query": "integer overflow stats in:title",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "randint 2**62",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "rv_discrete large integer parameters precision mean",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "randint support large integers float64",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "discrete distribution int64 shape parameter overflow moments",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "hypergeom mean overflow integer",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "randint high low sum overflow mean",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "stats moments wrong sign large integers",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "randint var wrong large high",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "randint pmf int64 overflow high",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "is:pr is:open randint stats",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "mean integer overflow low high stats is:open",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 89,
+        "query": "randint ulp OR 2**63 stats",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "uniform integer distribution negative mean int64",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "GitHub search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "read randint_gen._stats; recent commit history of the file",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "default branch (8eb5fdd) scipy/stats/_discrete_distns.py via gh api"
+      },
+      {
+        "hits": 0,
+        "query": "randint|overflow|wraparound",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "default branch doc/source/release/2.0.0-notes.rst"
+      },
+      {
+        "hits": 2,
+        "query": "randint|19759|21353",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "default branch doc/source/release/1.15.0-notes.rst"
+      },
+      {
+        "hits": 0,
+        "query": "randint / scipy integer overflow mentions",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "https://www.licklider.ai/engineering/ (WebFetch)"
+      },
+      {
+        "hits": 0,
+        "query": "randint",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "bahumanyarg11/ulpaudit tarball"
+      },
+      {
+        "hits": 1,
+        "query": "randint (relevant entry: SCIPY-022 randint moments)",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "1337isnot1337/scientific-correctness tarball (not upstream)"
+      },
+      {
+        "hits": 0,
+        "query": "scipy randint.mean negative large integers overflow 2**62",
+        "run_at": "2026-12-05T11:27:27Z",
+        "where": "WebSearch (standard)"
+      }
+    ],
+    "why": "I found no exact upstream report of randint.mean returning a wrong or negative value, and the bug is not fixed. At default-branch commit 8eb5fdd, randint_gen._stats still computes mu = (m2 + m1 - 1.0) / 2, so low + high is added in int64 first. The local run at pinned 9542bb9 reproduces -4.611686018427388e+18.\n\nThe fail follows the gate rule for same-mechanism reports. Upstream #19759 and its fix, PR #21353, addressed fixed-width integer wraparound on randint's low/high, but only in _pmf. That fix does not cover this claim, and I saw no mention of mean or _stats in it (fix_covers_claim=no, discusses_this_api=false), so the runner should weigh it on that basis. The link is the same class of defect in the same distribution, not the same line or operation.\n\nSeparately, a maintainer comment on #17891 suggests limited appetite for fixing large-integer limitations in the legacy distribution code. It does not declare this behavior intended.\n\nprevious_leads was empty. The licklider.ai index and ulpaudit showed no randint mention. GitHub search hit its rate limit twice; I reran the failed queries that were needed, apart from nothing material left unsearched."
+  },
+  "run_at": "2026-12-05T11:27:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 38 queries, 0 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

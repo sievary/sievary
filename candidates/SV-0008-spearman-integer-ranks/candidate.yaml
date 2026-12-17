@@ -1,0 +1,46 @@
+schema: sievary.candidate/v0
+id: SV-0008
+title: pandas reports undefined Spearman correlation for distinct, equally ordered integers
+target:
+  project: pandas
+  repo: https://github.com/pandas-dev/pandas
+  pinned_commit: 2e82c4ed4bdeec5ed13253a20421e25b8571955d
+  api: pandas.Series.corr
+  source_paths:
+  - pandas/core/algorithms.py
+  - pandas/core/frame.py
+  - pandas/core/series.py
+claim:
+  summary: Two strictly increasing int64 series have identical ranks but their Spearman correlation is
+    reported as undefined. The only change from a small increasing sequence is an integer offset.
+  observed: nan
+  expected: '1.0'
+  derivation: The ranks of both series are 1, 2, 3 without ties. Their centered ranks are identical and
+    have positive variance, giving rank correlation exactly 1.
+  contract:
+  - url: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/series.py#L3084-L3097
+    quote: 'spearman : Spearman rank correlation'
+  supported_input: Both equally indexed Series contain three distinct representable signed 64-bit integer
+    observations and no missing values.
+  call: |
+    import pandas as pd
+    x = pd.Series([2**60, 2**60 + 1, 2**60 + 2], dtype="int64")
+    y = pd.Series([1, 2, 3])
+    print(x.corr(y, method="spearman"))
+  tolerance: rtol=0, atol=1e-14
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: rank_corr_large_integer_order
+  neighbor_selector: pandas/tests/series/methods/test_cov_corr.py
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry. Codex adapted the public-API
+    example and replayed it on the pinned development wheel.
+  origin: PANDAS-003 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/pandas/pandas-003-rank-correlation-int64
+security: false

@@ -1,0 +1,329 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py /tmp/claude-1000/s/504240237900/scratchpad/g4audit/candidates/SV-0044-boltzmann-near-uniform-moments G4 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G4-b-claude-20261205T112108Z",
+    "packet_sha256": "97a77b052a2268ab969d6ddffd1a7768fa59d00875013ddf136b5f654b8d455f",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "691673ada72b77d059ab4450a26f7dc36bf65731ec2964f736be52d5201439ae",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "2013 WIP PR on higher moments, closed and not merged through the PR. Its description lists boltzmann '(accuracy?)' among remaining test failures. It does not mention small lambda, a mean outside the support, or cancellation. The boltzmann diff hunk seen is a docstring spacing edit.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/2821"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "2018 fix for boltzmann not setting the upper support bound. It concerns the same distribution but a different defect.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/8760"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Platform-dependent numerical differences in a downstream test suite, with boltzmann.pmf and beta.cdf as suspects. It is not about moments at small lambda.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/20110"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "boltzmann shape-info naming bug in stats.fit, fixed by #16752. It is unrelated to numerical accuracy.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/16751"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "General RFC for the new univariate distribution infrastructure, surfaced by the cancellation searches. No boltzmann mention was found in its comments.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/15928"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 30,
+        "query": "boltzmann",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 11,
+        "query": "boltzmann mean",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 22,
+        "query": "boltzmann stats",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "boltzmann overflow",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "boltzmann cancellation",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "boltzmann precision",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "boltzmann lambda small",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "planck mean precision",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "_boltzmann_gen",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "discrete distribution mean catastrophic cancellation",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "truncated geometric mean small parameter",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "truncated exponential discrete moments inaccurate",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "boltzmann variance",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "planck distribution small lambda inaccurate",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "stats discrete moments loss of precision small parameter",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "boltzmann moment wrong",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "boltzmann expm1",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "boltzmann _stats",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "boltzmann in:title",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "truncexpon mean precision",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "discrete distribution _stats inaccurate small parameter",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 5,
+        "query": "zipfian mean precision",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "boltzmann is:open",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "boltzmann created:>2025-06-01",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 10,
+        "query": "rv_discrete mean outside support",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "negative variance discrete distribution cancellation",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "boltzmann mpmath",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 5,
+        "query": "boltzmann entropy",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "planck expm1",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "planck _stats precision",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 197,
+        "query": "geom OR planck mean small lambda (noisy; only top results viewed)",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 19,
+        "query": "boltzmann in:comments",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 6,
+        "query": "boltzmann",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub commit search, scipy/scipy"
+      },
+      {
+        "hits": 6,
+        "query": "planck",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub commit search, scipy/scipy"
+      },
+      {
+        "hits": 11,
+        "query": "open PRs touching scipy/stats/_discrete_distns.py",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GraphQL scan of open PRs, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "boltzmann|planck",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "release notes on main (1.17.0, 1.17.1, 1.18.0, 1.18.1, 2.0.0)"
+      },
+      {
+        "hits": 1,
+        "query": "boltzmann_gen._stats compared with pinned build (unchanged)",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "main source, scipy/stats/_discrete_distns.py"
+      },
+      {
+        "hits": 0,
+        "query": "boltzmann / planck / truncated geometric",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "https://www.licklider.ai/engineering/"
+      },
+      {
+        "hits": 0,
+        "query": "boltzmann",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub code search, bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 8,
+        "query": "boltzmann (not upstream)",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "GitHub code search, 1337isnot1337/scientific-correctness"
+      },
+      {
+        "hits": 10,
+        "query": "scipy.stats.boltzmann mean wrong for small lambda catastrophic cancellation issue",
+        "run_at": "2026-12-05T11:24:57Z",
+        "where": "WebSearch (standard)"
+      }
+    ],
+    "why": "I found no upstream issue, PR, commit, release note or maintainer statement reporting this small-lambda failure of boltzmann.mean, or declaring it intended.\n\nMain (8eb5fdd4, 2026-12-05) still computes boltzmann_gen._stats as z/(1-z) - N*zN/(1-zN), using exp(-lambda) without expm1. The class body matches the installed pinned build. The compare from 9542bb92 to main changes no discrete-distribution file. On the pinned build, mean(1e-12, 4) returns 27756036.256835938.\n\nThe 11 open PRs found touching _discrete_distns.py show no change to boltzmann code. The only mention in their diffs of that file is the __all__ list in #25645. The release-note files read (1.17.0, 1.17.1, 1.18.0, 1.18.1, 2.0.0) have no boltzmann or planck match.\n\nThe closest historical item is the unmerged 2013 PR #2821, whose description lists boltzmann '(accuracy?)' among higher-moment test failures. It does not identify small lambda, the mean, or cancellation, so I classify it as related only.\n\nprevious_leads is empty. External sources: the licklider.ai engineering page showed no boltzmann, planck or truncated-geometric entry. A code search of ulpaudit for boltzmann had 0 hits. The owner's registry has a scipy-016 boltzmann entry, which is not upstream prior art. I extracted only its upstream links; the issue and PR links I followed up (#2821, #8760, #16752, #20110 and others from its search log) showed no upstream report of this failure. #8760 and #16752 were judged from their titles and commit messages.\n\nSome searches in the first batch hit a GitHub rate limit and were rerun successfully, one with shortened wording (truncexpon).\n\nNote for other gates: in double precision, summing SciPy's own pmf at lambda=1e-12 gives 1.4999583668676317. The expected 1.49999999999875 holds for the documented formula evaluated accurately, so _pmf also loses some precision."
+  },
+  "run_at": "2026-12-05T11:24:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 41 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

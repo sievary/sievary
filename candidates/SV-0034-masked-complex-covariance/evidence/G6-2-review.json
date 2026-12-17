@@ -1,0 +1,71 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G6-2-script.json": "d89557b1f3616883e06378b69fae2cc0ec2ce3f133864be37e1abc6ab39ac9a8",
+      "patch/fix.patch": "3fee76e3cac99b948b4c9bde654848b82d71b04de5c4bc9386e53519f1668be3",
+      "patch/test.patch": "50c49ec963695333f608103bd600bd6b7230fb82412c776e611688465c54db93"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G6-review-claude-20261205T104417Z",
+    "packet_sha256": "a2c7f8cfdbfee5c8cf0035cf0756ec8f18a5cc79172e14e73981e00a52cfbebf",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "03f5fddc1abf3154b20b43b2396c4b5ab6ba69b36f0b5ca2ea4b0cf0c8d892b4",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/ma/extras.py",
+        "needed": true,
+        "summary": "_covhelper converts x to complex instead of float when np.iscomplexobj(x), with a one-line comment.",
+        "why": "This is the root cause: forcing dtype=float dropped the imaginary part. With the patch, the claim's input returns 1+0j with no ComplexWarning, matching np.cov."
+      },
+      {
+        "file": "numpy/ma/extras.py",
+        "needed": true,
+        "summary": "_covhelper applies the same complex-or-float dtype choice to y.",
+        "why": "It is the same faulty cast in the same function for the supported y argument. Complex x with real y, and real x with complex y, were wrong before and match np.cov after."
+      },
+      {
+        "file": "numpy/ma/extras.py",
+        "needed": true,
+        "summary": "corrcoef takes the real part of the covariance diagonal before the square root.",
+        "why": "corrcoef shares _covhelper, so its covariance is now complex, and this normalizes by a real standard deviation as np.corrcoef does. It is defensive: removing it changed results only at round-off level (about 1e-17) in my trials and is not needed for the cov example. It is a no-op for real input."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.iscomplexobj, the .real attribute and a conditional expression, all long available and within requires-python >=3.12.",
+    "minimal_alternative": "No unrelated changes. The two dtype hunks alone fix cov. The `.real` in corrcoef is a one-token companion matching np.corrcoef and could be dropped without a material change in results.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "I applied fix.patch to a scratch copy of extras.py and compared it with the unpatched file.\n\n**Complex inputs now work:** complex64, complex128 and clongdouble arrays, complex lists, an `__array__` object, masked complex arrays, lists of masked arrays, and mixed real/complex x and y no longer lose the imaginary part. Unmasked cases I compared with np.cov agree.\n\n**Remaining failures are not this cast:**\n- Object-dtype arrays holding complex values still raise TypeError, as before. This is a loud error on unusual input, and np.cov also failed on the same inputs.\n- 1-D lists containing np.ma.masked raise AxisError, for real data too.\n- 1-D corrcoef returns masked, for real data too.\n\n**Minor side effect:** np.iscomplexobj converts list inputs once more. A list containing np.ma.masked that already emitted \"converting a masked element to nan\" now emits it twice. A maintainer might prefer converting to an array before the dtype check, but results are unchanged.\n\n**Scope:** The test covers cov and corrcoef with both rowvar settings on complex data and checks little else. It uses 2-D input rather than the claim's 1-D example, which I checked separately. I found no refactor or unrelated behavior change. I did not rerun the project test suite or the before/after test check."
+  },
+  "run_at": "2026-12-05T10:46:10Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 3 of 3 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

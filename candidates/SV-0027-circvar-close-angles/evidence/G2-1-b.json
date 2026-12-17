@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0027",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0027-circvar-close-angles G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "917dbeda169f786e7080ce5bae86b75ed22e73242a233ff299312df19a8a2db0",
+      "evidence/G1-1.json": "2a0e3735f3e0b1373c5fa6e18184a56db5d007710e6c76eb547011ebe584823c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0027/G2-b-claude-20261205T090420Z",
+    "packet_sha256": "a256a0cf5c48dbcd4a7fb36a4a12d42162b89d18e0dabd101ea55495ebff6047",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "b9af4d6fc0651c8ed74a4f134eb4fe7cc39e6b0d599997c28495edc870b4ad5c",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The expected value is the exact mathematical value of the documented formula for the binary64 inputs, rounded to float64 at the end. The docs make no promise about floating-point accuracy for tightly clustered angles. Evaluating '1 - R' literally in float64 would lose this result to cancellation, because 5e-19 is far below the spacing of doubles near 1 (about 1.1e-16), so R rounds to 1. Any comparison should therefore consider absolute error (about 5e-19, within ordinary double rounding of 1) separately from relative error. Whether a discrepancy of that size is a defect is not settled by this derivation.",
+    "called_code_under_test": false,
+    "code": "# Blind reference for circvar([0.0, 2e-9]) from the documented definition:\n#   V = 1 - | (1/n) * sum_k exp(i x_k) |,  default high=2*pi, low=0 (angles already in radians)\nfrom fractions import Fraction\nfrom math import factorial\nfrom mpmath import mp, mpf, mpc, expj, fabs, sin, cos, fsum\n\nmp.dps = 120\nangles = [0.0, 2e-9]\nexact = [Fraction(a) for a in angles]               # exact binary64 inputs\nx = [mpf(f.numerator) / mpf(f.denominator) for f in exact]\nn = len(x)\n\n# 1) definition evaluated directly at 120 digits\nV_def = 1 - fabs(sum((expj(t) for t in x), mpc(0)) / n)\n\n# 2) closed form for two angles {0, d}: |1+e^{id}|/2 = cos(d/2) => V = 2 sin^2(d/4)\nd = x[1] - x[0]\nV_closed = 2 * sin(d / 4) ** 2\n\n# 3) exact rational Taylor series of 1 - cos(d/2) (alternating; error < next term)\nh = (exact[1] - exact[0]) / 2\nV_series = sum(Fraction((-1) ** (k + 1), factorial(2 * k)) * h ** (2 * k) for k in range(1, 6))\n\nV_series_mp = mpf(V_series.numerator) / mpf(V_series.denominator)\nprint(\"definition :\", mp.nstr(V_def, 40))\nprint(\"closed form:\", mp.nstr(V_closed, 40))\nprint(\"series     :\", mp.nstr(V_series_mp, 40))\nprint(\"rel diff def/closed  :\", mp.nstr(abs(V_def / V_closed - 1), 5))\nprint(\"rel diff series/closed:\", mp.nstr(abs(V_series_mp / V_closed - 1), 5))\nprint(\"float reprs:\", repr(float(V_def)), repr(float(V_closed)), repr(float(V_series)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "5e-19",
+    "method": "I derived this from the documented definition V = 1 - |(1/n) \u03a3 exp(i x_k)|, with the default low=0 and high=2\u03c0, so the inputs are already in radians. For the two angles {0, d}, this reduces exactly to V = 1 - cos(d/2) = 2 sin\u00b2(d/4). Using the exact binary64 value of 2e-9, I evaluated it three ways: the definition directly in 120-digit mpmath, the closed form, and an exact-Fraction Taylor series. All agree on V = 5.000000000000000622399247911131916813498e-19, and each converts to the float 5e-19. It also matches the docs' small-angle note: half the population variance is (1e-9)\u00b2/2 = 5e-19. I did not run call.py. I also did not read the agent mail inbox mentioned at session start, to keep this review blind.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:04:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 5e-19 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

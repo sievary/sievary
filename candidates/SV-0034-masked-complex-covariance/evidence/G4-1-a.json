@@ -1,0 +1,335 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G1-1.json": "066f98195881c32f9a362a62bdd45eb8e8b4c206dc2bef10dc1ab270f787f32a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G4-a-codex-20261205T094455Z",
+    "packet_sha256": "72e67701bf5d232d7cff2f8379b148c0e8ac8f8de717813b47789db32e9b7d60",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/numpy/numpy/issues/597; https://github.com/numpy/numpy/issues/2680; https://github.com/numpy/numpy/pull/3882; https://github.com/numpy/numpy/commit/84c52d80b05510e10e730ce9c8c026aadb429594; https://github.com/numpy/numpy/pull/2716",
+  "record_sha256": "0243d13558d3415374638dab5576d08ff208bd6166a9b54ee51f8b9380c01a1a",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "An explicit real-float cast before covariance made the imaginary signal's variance zero in top-level np.cov. Applied commit 84c52d8 changed cov and corrcoef in numpy/lib/function_base.py. The candidate runs cov and _covhelper in numpy/ma/extras.py, where the input cast survives.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/597"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Reports that top-level np.cov discarded imaginary inputs before reaching an already conjugated product. The closing discussion points to #3882. Applied commit 84c52d8 changed cov and corrcoef in numpy/lib/function_base.py. The candidate runs cov and _covhelper in numpy/ma/extras.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/2680"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The proposed patch and the applied commit 84c52d8 changed cov and corrcoef in numpy/lib/function_base.py. The cov input conversion uses np.result_type to preserve complex observations. The candidate runs cov and _covhelper in numpy/ma/extras.py, which retains dtype=float.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/3882"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The applied fix for #597 and #2680 changes cov and corrcoef in numpy/lib/function_base.py and adds complex-input tests. The reproducer runs cov and _covhelper in numpy/ma/extras.py, outside that patch.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/commit/84c52d80b05510e10e730ce9c8c026aadb429594"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "This abandoned PR proposed replacing the explicit dtype=float casts with dtype=complex in cov in numpy/lib/function_base.py. The reproducer runs cov and _covhelper in numpy/ma/extras.py and would still fail with the proposed patch.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/2716"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed patch changes pairwise centering and normalization for missing observations in ma.cov and ma.corrcoef. The explicit real input conversion in numpy/ma/extras.py::_covhelper survives in the diff.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/32525"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discussion reproduces incorrect ma.cov values when variables have different missing observations and the calculation uses means over different observation sets.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/15601"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports incorrect masked correlation with uneven missing data. A comment quotes the real cast while reconstructing the calculation, but its diagnosis and example concern pairwise missing-data handling.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/20586"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged performance patch changes the mask-indicator dtype and covariance multiplication in numpy/ma/extras.py, and revises correlation normalization. It preserves the input cast that discards the imaginary component.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/26285"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The release note explains #26285's masked-correlation normalization and states agreement with ordinary corrcoef for complete data. It records no decision concerning the complex input cast.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/blob/main/doc/source/release/2.1.0-notes.rst#L319-L333"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "MaskedArray.trace also loses imaginary values, through a separate implicit float64 conversion via astype(None) in numpy/ma/core.py.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33432"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed trace fix removes an implicit astype(None) conversion in numpy/ma/core.py::MaskedArray.trace.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33435"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed trace fix forwards dtype through the trace and sum operations in numpy/ma/core.py::MaskedArray.trace, addressing its separate implicit cast.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33452"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes a cast of the complex normalization factor in weighted top-level np.cov. The complex observations themselves are preserved in that case.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/10666"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Updates covariance signature and documentation for the boolean rowvar and bias arguments.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/6857"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry records the exact ma.cov failure and a draft patch. It links upstream reports #597 and #2680 for ordinary np.cov and PR #32525 for missing-data handling. It supplies no upstream report of the masked complex-cast failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-010-masked-complex-covariance/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy \"ma.cov\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy \"ma.cov\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy \"masked covariance\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy \"masked covariance\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 10,
+        "query": "repo:numpy/numpy covariance complex in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 12,
+        "query": "repo:numpy/numpy covariance complex in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy \"imaginary part\" \"masked\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy \"imaginary part\" \"masked\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy \"ComplexWarning\" \"cov\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"ComplexWarning\" \"cov\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"_covhelper\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy \"_covhelper\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"ma.cov\" \"complex\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"ma.cov\" \"complex\" in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy cov complex masked in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy cov complex masked in:title,body,comments",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy cov complex in:title",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy cov complex in:title",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy \"cov\" \"complex\"",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub commits"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy \"ma.cov\"",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"masked covariance\"",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy GitHub commits"
+      },
+      {
+        "hits": 4,
+        "query": "site:github.com/numpy/numpy \"ma.cov\" \"complex\" | site:github.com/numpy/numpy masked covariance complex imaginary discarded numpy | site:github.com/numpy/numpy \"ComplexWarning\" \"cov\" | site:github.com/numpy/numpy \"masked\" \"covariance\" \"complex\" numpy issue pull",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "Public web search, combined returned results"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/numpy/numpy and repos/numpy/numpy/contents/numpy/ma/extras.py",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "GitHub CLI and public GitHub REST endpoint"
+      },
+      {
+        "hits": 1,
+        "query": "Get numpy/numpy default branch",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "GitHub connector, repository metadata"
+      },
+      {
+        "hits": 2,
+        "query": "Read numpy/ma/extras.py at main and 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "GitHub connector, repository contents"
+      },
+      {
+        "hits": 2,
+        "query": "Read doc/source/release index and notes for 1.8.0, 1.8.1, 1.9.0, 1.10.0 and 2.1.0 through 2.7.0. Look for ma.cov, ma.corrcoef, complex covariance, #2680 and #3882",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "NumPy default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "Find covariance, ma.cov, and imaginary",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "Look for covariance or ma.cov in findings and upstream reports",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "bahumanyarg11/ulpaudit README, ATLAS.md, and STATUS.md"
+      },
+      {
+        "hits": 1,
+        "query": "Find masked complex covariance and inspect NUMPY-010's upstream links",
+        "run_at": "2026-12-05T09:48:38Z",
+        "where": "1337isnot1337/scientific-correctness registry"
+      }
+    ],
+    "why": "NumPy issues #597 and #2680 establish the same mechanism in ordinary np.cov. Their applied fix leaves the masked implementation untouched, which still triggers the gate's fail rule for same-mechanism prior art. GitHub CLI could not connect, so I verified the default branch and source using the read-only GitHub connector. Main and the pinned revision have the same numpy/ma/extras.py blob, and cov still calls _covhelper, which casts the signal to float before taking the conjugated product. The packet interpreter reproduced 0.0 with ComplexWarning while np.cov returned (1+0j). The search found no exact upstream report or maintainer decision about this cast. Licklider and ulpaudit yielded no relevant finding, and the packet supplied no previous leads."
+  },
+  "run_at": "2026-12-05T09:48:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 29 queries, 0 blocking upstream matches, 5 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

@@ -1,0 +1,66 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-6-script.json",
+      "evidence/G7-3-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "92daaa351ab0d809d3bb514978709adcba1a7ba8c9dc7ad42e54363dc444fc80",
+      "evidence/G6-6-script.json": "e3cc201687e0cf85f45df1be98e98379383620c8833d9f5f9ffc3cbf0f02b7b6",
+      "evidence/G7-3-a.json": "e99b91ec0ea89f0b74f29bf9aa25c5d2cb8eaed76d636aa03b0b94598d09f059",
+      "patch/fix.patch": "99d22bac77cb0ba386b4e7fb0dbda92ae7f85d40ee8093698a0757bcdfa556a7",
+      "patch/test.patch": "2c94153f17de86380ed3e8b1d2fd99c9f551f9f999d8abcab81e0ea3ae876f3b",
+      "report.md": "e9cdaed159393fbadea1649f4f5dba948b3bf954c57f2adac82757204e4499a8"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G8-a-claude-20261205T090358Z",
+    "packet_sha256": "cb0dc9aaa712c9763a23e6002c7dfc249312c3d4869d3dc0fbdb9080ea780c34",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "653b3261b33fae7a55e0a03b6d4459258c4840e03c4b41447414f5956368efaf",
+  "result": {
+    "confusions": [
+      "The fix is incomplete for the reported symptom. After the patch, randint.var(2**63-10, 2**63), with plain Python ints, still returns -0.08333333333333333 (expected 8.25). NumPy makes low int64 and high uint64, result_type is float64, the new integer branch is skipped, and both endpoints round to the same float. var(np.int64(2**62), np.uint64(2**62+10)) fails the same way. 'Compute integer widths in uint64' does not hold for mixed signed/unsigned endpoints, and the report does not say so.",
+      "The mean overflows on the line just above the change, mu = (m2 + m1 - 1.0) / 2, and is neither fixed nor mentioned. After the patch, randint.mean(np.int8(100), np.int8(116)) = -20.5 (expected 107.5), using the same inputs as the new test. randint.mean(2**62, 2**62+10) = -4.6e18 (expected +4.6e18), and mean(np.int32(2000000000), np.int32(2000000010)) = -147483643.5 (expected 2000000004.5). A maintainer would likely raise this at once.",
+      "The new test is named test_integer_endpoint_moments but asserts only var. It checks neither the mean nor the kurtosis, although the patch changes kurtosis.",
+      "Other overflow from the same endpoint arithmetic is not scoped out: after the patch, randint.cdf(0, np.int8(-100), np.int8(100)) = 0.0 (expected 0.505). One sentence saying what the patch does not cover would help.",
+      "Impact is understated and not shown. 'Even at smaller widths with narrow integer dtypes' has no example or output in the text; for instance, var(np.int8(100), np.int8(116)) gives -0.0833 instead of 21.25, and var(np.int32(0), np.int32(100000)) gives 117505450.58 instead of 833333333.25. Unpatched excess kurtosis for randint(0, 2**32) is +1.2 instead of -1.2, which is not mentioned.",
+      "The reproducer names commit 9542bb92 but the patch base is 8eb5fdd4, with no explanation. 'Fails on main' does not say which commit is main. The patched file's blob does match the reproducer build.",
+      "'Present in SciPy 1.18.1' has no supporting output, and I could not verify it from the supplied material.",
+      "The 'Related' section has about 14 bullets and is mostly padding: Kruskal, kstat, trimmed mean, binned median, circular variance, hypergeometric, odds ratio, documentation examples, quantile cleanup and expect() are not needed to judge this bug. Posting it would also cross-link many unrelated threads, including one in Boost.Math. Keep at most the directly relevant randint history.",
+      "The first Related bullet, 'Introduced integer squaring in `randint._stats`. #2904', is a fragment with its subject after the period. The Related links' contents were not verified (no upstream reading in this gate).",
+      "'Expected' appears both in the reproducer output and again as a separate paragraph. 'Why this is a bug' is awkwardly worded ('Variance on the documented support ... is nonnegative').",
+      "NumPy version is not given, although dtype promotion matters to this bug.",
+      "The footer states that a person reviewed the report before posting. Nothing supplied shows that yet, so it must be true before this is sent."
+    ],
+    "observed_output": "Python 3.14.10, SciPy 2.0.0.dev0+git20261201.9542bb9, NumPy 2.6.0.dev0. The report's reproducer printed:\nActual: -0.08333333333333333\nExpected: 1.5372286728091292e+18\nThis matches the report exactly. With the patched _discrete_distns.py, Actual is 1.5372286728091292e+18.",
+    "patch_check": "- Copied upstream/scipy/stats/_discrete_distns.py (blob 32f01e3, matching the patch index and identical to the installed 9542bb9 file) into a scratch tree.\n- upstream/ has no test file, so I copied the installed test_discrete_distns.py (blob 8ba8da8, matching the patch index).\n- Applied fix.patch and test.patch with patch -p1; the resulting blobs f237529 and 09b1300 match the patch index. The inline diff in the report is identical to the two patch files.\n- Loaded the scratch _discrete_distns.py in place of the installed module through an import hook, using the installed build for everything else.\n- Patched: the reproducer is correct, and the full test file gives 90 passed.\n- New test against the unpatched source: 1 failed, with ACTUAL -0.083333 at the first assertion.\n- Patched values are also correct for var(-2**63, 2**63-1), var(int32 0, 100000), var(int8 100, 116), var(int8 -100, 100), an array input and kurtosis of randint(0, 2**32).\n- Extra probes found cases the patch leaves wrong (see confusions).",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The bug is real: the reproducer gives the reported negative variance. The report explains the problem, cause and proposed fix on its own, the patch corrects the headline case, the new test fails before and passes after, and the test file passes (90 tests).\n\nI am withholding a pass because the report and patch need revision before a maintainer sees them. With plain Python ints, randint.var(2**63-10, 2**63) still returns the same -0.0833 after the patch, so the fix description is broader than what the code does. randint.mean, computed on the adjacent line of the same _stats function, remains badly wrong for the new test's own int8 inputs and is not disclosed. The long, mostly unrelated 'Related' list should also be cut.\n\nTo get a pass: handle mixed signed/unsigned endpoints, either fix the mean overflow or state explicitly that it is out of scope, and trim the report."
+  },
+  "run_at": "2026-12-05T09:06:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "inconclusive"
+}

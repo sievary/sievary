@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0051",
+  "command": "sievary --repo-root . reproduce candidates/SV-0051-float32-extrapolation --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/envs/pandas",
+  "env": {
+    "packages": {
+      "pandas": "3.2.0.dev0+814.g2e82c4e"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "pandas": "0+untagged.1.g6a5ad6d"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+          "version": "0+untagged.1.g6a5ad6d"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "pandas": "3.2.0.dev0+814.g2e82c4e"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+          "version": "3.2.0.dev0+814.g2e82c4e"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+      "version": "3.2.0.dev0+814.g2e82c4e"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "38e92773bd878ed9377e9d9a241602fc13aeb4c8995c18291806fd62b85c4cdc",
+      "reproduce.py": "fd01957f2a5bb8602765ec9ae82c942a05dcdd882ad61dbbfd8b69776bb3d210"
+    }
+  },
+  "record_sha256": "837220b3d92b3db8eab769a6d44524973fe4f79db0e15376d400b00283f78dbf",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+      "detail": "Let h = 2**126. The observations (2h, 1) and (3h, 2) lie on y = 1 + (x - 2h)/h, which gives -4 at x = -3h.",
+      "expected": "-4.0",
+      "head_checked_at": "2026-12-05T09:28:30Z",
+      "observed": "-inf",
+      "protocol_valid": true,
+      "requested_commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/pandas/core/missing.py:669: RuntimeWarning: overflow encountered in subtract\n  span, dist = x_inner - x_edge, x_edge - new_x[outside]\n",
+      "stderr_sha256": "4da65c1ef0f94fd3d6915eae1cd96944b282897fef5212685d751289a1958fd4",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"-inf\", \"expected\": \"-4.0\", \"detail\": \"Let h = 2**126. The observations (2h, 1) and (3h, 2) lie on y = 1 + (x - 2h)/h, which gives -4 at x = -3h.\"}\n",
+      "stdout_sha256": "203844af066b255ca1c32898f834ca92c2de62d1eaa25a3cfa98185cf2409a8b",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "detail": "Let h = 2**126. The observations (2h, 1) and (3h, 2) lie on y = 1 + (x - 2h)/h, which gives -4 at x = -3h.",
+      "expected": "-4.0",
+      "observed": "-inf",
+      "protocol_valid": true,
+      "requested_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/pandas/core/missing.py:669: RuntimeWarning: overflow encountered in subtract\n  span, dist = x_inner - x_edge, x_edge - new_x[outside]\n",
+      "stderr_sha256": "4da65c1ef0f94fd3d6915eae1cd96944b282897fef5212685d751289a1958fd4",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"-inf\", \"expected\": \"-4.0\", \"detail\": \"Let h = 2**126. The observations (2h, 1) and (3h, 2) lie on y = 1 + (x - 2h)/h, which gives -4 at x = -3h.\"}\n",
+      "stdout_sha256": "203844af066b255ca1c32898f834ca92c2de62d1eaa25a3cfa98185cf2409a8b",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T09:28:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

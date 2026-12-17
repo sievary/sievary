@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0019",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0019-polynomial-domain-translation G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5a31f923b8d0f420e9e52e12ac3b563c68e8f1b567cc7a1ccb74f228d093eb8f",
+      "evidence/G1-1.json": "1aeb621f769989fb6d90bc22d907566e45440828f55a8079ddd5c2b0dfd785d0",
+      "reproduce.py": "6de9922c19fc9049ce1734af32986464cb6f9a4958a466d6fbd4ff0865f6bffa"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0019/G3-refuter-codex-20261205T081805Z",
+    "packet_sha256": "f72641cce91de23a54e6f97b43f071570b642af5b2caa71a288c63f047531856",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "6a5563768cb07f06d33ba3718c961efa1dd86f8c9ca3a2272ee1bf7def3fa793",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "off = (old[1] * new[0] - old[0] * new[1]) / oldlen",
+        "source": "numpy/polynomial/polyutils.py:284 (installed source)"
+      },
+      {
+        "quote": "Return the parameters of the linear map ``offset + scale*x`` that maps\n    `old` to `new` such that ``old[i] -> new[i]``, ``i = 0, 1``.",
+        "source": "numpy/polynomial/polyutils.py:245\u2013246 (installed mapparms docstring)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The documented affine map is computed in floating point, and the API gives no numerical error bound. The offset formula subtracts two products near 10^18, where adjacent float64 values are 128 apart. Its exact numerator of 1 therefore disappears in rounding.",
+    "why": "Roundoff explains the result, but I found no documented tolerance or limitation that covers losing the entire translation. I reproduced the reported output and confirmed that mapparms() returns offset 0 and scale 1, so both endpoints miss their documented targets by one. For these equal-width intervals, subtracting the starting endpoints gives the exact offset 1 in float64. Applying that offset before the same polynomial evaluation produced [1.0, 1.5, 2.0]."
+  },
+  "run_at": "2026-12-05T08:18:58Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

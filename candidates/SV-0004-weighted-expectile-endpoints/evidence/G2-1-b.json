@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0004",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0004-weighted-expectile-endpoints G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bef315d6223e18a796f4add917e111ca7bf7f6ef7aff8b804946b8bafcdbf5ba"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0004/G2-b-claude-20261205T071501Z",
+    "packet_sha256": "bad1611590155ba2f3c796cb68eb3bd84953ec997ae2a67c18a47abbf002185a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "f4952b6f44c7c022c779139662e3db7f8a33ea77bbe540d4a0ee188b408f178f",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "1. The docs promise a \"unique solution\", but at alpha=0 and alpha=1 the equation has a whole half-line of solutions: t <= 2 and t >= 5 respectively. The argmin form is non-unique in the same way. The docs state no endpoint convention and no allowed range for alpha. I used the continuous extension in alpha, giving the essential infimum and supremum of the weighted empirical distribution. This agrees with the statement that a larger alpha gives a larger expectile.\n\n2. A zero weight means the observation is absent, following the empirical CDF definition and the rule that integer weights act like repetition. The endpoints are therefore 2 and 5, not the raw data minimum and maximum of 0 and 9.\n\n3. The expected result is a list of two scalar floats, one for each alpha. NumPy scalar type or print formatting is not significant.",
+    "called_code_under_test": false,
+    "code": "# Independent reference for the documented empirical expectile; standard library only.\nfrom fractions import Fraction as F\n\na = [F(0), F(2), F(5), F(9)]\nw = [F(0), F(1), F(2), F(0)]\n\ndef g(t, al, a, w):\n    \"\"\"LHS - RHS of the documented equation; non-increasing in t.\"\"\"\n    return (al * sum(wi * max(ai - t, 0) for ai, wi in zip(a, w))\n            - (1 - al) * sum(wi * max(t - ai, 0) for ai, wi in zip(a, w)))\n\ndef root(al, a, w):\n    \"\"\"Exact unique root for 0 < al < 1: g is linear between consecutive data points.\"\"\"\n    knots = sorted(set(a))\n    for lo, hi in zip(knots, knots[1:]):\n        glo, ghi = g(lo, al, a, w), g(hi, al, a, w)\n        if glo >= 0 >= ghi and glo != ghi:\n            t = lo + (hi - lo) * glo / (glo - ghi)\n            assert g(t, al, a, w) == 0\n            return t\n    raise ValueError(\"no bracket\")\n\n# 1. Endpoints: which t satisfy the equation exactly?\nprobe = [F(k, 4) for k in range(-40, 81)]\nfor al in (F(0), F(1)):\n    sols = [t for t in probe if g(t, al, a, w) == 0]\n    print(\"alpha\", al, \"solutions on grid [-10, 20]: from\", sols[0], \"to\", sols[-1], \"count\", len(sols))\n\n# 2. Limits of the unique interior root as alpha -> 0+ and 1-\nfor k in (1, 3, 6, 12, 24):\n    e = F(1, 10**k)\n    lo, hi = root(e, a, w), root(1 - e, a, w)\n    print(k, float(lo), float(hi), float(lo - 2), float(5 - hi))\n    # integer weights == repetition; zero weight == absent\n    assert lo == root(e, [F(2), F(5), F(5)], [F(1)] * 3)\n    assert hi == root(1 - e, [F(2), F(5), F(5)], [F(1)] * 3)\n    # closed form for the two-point support {2 (w=1), 5 (w=2)}\n    for al, t in ((e, lo), (1 - e, hi)):\n        assert t == ((1 - al) * 1 * 2 + al * 2 * 5) / ((1 - al) * 1 + al * 2)\n\n# 3. Closed form evaluated at the endpoints (continuous extension)\next = [((1 - al) * 2 + al * 10) / ((1 - al) + 2 * al) for al in (F(0), F(1))]\nprint(\"continuous extension:\", ext, [float(x) for x in ext])\n",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "[2.0, 5.0]",
+    "method": "I used exact rational arithmetic (fractions.Fraction) on the documented weighted equation alpha*sum w_i(a_i-t)_+ = (1-alpha)*sum w_i(t-a_i)_+.\n\n- Zero-weight points (0 and 9) contribute nothing, so the effective sample is 2 (weight 1) and 5 (weight 2), the same as [2, 5, 5].\n- For 0<alpha<1 the unique root is t = (2(1-alpha) + 10 alpha) / ((1-alpha) + 2 alpha). I checked it against an exact piecewise-linear root solve and against the repeated-observation sample.\n- At alpha=0 the literal equation holds for every t <= 2. At alpha=1 it holds for every t >= 5.\n- The endpoint values are the limits as alpha->0+ and alpha->1-, which are 2 and 5: the minimum and maximum of the positive-weight support.\n\nI did not run call.py or call any SciPy function. I also did not read the agent mail inbox, to keep this review blind."
+  },
+  "run_at": "2026-12-05T07:15:44Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation (I used exact rational arithmetic (fractions.Fraction) on the documented weighted) agrees with the claim, not the library.",
+  "verdict": "pass"
+}

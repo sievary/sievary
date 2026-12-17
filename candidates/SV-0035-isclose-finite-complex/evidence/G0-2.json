@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 2,
+  "candidate": "SV-0035",
+  "command": "sievary --repo-root . gate candidates/SV-0035-isclose-finite-complex G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "0bf362cd7601517434faebcfeb02ac61f9d1c75d8f9707b64d097c84c8d8ae46",
+      "reproduce.py": "931d7f95cea673aa0625cb27412372619c2fc8b38914008ddef79413679474f0"
+    }
+  },
+  "record_sha256": "6cf048a59cdffbd1e36f629a2c43246d2889e552f1b4a2c2b3c918bf82b08282",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T10:03:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

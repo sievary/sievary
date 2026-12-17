@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0016",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0016-wilcoxon-tail G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/scipy-1.17.1/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b4a6dadbb2a7e242138e2b31d6188557d7d7f6881398bd9eb17e27215c49d38c",
+      "evidence/G1-1.json": "37e151599c530766e2c4415fdf4034d7f1d27b222b048a2b89835a4030c970aa",
+      "reproduce.py": "7a96c799654ba99875b7d0a0838a9d7d60c7417bedca7789c2046f84d0fb0e73"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0016/G3-refuter-codex-20261205T084654Z",
+    "packet_sha256": "9fba4b7c4109df9c6d1510f5983abd141c7bc38b061b0db4f306c50e5170b3c8",
+    "upstream_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae"
+  },
+  "lane": "refuter",
+  "record_sha256": "a849f115022c71b395be4f7a2ba6eb47c5ec21ba9f519d5b61f5bce63e57b615",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "The default, ``method='auto'``, selects between the two:\n      ``method='exact'`` is used when ``len(d) <= 50``, and\n      ``method='asymptotic'`` is used otherwise.",
+        "source": "SciPy 1.17.1, stats/_morestats.py:3829\u20133831"
+      },
+      {
+        "quote": "def test_exact_basic(self):  # exact distribution is NumPy-only\n        for n in range(1, 51):",
+        "source": "SciPy 1.17.1, stats/tests/test_morestats.py:1809\u20131810"
+      },
+      {
+        "quote": "lambda k, n: 1 - self._cdf(k-1, n))[()]",
+        "source": "SciPy 1.17.1, stats/_wilcoxon.py:55"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "SciPy defaults to the asymptotic method above 50 observations, and its installed exact-distribution comparison tests sample sizes only through 50. The 100-observation report therefore exercises an explicitly selected method outside the default exact range and beyond that test's coverage, which weakens the case for prioritizing a fix.",
+    "why": "The cutoff governs automatic method selection. The explicit exact method accepts these 100 nonzero differences with distinct absolute ranks. I reproduced 0.0 with the packet's interpreter. The upper-tail branch subtracts a CDF that has rounded to 1.0, while summing the same probability mass directly gives 4.062559585496275e-17. Negating every difference leaves the two-sided statistic at 366 and returns 8.12511917099255e-17, matching the integer reference. Losing a representable tail and breaking two-sided sign symmetry are numerical correctness defects."
+  },
+  "run_at": "2026-12-05T08:47:44Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is weak.",
+  "verdict": "pass"
+}

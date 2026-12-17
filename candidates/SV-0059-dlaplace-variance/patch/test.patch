@@ -1,0 +1,22 @@
+diff --git a/scipy/stats/tests/test_distributions.py b/scipy/stats/tests/test_distributions.py
+--- a/scipy/stats/tests/test_distributions.py
++++ b/scipy/stats/tests/test_distributions.py
+@@ -3378,6 +3378,18 @@
+         m2, m4 = np.sum(pp*xx**2), np.sum(pp*xx**4)
+         assert_equal((m, s), (0, 0))
+         assert_allclose((v, k), (m2, m4/m2**2 - 3.), atol=1e-14, rtol=1e-8)
++
++    @pytest.mark.parametrize('shape, expected', [
++        (1e-17, 1.9999999999999997e34),
++        (1e-12, 2e24),
++        (np.float32(355), 1.3381010762532299e-154),
++        (np.uint16(400), 3.8303391934280114e-174),
++        (710., 8.95257245135026e-309),
++        (745., 5e-324),
++    ])
++    def test_variance_extreme_shape(self, shape, expected):
++        # From the PMF, Var(X) = 2*exp(-a)/(1-exp(-a))**2.
++        assert_allclose(stats.dlaplace.var(shape), expected, rtol=4e-15, atol=0)
+ 
+     def test_stats2(self):
+         a = np.log(2.)

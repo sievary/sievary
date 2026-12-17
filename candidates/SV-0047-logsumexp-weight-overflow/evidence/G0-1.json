@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0047",
+  "command": "sievary --repo-root . gate candidates/SV-0047-logsumexp-weight-overflow G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "31a5e3a4caddda3108ca3249223897644d339fa5e74345ab7b982e698661547b",
+      "reproduce.py": "0cba3c6670cc82ba4771151532f894c073f75b10f46bfa2330baa91c6e8d6c83"
+    }
+  },
+  "record_sha256": "2f22fdddcf364cbbab7377766123693744fd62aeb61e018c333c9d31024919d7",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:34:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

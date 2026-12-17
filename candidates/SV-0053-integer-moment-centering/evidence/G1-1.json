@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0053",
+  "command": "sievary --repo-root . reproduce candidates/SV-0053-integer-moment-centering --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/envs/pandas",
+  "env": {
+    "packages": {
+      "pandas": "3.2.0.dev0+814.g2e82c4e"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "pandas": "0+untagged.1.g6a5ad6d"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+          "version": "0+untagged.1.g6a5ad6d"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "pandas": "3.2.0.dev0+814.g2e82c4e"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+          "version": "3.2.0.dev0+814.g2e82c4e"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+      "version": "3.2.0.dev0+814.g2e82c4e"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c08cc9b4386541c45790a8777d89c761d30f5f1971a6e7eaa9fad4389a7cac9e",
+      "reproduce.py": "7b99f754dfab686471ee5fe09e58fdad8be0a3bb9872147578eba2b16beaae5e"
+    }
+  },
+  "record_sha256": "228db3d909e2ab7389f478c39aafa525261360685d9d3cd73d9730e4fd2109f5",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+      "detail": "Shifting by 2**62 leaves the variance unchanged: [1, 1, 2, 6, 10] has mean 4, squared deviations summing to 62, and sample variance 62/4 = 15.5.",
+      "expected": "15.5",
+      "head_checked_at": "2026-12-05T09:32:55Z",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"15.5\", \"detail\": \"Shifting by 2**62 leaves the variance unchanged: [1, 1, 2, 6, 10] has mean 4, squared deviations summing to 62, and sample variance 62/4 = 15.5.\"}\n",
+      "stdout_sha256": "162317384397cd5a2f62b6536682f55048bfd46e88e8f05a299110a0f70bb3eb",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "detail": "Shifting by 2**62 leaves the variance unchanged: [1, 1, 2, 6, 10] has mean 4, squared deviations summing to 62, and sample variance 62/4 = 15.5.",
+      "expected": "15.5",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"15.5\", \"detail\": \"Shifting by 2**62 leaves the variance unchanged: [1, 1, 2, 6, 10] has mean 4, squared deviations summing to 62, and sample variance 62/4 = 15.5.\"}\n",
+      "stdout_sha256": "162317384397cd5a2f62b6536682f55048bfd46e88e8f05a299110a0f70bb3eb",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T09:32:56Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

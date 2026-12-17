@@ -1,0 +1,71 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0069",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0069-randint-variance-overflow G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "9401b3fddb9f01f1991cdcbf5aeea215f92e924c36ee198aa7cbb7f0bdb2f9cd",
+      "evidence/G6-1-script.json": "777782f5d9ac1ab1877e7a81c8cba39bf93730cd8bfb2463e5766f020f636802",
+      "patch/fix.patch": "ec095871f1d3f3824a25354d2cfe5c98bcf2daf594bc5c377ecc367c9abfdea8",
+      "patch/test.patch": "360a3d9aa94d741e12a069b61cdcfbe902b733149a283bb6dfac41bd4273c94d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0069/G6-review-claude-20261205T173155Z",
+    "packet_sha256": "f764b86b8156439b53cd0e0436bbb3c96acb1fe8fe813ffcff75f895aac7001d",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "593dd48ea91bba64efd778edac6e0a78797ecb0266d944b2f841aaa46b83f1d8",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In randint_gen._stats, converts d = m2 - m1 to float64 before computing the variance and kurtosis, and adds a comment.",
+        "why": "Without it d*d wraps in int64 for wide ranges. The conversion happens after the subtraction, though, so high - low still wraps in the input integer dtype and the fix is incomplete."
+      },
+      {
+        "file": "scipy/stats/tests/test_distributions.py",
+        "needed": true,
+        "summary": "Adds a parametrized test_stats_large_range checking variance and kurtosis for (0, 2**32), (-2**31, 2**31) and (0, 10**10).",
+        "why": "It tests the claimed variance, plus the kurtosis that shares the same d*d overflow. It only uses Python ints that become int64, so it misses the narrow-dtype subtraction wrap."
+      }
+    ],
+    "left_unfixed": [
+      "int32 parameters with high - low >= 2**31: randint.var(np.int32(-2*10**9), np.int32(2*10**9)) gives about 7.25e15 on patched code (true value 1.333e18), and std gives 8.5e7. int32 arrays behave the same, because m2 - m1 wraps in int32 before the float64 conversion.",
+      "int16 parameters: randint.var(np.int16(-30000), np.int16(30000)) gives 2553941.25 (true value 299999999.92), and kurtosis is also slightly off (-1.20000008).",
+      "int8 parameters: for (np.int8(-100), np.int8(100)), high - low = 200 wraps to -56 on patched code, so the variance is about 261 instead of 3333.25.",
+      "int64 parameters with high - low >= 2**63 (near type limits, less ordinary): randint.var(-5*10**18, 5*10**18) gives 5.95e36 (true value 8.33e36), and (-2**63, 2**63-1) gives var 0.0 and kurtosis -inf.",
+      "Separate expression, noted only: the mean (m2 + m1 - 1.0) still wraps in integer arithmetic for very large bounds, e.g. randint.mean(2**62, 2**62+10) is negative. This is a different statistic from the claim."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch only uses np.asarray with a dtype argument and np.float64, both available well before the declared minimums (numpy>=2.0.0, Python>=3.12).",
+    "minimal_alternative": "There are no unrelated changes to remove, but the fix should widen the operands before subtracting, for example `t = np.result_type(m2, m1, np.int64); d = np.asarray(m2.astype(t) - m1.astype(t), dtype=np.float64)`. I checked this expression on its own: it gives the correct d for int8, int16, int32, int64 (0, 10**10) and float 1e20. Spans of 2**63 or more in int64 would need extra handling, such as an unsigned modular difference. Add an int32 case, e.g. (np.int32(-2*10**9), np.int32(2*10**9)), to the regression test.",
+    "scope_ok": false,
+    "unrelated_changes": [],
+    "why": "The patch is tightly scoped and fixes the claim's examples (variance and kurtosis are correct for Python-int and int64 ranges). It leaves the same faulty operation, integer overflow of high - low in _stats, wrong for int32, int16 and int8 parameters, which reach _stats with their dtype preserved. For example, int32 bounds of \u00b12e9 still give a variance about 180 times too small, with no error. I confirmed this using a replacement _stats with the patched logic on the installed SciPy build."
+  },
+  "run_at": "2026-12-05T17:32:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 0 unrelated changes; 5 inputs left wrong.",
+  "verdict": "fail"
+}

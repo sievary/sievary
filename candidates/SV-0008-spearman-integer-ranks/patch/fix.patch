@@ -1,0 +1,58 @@
+diff --git a/pandas/core/algorithms.py b/pandas/core/algorithms.py
+index 0ae21ed..4854d74 100644
+--- a/pandas/core/algorithms.py
++++ b/pandas/core/algorithms.py
+@@ -1254,6 +1254,17 @@ def mode(
+     return result, res_mask
+ 
+ 
++def _rank_correlation_values(values: ArrayLike, converted: np.ndarray) -> np.ndarray:
++    """Keep integer order and ties when float64 cannot represent all values."""
++    if not is_integer_dtype(values.dtype) or not np.any(np.abs(converted) >= 2**53):
++        return converted
++
++    codes, _ = factorize(values, sort=True)
++    ranks = codes.astype(np.float64)
++    ranks[codes == -1] = np.nan
++    return ranks
++
++
+ def rank(
+     values: ArrayLike,
+     axis: AxisInt = 0,
+diff --git a/pandas/core/frame.py b/pandas/core/frame.py
+index 45e2bdd..bab4e6a 100644
+--- a/pandas/core/frame.py
++++ b/pandas/core/frame.py
+@@ -16681,6 +16681,15 @@ class DataFrame(NDFrame, OpsMixin):
+         cols = data.columns
+         idx = cols.copy()
+         mat = data.to_numpy(dtype=float, na_value=np.nan, copy=False)
++        if method in ("spearman", "kendall"):
++            original = mat
++            for i, values in enumerate(data._iter_column_arrays()):
++                column = original[:, i]
++                ranks = algorithms._rank_correlation_values(values, column)
++                if ranks is not column:
++                    if mat is original:
++                        mat = mat.copy()
++                    mat[:, i] = ranks
+ 
+         if method == "pearson":
+             correl = libalgos.nancorr(mat, minp=min_periods)
+diff --git a/pandas/core/series.py b/pandas/core/series.py
+index 1cea9e2..521b7b6 100644
+--- a/pandas/core/series.py
++++ b/pandas/core/series.py
+@@ -3148,6 +3148,11 @@ class Series(base.IndexOpsMixin, NDFrame):  # type: ignore[misc]
+ 
+         this_values = this.to_numpy(dtype=float, na_value=np.nan, copy=False)
+         other_values = other.to_numpy(dtype=float, na_value=np.nan, copy=False)
++        if method in ("spearman", "kendall"):
++            this_values = algorithms._rank_correlation_values(this._values, this_values)
++            other_values = algorithms._rank_correlation_values(
++                other._values, other_values
++            )
+ 
+         if method in ["pearson", "spearman", "kendall"] or callable(method):
+             result = nanops.nancorr(

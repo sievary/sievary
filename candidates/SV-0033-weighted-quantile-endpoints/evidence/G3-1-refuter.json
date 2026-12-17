@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0033",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0033-weighted-quantile-endpoints G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c7020a47e957582aa4c926fec1700393b6a3c4f24432a8ce661bd63a29450179",
+      "evidence/G1-1.json": "c7015e343dd3e8b5d0c5130c44730a2a71d9873d7f03823e8c78749a41385438",
+      "reproduce.py": "bf339473d28cc4e61a1c5e8593394f658cbcd1997fbef5be45cfee9e7d0a49bf"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0033/G3-refuter-codex-20261205T094341Z",
+    "packet_sha256": "14b8de3bd8110e78fa0088b7e968a3529ff5d729b93a3f4cd2554f3407b54149",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "2b9f00618a4454260b0d53bc45198166d032306f22f27e8064961fa7dabbc3e8",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "Without the following cast, searchsorted can return surprising\n        # results, e.g.",
+        "source": "numpy/lib/_function_base_impl.py:4893\u20134899"
+      },
+      {
+        "quote": "For weighted quantiles, the coverage conditions still hold.",
+        "source": "numpy/lib/_function_base_impl.py:4465\u20134466"
+      },
+      {
+        "quote": "assert y_max == y[4]  # == 4",
+        "source": "numpy/lib/tests/test_function_base.py:4700"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "NumPy deliberately rounds the weighted cumulative distribution to the probability's dtype before searching. This keeps a rounded probability such as float32(0.4) aligned with the corresponding cumulative step. The strongest defense is that float16 merging nearby cumulative steps is a foreseeable cost of that choice.",
+    "why": "The comment justifies matching precision for probabilities such as 0.4 that lack an exact binary representation. Here float16(1) is exact, and the rounding instead moves the penultimate cumulative share, 4095/4096, up to 1. The supplied reproducer returned 4094, which fails the documented coverage condition. I verified that the weighted float32 and float64 calls and the unweighted float16 call all return 4095. The installed endpoint test also expects the largest observation with positive weight."
+  },
+  "run_at": "2026-12-05T09:44:14Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

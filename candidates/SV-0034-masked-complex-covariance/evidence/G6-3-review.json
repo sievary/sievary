@@ -1,0 +1,65 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G6-3-script.json": "9980266e1e4c5795468672a5466346a5c69ece65c37fe36ab9c1f3fbd9a527f0",
+      "patch/fix.patch": "5362d59dcd105972789f91139c9334ff9af249e16f2b0450b114eea7a11448b4",
+      "patch/test.patch": "50c49ec963695333f608103bd600bd6b7230fb82412c776e611688465c54db93"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G6-review-claude-20261205T110225Z",
+    "packet_sha256": "2eb13e32cdd839a9e7a8e9f499078ebe201ecffa907a96f98e726205b865def7",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "2346294a8e0c28631f68956e5ba6c0bc8dd07c6fe0cd0785984c7c1fcc9f12ff",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/ma/extras.py",
+        "needed": true,
+        "summary": "In _covhelper, x is converted with dtype=complex when np.iscomplexobj(x), otherwise float as before; adds a one-line comment.",
+        "why": "The forced dtype=float cast of x is what discards the imaginary part and makes np.ma.cov(1j*np.arange(3)) return 0.0; with the patch it returns 1+0j and no ComplexWarning."
+      },
+      {
+        "file": "numpy/ma/extras.py",
+        "needed": true,
+        "summary": "In _covhelper, y is converted with the same complex-or-float dtype choice instead of dtype=float.",
+        "why": "This is the same faulty cast in the same function for the supported y argument; without it, complex y gives wrong cov and corrcoef results."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.iscomplexobj, the builtin complex and float, and a conditional expression, all long available under requires-python >=3.12 at the named revision.",
+    "minimal_alternative": "No smaller complete fix is needed: the two dtype choices (x and y) are the minimum.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Both hunks fix the same forced float cast in _covhelper, with no refactor, signature change or unrelated behaviour. I applied the patch to a scratch copy of extras.py and compared it with numpy.cov and numpy.corrcoef on unmasked data. Complex128, complex64, clongdouble (to double precision), nested complex lists, complex x with real y, real x with complex y, 1-D x with y, and rowvar=False all agree to about 1e-15 or better. Masked complex inputs run without ComplexWarning, though I did not compare them with a numpy reference. Object-dtype arrays holding complex values still raise TypeError, as before; this is an error rather than a silent wrong result and not an ordinary input. \n\nTwo minor notes, neither blocking. First, the regression test covers cov and corrcoef with both rowvar values but never passes a complex y, so the second hunk is untested; a y case would be a reasonable addition. Second, np.iscomplexobj converts list input once more, so a real list containing np.ma.masked passed as y now emits the existing 'converting a masked element to nan' UserWarning twice instead of once, with an unchanged result."
+  },
+  "run_at": "2026-12-05T11:03:05Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

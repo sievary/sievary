@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G1-1.json": "ad857fbfefc1dfacb713a15ca57d8460338b0009bee0050ef5053f46b834588c",
+      "reproduce.py": "585f176bd8a3459c0d4e2821ebb8125e715473513daba60cc0252faeb0300004"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G3-a-claude-20261205T082451Z",
+    "packet_sha256": "be9b39606af4fc106e3193cc4a0672c28a3866c6084b00b058f5b81e8e3aafe9",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "fc6dc4228056a502e00c0140eaffb709380fc21414f03d556e2e40e06af4f999",
+  "result": {
+    "citations": [
+      {
+        "quote": "For complex inputs, the `sign` function returns ``x / abs(x)``, the\ngeneralization of the above (and ``0 if x==0``).",
+        "source": "docs.txt:8-9 (numpy.sign docstring; matches np.sign.__doc__ in the installed build)"
+      },
+      {
+        "quote": "numbers.  The definition used here, :math:`x/|x|`, is the more common\nand useful one, but is different from the one used in numpy prior to\nversion 2.0, :math:`x/\\sqrt{x*x}`, which is equivalent to",
+        "source": "docs.txt:47-49 (numpy.sign docstring, Notes)"
+      },
+      {
+        "quote": "x : array_like\n    Input values.",
+        "source": "docs.txt:16-17 (numpy.sign docstring, Parameters; no dtype or range restriction)"
+      },
+      {
+        "quote": "np.inf, -np.inf, complex(0, np.inf), complex(0, -np.inf),\n            complex(np.inf, np.inf), complex(np.inf, -np.inf),  # nan",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/_core/tests/test_umath.py:3257-3258 (test_sign_complex inputs)"
+      },
+      {
+        "quote": "1., -1., 1j, -1j,\n            ] + [complex(np.nan, np.nan)] * 5 + [",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/_core/tests/test_umath.py:3265-3266 (test_sign_complex targets)"
+      },
+      {
+        "quote": "- Overflow: result too large to be expressed.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/_core/_ufunc_config.py:66 (seterr docstring, Notes)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "The documented formula is x / abs(x), and for this input abs(x) cannot be represented in float64 (np.abs returns inf). This is therefore an ordinary floating-point range limit at the extreme edge of the format: components close to the largest finite value. NumPy does not hide it. By default it emits \"RuntimeWarning: overflow encountered in sign\", and the reproducer suppresses that warning with np.errstate(over='ignore'). The docstring promises a definition, not accuracy over the whole range, so a caller who gets an overflow warning should rescale the input.",
+    "why": "Reproduced on the installed NumPy 2.6.0.dev0+git20261129.61ae52f: np.sign(complex(M, M)), with M the largest float64, returns 1j. The documented x/|x| is (1+1j)/sqrt(2), so the direction is off by 45 degrees. This is far outside any rounding tolerance.\n\nThe input is a finite, nonzero complex128, and the correct answer has magnitude 1. The docstring places no range restriction on x, and I saw no documented exemption in the installed material I searched.\n\nThe overflow defence does not account for the output. Evaluating the documented expression literally in NumPy, x/np.abs(x), gives 0j, not 1j. The legacy definition in the Notes would follow the sign of the real part, which is also not 1j. In test_sign_complex, 1j is the target for an input with only an infinite imaginary part, while complex(inf, inf) targets nan+nanj. So returning 1j for equal finite components is not a designed result, even if the overflowed magnitude is treated as infinite. The seterr text describes overflow as a result too large to express, and the sign result is not.\n\nThe problem is not limited to the exact maximum. In my probes, finite inputs whose magnitude overflowed also returned \u00b11j: 1.5e308+1e308j (true angle about 34 degrees) and 1.7e308+6e307j (about 19 degrees) both gave 1j. complex64 at its maximum did the same. 1e308+1e308j, whose magnitude is still finite, returned the correct unit direction. My inference is that an infinite-component branch is being reached by finite inputs; the C loop source was not examined.\n\nLimits for any report:\n- It should state that NumPy emits an overflow RuntimeWarning by default, which the claim's reproducer suppresses.\n- The trigger is confined to values near the top of the floating-point range, so practical severity is low.\n- The defeat of the counterargument rests on the docstring promise plus the observed mismatch. No document explicitly promises full-range accuracy.\n- I did not fetch the cited web page (I used the matching docstring) and did not check upstream for an existing report, so duplicate status is unknown."
+  },
+  "run_at": "2026-12-05T08:26:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

@@ -1,0 +1,35 @@
+diff --git a/pandas/tests/reductions/test_stat_reductions.py b/pandas/tests/reductions/test_stat_reductions.py
+index 7f7a38b..c9bc918 100644
+--- a/pandas/tests/reductions/test_stat_reductions.py
++++ b/pandas/tests/reductions/test_stat_reductions.py
+@@ -14,6 +14,30 @@ import pandas as pd
+ import pandas._testing as tm
+ 
+ 
++@pytest.mark.parametrize(
++    "dtype, origin",
++    [
++        ("int64", 2**62),
++        ("int64", -(2**63)),
++        ("uint64", 2**64 - 11),
++        ("Int64", 2**62),
++        ("UInt64", 2**64 - 11),
++    ],
++)
++@pytest.mark.parametrize("method", ["var", "std", "sem", "skew", "kurt"])
++def test_integer_stat_reductions_preserve_small_intervals(dtype, origin, method):
++    differences = [1, 1, 2, 6, 10]
++    shifted = [origin + value for value in differences]
++    if dtype[0].isupper():
++        shifted.insert(1, pd.NA)
++    data = pd.Series(shifted, dtype=dtype)
++    reference = pd.Series(differences, dtype="float64")
++    kwargs = {"ddof": 0} if method in ("var", "std", "sem") else {}
++    expected = getattr(reference, method)(**kwargs)
++    result = getattr(data, method)(**kwargs)
++    assert result == pytest.approx(expected)
++
++
+ class TestDatetimeLikeStatReductions:
+     def test_dt64_mean(self, tz_naive_fixture, index_or_series_or_array):
+         tz = tz_naive_fixture

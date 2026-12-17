@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G6-2-script.json": "2f2d57454e76c53713dc4d5d85580eee5aa61b96c4028196bcd0f1ed876a0c43",
+      "patch/fix.patch": "557e9b13bed2c2bbbeccbde951f1f0ce7702957d817ef2b9c6e74ed3e17e4214",
+      "patch/test.patch": "69df0afe186f892bd548f4d0d6b90d72e02ddbad206c07302e6eb7fcfb1430b4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G6-review-claude-20261205T103104Z",
+    "packet_sha256": "0aceff29701081dfcc4a696881ad819623f079120151c20629b551ce84bf1449",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "50c2a38d4808938e30050a0b5387904225f5e9a98d0e969294c609ca5e48b654",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In dlaplace_gen._stats, removes the mu4 ratio (mu4/mu2**2 - 3) and returns 2 + cosh(a) for excess kurtosis. a is promoted to at least float64, cosh overflow warnings are suppressed, and a two-line comment explains the formula. mean, variance and skew are unchanged.",
+        "why": "The ratio is what produces -3.0 at a=180 and nan for a>=355, and the closed form is algebraically identical (cosh a + 5 - 3). The dtype promotion is needed because without it float32 or uint16 shapes would evaluate cosh in single precision and overflow. mu4 was used only for kurtosis. The errstate is not strictly required and the test does not exercise it (a=710 does not overflow), but it only covers the new cosh call, where inf is the correct result for a above about 710.47."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.errstate, np.asarray, np.result_type, np.float64 and the already imported numpy cosh, all available with requires-python >=3.12 and numpy>=2.0.0; no newer features were found.",
+    "minimal_alternative": "No unrelated changes. The patch could only be trimmed by dropping the `np.errstate(over='ignore')` wrapper, which would add an overflow warning from cosh when a is above about 710.47.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "I applied the patched _stats body by monkeypatching the installed, unpatched class and compared kurtosis with mpmath for finite scalar a. The inputs ran from 1e-300 to 800 and included Python int and bool, int8, uint8, int16, uint16, int64, float16, float32, and list and array inputs. Kurtosis matched 2+cosh(a) to about double precision, and was inf where the true value exceeds the float64 range. a=0, negative a and nan still give nan; a=inf now gives inf. longdouble shapes raise a casting error both before and after the patch, so that is not a regression.\n\nThe same _stats function still has a separate variance defect, which is a different statistic and belongs in its own report. Variance returns 0 for a of about 355 to 709 although the true value is representable (about 3.8e-174 at a=400). It returns nan above about 709.8, and at much smaller a for narrow dtypes such as float32(180) or int16(400). It also still emits overflow and invalid warnings during a moments='k' call at large a, although the kurtosis returned is correct.\n\nThe test parametrizes only the kurtosis claim: the claim's own value, two narrow dtypes that guard the promotion, and one value near the float64 limit."
+  },
+  "run_at": "2026-12-05T10:31:41Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

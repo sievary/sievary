@@ -1,0 +1,17 @@
+diff --git a/scipy/spatial/tests/test_slerp.py b/scipy/spatial/tests/test_slerp.py
+index 001701e..cb461ed 100644
+--- a/scipy/spatial/tests/test_slerp.py
++++ b/scipy/spatial/tests/test_slerp.py
+@@ -249,6 +249,12 @@ class TestGeometricSlerp:
+                             end=end,
+                             t=np.linspace(0, 1, 5))
+ 
++    @pytest.mark.parametrize("point", [np.array([0, 0]), np.array([2, 0])])
++    def test_coincident_points_off_sphere(self, point):
++        # equal start and end points must also lie on the unit n-sphere
++        with pytest.raises(ValueError, match='unit n-sphere'):
++            geometric_slerp(start=point, end=point, t=np.linspace(0, 1, 5))
++
+     @pytest.mark.parametrize("start, end", [
+         # 1-sphere 45 degree case
+         (np.array([1, 0]),

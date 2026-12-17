@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df",
+      "reproduce.py": "54b155987670abd5409f467d8f6c2d77413bb8b3e2b7acf7eb04a823b4d5318b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G3-a-claude-20261205T102517Z",
+    "packet_sha256": "af0d5c9f410ced587fc38f68263986512fe4efe2f9d258aa022456068b48e393",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "312831a0065105efa861a43afafdd7fbc33e4f6fc5c5d1dcdfa34baf74704c81",
+  "result": {
+    "citations": [
+      {
+        "quote": "f(k) = (1-\\exp(-\\lambda)) \\exp(-\\lambda k) / (1-\\exp(-\\lambda N))",
+        "source": "stats/_discrete_distns.py:1127"
+      },
+      {
+        "quote": "for :math:`k = 0,..., N-1`.\n\n    `boltzmann` takes :math:`\\lambda > 0` and :math:`N > 0` as shape parameters.",
+        "source": "stats/_discrete_distns.py:1129-1131"
+      },
+      {
+        "quote": "return [_ShapeInfo(\"lambda_\", False, (0, np.inf), (False, False)),",
+        "source": "stats/_discrete_distns.py:1139"
+      },
+      {
+        "quote": "return (lambda_ > 0) & (N > 0) & _isintegral(N)",
+        "source": "stats/_discrete_distns.py:1143"
+      },
+      {
+        "quote": "def _get_support(self, lambda_, N):\n        return self.a, N - 1",
+        "source": "stats/_discrete_distns.py:1145-1146"
+      },
+      {
+        "quote": "\"\"\"Mean of the distribution. ... the mean of the distribution",
+        "source": "stats/_distn_infrastructure.py:1401,1416"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary floating-point cancellation at an extreme parameter. `_stats` uses the closed form z/(1-z) - N*zN/(1-zN), which subtracts two terms of about 1e12 as lambda approaches 0. SciPy gives no accuracy guarantee for distribution moments over the whole parameter range. Someone who needs lambda around 1e-12 has an essentially uniform distribution and could use randint instead.",
+    "why": "The docstring defines a PMF on k = 0..N-1 and gives lambda > 0 as the parameter domain, with no lower cutoff or accuracy caveat. `_argcheck` accepts lambda = 1e-12 with N = 4, and `support` returns (0, 3). `mean` is documented to return the mean of the distribution, but it returns 27756036.26.\n\nA mean outside the documented support is impossible for the documented PMF, so it cannot be treated as floating-point tolerance. This is what defeats the counterargument: the cited support and PMF bound the mean to [0, 3]. The only accuracy caveat I noticed near this code, in the `expect` notes, concerns slowly converging sums for heavy-tailed distributions. A grep of `_distn_infrastructure.py` for accuracy and precision terms showed nothing that excuses this case.\n\nRuns on the installed 2.0.0.dev0+git20261201.9542bb9 reproduced the value. The error is not confined to one point:\n- At lambda = 1e-8, the mean is 1.612 against an expected value of about 1.5, and the variance is about 2.2e7.\n- At lambda = 1e-5, the variance is 1.221 against about 1.25.\n- At lambda = 1e-12, the variance is about 5.6e19.\n\nRelated observations outside the claimed call: the PMF at lambda = 1e-12 is also slightly inaccurate (each value about 0.249993), and lambda = 1e-17 gives nan. I did not search the upstream tracker for existing reports; that is outside this gate."
+  },
+  "run_at": "2026-12-05T10:25:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

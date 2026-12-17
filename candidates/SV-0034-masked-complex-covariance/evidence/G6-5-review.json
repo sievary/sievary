@@ -1,0 +1,73 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 5,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-5-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G6-5-script.json": "db8435a710190d445a22219a67471cfcd6e99545f2e04f2475e78200828a20ad",
+      "patch/fix.patch": "ffe3d5cb983e245b51658f0db3dfcd7b2453b252c4c7343d0f2a7272de88fd9d",
+      "patch/test.patch": "3eb8c96f544639739b945ba0f9f0723ccaa17d7d883c85095e4210402e249374"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G6-review-claude-20261205T170149Z",
+    "packet_sha256": "0b7514d27a4776182099c8771cf405968e6699d0d3bfce2c0839925a7bc0b5da",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "7ccb919190495434154f3984058ab31a4613e50aa6c461664f07265af226fdb1",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/ma/extras.py",
+        "needed": true,
+        "summary": "Adds a local helper cov_dtype in _covhelper: complex input gets promote_types(input dtype, float64), anything else gets float as before. x is now converted with that dtype instead of dtype=float.",
+        "why": "The forced float cast of x is what discards the imaginary part. With the patch, np.ma.cov(1j*np.arange(3)) gives 1+0j with no ComplexWarning (before: 0.0 with the warning). Promotion takes complex64 to complex128 and keeps clongdouble, so the same cast is fixed for every complex width. Real and integer input still goes to float."
+      },
+      {
+        "file": "numpy/ma/extras.py",
+        "needed": true,
+        "summary": "Converts the separate y argument with cov_dtype(y) instead of dtype=float.",
+        "why": "It is the same faulty cast on the second input. Without it a complex y still loses its imaginary part, or raises TypeError for a Python list. Real x with complex y and masked complex x with y both work on the patched copy."
+      },
+      {
+        "file": "numpy/ma/tests/test_extras.py (test.patch)",
+        "needed": true,
+        "summary": "Adds a complex cov/corrcoef test for both rowvar values, and a separate x/y test using clongdouble values that are only distinct at extended precision.",
+        "why": "The tests cover both changed conversions. corrcoef goes through the same helper. The extended-precision construction in the second test goes somewhat beyond the claim, and a maintainer might ask to simplify it."
+      }
+    ],
+    "left_unfixed": [
+      "Not ordinary input, and arguably a separate precision report: real longdouble x or y is still cast to float64 by the retained `return float` branch. With offset 2**62 plus arange(3), np.ma.cov gives 0.0 while np.cov gives 1.0. This also applies to a real longdouble x paired with a complex y. No imaginary part is involved, so it is not the claimed symptom."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.iscomplexobj, np.promote_types, np.asarray and a nested function, all long available within NumPy itself and valid under requires-python >=3.12; no newer feature found.",
+    "minimal_alternative": "No unrelated changes need removing. The two conversion sites plus a complex-aware dtype choice are about as small as a complete fix gets. A hard-coded complex128 would be slightly shorter but would truncate clongdouble input.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Both fix hunks repair the forced dtype=float conversion that causes the claim, one for x and one for y, with no signature, message or other statistic changes. I applied fix.patch to a scratch copy of extras.py and compared it with the unpatched file. Complex64, complex128, clongdouble, Python complex lists, masked complex arrays, a list of masked arrays, real x with complex y, and complex corrcoef on 2-D input now give complex results. A real integer example is unchanged. I did not rerun the test patch, since the script lane covers that.\n\nMinor points for whoever writes the report:\n1. np.iscomplexobj on a plain list containing np.ma.masked adds one more \"converting a masked element to nan\" warning on real input; results are unchanged in the cases tried.\n2. A nested complex list containing np.ma.masked used to raise TypeError and now returns a number computed with 0 in that slot, unmasked. np.ma.array itself does the same conversion on such a list, so it is a separate constructor issue, but a maintainer could notice it.\n3. 1-D complex corrcoef still returns masked, as it did before the patch; that is not caused by this cast.\n4. Complex clongdouble precision is preserved while real longdouble is still reduced to float64. A reviewer may question that asymmetry or the extended-precision test."
+  },
+  "run_at": "2026-12-05T17:02:52Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 3 of 3 hunks needed; 0 unrelated changes; 1 inputs left wrong.",
+  "verdict": "pass"
+}

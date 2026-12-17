@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0066",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0066-xarray-trapezoid-integer-overflow G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "43e7a3ccbcadfa6a55a1af0b7db09c7ca29d2389b8bffe638d04dba471f8e072",
+      "evidence/G1-1.json": "88ecd5e0868ca5c33503d873af62ffb450f86c3cd80c22b2ddec69c4972e8973"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0066/G2-a-codex-20261205T114840Z",
+    "packet_sha256": "918e83e9daaa4b7086039c20a893c96db42382861767c154e6a6088ff5f052ae",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "a",
+  "record_sha256": "1ed6c2275ebfd7c96d120d9e13e0a7602116ea6922d5713eafcc2558a5ee1f4a",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\ncoordinates = [0, 1]\nvalues = [20000, 20000]\nintegral = sum(\n    (right_x - left_x) * Fraction(left_y + right_y, 2)\n    for left_x, right_x, left_y, right_y in zip(\n        coordinates, coordinates[1:], values, values[1:]\n    )\n)\nprint(repr(float(integral)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "20000.0",
+    "method": "Exact rational arithmetic. The single trapezoid has width 1 and mean height (20000 + 20000) / 2. The exact result is representable as a float.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T11:48:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 20000.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0048",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0048-seuclidean-small-variance G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "1476d54b3ee7fcd8431703f8cd077b77903817fd0fc9175184bd0abc20a15abe",
+      "evidence/G1-1.json": "56bc8dd98c8d79893d4d835efcc33a6eb35c6aba23bf41dc282ccde9eedafd83",
+      "reproduce.py": "b1409d246f7a6992ca98755237585d646f0fd70ad08b8eb93f6f97e89733caea"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0048/G3-refuter-codex-20261205T095620Z",
+    "packet_sha256": "facd5c4949ed1783f6d21068ccf505f0f0890c4da5687e551b87ec5e54cb4b31",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "54f61dc67d2dd49bcb6a3ee016268fe514412f1bfcc39d7f8892198d319c79d0",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "return euclidean(u, v, w=1/V)",
+        "source": "Installed scipy/spatial/distance/_distance.py:936"
+      },
+      {
+        "quote": "`V` is an array of component variances. It is usually computed\n    among a larger collection of vectors.",
+        "source": "Installed scipy/spatial/distance/_distance.py:914\u2013916"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "SciPy implements `seuclidean` by reusing its weighted Euclidean distance routine. That keeps the calculation on the shared array-backend path, whose reciprocal weights must fit the working dtype. The supplied variance is representable in binary64, but its reciprocal, 2**1024, overflows.",
+    "why": "The code establishes reuse. The docstring gives no minimum variance or reciprocal-range requirement. I reproduced `inf` with the packet\u2019s interpreter and confirmed that dividing the residual by `sqrt(V)` gives exactly `1.0` in binary64. SciPy\u2019s `cdist` and `pdist` also return `1.0` for the same vectors and variance. The overflow is avoidable for this documented input."
+  },
+  "run_at": "2026-12-05T09:56:55Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

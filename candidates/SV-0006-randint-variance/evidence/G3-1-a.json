@@ -1,0 +1,82 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bcaad0e842e9e91f910b7f23733d57d23fcd56687a0c2695b2d0991022ad0ab1",
+      "reproduce.py": "ecca29eeeab55e19ad25ad22b74d79145396e4a1fd9ab2544931d291771969e5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G3-a-claude-20261205T072523Z",
+    "packet_sha256": "22f93c57b5422d3a4e9591fa11593846c46236c876a6873d1dea0ccd50578b87",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "2786942ea301dfb9793f584aff91458456f69604530cc6ce1c4d1808277da71c",
+  "result": {
+    "citations": [
+      {
+        "quote": "f(k) = \\frac{1}{\\texttt{high} - \\texttt{low}}\n\n    for :math:`k \\in \\{\\texttt{low}, \\dots, \\texttt{high} - 1\\}`.",
+        "source": "scipy/stats/_discrete_distns.py:1192-1196 (packet URL https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_discrete_distns.py#L1190-L1199)"
+      },
+      {
+        "quote": "`randint` takes :math:`\\texttt{low}` and :math:`\\texttt{high}` as shape\n    parameters.",
+        "source": "scipy/stats/_discrete_distns.py:1198-1199"
+      },
+      {
+        "quote": "\"\"\"Variance of the distribution.",
+        "source": "scipy/stats/_distn_infrastructure.py:1426"
+      },
+      {
+        "quote": "arg1, arg2, arg3,... : array_like\n            The shape parameter(s) for the distribution (see docstring of the\n            instance object for more information)",
+        "source": "scipy/stats/_distn_infrastructure.py:1430-1432"
+      },
+      {
+        "quote": "var : float\n            the variance of the distribution",
+        "source": "scipy/stats/_distn_infrastructure.py:1440-1441"
+      },
+      {
+        "quote": "def _argcheck(self, low, high):\n        return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "scipy/stats/_discrete_distns.py:1251-1252"
+      },
+      {
+        "quote": "p = np.ones_like(k) / (np.asarray(high, dtype=np.int64) - low)",
+        "source": "scipy/stats/_discrete_distns.py:1259"
+      },
+      {
+        "quote": "m2, m1 = np.asarray(high), np.asarray(low)\n        mu = (m2 + m1 - 1.0) / 2\n        d = m2 - m1\n        var = (d*d - 1) / 12.0",
+        "source": "scipy/stats/_discrete_distns.py:1273-1276"
+      },
+      {
+        "quote": "def test_gh19759(self):\n        # test zero PMF values within the support reported by gh-19759\n        a = -354\n        max_range = abs(a)\n        all_b_1 = [a + 2 ** 31 + i for i in range(max_range)]\n        res = randint.pmf(325, a, all_b_1)\n        assert (res > 0).all()",
+        "source": "scipy/stats/tests/test_discrete_distns.py:739-745"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "NumPy fixed-width integers wrap on overflow by design. SciPy's docs never promise that shape parameters are widened before arithmetic, and none of the text read here mentions int8. A caller who passes int8 scalars as `low` and `high` has chosen int8 arithmetic and should cast to int or int64 first. int8 distribution parameters are also unusual, so a maintainer could treat this as a low-priority dtype limitation of the legacy rv_discrete code rather than a broken promise.",
+    "why": "Contract: randint is documented as uniform on {low, ..., high-1}, and var is documented to return the variance of that distribution. For low=100 and high=116 that is 21.25. The installed build (2.0.0.dev0+git20261201.9542bb9) returns -0.0833, and a variance cannot be negative.\n\nInputs: the shape parameters are documented as array_like with no dtype restriction in the docstrings read. Both values fit in int8, high > low, and `_argcheck` accepts them. No caller-side cast is documented.\n\nCause, checked by running it: in `_stats`, arithmetic stays in int8. high+low = 216 wraps to -40, giving mean -20.5 instead of 107.5. d*d = 256 wraps to 0, giving var -1/12. `var` itself emitted no warning for the original call under the first run's 'always' filter; only `std` warned, from sqrt.\n\nCounterargument: for the same int8 inputs, SciPy returns the correct pmf (0.0625), support (100 to 115), cdf and median, and 20,000 rvs draws have a sample variance of about 21.1. So the library accepts these inputs and handles them correctly elsewhere. `_pmf` explicitly widens `high` to int64 before subtracting, and a randint regression test (gh-19759) requires correct results for a range of about 2^31. Together with the unrestricted documented definition, this does not support pushing the overflow onto the caller.\n\nLimits: no documentation read here mentions int8 specifically. The gh-19759 test covers pmf with large ranges, not var or int8. Reading it as an integer-overflow fix is my inference from the test and the int64 cast; I did not open the upstream issue.\n\nRelated observations, outside the claim: randint.var(np.int8(-100), np.int8(100)) returns 5.25 instead of 3333.25, a wrong value that looks plausible. With plain Python ints, randint.var(0, 2**32) also returns -0.0833, so the same unwidened arithmetic is not limited to narrow dtypes."
+  },
+  "run_at": "2026-12-05T07:26:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

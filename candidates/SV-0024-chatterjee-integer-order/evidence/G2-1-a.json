@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0024",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0024-chatterjee-integer-order G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a38d9192171562c3bdd04daaafd383f8d2883759a409aeb67c95bde826e9bd18",
+      "evidence/G1-1.json": "aca98267ee4f4384af89eaa072c0484521cff3a78aa133a4750a7248e8b7b9f0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0024/G2-a-codex-20261205T085627Z",
+    "packet_sha256": "7b92b7aeed4f86e18fa33aaa44f79baa325f22994f9a67239845a94d2fe105b8",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "fa31f94c0472a9b4f0dc48b7c2d5603e8027f0e37af4e0b164d9d08efdad5fac",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nx = [2**60 + offset for offset in (256, 128, 64, 0)]\ny = [4, 3, 2, 1]\nordered_y = [yi for _, yi in sorted(zip(x, y), key=lambda pair: pair[0])]\nn = len(ordered_y)\nranks_le = [sum(other <= value for other in y) for value in ordered_y]\nranks_ge = [sum(other >= value for other in y) for value in ordered_y]\nrank_step_sum = sum(abs(right - left) for left, right in zip(ranks_le, ranks_le[1:]))\nnormalizer = 2 * sum(rank * (n - rank) for rank in ranks_ge)\nxi = 1 - Fraction(n * rank_step_sum, normalizer)\nprint(repr(float(xi)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.4",
+    "method": "Applied the cited Chatterjee rank definition for the default y_continuous=False using exact integer and rational arithmetic. The adjacent rank differences sum to 3, and the denominator is 20, yielding 1 \u2212 12/20 = 2/5. The snippet prints only the statistic.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T08:56:58Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.4 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

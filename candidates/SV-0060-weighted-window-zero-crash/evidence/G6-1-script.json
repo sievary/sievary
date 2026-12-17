@@ -1,0 +1,85 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 1,
+  "candidate": "SV-0060",
+  "command": "pipeline/agents/g6.py candidates/SV-0060-weighted-window-zero-crash",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "68edc789ad08994b1ac8388396c6b645eeeb49f66adc76e60cf334640e483f22",
+      "evidence/G1-1.json": "4ee586e8332837769ca10b162c19d7c564fd80610e67a8e9fa9b5f148382b942",
+      "patch/fix.patch": "78b9a1af542b7ca0d5cc14fcd10aef706831bfebe0bd03842e4c7abd9bafe1b2",
+      "patch/test.patch": "22ed23c9bdf2a5742f0dfe4f5e8ad58b57d558a9c1a119ab59a4593b70c0b820",
+      "reproduce.py": "dd5f11be5b329b3aa32eda6f0f5f869319185ef8a41c1afe39afc354cf217ac7"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0060/G6-script-20261205T103515884955Z",
+    "packet_sha256": "f710af0d7b4d29242404bcdbaac0d50bfd2370e107e5c886048fc6c3a5dfc54e",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "script",
+  "record_sha256": "95b69884a0c300642667df45446c1e8faba4e36bc79add7f3b37caf452a8432a",
+  "result": {
+    "diff_stats": {
+      "fix": {
+        "added": 4,
+        "files": [
+          "pandas/core/window/rolling.py"
+        ],
+        "removed": 0
+      },
+      "test": {
+        "added": 12,
+        "files": [
+          "pandas/tests/window/test_win_type.py"
+        ],
+        "removed": 0
+      }
+    },
+    "neighbor_tests": {},
+    "runner_sha256": {
+      "g6.py": "aee4e0c576ce3e1f9c9f3977938dc67114f827b1d02a35935bcb5181351d12ca",
+      "native_g6.py": "966993a71e647952814c36deed4e91a1b856fac9a5fa765361837571772fe659",
+      "python_g6.py": "b4446cff6f38dce87a25c0f87365586a54548134856783b7d91eccc9af7dd272"
+    },
+    "runtime": {
+      "commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "env": "sp",
+      "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+      "package": "pandas",
+      "python": "~/sc-review/sp/bin/python",
+      "version": "3.2.0.dev0+814.g2e82c4e"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        4,
+        60
+      ],
+      "test_lines": [
+        12,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": null,
+    "test_passes_after": null,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0060/G6-script-20261205T103515884955Z/upstream"
+  },
+  "run_at": "2026-12-05T10:35:20Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Missing or invalid before.xml artifact (exit 136). The runner could not attribute an outcome to a test.",
+  "verdict": "inconclusive"
+}

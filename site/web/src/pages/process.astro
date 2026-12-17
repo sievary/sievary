@@ -1,0 +1,125 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import Base from "../layouts/Base.astro";
+import CalibrationResults from "../components/CalibrationResults.astro";
+import { REPO } from "../lib/data";
+import { shikiThemes } from "../lib/shiki";
+
+// What each reviewer's packet contains, as built by pipeline/agents/run_gate.py (build_packet) and
+// described in docs/agents.md. Keep the three in step.
+const items = ["Expected value", "Claimant's reasoning", "Other reviewers' results", "The web", "Submitter", "Known outcome"];
+const who = [
+  { gate: "G2", role: "Reference, lane A", run: "Codex", sees: [0, 0, 0, 0, 0, 0] },
+  { gate: "G2", role: "Reference, lane B", run: "Claude", sees: [0, 0, 0, 0, 0, 0] },
+  { gate: "G3", role: "Contract reader", run: "Claude", sees: [1, 1, 0, 0, 0, 0] },
+  { gate: "G3", role: "Refuter", run: "Codex", sees: [1, 1, 0, 0, 0, 0] },
+  { gate: "G4", role: "Prior-art search", run: "Codex", sees: [1, 0, 0, 1, 0, 0] },
+  { gate: "G5", role: "Severity", run: "Claude", sees: [1, 1, 1, 0, 0, 0] },
+  { gate: "G6", role: "Patch scope", run: "Claude", sees: [1, 0, 0, 0, 0, 0] },
+  { gate: "G7", role: "Report writer", run: "Codex", sees: [1, 1, 1, 0, 0, 0] },
+  { gate: "G8", role: "Cold replay", run: "Claude", sees: [1, 1, 0, 0, 0, 0] },
+  { gate: "G9", role: "Owner", run: "a person", sees: [1, 1, 1, 1, 1, 1] },
+];
+
+const md = await createMarkdownProcessor({ shikiConfig: { themes: shikiThemes, defaultColor: false } });
+async function doc(file: string) {
+  const text = fs.readFileSync(path.join(REPO, "docs", file), "utf8").replace(/^# .*\n/, "");
+  return (await md.render(text)).code;
+}
+const docs = [
+  { id: "standard", title: "The process standard", file: "process-standard.md", html: await doc("process-standard.md") },
+  { id: "severity", title: "Severity rubric", file: "severity.md", html: await doc("severity.md") },
+  { id: "report", title: "Report template", file: "report-template.md", html: await doc("report-template.md") },
+];
+---
+<Base title="Process" active="process" description="The ten gates, who runs each one, and what each reviewer is not allowed to see.">
+  <section class="band tight">
+    <div class="head">
+      <h1>Ten gates between a claim and a maintainer</h1>
+      <p class="lede">Scripts rerun what can be rerun. Models from two families review what needs judgment, each with only the part of the case its question needs. A person signs off last.</p>
+    </div>
+  </section>
+
+  <section class="band tight">
+    <div class="matrix-wrap">
+      <h2>What each reviewer is shown</h2>
+      <p class="note">Reviewers run in a sandbox that hides every other copy of the claim on the machine, and they start without the owner’s own tools, settings or instructions. Only the prior-art search at G4 reaches the web.</p>
+      <div class="scroll">
+        <table class="matrix">
+          <thead data-pagefind-ignore>
+            <tr><th scope="col"><span class="vh">Reviewer</span></th>{items.map((i) => <th scope="col">{i}</th>)}</tr>
+          </thead>
+          <tbody>
+            {who.map((w) => (
+              <tr>
+                <th scope="row"><span class="g">{w.gate}</span> {w.role} <span class="run">{w.run}</span></th>
+                {w.sees.map((s, k) => <td data-sees={s}><span class="cell" aria-hidden="true"></span><span class="vh">{s ? "shown" : "hidden"}: {items[k]}</span></td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="key"><span class="cell" data-sees="1"></span> shown <span class="cell" data-sees="0"></span> hidden. G0, G1 and the test run at G6 are scripts and decide nothing by judgment; anyone can rerun them and must get the same result. At G2 the models only derive a value. A fixed comparator decides whether it matches the claim or the library, under the tolerance the claim declares.</p>
+    </div>
+  </section>
+
+  <div class="band tight"><CalibrationResults /></div>
+
+  <div class="band tight docs">
+    <nav class="toc" aria-label="On this page">
+      {docs.map((d) => <a href={`#${d.id}`}>{d.title}</a>)}
+    </nav>
+    <div class="doc-col">
+      {docs.map((d) => (
+        <section id={d.id} class="doc">
+          <h2>{d.title}</h2>
+          <p class="src">From <code>docs/{d.file}</code> in the repository.</p>
+          <div class="prose" set:html={d.html} />
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .head h1 { max-width: 20ch; }
+  .note { color: var(--muted); margin: 8px 0 16px; max-width: var(--measure); }
+  .matrix { border-collapse: collapse; min-width: 720px; width: 100%; }
+  .matrix thead th { font-size: var(--size-s); font-weight: 600; text-align: center; vertical-align: bottom; padding: 0 8px 8px; width: 11%; border-bottom: 2px solid var(--ink); }
+  .matrix tbody th { text-align: left; font-weight: 600; padding: 8px 16px 8px 0; white-space: nowrap; }
+  .matrix .g { font-weight: 800; margin-right: 4px; }
+  .matrix .run { font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .matrix td { text-align: center; padding: 8px 8px; }
+  .matrix tbody tr { border-bottom: 1px solid var(--rule); }
+  .matrix tbody tr:last-child { border-top: 2px solid var(--ink); }
+  .cell { display: inline-block; width: 18px; height: 18px; border: 1.5px solid var(--ink); vertical-align: middle; }
+  [data-sees="1"] .cell, .cell[data-sees="1"] { background: var(--brass); }
+  [data-sees="0"] .cell, .cell[data-sees="0"] { position: relative; background: var(--paper); }
+  [data-sees="0"] .cell::before, .cell[data-sees="0"]::before { content: ""; position: absolute; inset: 0; background: var(--ink); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10L10 0' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  .key { margin-top: 12px; font-size: var(--size-s); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: var(--measure); }
+  .key .cell { width: 14px; height: 14px; }
+
+  .docs { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 48px; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-inline: auto; }
+  .docs > * { margin: 0; max-width: none; }
+  .toc { position: sticky; top: 16px; align-self: start; display: grid; gap: 8px; padding-top: 8px; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc a:focus-visible { outline-offset: 4px; }
+  .doc-col { display: grid; gap: 64px; }
+  .doc { scroll-margin-top: 16px; }
+  .src { color: var(--muted); font-size: var(--size-s); margin: 8px 0 20px; }
+  .prose { max-width: 52em; display: grid; gap: 16px; }
+  .prose > :global(:is(p, ul, ol, blockquote, h2, h3)) { max-width: var(--measure); }
+  .prose :global(h2) { font-size: var(--size-l); margin-top: 24px; }
+  .prose :global(h3) { margin-top: 16px; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; display: grid; gap: 8px; }
+  .prose :global(table) { border-collapse: collapse; font-size: var(--size-s); display: block; overflow-x: auto; }
+  .prose :global(th), .prose :global(td) { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .prose :global(th) { border-bottom: 2px solid var(--ink); }
+  .prose :global(pre) { background: var(--tint) !important; padding: 12px 16px; overflow-x: auto; font-size: 0.875rem; border-radius: var(--radius); }
+  .prose :global(code) { overflow-wrap: anywhere; }
+  .prose :global(blockquote) { margin-left: 1.25rem; font-style: italic; }
+  @media (max-width: 900px) { .docs { grid-template-columns: minmax(0, 1fr); } .toc { position: static; display: flex; flex-wrap: wrap; gap: 8px 16px; } }
+</style>

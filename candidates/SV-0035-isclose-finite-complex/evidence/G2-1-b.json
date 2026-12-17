@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0035",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0035-isclose-finite-complex G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f949bf5e29d9f1434e9b0311ad6010edf1e7f459e20d352dea08fede7fba915e",
+      "evidence/G1-1.json": "badcf249b6a69341637723871ae717c277424e63504e8760a019ec3f5d74f737"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0035/G2-b-claude-20261205T094522Z",
+    "packet_sha256": "6b11852e56106cb0598f76538c5c60dcd85814b9209fb94983375732dc525475",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "609bd9e0053b15c7bf636a97f0406d78a1523201eebd61a65b7ec27d05feb00f",
+  "result": {
+    "agrees_with_claim": null,
+    "agrees_with_library": null,
+    "assumptions": "1. docs.txt does not state the numeric defaults. I used rtol=1e-05, atol=1e-08 and equal_nan=False, and confirmed them from the function signature.\n\n2. Both inputs have finite real and imaginary parts, so the documented finite-value inequality applies. absolute() means the complex modulus.\n\n3. I read the inequality as a mathematical statement, evaluated without intermediate overflow. The true |b| \u2248 1.98e308 exceeds the largest binary64 number (\u2248 1.80e308), although both components of b are representable. A literal binary64 evaluation of the formula would presumably overflow absolute(b) to inf and give True. docs.txt neither promises nor disclaims behaviour in this overflow range, so whether the difference counts as a defect is a separate question from the mathematical value.\n\n4. Process note: I did not read the pending agent mail, to keep this blind review inside the run directory and free of outside information about the claim.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nimport sys\nimport mpmath as mp\n\n# Inputs of call.py, taken as the exact binary64 values of the literals\nar = ai = 1.25e308\nbr = bi = 1.4e308\nrtol, atol = 1e-05, 1e-08          # documented defaults of numpy.isclose\n\n# Documented test for finite values: |a-b| <= atol + rtol*|b|\ndr, di = F(ar) - F(br), F(ai) - F(bi)\nBr, Bi = F(br), F(bi)\nassert dr == di and Br == Bi       # so |a-b| = sqrt2*|dr| and |b| = sqrt2*|Br|\n\n# Exact decision: sqrt2*(|dr| - rtol*|Br|) <= atol\nx = abs(dr) - F(rtol) * abs(Br)\nexact = True if x <= 0 else 2 * x * x <= F(atol) ** 2\n\n# Independent high-precision cross-check\nmp.mp.dps = 400\nm = lambda q: mp.mpf(q.numerator) / q.denominator\nlhs = mp.sqrt(m(dr) ** 2 + m(di) ** 2)\nabsb = mp.sqrt(m(Br) ** 2 + m(Bi) ** 2)\nrhs = m(F(atol)) + m(F(rtol)) * absb\nassert (lhs <= rhs) == exact\n\nprint(\"finite parts:\", all(abs(v) <= sys.float_info.max for v in (ar, ai, br, bi)))\nprint(\"|a-b| =\", mp.nstr(lhs, 20))\nprint(\"|b|   =\", mp.nstr(absb, 20), \" DBL_MAX =\", sys.float_info.max)\nprint(\"rhs   =\", mp.nstr(rhs, 20))\nprint(\"lhs/rhs =\", mp.nstr(lhs / rhs, 20))\nprint(\"derived:\", [exact])\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "[False]",
+    "method": "I used exact rational arithmetic (fractions.Fraction) on the exact binary64 values of the inputs, applying the documented test |a-b| <= atol + rtol*|b| with complex modulus. Because both complex numbers have equal real and imaginary parts, the test reduces exactly to sqrt(2)*(|dr| - rtol*|br|) <= atol, which can be decided by squaring. A 400-digit mpmath evaluation agrees.\n\nThe values are |a-b| \u2248 2.1213e307, |b| \u2248 1.9799e308 and atol + rtol*|b| \u2248 1.9799e303. The left side is about 10714 times the right, so the elements are not close. The input is a length-1 array, so the result is a length-1 boolean array.\n\nAfter writing the derivation, I checked the default arguments with inspect.signature and ran call.py to confirm shape and type. The shape (1,) boolean array matches, but the library printed [ True], which differs from the derived value. I did not change the derivation.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:46:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Could not compare: the derived value or a claimed value is not a numeric literal under 'exact'.",
+  "verdict": "inconclusive"
+}

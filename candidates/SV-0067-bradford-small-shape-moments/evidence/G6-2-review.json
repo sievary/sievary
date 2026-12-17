@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G6-2-script.json": "29027995dacc087d5e844e0bdd17f163f2542671bae465dfa29247b232dc4ec2",
+      "patch/fix.patch": "c582313c59f96393850ccb7f5863de3470b71ec6ee3dfa6a94efc776ac968af4",
+      "patch/test.patch": "3f45ea7b2e025d742e8d66a7a296af3adb0c2819929fb07529fe388e67c5ba4a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G6-review-claude-20261205T121417Z",
+    "packet_sha256": "674b5821ba1ba268318f72213adb204dea03d5fdcc1907f7b89b5d7f65786ba6",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "1ef36641bddcd725577ffced43a0050f1be6f3904b4cca7d66ce3158dcea1a0b",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "The single hunk is in bradford_gen._stats. For c < 3 it computes mean, variance, skewness and excess kurtosis from series for the central-shifted moments (y = x - 1/2), using a 40-term loop and log1p. For c >= 3 it keeps the old closed forms. np.where selects the branch, with dummy values (cs=1, c=3) so the unused branch does not warn. It also adds an explanatory comment. The signature, the moments handling and the None returns are unchanged.",
+        "why": "The claimed kurtosis, skewness and variance errors come from cancellation in these closed forms. The mean cancels the same way: on unpatched code its relative error is 1.6e-4 at c=1e-6 and about 1.7e3 at c=1e-10, so fixing it is the same root cause in the same function. For c >= 3, patched and old results were identical at the sampled points."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.where, np.log1p, range and basic arithmetic, all available well below requires-python >=3.12 and numpy>=2.0.0 in pyproject.toml.",
+    "minimal_alternative": "No smaller change is called for. There are no unrelated changes, and all four moments need the small-c evaluation.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "I applied the patch to a scratch copy and ran the patched bradford class against mpmath references.\n\n- **Accuracy:** in a 400-point log sweep of c from 1e-12 to 1e12, the worst relative errors were 3.0e-16 (mean), 5.4e-16 (variance), 6.3e-15 (skewness) and 5.5e-15 (kurtosis). Spot checks at c=1e-300, 1e-30 and 1e-16 were at machine precision. At c=3, just on the closed-form side, kurtosis error is 2.7e-14.\n- **Other inputs:** integer inputs (int, int8, int64) are accurate. float32 and float16 inputs give errors consistent with their own precision at the points tried; float32 reaches about 5e-6 in skewness and kurtosis just above c=3, still on the unchanged closed forms. longdouble already fails in the generic stats framework on unpatched code. NaN, zero, negative and infinite c still give nan. moment(2..4, 1e-6) is now correct where it was -82 or nan.\n- **Separate issue, not counted as unfixed:** at extreme large c, kurtosis returns nan from about 1e102 and skewness from about 1e155, because the closed-form powers overflow. The old code behaves the same at the points compared (1e103 and above). This is a different mechanism from the small-c cancellation and not ordinary input.\n- **Test:** it checks only the four moments at three values of c below the switch point, and its reference values agree with an independent quadrature and the patched output."
+  },
+  "run_at": "2026-12-05T12:15:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

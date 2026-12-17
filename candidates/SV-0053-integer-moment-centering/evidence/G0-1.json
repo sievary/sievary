@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0053",
+  "command": "sievary --repo-root . gate candidates/SV-0053-integer-moment-centering G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c08cc9b4386541c45790a8777d89c761d30f5f1971a6e7eaa9fad4389a7cac9e",
+      "reproduce.py": "7b99f754dfab686471ee5fe09e58fdad8be0a3bb9872147578eba2b16beaae5e"
+    }
+  },
+  "record_sha256": "1d79c074b990273786fc0f56c64d1507eb4dd8ac27c79927a46506056187146a",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:32:47Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

@@ -1,0 +1,18 @@
+diff --git a/dask/array/tests/test_routines.py b/dask/array/tests/test_routines.py
+index ffab276..079bd7a 100644
+--- a/dask/array/tests/test_routines.py
++++ b/dask/array/tests/test_routines.py
+@@ -1345,6 +1345,13 @@ def test_corrcoef():
+             assert_eq(da.corrcoef(d, rowvar=False), np.corrcoef(x, rowvar=False))
+ 
+ 
++@pytest.mark.parametrize("values", [[[0.0, 3.0], [0.0, -3.0]], [[0j, 3 + 0j], [0j, 3j]]])
++def test_corrcoef_clips_roundoff(values):
++    x = np.asarray(values)
++    d = da.from_array(x, chunks=(1, 1))
++    np.testing.assert_array_equal(da.corrcoef(d).compute(), np.corrcoef(x))
++
++
+ def test_round():
+     x = np.random.default_rng().random(10)
+     d = da.from_array(x, chunks=4)

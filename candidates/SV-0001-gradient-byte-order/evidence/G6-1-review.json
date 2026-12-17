@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G6-2-script.json": "269df33162b0ae5b4501b0f94f79fe744be4f7f9766d87d7f86de672c1ae651f",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G6-review-claude-20261205T091429Z",
+    "packet_sha256": "0863e386ec83310d336793cb9dd097cf2f5c6840fc6d2ca876bd1fa8135b926d",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "55a20a99a64fbf11779fe96469ed9d92f9a3fd157973ae06a052448ac2161be1",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/lib/_function_base_impl.py",
+        "needed": true,
+        "summary": "In gradient's integer-coordinate path, the `.view(np.uint64)` shortcut now applies only to 8-byte integers in native byte order. Non-native ones go to the existing `.astype(np.uint64)` branch, which converts by value.",
+        "why": "The view reinterprets byte-swapped storage as native uint64, so unit steps become 2**56 and the slope becomes 1.39e-17. With the added condition the claim's example returns [1, 1, 1, 1]. Native-order inputs take the same path as before."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The fix adds only `dtype.isnative`, and the test uses `dtype.newbyteorder('S')`, `pytest.mark.parametrize` and existing assertions; none is newer than what the project supports (requires-python >=3.13, this being NumPy's own 2.7.0.dev0 tree).",
+    "minimal_alternative": "None needed: the fix is a one-condition change with no unrelated edits. Always using `distances.astype(np.uint64)` would also work, but it removes the native no-copy path and is not clearly better.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The single fix hunk is required for the claim and changes nothing else.\n\nI applied it to a scratch copy of the upstream file and compared the original and patched `gradient`:\n- **Dtypes and inputs:** the 720 checks covered i1 through u8, longlong and ulonglong, in native and swapped byte order, with edge_order 1 and 2. Inputs included uniform, non-uniform, descending, mixed-direction, near-limit and full-range coordinates.\n- **Results:** the patched code had no mismatches against the reference. The reference is the scalar-spacing result for uniform data, and the original code's native-order result otherwise. The original code mismatched only on swapped int64 and uint64.\n- **Other layouts:** swapped int64 coordinates that were strided, reversed, masked or used across 2-D axes were wrong before and give a slope of about 1 after. Swapped timedelta64 coordinates, which also pass through this integer branch, now match their native-order result.\n\nThe test is narrow. It is parametrized over int64 and uint64, the 8-byte integer kinds affected, and asserts the claimed unit slope. I reproduced its inputs against both versions (about 1.39e-17 before, exactly 1 after), but did not run the repository's test file itself.\n\nSeparate issue, not counted against this patch: non-native datetime64 values passed as `f` give huge wrong differences both before and after. For example, `>M8[s]` input returns 72057594037927936 where native input returns 1. The likely cause is that `otype.name` drops the byte order before `f.view(otype)`. That is a different operand and a different line from the integer-coordinate view, so it belongs in its own report."
+  },
+  "run_at": "2026-12-05T09:15:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

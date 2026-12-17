@@ -1,0 +1,61 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0061",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0061-randint-mean-overflow G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-review.json",
+      "evidence/G6-1-script.json",
+      "evidence/G7-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "6378f5cd9cbf3d365f13800751a61f535e384a0f419292f02ca3af553f9b38e0",
+      "evidence/G6-1-review.json": "7d39ece52239fc1ffd0ee0aeeea1372ac39945571bbd35da863df96f690da481",
+      "evidence/G6-1-script.json": "62812ebf5928ad587178ea2bf89a3ab0fa396ae1d3d646eff07547250746522e",
+      "evidence/G7-2-a.json": "dd0e028ca5c69c7b61017bb987ea62b7203d2425e19d0999d713dc366411ae1d",
+      "patch/fix.patch": "7294be5d1ae3cb96646e7d6beb27d27a163abf5f7abe6920fdb5b54f1125649e",
+      "patch/test.patch": "9fe0cc9e7fdec86ad06410577277da30b8e7681e29183849a8964b1ee31edd0b",
+      "report.md": "611b156849d8b82fb0e2986c81feb8df264307f64cab6c099f43ad89e8502449"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0061/G8-a-claude-20261205T112527Z",
+    "packet_sha256": "7071aba03f2f65f00aeb7647ddb83b8c1f86bf78f687084c0f62bdd09d6c525b",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "8f1427aa11b9e31ed5574dd87b002f253de4ab8de694d773bb62ad38c00f6982",
+  "result": {
+    "confusions": [
+      "Omission: the report does not say that variance in the same _stats function still overflows. With the patch applied, randint.var(np.int8(100), np.int8(116)), the inputs of one regression case, still returns -0.0833 (a negative variance) because d*d wraps in int8. A maintainer would likely ask about this. One sentence saying the patch fixes only the mean would settle it.",
+      "The footer says 'the report was reviewed by a person before posting'. Nothing in the packet shows this, so it should be true at the time of posting or be removed.",
+      "The 'Expected' paragraph repeats the value already shown in the output block. The note that 2**62 + 4.5 rounds to 2**62 is useful, but the paragraph could be one sentence.",
+      "The test and verification sentences in 'Fix' are somewhat dense. 'All 89 baseline passes ... still passed' would read more simply as 'the 89 existing tests in test_discrete_distns.py still pass'.",
+      "The claims about the SciPy 1.18.1 release wheel and about the diffs applying to main at 8eb5fdd could not be checked from this packet."
+    ],
+    "observed_output": "Installed build 2.0.0.dev0+git20261201.9542bb9, Python 3.14.10; its _discrete_distns.py is identical to the upstream/ copy. Reproducer printed \"Observed -4.611686018427388e+18\" and \"Expected 4.611686018427388e+18\", matching the report.",
+    "patch_check": "fix.patch applied cleanly with patch -p1 to a scratch copy of upstream/. I made two scratch copies of the installed SciPy package plus scipy.libs. One got test.patch only (pristine) and the other got fix.patch and test.patch (patched); the patched _discrete_distns.py was byte-identical to the patched upstream copy. Printing the module's __file__ confirmed which copy ran.\n\nPristine: the reproducer gave -4.611686018427388e+18. test_discrete_distns.py gave 4 failed (the 4 new cases) and 89 passed.\n\nPatched: the reproducer gave +4.611686018427388e+18, all 93 tests passed, and the 4 new cases passed on their own.\n\nThe np.int32, np.int8 and int64/uint64 means were wrong before the fix and correct after it. Small-int, integral-float, array and invalid-argument (nan) inputs gave the same results in both builds. The loc=1 and frozen-distribution means were also correct after the fix.\n\nNot checked: the SciPy 1.18.1 release-wheel claim and whether the diffs apply to main at 8eb5fdd (neither is available in this packet).",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows the reported negative mean on the stated commit. The cause (endpoint addition in randint_gen._stats before subtracting 1.0) matches the source. The patch gives the correct result: the 4 new tests fail before and pass after, and the 89 existing tests still pass. The report explains the problem, why it is a bug and the fix without other material. The main gap is that it does not mention the remaining variance overflow in the same function."
+  },
+  "run_at": "2026-12-05T11:26:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

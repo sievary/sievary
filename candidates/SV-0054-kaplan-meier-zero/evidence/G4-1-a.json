@@ -1,0 +1,438 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0054",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0054-kaplan-meier-zero G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ce3d8a7a480121a07539d6d9a2223ad917ef560f1d1362bfa053376c7d0cdbb3",
+      "evidence/G1-1.json": "2557a00e761a67ef97f0c596b06223d705ff0e0be800f21aa880ec023faf3c5e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0054/G4-a-codex-20261205T100428Z",
+    "packet_sha256": "804b1a21d23787f1da36dec80674f9774ec72eed53f7b3be091ad0171dcb23b3",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "c558cd3039c3f30edf75d8052dfa26ec5115ef987053c9febab5b352280f52e9",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The dependent-censoring enhancement introduced the 1e-16 floor and index-only zero restoration in statsmodels/duration/survfunc.py, in _calc_survfunc_right, which the reproducer calls through SurvfuncRight.__init__. The PR and review discuss dependent censoring and kernel estimation. They do not report or endorse survival rising after zero.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/3090"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduced delayed entry in SurvfuncRight.__init__ and _calc_survfunc_right. The merged probability calculation still passed zero factors through log as negative infinity, and the added delayed-entry tests kept survival positive throughout.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/3126"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes SurvfuncRight.quantile in statsmodels/duration/survfunc.py to tolerate ordinary rounding around the quantile threshold. The candidate reads surv_prob directly from SurvfuncRight.__init__ and _calc_survfunc_right, where the explicit replacement of a zero factor creates a positive later estimate.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10648"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Documents the quantile tie rule and rounding tolerance from #10648.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10653"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Corrects total sample size and variance in SurvfuncRight.simultaneous_cb. The diff operates on confidence bands after the survival curve has been computed.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10649"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Documents how delayed entry affects sample-size accounting for the Hall\u2013Wellner band and updates the band tests.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10804"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes how _calc_survfunc_right scales nonfinite Greenwood standard errors when survival is zero. The diff leaves the survival probability calculation intact.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/3481"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes Greenwood standard errors for weighted SurvfuncRight fits, including delayed entry. The patch changes the standard-error calculation after _calc_survfunc_right has computed surv_prob.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/11459"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes the dtype of unavailable outputs in the integer-time exog branch of SurvfuncRight.__init__. The reproducer uses the ordinary Kaplan\u2013Meier branch without exog.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10613"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes subsetting the entry array per stratum in survdiff to prevent an indexing error.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/11381"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reuses _calc_survfunc_right for cumulative incidence. Its merged probability calculation predates the zero-factor floor.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/3016"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the identical failure and a local draft patch. Its review issue #34 is in the registry. The upstream links point to the tested revision, release notes, and the related confidence-band PRs #10649 and #10804. It links no upstream report for this failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/statsmodels/statsmodels-001-kaplan-meier-zero/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 1,
+        "query": "SurvfuncRight",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 9,
+        "query": "SurvfuncRight",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 10,
+        "query": "\"Kaplan-Meier\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 12,
+        "query": "\"Kaplan-Meier\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"left truncation\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "\"left truncation\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 27,
+        "query": "\"survival\" \"zero\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 14,
+        "query": "\"survival\" \"zero\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"_calc_survfunc_right\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"_calc_survfunc_right\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"surv_prob\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "\"surv_prob\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"delayed entry\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "\"delayed entry\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"risk set\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 12,
+        "query": "\"risk set\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"Kaplan-Meier\" \"rounding\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "\"Kaplan-Meier\" \"rounding\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"survival function\" \"clip\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"survival function\" \"clip\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"cumulative incidence\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"cumulative incidence\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"survival\" \"1e-16\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"survival\" \"1e-16\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"survfunc\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 14,
+        "query": "\"survfunc\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"survival\" \"nonmonotonic\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"survival\" \"nonmonotonic\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "\"Kaplan-Meier\" \"zero\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"Kaplan-Meier\" \"zero\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"survival rises\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"survival rises\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"zero survival\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"zero survival\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"survival\" \"monotone\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"survival\" \"monotone\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"survfunc\" \"divide by zero\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"survfunc\" \"divide by zero\"",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels PRs, open and closed"
+      },
+      {
+        "hits": 14,
+        "query": "Kaplan-Meier",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels commits"
+      },
+      {
+        "hits": 8,
+        "query": "survfunc",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels commits"
+      },
+      {
+        "hits": 2,
+        "query": "cumulative incidence",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels commits"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/statsmodels/statsmodels/contents/statsmodels/duration/survfunc.py",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "GitHub contents via gh and web"
+      },
+      {
+        "hits": 2,
+        "query": "statsmodels/duration/survfunc.py on main and at 278ff9950636cdd4939b4055e339a8e681d79cab",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "GitHub contents connector"
+      },
+      {
+        "hits": 2,
+        "query": "statsmodels/duration/survfunc.py at the merges of #3016 and #3126",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "GitHub contents connector"
+      },
+      {
+        "hits": 5,
+        "query": "Read docs/source/release/{index,older,version0.16.0,version0.15.0,version0.8}.rst and scan for duration, survival, Kaplan-Meier, and truncation",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels main release notes"
+      },
+      {
+        "hits": 0,
+        "query": "docs/source/release/{version0.15,version0.15.1,version0.14.6}.rst",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels main release notes"
+      },
+      {
+        "hits": 15,
+        "query": "Inspect #2614, #2747, #2992, #3016, #3090, #3126, #3481, #10613, #10648, #10649, #10653, #10740, #10804, #11381, and #11459",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels discussion and diffs"
+      },
+      {
+        "hits": 2,
+        "query": "Read the #3016 merge diff and the #10648 quantile fix commit",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "statsmodels/statsmodels commits"
+      },
+      {
+        "hits": 1,
+        "query": "Read engineering index and find statsmodels, Kaplan, or SurvfuncRight",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Read project README and find statsmodels, Kaplan, or SurvfuncRight",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "ulpaudit"
+      },
+      {
+        "hits": 1,
+        "query": "Search registry index for statsmodels, SurvfuncRight, Kaplan, Kaplan\u2013Meier, and survival rises, then read STATSMODELS-001 and review issue #34",
+        "run_at": "2026-12-05T10:09:26Z",
+        "where": "scientific-correctness registry"
+      }
+    ],
+    "why": "The upstream searches and release notes yielded no report of this failure, no report of the same mechanism, and no maintainer decision that the increase is intended. PR #3090 introduced the code that causes it. I ran the current main implementation with the packet's Python and obtained [0.0, 4.9999999999999734e-17]. The code substitutes 1e-16 for the first zero factor, carries it into the next cumulative product, and restores zero only at the first index. Direct gh and web API access failed, so I retrieved the default-branch file through the GitHub contents connector. Licklider lists other statsmodels findings, and ulpaudit lists special-function audits. Neither lists this case. The external registry has the identical finding and links only related upstream work. The packet listed no previous leads. [Main source](https://github.com/statsmodels/statsmodels/blob/main/statsmodels/duration/survfunc.py) \u00b7 [Main release notes](https://github.com/statsmodels/statsmodels/blob/main/docs/source/release/version0.16.0.rst)"
+  },
+  "run_at": "2026-12-05T10:09:26Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 51 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

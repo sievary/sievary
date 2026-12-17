@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-review.json",
+      "evidence/G6-1-script.json",
+      "evidence/G7-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G6-1-review.json": "d3584a64e89745c03bb0f9f10e9be9211fd09b553ca1bdf2deb6242f7eda685b",
+      "evidence/G6-1-script.json": "55f00a589687e98d1c1ebf8c51d143af5f69f76b2bfec04bcfe0d3af9efad3e3",
+      "evidence/G7-2-a.json": "fa6bb2accf7fa47ba5cc54ff930d4e3d85de4d91f5cadefe1f43b89a09f889b1",
+      "patch/fix.patch": "3fee76e3cac99b948b4c9bde654848b82d71b04de5c4bc9386e53519f1668be3",
+      "patch/test.patch": "50c49ec963695333f608103bd600bd6b7230fb82412c776e611688465c54db93",
+      "report.md": "565015dd7a381fb65cb3661b3e0feac9969689c5fed834697ff7fd1570d54513"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G8-a-claude-20261205T102636Z",
+    "packet_sha256": "a99ddd6f24f301a8bea41c944a875678a407aaff30fd439ac8951be77dd33530",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "089e58d077d9cc235c51f7e6682712c3908ee7d6cf0f7523205877985ae186e8",
+  "result": {
+    "confusions": [
+      "\"The regression cases also pass with the original normalization\" is confusing. It is true (I checked), but it means no test exercises the `.real` change in corrcoef, and the report gives no input where that change matters beyond \"matching numpy.corrcoef\". Either say plainly that it is a consistency change that is not required for the fix, or drop it from the patch.",
+      "The Cause and Fix sections do not say that the new tests cover only unmasked complex128 input through the single-argument path. The changed `y` cast and complex input with masked values have no regression test, although the report does state that the tests use unmasked 2-D arrays.",
+      "The Impact line about `numpy.ma.corrcoef` is asserted without an example. It is correct: on unpatched code, 2-D complex input gives wrong real-valued correlations.",
+      "The \"Related\" section is padding: the report does not say how #15601 or #26285 bear on complex input.",
+      "\"The bug is present in NumPy 2.5.5\" and \"The patch applies to main commit c8fa8d8...\" cannot be checked from the packet. The reproducer commit differs from the patch target commit, and the report does not explain why.",
+      "The footer says the report \"was reviewed by a person before posting\". Make sure that is true before it is sent.",
+      "The patched reproducer prints \"(1+0j)\" next to \"Expected: 1.0\". This is correct (complex dtype, same as np.cov), but the report does not mention that the result dtype becomes complex."
+    ],
+    "observed_output": "Python 3.14.10, NumPy 2.6.0.dev0+git20261129.61ae52f: \"Actual: 0.0 / Expected: 1.0 / Warning: ComplexWarning\", matching the report exactly. np.cov(1j*np.arange(3)) returns (1+0j).",
+    "patch_check": "The upstream extras.py is byte-identical to the installed NumPy's copy, and its blob hash (78c7b0d) matches the patch index. `git apply` of fix.patch's extras.py hunks onto a scratch copy applied cleanly, giving blob 4ae61b5. I made copies of the installed numpy package under scratch/ and printed the imported extras.__file__ for the patched runs.\n\n- Pristine code with the new test: 4 complex_covariance cases failed and the other 146 tests in test_extras.py passed.\n- Patched code: the reproducer printed \"Actual: (1+0j)\" with no ComplexWarning, 4/4 new cases passed, and all 150 tests passed.\n- Patched code with the original `ma.sqrt(ma.diagonal(corr))`: all 150 passed, as the report states.\n- Extra checks: on unmasked random-like 2-D complex input, patched ma.cov and ma.corrcoef agree with np.cov and np.corrcoef. Real x with complex y in ma.cov also agrees with np.cov. Pristine code gives wrong results for these.\n\nNot checked: that the patch applies to main commit c8fa8d8, that the bug is present in 2.5.5, and the related issue and PR links.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported wrong output (0.0 instead of 1.0, with ComplexWarning). The report explains the expected value, cites the documented equivalence with numpy.cov, names the two float casts as the cause and includes the patch. The patch applies cleanly to the supplied file and fixes the result. The claimed test counts (4 fail before and pass after, 146 others still pass) are confirmed. The remaining issues are minor wording, padding and unverifiable version or commit statements."
+  },
+  "run_at": "2026-12-05T10:27:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

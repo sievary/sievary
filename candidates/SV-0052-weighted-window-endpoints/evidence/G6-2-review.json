@@ -1,0 +1,89 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G6-2-script.json": "870b40f6a956411c16e73676ad80657263677d289c936f16eec2bfc2b7519b97",
+      "patch/fix.patch": "b3e6816c4928ca68563081b34fd4d2e125a21c1da6506d6ac33caf7c1ac61990",
+      "patch/test.patch": "4c88291cdd7c33c6a91bbf9f76466d382d16c55a95c43312afd7b2c7cbf3c65c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G6-review-claude-20261205T103037Z",
+    "packet_sha256": "c96d553784430923d3d0990e130a5c967b14a17ebdfbbb1c061c443766e2538a",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "review",
+  "record_sha256": "5e90040255d8987603492bda1719539757c61aad3bd1f49cfba753fd3bfdd505",
+  "result": {
+    "hunks": [
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "Computes the window's start, end and offset relative to each label from window, center and closed, using the same formula as FixedWindowIndexer.get_window_bounds.",
+        "why": "The old weighted path never read self.closed, which is the root cause. With the default or closed='right', the offset equals the old one."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "The scipy weight generator is now called with max(end - start, 0) points instead of self.window.",
+        "why": "closed='both' selects window+1 positions and 'neither' selects window-1, so the number of weights must match. 'left' keeps the same length."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "Default min_periods is now computed once from self.window instead of len(window).",
+        "why": "len(window) can now differ from self.window. Keeping self.window preserves the default and matches unweighted rolling."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "Returns all-NaN early when the weight array is empty and window > 0 (closed='neither' with window=1).",
+        "why": "The fix creates this zero-length case, which must not reach the weighted kernels (var with empty weights hits a floating-point exception at window=0). The regression test does not exercise it. The 'self.window > 0' condition only leaves window=0 on its old path."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "Pads the input with max(offset, 0) NaNs; for a negative offset it prepends NaNs and truncates, otherwise it calls _center_window unconditionally (a no-op at offset 0).",
+        "why": "closed='left' or 'neither' without centering gives offset -1, so results must shift later. A positive offset occurs only through centering, as before."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "The 'or self.window == 0' term in the end formula mirrors the indexer's window=0 branch. Together with max(offset, 0), window=0 with center=True now returns values or NaN instead of raising ValueError.",
+        "why": "It makes closed='both' at window=0 select the previous point, as unweighted rolling does, which is the same ignored-closed operation. The center=True change is a minor side effect on a degenerate input that the test does not cover."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only built-ins and long-standing NumPy functions (np.full, np.full_like, np.concatenate), all available with requires-python >=3.11 and numpy >=2.0.2.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Every part of the patch serves the ignored `closed` argument in Window._apply; it has no refactor, signature, message or other-statistic changes.\n\nI applied the patched _apply over the installed pandas and compared boxcar sum, mean, var and std with unweighted rolling in 81,000 cases (window >= 1; center, closed, min_periods, step; int, NaN, large, uint8 and bool data). One uint8 std case differed, by about 1e-6 against 0, which is floating-point noise. I set aside the known difference where, with min_periods=0, an empty window sums to NaN in weighted rolling and 0 in unweighted; that NaN also occurs without `closed`, so it is a separate behavior. For closed=None or 'right', sampled triang, gaussian and hann results were unchanged from the unpatched code.\n\nThe test is focused on the claim: boxcar against unweighted rolling over closed, center and four methods. It uses only window=2, so it does not cover the window=1 with closed='neither' guard.\n\nPoints a maintainer might raise, none of which I count as scope failures:\n- For non-boxcar windows, closed='both' or 'neither' now generates window+1 or window-1 weights. This is a design choice worth stating in the PR.\n- As a result, win_type='kaiser_bessel_derived' with an even window and closed='both' or 'neither' (window >= 2) now raises ValueError, because that window is defined only for even lengths. Before, it returned a result that ignored `closed`.\n- Weighted var with window=0 crashes with a floating-point exception both before and after the patch (except closed='both', which no longer reaches empty weights). This is a separate bug.\n- Window=0 comparisons with unweighted sum still differ (NaN against 0) because of how the weighted kernel treats empty windows."
+  },
+  "run_at": "2026-12-05T10:41:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 6 of 6 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

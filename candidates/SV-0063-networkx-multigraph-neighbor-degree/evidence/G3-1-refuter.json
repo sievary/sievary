@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0063",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0063-networkx-multigraph-neighbor-degree G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d2f1790474cb8b0f7787c3fa697239ba39cf97d22929b7a7b90923f870030c68",
+      "evidence/G1-1.json": "afb74d03cdb22ce3d9a81e0c5ec3b16a19e176cfcf64e7ac4d9f7d1d4460d770",
+      "reproduce.py": "fad20f0a632d508ed46b6574f5513ab34db9c11d63e4814e387734128425d41b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0063/G3-refuter-codex-20261205T114501Z",
+    "packet_sha256": "738c8edf8afaef44864f4486b453a27beff04d7e0df667fa6e009faa8cc93e7f",
+    "upstream_commit": "ca5b71c1ae9cc146dc0f16b3e796769da6502f06"
+  },
+  "lane": "refuter",
+  "record_sha256": "0f4103cb822d7948d215131154a52e25fb588620f0d1481db1023a3fe7d2dfa5",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "where `s_i` is the weighted degree of node `i`, `w_{ij}`\n    is the weight of the edge that links `i` and `j` and\n    `N(i)` are the neighbors of node `i`.",
+        "source": "networkx/algorithms/assortativity/neighbor_degree.py:33"
+      },
+      {
+        "quote": "G : NetworkX graph",
+        "source": "networkx/algorithms/assortativity/neighbor_degree.py:40"
+      },
+      {
+        "quote": "The neighbor-dict is keyed by neighbor\n        to the edgekey-data-dict.",
+        "source": "networkx/classes/multigraph.py:389"
+      },
+      {
+        "quote": "sum(dd.get(weight, 1) * t_deg[nbr] for nbr, dd in G_S[n].items())",
+        "source": "networkx/algorithms/assortativity/neighbor_degree.py:157"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The formula describes one edge weight per neighbor and leaves parallel-edge aggregation implicit. That wording could be read as assuming a simple graph.",
+    "why": "The docstring accepts a NetworkX graph without a simple-graph restriction. The numerator looks up the weight on the edge-key dictionary and falls back to 1 for each neighbor in this example, while the denominator sums the actual edge weights. I reproduced 3/7, below both neighbor degrees of 1 and 2. Doubling every weight halved the result, although uniform rescaling must leave a weighted average unchanged."
+  },
+  "run_at": "2026-12-05T11:45:39Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

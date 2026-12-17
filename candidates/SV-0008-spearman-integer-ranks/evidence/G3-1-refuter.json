@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0008",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0008-spearman-integer-ranks G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "036c0d281f8b234dbd806930551666b6095e539e5d3c09360550fc466726564e",
+      "reproduce.py": "22a2b2816171f6c0d6a944607ae6ccd1b7c0addb16cae826b9bf4c7f28a77908"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0008/G3-refuter-codex-20261205T073659Z",
+    "packet_sha256": "9f1987df9d0c8b92cc87a9db5bacc40a76fef99b44325e576885148ad67a94b3",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "refuter",
+  "record_sha256": "92d98bc0c27521bf121d8ee1d50dbdc1c74937b82e03b04ce887dcd3b7410c42",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "this_values = this.to_numpy(dtype=float, na_value=np.nan, copy=False)",
+        "source": "pandas/core/series.py:3149"
+      },
+      {
+        "quote": "If the input is a constant array, the correlation is not defined in this case,\n        and ``np.nan`` is returned.",
+        "source": "pandas/core/series.py:3138\u20133139"
+      },
+      {
+        "quote": "- spearman : Spearman rank correlation",
+        "source": "pandas/core/series.py:3089"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "Series.corr uses a shared floating-point conversion for every correlation method. If Spearman is understood to operate on those converted values, NaN is the documented result for a constant input. All three integers become equal in float64.",
+    "why": "The constant-input rule applies only after pandas' internal conversion. The supplied Series has three distinct int64 values, and the corr docstring specifies Spearman rank correlation without a float64 input restriction. I reproduced NaN, confirmed the conversion collapsed the three values to one, and verified that the same SciPy routine returned 1.0 when given the original integer arrays."
+  },
+  "run_at": "2026-12-05T07:37:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

@@ -1,0 +1,72 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0020",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0020-cov-weight-mutation G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2ec05cc1e902b0cbc91c590a6ea47cd3b7166fa04c3f67d59488d49d70b4abe0",
+      "evidence/G1-1.json": "92d815d05f63f484e0be6f5ff19923c58374dd7ba521f86738261a46a08281fd",
+      "reproduce.py": "cd4509be8b930f19c548a073e4e7727ca8599e773c01b2a243552fbf2d4efb1e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0020/G3-refuter-codex-20261205T081959Z",
+    "packet_sha256": "a63d7417a83dd3b4bf27d3650e4e6333fb1b4f45cf3405c32b7c2907211a1710",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "7d7ef533749c6df004306b88e9f2a4e4b8b080e9d4810ffcdb3b4f58ee9e1a98",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "fweights : array_like, int, optional\n    1-D array of integer frequency weights; the number of times each\n    observation vector should be repeated.",
+        "source": "docs.txt:36\u201338"
+      },
+      {
+        "quote": "fweights: _ArrayLikeInt_co | None = None,",
+        "source": "numpy/lib/_function_base_impl.pyi:1608"
+      },
+      {
+        "quote": "type _ArrayLikeInt_co = _DualArrayLike[np.dtype[np.bool | np.integer], int]",
+        "source": "numpy/_typing/_array_like.py:59"
+      },
+      {
+        "quote": "fweights = np.asarray(fweights, dtype=float)\n        if not np.all(fweights == np.around(fweights)):",
+        "source": "numpy/lib/_function_base_impl.py:2879\u20132880"
+      },
+      {
+        "quote": ">>> w = f * a\n    >>> v1 = np.sum(w)\n    >>> v2 = np.sum(w * a)",
+        "source": "docs.txt:67\u201369"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The strongest defense is that fweights requires an integer dtype. The parameter documentation describes integer frequency weights, and the installed type signature excludes floating-point arrays. Passing the same int64 array for both arguments produced 1.6923076923076925 and preserved the input.",
+    "why": "The dtype restriction is a plausible reading of the docstring. The runtime explicitly checks whether the values are integral, and the docstring gives no restriction on shared storage. With equal float64 inputs, independent storage produced 1.6923076923076925, while shared storage produced 2.4444444444444446 and changed the input to [4.0, 1.0, 1.0]. The in-place multiplication overwrites the analytical weights before normalization, so the calculation uses different values from those specified by the documented formula."
+  },
+  "run_at": "2026-12-05T08:21:04Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is moderate.",
+  "verdict": "pass"
+}

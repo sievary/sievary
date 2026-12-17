@@ -1,0 +1,15 @@
+diff --git a/scipy/spatial/distance/_distance.py b/scipy/spatial/distance/_distance.py
+index 47b1926..c4c01b1 100644
+--- a/scipy/spatial/distance/_distance.py
++++ b/scipy/spatial/distance/_distance.py
+@@ -933,7 +933,9 @@ def seuclidean(u, v, V):
+     """
+     xp = array_namespace(u, v, V)
+     u, v, V = _promote(u, v, V, xp=xp, order='C')
+-    return euclidean(u, v, w=1/V)
++    V = _validate_weights(V, xp=xp)
++    # Taking the reciprocal before the square root can overflow for small V.
++    return xp.linalg.vector_norm((u - v) / xp.sqrt(V), axis=-1)
+ 
+ 
+ @xp_capabilities()

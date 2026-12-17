@@ -1,0 +1,24 @@
+diff --git a/scipy/stats/_stats_py.py b/scipy/stats/_stats_py.py
+index cede56d..dd17794 100644
+--- a/scipy/stats/_stats_py.py
++++ b/scipy/stats/_stats_py.py
+@@ -8969,7 +8969,8 @@ def combine_pvalues(pvalues, method='fisher', weights=None, *, axis=0):
+ 
+     weights : array_like, optional
+         Optional array of weights used only for Stouffer's Z-score method.
+-        Ignored by other methods.
++        A p-value of exactly 0 or 1 contributes zero to the statistic when its
++        weight is zero. Weights are ignored by other methods.
+ 
+     Returns
+     -------
+@@ -9100,6 +9101,9 @@ def combine_pvalues(pvalues, method='fisher', weights=None, *, axis=0):
+         pvalues, weights = _share_masks(pvalues, weights, xp=xp)
+ 
+         norm = _SimpleNormal()
++        # The p-value 0.5 gives a finite zero Z-score, avoiding 0 * infinity.
++        zero_weight_endpoint = (weights == 0) & ((pvalues == 0) | (pvalues == 1))
++        pvalues = xp.where(zero_weight_endpoint, 0.5, pvalues)
+         Zi = norm.isf(pvalues)
+         # Consider `vecdot` when data-apis/array-api#910 is resolved
+         statistic = (xp.sum(weights * Zi, axis=axis)

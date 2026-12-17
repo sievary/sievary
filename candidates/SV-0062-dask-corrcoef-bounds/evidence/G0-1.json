@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0062",
+  "command": "sievary --repo-root . gate candidates/SV-0062-dask-corrcoef-bounds G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "6ffd16408b3de1b3288ca276ed2336c82325b79b68c98602c7b5492aae542efa",
+      "reproduce.py": "94025a8fb5bb4dec5cb1926c2c5689f10f25fcc2daeed1e0eda8c58e8b1bf3ff"
+    }
+  },
+  "record_sha256": "6aeb34c2201f4ef408cef40520b5e9de4a17fd003b045e9831fbc240e39796d8",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T11:43:05Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

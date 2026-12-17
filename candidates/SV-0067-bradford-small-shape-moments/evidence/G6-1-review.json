@@ -1,0 +1,77 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G6-1-script.json": "e7d0622b863baa9ba1734c384244f3505ee1b0d9bab712e420e85af6afe60fc9",
+      "patch/fix.patch": "be78ca232ac7dd3f83400db9f1429a21377981dc0f94ff4c499c761df34efb3d",
+      "patch/test.patch": "3f45ea7b2e025d742e8d66a7a296af3adb0c2819929fb07529fe388e67c5ba4a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G6-review-claude-20261205T120652Z",
+    "packet_sha256": "414de6a6b04950cbca651375b60ac9737d4622aa11088530d3a9c27ef5b5f9cc",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "9a650c58ae830302faad25b87445eb994872b159d213763ea46ade8bf0485c2f",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "In bradford_gen._stats, adds a comment and a c < 3 branch: np.where placeholders keep each formula off the other branch's inputs, and a 40-term series in h = c/(2+c) with np.log1p gives the central terms e1..e4.",
+        "why": "This is the cancellation-free evaluation that replaces the faulty closed forms. At c=0.001 the unpatched kurtosis has relative error 14, and the patched value matches an mpmath reference."
+      },
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "Mean and variance use the series for c < 3 and the original closed forms otherwise.",
+        "why": "They cancel in the same way in the same function. The claim cites variance -82 at c=1e-6, and at c=1e-10 the unpatched mean and variance are badly wrong."
+      },
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "Skewness and excess kurtosis are overridden with series-based values for c < 3, still computed only when requested in moments.",
+        "why": "These are the wrong results the claim reports. For c >= 3 the original expressions are still used."
+      },
+      {
+        "file": "scipy/stats/tests/test_distributions.py",
+        "needed": true,
+        "summary": "Adds test_stats_small_c, which checks mean, variance, skewness and kurtosis at c = 1e-10, 1e-3 and 2.5 with rtol=1e-14.",
+        "why": "It tests the claimed quantities, including the claim's example and a point near the upper part of the series branch, and nothing else."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.where, np.log1p and basic Python, with no feature newer than the declared requires-python >=3.12 and numpy>=2.0.0.",
+    "minimal_alternative": "None needed: there are no unrelated changes, and the single fix hunk is confined to bradford_gen._stats.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Every changed line serves the cancellation in bradford_gen._stats. I applied the patch to a scratch copy, ran the patched class against the installed scipy, and compared with mpmath references.\n\n- **Accuracy:** In a 400-point sweep of c from 1e-15 to 1e6 (denser between 2.5 and 6), the worst relative errors were 4e-16 (mean), 1.4e-15 (variance), 1.7e-14 (skewness) and 2.4e-14 (kurtosis). Spot checks from 1e-308 up to 1e100 were also accurate, as was the switch at c=3.\n- **Other dtypes:** float32 and float16 inputs give errors at about their own precision. The integer inputs tried are correct on the patched code, including some that were wrong before. longdouble raises the same TypeError before and after.\n- **Extremes outside this root cause:** Kurtosis is NaN at c=1e103, skewness and kurtosis are NaN from about 1e155, and results are wrong at 1e308. These behave identically before the patch, are consistent with overflow in the large-c formulas rather than small-c cancellation, and are not ordinary input.\n- **Subnormal c:** At c=1e-320 the skewness has about 0.9% relative error. The result is itself subnormal, so this is a representation limit and not ordinary input.\n- **Scope:** No signatures, warnings or messages change. I did not rerun the regression test, since the script lane covers fail-before and pass-after."
+  },
+  "run_at": "2026-12-05T12:07:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 4 of 4 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

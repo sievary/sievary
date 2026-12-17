@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0058",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0058-boltzmann-near-uniform-higher-moments G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "8c76a5d245d2a18f073789f92a21941247abb21904f73b44cde13af8b4e41bcc",
+      "evidence/G1-1.json": "61367f3140cbf330ed36e6aa5c0cbf2f013bf71245fffff653f45df1cd80729f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0058/G2-b-claude-20261205T105952Z",
+    "packet_sha256": "e60a7ef0ea51d1be660f77841ec8247f0b8d57dbc1dd978b77a3949efb4465ca",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "9e1bec0823ed15a47f7451e0f7f935374a36a07c5b1982c58fd3a19feb1d25c4",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The output order is (variance, skewness, kurtosis), matching moments=\"vsk\". Kurtosis is Fisher (excess) kurtosis, following the usual scipy.stats convention; the supplied docs do not state this. loc is 0. lambda is the IEEE double nearest 1e-12.",
+    "called_code_under_test": false,
+    "code": "from mpmath import mp, mpf, exp\ndef run(dps):\n    mp.dps=dps\n    l=mpf(1e-12); N=4   # exact binary value of the double 1e-12\n    w=[exp(-l*k) for k in range(N)]; Z=sum(w); p=[x/Z for x in w]\n    # check against documented pmf formula\n    for k in range(N):\n        assert abs(p[k]-(1-exp(-l))*exp(-l*k)/(1-exp(-l*N)))<mpf(10)**(-dps+30)\n    m=sum(k*p[k] for k in range(N))\n    c=lambda r: sum((k-m)**r*p[k] for k in range(N))\n    v=c(2); return v, c(3)/v**mpf(1.5), c(4)/v**2-3\nfor d in (60,120,200):\n    r=run(d); print([mp.nstr(x,30) for x in r]); print(tuple(float(x) for x in r))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "(1.25, 1.520526224699857e-12, -1.36)",
+    "method": "I built the pmf over k = 0..3 as exp(-lambda*k), normalised by direct summation, using mpmath at 60, 120 and 200 digits, with lambda set to the exact binary value of the double 1e-12. I checked it against the documented closed-form pmf. From it I computed the mean, the variance, the skewness mu3/var^1.5 and the excess kurtosis mu4/var^2 - 3. All three precisions agree. \n\nAnalytic cross-check: as lambda goes to 0 the distribution becomes discrete uniform on 4 points, with variance 1.25, skewness 0 and excess kurtosis -1.36. To first order, kappa3 = -lambda*kappa4(0) = 2.125e-12, which gives skewness of about 1.5205e-12.\n\ncall.py was run only after the derivation. It returns a 3-tuple of floats whose values differ greatly from the derived ones: (5.55e19, 402.65, 216170.99). The derivation was not adjusted.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T11:00:11Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived (1.25, 1.520526224699857e-12, -1.36) without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

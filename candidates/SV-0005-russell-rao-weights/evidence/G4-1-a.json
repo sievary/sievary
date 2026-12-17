@@ -1,0 +1,421 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0005",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0005-russell-rao-weights G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4110d6582aeec140cc11c108ae630aed87c586adbae5c53c35aafa697c5bc71a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0005/G4-a-codex-20261205T072337Z",
+    "packet_sha256": "402b08d6e66c68ed27719f4bd04ad615831b90ab677c9b937f824058ad245759",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "1fc9f8653e9dbc382728a0bdf6c2fcbe23ec801f50768733e8c9d1924f2c377a",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "note": "Merged the Array API implementation and discussed Boolean coercion, NaN propagation and dtype consistency. The review mentions summing the complementary contingency counts while explaining a non-Boolean example. It does not report the float16 weighted sums becoming equal.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26767"
+      },
+      {
+        "note": "Discusses dtype policy for the generic distance backend, including preserving input precision on new backends and retaining float64 promotion for NumPy in the initial port. It does not decide the behavior of Russell\u2013Rao when weighted overlap rounds to the total.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/25753"
+      },
+      {
+        "note": "Same public API. Reports acceptance of non-Boolean feature values such as 2.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/11512"
+      },
+      {
+        "note": "Proposes returning zero for degenerate Boolean metrics with empty input or zero total weight. The claimed example has a positive total weight of 4096.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21601"
+      },
+      {
+        "note": "Reports a similar loss of small weighted differences in a separate stats implementation. The Wasserstein case loses a skewed tail in normalized cumulative distribution calculations. The energy-distance case underflows when evaluating a norm.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26254"
+      },
+      {
+        "note": "Proposes exact arithmetic for Wasserstein CDF differences in cancellation-prone cases. The patch targets the stats CDF calculation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26310"
+      },
+      {
+        "note": "Discusses cancellation in proposed Euclidean and Mahalanobis shortcuts, along with separate float16 support for pairwise distance kernels.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/21645"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "gh api repos/scipy/scipy --jq .default_branch",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub CLI, connection failed"
+      },
+      {
+        "hits": 0,
+        "query": "gh api repos/scipy/scipy/contents/scipy/spatial/distance/_distance.py --jq .sha",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub CLI, connection failed"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:issue russellrao",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 17,
+        "query": "repo:scipy/scipy is:pr russellrao",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue \"Russell Rao\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"Russell Rao\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue \"Russell-Rao\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"Russell-Rao\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue russellrao in:comments",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:pr russellrao in:comments",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue russellrao float16",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr russellrao float16",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue russellrao weights",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr russellrao weights",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue russellrao 4096",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr russellrao 4096",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"spatial.distance\" \"cancellation\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"spatial.distance\" \"cancellation\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"spatial.distance\" float16 weights",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"spatial.distance\" float16 weights",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"distance\" \"rounding\" \"boolean\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr \"distance\" \"rounding\" \"boolean\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue \"spatial.distance\" \"upcast\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr \"spatial.distance\" \"upcast\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue \"spatial.distance\" \"precision\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:scipy/scipy is:pr \"spatial.distance\" \"precision\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:issue \"distance\" \"cancellation\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:scipy/scipy is:pr \"distance\" \"cancellation\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:scipy/scipy is:issue \"distance\" float16",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr \"distance\" float16",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"weighted\" \"dissimilarity\" \"round\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"weighted\" \"dissimilarity\" \"round\"",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 15,
+        "query": "scipy/scipy #26767 discussion and reviews",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub PR discussion"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy #26767 merge status",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub PR metadata"
+      },
+      {
+        "hits": 8,
+        "query": "scipy/scipy #26421 discussion and reviews",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub PR discussion"
+      },
+      {
+        "hits": 15,
+        "query": "scipy/scipy #21601 discussion and reviews",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub PR discussion"
+      },
+      {
+        "hits": 19,
+        "query": "scipy/scipy #25734",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub issue comments"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy #21569",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub issue comments"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy #21135",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub issue comments"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/spatial/distance/_distance.py, initial excerpt and full source",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Contents API, default branch"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/spatial/distance/src/distance_metrics.h, initial excerpt and full source",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Contents API, default branch"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/_lib/_array_api.py, xp_result_type",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Contents API, default branch"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/spatial/distance/_distance.py",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Contents API, pinned commit 9542bb9269102777b3498661380d3b7dc3ab591c"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/spatial/distance/src/distance_metrics.h",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Contents API, pinned commit 9542bb9269102777b3498661380d3b7dc3ab591c"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/_lib/_array_api.py, xp_result_type",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Contents API, pinned commit 9542bb9269102777b3498661380d3b7dc3ab591c"
+      },
+      {
+        "hits": 1,
+        "query": "Open doc/source/release and find 1.19.0-notes.rst in the cached directory listing",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub, scipy/scipy main release directory"
+      },
+      {
+        "hits": 0,
+        "query": "2.0.0-notes.rst for Russell, float16, cancellation, spatial.distance, #25734, #26767 and #26421",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Contents API, SciPy main release notes"
+      },
+      {
+        "hits": 0,
+        "query": "1.18.0-notes.rst for Russell, float16, cancellation, #25734, #26767 and #26421",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Contents API, SciPy main release notes"
+      },
+      {
+        "hits": 1,
+        "query": "1.17.0-notes.rst for Russell, float16, cancellation, #25734, #26767 and #26421",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Contents API, SciPy main release notes"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release/1.19.0-notes.rst",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "GitHub Contents API, SciPy main release notes, HTTP 404"
+      },
+      {
+        "hits": 5,
+        "query": "site:github.com/scipy/scipy/issues OR site:github.com/scipy/scipy/pull russellrao Russell Rao scipy float16 weights precision | site:licklider.ai/engineering SciPy Russell Rao russellrao float16 distance audit | site:github.com/bahumanyarg11/ulpaudit scipy russellrao spatial distance | site:docs.scipy.org release notes russellrao Russell Rao weighted scipy spatial distance",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "Public web search, five results returned across four queries"
+      },
+      {
+        "hits": 0,
+        "query": "Find Russell",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "Find russellrao",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "Open repository and find Russell",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "ulpaudit repository README"
+      },
+      {
+        "hits": 0,
+        "query": "Find What it covers",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "ulpaudit repository README"
+      },
+      {
+        "hits": 1,
+        "query": "Find upstream reports section and inspect the audited APIs",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "ulpaudit repository README"
+      },
+      {
+        "hits": 1,
+        "query": "Open repository and find Russell",
+        "run_at": "2026-12-05T07:27:55Z",
+        "where": "Owner's scientific-correctness registry index"
+      }
+    ],
+    "why": "The upstream search found no report or maintainer decision covering the loss of the weighted Russell\u2013Rao complement. The pinned build returned 0.0 for two Boolean vectors with one differing feature and 4096 float16 unit weights. With float64 weights it returned 0.000244140625. The same source is still on main. Its two reductions produce float16 sums of 4096 and 4096 because 4095 rounds to 4096 before subtraction. I verified the main implementation by reading its source and matching the relevant functions and dtype helper to the pinned commit. The owner's registry lists the finding as SCIPY-009 and is excluded from the verdict under the packet rules. [SciPy main implementation](https://github.com/scipy/scipy/blob/main/scipy/spatial/distance/_distance.py#L1515-L1518) \u00b7 [Owner's registry](https://github.com/1337isnot1337/scientific-correctness)"
+  },
+  "run_at": "2026-12-05T07:27:55Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 57 queries, 7 matches, fixed on main=False.",
+  "verdict": "pass"
+}

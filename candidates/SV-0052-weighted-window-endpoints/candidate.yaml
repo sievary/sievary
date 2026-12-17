@@ -1,0 +1,51 @@
+schema: sievary.candidate/v0
+id: SV-0052
+title: A boxcar-weighted rolling sum with closed="left" includes the current observation
+target:
+  project: pandas
+  repo: https://github.com/pandas-dev/pandas
+  pinned_commit: 2e82c4ed4bdeec5ed13253a20421e25b8571955d
+  api: pandas.Series.rolling
+  source_paths:
+  - pandas/core/window/rolling.py
+claim:
+  summary: For a width-2 window with win_type="boxcar" and closed="left", the sum at label 2 of [1, 2,
+    100, 4] is 102, which includes the current value 100. The left-closed window holds only the values
+    at labels 0 and 1, so the sum is 3.
+  observed: '102.0'
+  expected: '3.0'
+  derivation: With closed="left" a width-2 window at label 2 is [0, 2), so it holds the values at labels
+    0 and 1, which are 1 and 2. A boxcar gives each position weight 1, so the weighted sum is 1 + 2 = 3.
+  contract:
+  - url: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/window/rolling.py#L931-L938
+    quote: 'closed : str, default None Determines the inclusivity of points in the window If ``''right''``,
+      uses the window (first, last] meaning the last point is included in the calculations. If ``''left''``,
+      uses the window [first, last) meaning the first point is included in the calculations.'
+  - url: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/window/rolling.py#L883-L884
+    quote: If an integer, the delta between the start and end of each window. The number of points in
+      the window depends on the ``closed`` argument.
+  supported_input: The window is the integer 2, win_type="boxcar" is a valid scipy.signal window, and
+    closed="left" is one of the four documented options; Window validation accepts it. min_periods=1
+    and the values are finite float64.
+  call: |
+    import pandas as pd
+
+    s = pd.Series([1.0, 2.0, 100.0, 4.0])
+    print(s.rolling(2, win_type="boxcar", min_periods=1, closed="left").sum().iat[2])
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: weighted_window_endpoints
+  neighbor_selector: pandas/tests/window/test_win_type.py
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: PANDAS-005 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/pandas/pandas-005-weighted-window-endpoints
+security: false

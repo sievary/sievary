@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0008",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0008-spearman-integer-ranks G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "036c0d281f8b234dbd806930551666b6095e539e5d3c09360550fc466726564e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0008/G2-a-codex-20261205T073427Z",
+    "packet_sha256": "321d5b35e082f43253483b6a21a5d96caecc1adf19cbf3f3e5bbf84ec60f35d8",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "8d43c87960bc3628252edb4a1831652275bd8cc1f3bc08b891e41969d017ba1d",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nx = (2**60, 2**60 + 1, 2**60 + 2)\ny = (1, 2, 3)\n\n# Both series have the default index 0, 1, 2, and every pair is complete.\nassert len(x) == len(y)\nassert len(set(x)) == len(x) and len(set(y)) == len(y)\n\nx_rank = {value: rank for rank, value in enumerate(sorted(x), start=1)}\ny_rank = {value: rank for rank, value in enumerate(sorted(y), start=1)}\nsquared_rank_differences = sum(\n    (x_rank[left] - y_rank[right]) ** 2 for left, right in zip(x, y)\n)\nn = len(x)\nrho = 1 - Fraction(6 * squared_rank_differences, n * (n**2 - 1))\nprint(repr(float(rho)))",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "Exact rational arithmetic using the Spearman formula for ranks without ties. The default indices pair all three observations in order. Both inputs have ranks (1, 2, 3), so every squared rank difference is zero."
+  },
+  "run_at": "2026-12-05T07:34:56Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

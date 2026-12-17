@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0039",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0039-extended-complex-domain G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "51bd295ee0ec33b018141c8c7d7610d7426355e3c94c7cd570347ef789cf05c7",
+      "evidence/G1-1.json": "63816cf8a7777bf895e38770628adf75241cba7c654c69b528bd243093b6748b",
+      "reproduce.py": "d5907d846609c9ba8f89f1e7b1935259c819161e2140428cdfb57e2569ef5f7f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0039/G3-refuter-codex-20261205T095236Z",
+    "packet_sha256": "408bddd10d1ca8b3c3b832716299be5593e7d27cdee232a43d24259bbefcbbb9",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "6493a7fb3b3206659bbdf619b41bad4d8525ae49db04b71cdcde4280a6eaa363",
+  "result": {
+    "argument_type": "documented_limitation",
+    "citations": [
+      {
+        "quote": "def getdomain(x: _ComplexArray) -> Array1D[np.complex128]: ...",
+        "source": "numpy/polynomial/polyutils.pyi:91"
+      },
+      {
+        "quote": "if domain is None:\n            domain = pu.getdomain(roots)",
+        "source": "numpy/polynomial/_polybase.py:1065"
+      },
+      {
+        "quote": "return np.array((complex(rmin, imin), complex(rmax, imax)))",
+        "source": "numpy/polynomial/polyutils.py:237"
+      },
+      {
+        "quote": "Domain for the resulting series. If None the domain is the\n        interval from the smallest root to the largest.",
+        "source": "numpy/polynomial/_polybase.py:1049"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "NumPy\u2019s type stub declares `complex128` output for `getdomain` on complex arrays, and `fromroots(domain=None)` uses that helper to infer its domain. The strongest defense is that automatic complex domain inference follows a fixed-precision convention, so callers who need to preserve sub-binary64 endpoint spacing should supply an explicit domain.",
+    "why": "The stub specifies the helper\u2019s output dtype. Treating that as a restriction on `fromroots` inputs requires an inference beyond the documented domain contract. I reproduced `nan+nanj` and confirmed that conversion to `complex128` collapses endpoints that differ by four. The subsequent \u00b11 widening rounds away too. Passing the original `clongdouble` endpoints explicitly returns exactly `-4+0j`, confirming that the failure occurs in automatic domain inference."
+  },
+  "run_at": "2026-12-05T09:53:23Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (documented_limitation) is moderate.",
+  "verdict": "pass"
+}

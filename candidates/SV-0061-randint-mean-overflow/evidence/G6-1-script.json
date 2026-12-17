@@ -1,0 +1,133 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 1,
+  "candidate": "SV-0061",
+  "command": "pipeline/agents/g6.py candidates/SV-0061-randint-mean-overflow",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6378f5cd9cbf3d365f13800751a61f535e384a0f419292f02ca3af553f9b38e0",
+      "evidence/G1-1.json": "87e1daa7008c5858a3a41291b59b5c461d61b9f8a6e111e592655c8914405426",
+      "patch/fix.patch": "7294be5d1ae3cb96646e7d6beb27d27a163abf5f7abe6920fdb5b54f1125649e",
+      "patch/test.patch": "9fe0cc9e7fdec86ad06410577277da30b8e7681e29183849a8964b1ee31edd0b",
+      "reproduce.py": "90be87270db32b16289ff717f6059c6831269f15601fcafd891a1ef94c23224f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0061/G6-script-20261205T111225630405Z",
+    "packet_sha256": "68edc1575060513f5804ddee007f967572b994dfbc37b8290e80674242d16026",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "script",
+  "record_sha256": "b394aaa966ae261f3668393bc2d7287d99d0758bdaf681da231320012e9f587f",
+  "result": {
+    "diff_stats": {
+      "fix": {
+        "added": 4,
+        "files": [
+          "scipy/stats/_discrete_distns.py"
+        ],
+        "removed": 1
+      },
+      "test": {
+        "added": 10,
+        "files": [
+          "scipy/stats/tests/test_discrete_distns.py"
+        ],
+        "removed": 0
+      }
+    },
+    "junit_sha256": {
+      "after.xml": "9751809156d0441998a60cbf265f62b37bd73cfd3a1dbf71739e588f173593b5",
+      "before.xml": "4ab13c17e29fa537eedf9afd4ff058d683fee295277f640d37f7f78099aa1754",
+      "neighbors-base.xml": "f9b13702ac1668f78017373492ebdc1158b68d88d731c484dc9686c3697edbd3",
+      "neighbors-full.xml": "01ace18cae4831ab3577a7d8e2a8cd1b284aa23be401f3c707e23b5164d9a2ae"
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 89
+      },
+      "baseline_failures": [],
+      "command": "/opt/env/bin/python -I -B -m pytest -c /pytest-config/pytest.ini --rootdir=/opt/env/lib/python3.14/site-packages -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/opt/env/lib/python3.14/site-packages/scipy /opt/env/lib/python3.14/site-packages/scipy/stats/tests/test_discrete_distns.py",
+      "lost_tests": [],
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 93
+      },
+      "patched_failures": []
+    },
+    "pytest_config": {
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "path": "pytest.ini",
+      "repo": "https://github.com/scipy/scipy",
+      "sha256": "2ae6eeab5270718050ee61848b12586f82df15f07b58b17ed56d7b7c57ce93ce"
+    },
+    "regression_test": {
+      "after": {
+        "command": "/opt/env/bin/python -I -B -m pytest -c /pytest-config/pytest.ini --rootdir=/opt/env/lib/python3.14/site-packages -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/opt/env/lib/python3.14/site-packages/scipy /opt/env/lib/python3.14/site-packages/scipy/stats/tests/test_discrete_distns.py -k integer_endpoint_mean",
+        "counts": {
+          "passed": 4
+        },
+        "exit": 0,
+        "failed": []
+      },
+      "before": {
+        "command": "/opt/env/bin/python -I -B -m pytest -c /pytest-config/pytest.ini --rootdir=/opt/env/lib/python3.14/site-packages -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/opt/env/lib/python3.14/site-packages/scipy /opt/env/lib/python3.14/site-packages/scipy/stats/tests/test_discrete_distns.py -k integer_endpoint_mean",
+        "counts": {
+          "failed": 4
+        },
+        "exit": 1,
+        "failed": [
+          "scipy.stats.tests.test_discrete_distns.TestRandInt::test_integer_endpoint_mean[4611686018427387904-4611686018427387914-4.611686018427388e+18]",
+          "scipy.stats.tests.test_discrete_distns.TestRandInt::test_integer_endpoint_mean[low1-high1-2049999999.5]",
+          "scipy.stats.tests.test_discrete_distns.TestRandInt::test_integer_endpoint_mean[low2-high2-107.5]",
+          "scipy.stats.tests.test_discrete_distns.TestRandInt::test_integer_endpoint_mean[low3-high3-1.0]"
+        ]
+      }
+    },
+    "runner_sha256": {
+      "g6.py": "aee4e0c576ce3e1f9c9f3977938dc67114f827b1d02a35935bcb5181351d12ca",
+      "native_g6.py": "df02cf8bb6e0138b0eb3ae35246e811f402e32a969507576bae5ee88835711c9",
+      "pytest_config.py": "6470d1c2a29e7e05fc9e12332367bcbb3403818ac9464d33f1947a6c494f23d5",
+      "python_g6.py": "94a811c621eab567ab1804ba497ad27e923a3365664a364d6c49a4187c7cba55"
+    },
+    "runtime": {
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "env": "sp",
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "package": "scipy",
+      "python": "~/sc-review/sp/bin/python",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        5,
+        60
+      ],
+      "test_lines": [
+        10,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0061/G6-script-20261205T111225630405Z/upstream"
+  },
+  "run_at": "2026-12-05T11:12:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "4 selected regression cases failed before and passed after. All 89 passing baseline neighbors still pass.",
+  "verdict": "pass"
+}

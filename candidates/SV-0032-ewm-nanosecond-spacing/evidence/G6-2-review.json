@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G6-2-script.json": "a6ae1499f47cf7b7ef01d8aebe255d3bcdb4d2556d41ea7a07267a1d9a195e3d",
+      "patch/fix.patch": "10264e529f7c009c89d8ebb37f27fe447c8b6c8493368f31d6189d186b634b88",
+      "patch/test.patch": "ccf8b10f6e059b41d141937df4743378104075cbe07d7445ec6f6b7bb0e2dd56"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G6-review-claude-20261205T093021Z",
+    "packet_sha256": "de3d2bb95cee4a5f294cb69acb6fd2343e3b1cea16d24b6564113e03b95abb70",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "review",
+  "record_sha256": "81c1b227373c929c06115f2a8cfc527936f94180b1440826c75fff73d594196f",
+  "result": {
+    "hunks": [
+      {
+        "file": "pandas/core/window/ewm.py",
+        "needed": true,
+        "summary": "The single hunk, in _calculate_deltas, subtracts adjacent int64 ticks before converting to float64. Where that int64 subtraction wraps, those entries are recomputed by float subtraction. The division by the half-life is otherwise unchanged.",
+        "why": "Subtracting first is the root-cause fix: the claim's example goes from 0.5 to 0.6666666666666666. The overflow branch keeps the new int64 subtraction from introducing a regression: without it, 1700-01-01 to 2200-01-01 in datetime64[ns] with a 100000-day half-life gives 0.447 instead of 0.780, and the test patch's wide-span case gives 0.5 instead of 0.8. The comments describe only this new logic, and the signature, docstring, errors and half-life handling are untouched."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only long-standing NumPy operations (asarray, diff, astype, boolean-mask indexing, any) and no new Python syntax, so it fits requires-python >=3.11 and numpy >=2.0.2 (>=2.3.3 on Python 3.14+).",
+    "minimal_alternative": "No smaller patch is called for, since there are no unrelated changes. Dropping the overflow branch would shorten it but would break timestamp gaps larger than the int64 maximum.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Every changed line of fix.patch serves the claimed precision loss or protects the replacement subtraction from int64 wraparound. I loaded the patched _calculate_deltas into the installed pandas, whose ewm.py is identical to upstream/.\n\nIt matched exact integer arithmetic for ns inputs as DatetimeIndex, Series, DatetimeArray, ndarray and tz-aware data; for 1-tick steps in s, ms and us; for ticks near 2**62; for spans beyond the int64 maximum in both directions; and for empty and single-element input. Over 3000 random cases, including unsorted ones, the worst relative error was 2.6e-16. The claim's example and a groupby version of it both give 2/3. I found no supported input still wrong from the same root cause.\n\nThe test patch holds the claim's regression test plus a wide-span test. The wide-span test also passes on the original code (0.8); it guards the patch's own overflow branch, so it is in scope.\n\nSeparate from this claim and unchanged by the patch: a half-life finer than the unit of times is truncated. With times in seconds and halflife='1500ms', both versions give 0.8, where about 0.716 is expected. It comes from the half-life unit conversion rather than the tick subtraction, so it belongs in its own report and is not counted in left_unfixed.\n\nLimits: numba is not installed, so the numba engine was not run (it reads the same self._deltas array). I did not build patched pandas or run the project test suite."
+  },
+  "run_at": "2026-12-05T09:32:10Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

@@ -1,0 +1,26 @@
+--- a/numpy/ma/extras.py
++++ b/numpy/ma/extras.py
+@@ -1668,7 +1668,13 @@
+     coefficients.
+ 
+     """
+-    x = ma.array(x, ndmin=2, copy=True, dtype=float)
++    def cov_dtype(values):
++        # Keep the imaginary part, and the precision, of complex input.
++        if np.iscomplexobj(values):
++            return np.promote_types(np.asarray(values).dtype, np.float64)
++        return float
++
++    x = ma.array(x, ndmin=2, copy=True, dtype=cov_dtype(x))
+     xmask = ma.getmaskarray(x)
+     # Quick exit if we can't process masked data
+     if not allow_masked and xmask.any():
+@@ -1694,7 +1700,7 @@
+             xnm_dtype = np.float32
+         xnotmask = np.logical_not(xmask).astype(xnm_dtype)
+     else:
+-        y = array(y, copy=False, ndmin=2, dtype=float)
++        y = array(y, copy=False, ndmin=2, dtype=cov_dtype(y))
+         ymask = ma.getmaskarray(y)
+         if not allow_masked and ymask.any():
+             raise ValueError("Cannot process masked data.")

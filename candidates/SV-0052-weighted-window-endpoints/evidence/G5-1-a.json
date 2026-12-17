@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-1-a.json",
+      "evidence/G2-1-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G1-1.json": "8c515afd92272aed7ce6dea799512c8ae51996aa1f56c307a44292ae193ee270",
+      "evidence/G2-1-a.json": "395aeaf57fc12dfb402db697f2c6a588eeca60602e2fe53ebaecc7a006094256",
+      "evidence/G2-1-b.json": "52b922434971f0b66ac4e9178837504d7375301c7698712c371fa7728872c94a",
+      "evidence/G3-1-a.json": "66f6a5f3fc850ca7400f881c95cffc0fafd15ae8a52ec4b4dc2ab6df38382e0c",
+      "evidence/G3-1-refuter.json": "eb6787f86dcd41fceb7de2ddea6c7bbd342dad33b0d33cc376811b6132559e6b",
+      "evidence/G4-1-a.json": "44df061ea6e2cb8e518dad12820d5d2a160d59411cb371013842bb0f1da22cfc"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G5-a-claude-20261205T101556Z",
+    "packet_sha256": "a46154e7b172f2c97bf8b323ea2b23158f1dba77841546d9345c65aab7aea9f1",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "0cf6a7238bca524d9f4234759400da782e4064403b540a85f4cdfbff3e63a9b0",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "102.0",
+      "project": "pandas",
+      "uploaded": "2026-11-30T17:13:53.491000Z",
+      "version": "3.1.2",
+      "wheel_sha256": "e197a15ffe7a712afedbbf28cd3d4149bbf1f08a2bfad48c86141fcf22ec5d01"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "a reported statistic or estimate",
+        "score": 2,
+        "why": "The weighted rolling statistic is wrong, and someone using `closed=\"left\"` to exclude the current row would get it included, though no particular downstream decision or model has been shown to change."
+      },
+      "reach": {
+        "anchor": "realistic data that some users have (large offsets such as timestamps, integer counts, tied values, zero weights)",
+        "score": 2,
+        "why": "Any ordinary finite series triggers it, but only with the less common, non-default pairing of `win_type` and `closed`, and the latest release (3.1.2) is affected."
+      },
+      "silence": {
+        "anchor": "silent, plausible, wrong",
+        "score": 3,
+        "why": "`closed` is accepted and validated, no warning or error is raised, and the output is identical to the ordinary right-closed result."
+      },
+      "wrongness": {
+        "anchor": "badly wrong value, NaN or inf where a finite answer exists, or an error raised on valid input",
+        "score": 2,
+        "why": "The call returns 102.0 where the documented left-closed window gives 3.0, because the current observation is included in place of an earlier one."
+      }
+    },
+    "scores": {
+      "consequence": 2,
+      "reach": 2,
+      "silence": 3,
+      "wrongness": 2
+    },
+    "severity": "S2",
+    "total": 9,
+    "why": "The total is 9 (2+3+2+2), band S2.\n\n**Confirmed locally** on pandas 3.2.0.dev0+814.g2e82c4e: with `win_type=\"boxcar\"`, all `closed` values give the same sum, [1, 3, 102, 104]. A `triang` mean is likewise unchanged across all of them. The unweighted `closed=\"left\"` sum gives [nan, 1, 3, 102]. The packet shows the bug is also present in release 3.1.2 and on main.\n\n**Fix type:** this is a bug fix. A documented, validated argument is silently ignored, and the rolling docstring states no exception for `win_type`. Honoring `closed=\"left\"` is well defined for an integer window. For `\"both\"` and `\"neither\"`, the number of points differs from the number of weights, so maintainers might prefer to raise an error or document the limitation. Raising on a previously accepted argument could call for a deprecation, so the report should say `closed` is silently ignored with `win_type` and leave that choice to them.\n\n**Likely acceptance:** G4 shows the same mechanism in unweighted fixed windows was treated as worth fixing (pandas issue #34315, PR #37207), and the report should cite both. G4 found no exact upstream report of the weighted case and no maintainer decision accepting it. It did note an external registry entry that reproduces the same case. I did not check the contributing guide or any further upstream triage, so acceptance is inferred from that earlier fix.\n\n**Unsupported behavior:** the report does not depend on anything the project documents as unsupported.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T10:16:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 9/12); worth reporting: True.",
+  "verdict": "pass"
+}

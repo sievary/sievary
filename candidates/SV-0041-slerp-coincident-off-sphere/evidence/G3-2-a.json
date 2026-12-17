@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0041",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0041-slerp-coincident-off-sphere G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "evidence/G1-1.json": "14259e9c201ef4df470be0983ccdaaf40e56ac2c670c343ea371d03210a9ea3a",
+      "reproduce.py": "108a9c74637c3ab3cd70ad01a83a66f0b441c51b1ccdb0bafd7ca4e69732cb4d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0041/G3-a-claude-20261205T104317Z",
+    "packet_sha256": "dff62a9f6ed3965d7bd8dac1b6107fd781d278f47e0ad5cee5378bd5797f87e6",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "aa2a6285367c09ba4883dc949acedec0ba80998117cdd9036a218db1eb884d63",
+  "result": {
+    "citations": [
+      {
+        "quote": "ValueError\n        If ``start`` or ``end`` are not on the\n        unit n-sphere, or for a variety of degenerate conditions.",
+        "source": "scipy/spatial/_geometric_slerp.py, Raises section of the geometric_slerp docstring (https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/spatial/_geometric_slerp.py#L78-L82)"
+      },
+      {
+        "quote": "The interpolation occurs along a unit-radius\n    great circle arc in arbitrary dimensional space.",
+        "source": "scipy/spatial/_geometric_slerp.py docstring summary (https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/spatial/_geometric_slerp.py#L44-L45)"
+      },
+      {
+        "quote": "if np.array_equal(start, end):\n        return np.linspace(start, start, t.size)\n\n    # for points that violate equation for n-sphere\n    for coord in [start, end]:\n        if not np.allclose(np.linalg.norm(coord), 1.0,",
+        "source": "scipy/spatial/_geometric_slerp.py:220-229"
+      },
+      {
+        "quote": "# geometric_slerp() should raise on input that clearly\n        # cannot be on an n-sphere of radius 1",
+        "source": "scipy/spatial/tests/test_slerp.py:245-246 (test_unit_sphere_enforcement)"
+      },
+      {
+        "quote": "actual = geometric_slerp(start=start, end=start, t=t)\n            assert_allclose(actual, expected)",
+        "source": "scipy/spatial/tests/test_slerp.py, test_degenerate_input"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "The identical-endpoint shortcut is deliberate: when start equals end the path is trivially that point, and test_degenerate_input requires a constant array for start == end. Off-sphere points are caller error outside the function's domain, so returning the point unchanged is harmless. The Raises section is a loose summary, not a promise that every path validates the norm, and moving the check could break callers who rely on the shortcut.",
+    "why": "The docstring says without qualification that ValueError is raised if start or end is not on the unit n-sphere. It gives no exception for identical endpoints. At scipy 9542bb9, (2,0),(2,0) returns three radius-2 points, and (0,0),(0,0) likewise returns zeros. (2,0),(1,0) raises as documented. The cause is that the array_equal early return at line 220 comes before the norm check.\n\nThe inputs have valid types, shapes and t values. Being off-sphere is exactly the condition for which the docs define the behavior (raising).\n\nOn the counterargument: the shortcut for identical endpoints is tested, but both starts in test_degenerate_input ([1,0,0] and [0,1]) are unit vectors. The test therefore supports the shortcut only for valid points, and checking the norm first would keep it passing. The unqualified Raises text and the intent stated in test_unit_sphere_enforcement go against exempting off-sphere identical points. I saw no documentation of such an exemption.\n\nThe practical severity is low, since it takes invalid input with exactly equal endpoints, but it is a real gap against the documented contract."
+  },
+  "run_at": "2026-12-05T10:43:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

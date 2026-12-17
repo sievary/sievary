@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0004",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0004-weighted-expectile-endpoints G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bef315d6223e18a796f4add917e111ca7bf7f6ef7aff8b804946b8bafcdbf5ba",
+      "reproduce.py": "4f50bcf2c452e31a559cee55135fe51ada97d858dda2455a3b2ec49e91d59569"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0004/G3-a-claude-20261205T071544Z",
+    "packet_sha256": "0ddb52bc8306f586e38036c8564566d64ff38c222d9d88d3136d1688c445ab76",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "8bad7dbac09003d3d9eca5295792243e7130cb10e8ad6abbc4a5c5e6f453ea55",
+  "result": {
+    "citations": [
+      {
+        "quote": "An integer valued weight element acts like repeating the corresponding\n    observation in `a` that many times. See Notes for more details.",
+        "source": "docs.txt:17-18 (same text at scipy/stats/_stats_py.py:10515-10516; https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L10507-L10517)"
+      },
+      {
+        "quote": "reads :math:`F_a(x) = \\frac{1}{\\sum_i w_i} \\sum_i w_i 1_{a_i \\leq x}`\n    with indicator function :math:`1_{A}`. This leads to the definition of the\n    empirical expectile at level `alpha` as the unique solution :math:`t` of:",
+        "source": "scipy/stats/_stats_py.py:10553-10555 (Notes)"
+      },
+      {
+        "quote": "if alpha < 0 or alpha > 1:\n        raise ValueError(\n            \"The expectile level alpha must be in the range [0, 1].\"\n        )",
+        "source": "scipy/stats/_stats_py.py:10601-10604"
+      },
+      {
+        "quote": "xp_assert_close(stats.expectile(x, alpha=0), xp.min(x))",
+        "source": "scipy/stats/tests/test_stats.py:9374"
+      },
+      {
+        "quote": "xp_assert_close(stats.expectile(x, alpha=1), xp.max(x))",
+        "source": "scipy/stats/tests/test_stats.py:9379"
+      },
+      {
+        "quote": "# axis is -1 per the decorator. Use mean to produce NaNs of the correct shape/type.\n    x0 = xp.min(a, axis=-1)\n    x1 = xp.max(a, axis=-1)\n\n    # Note that the expectile is the unique solution, so no worries about\n    # finding a wrong root.",
+        "source": "scipy/stats/_stats_py.py:10624-10629"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "At alpha=0 or 1 the first-order equation in the Notes does not have a unique solution. For this input, every t <= 2 solves it at alpha=0 and every t >= 5 solves it at alpha=1, so the returned 0.0 and 9.0 satisfy the documented equation. The endpoints are degenerate, the Notes' 'unique solution' wording does not choose among these values, and the code simply returns the ends of its min(a)/max(a) bracket. A maintainer could also call exact endpoint levels combined with zero-weighted extreme values a negligible edge case that callers can avoid by filtering those values out.",
+    "why": "I reproduced the claim on the installed build (scipy 2.0.0.dev0, git 9542bb9). With a=[0,2,5,9] and weights=[0,1,2,0], alpha=0 and 1 return [0.0, 9.0]. The expanded sample [2,5,5] returns [2.0, 5.0].\n\nContract: the docstring says an integer weight acts like repeating the observation that many times. It makes no exception for zero or for endpoint levels, and zero repetitions means the observation is absent. The weighted and expanded inputs also give the same empirical CDF under the Notes formula.\n\nInputs: the values are finite, and the weights are nonnegative integers with matching shape and positive total. The docstring excludes no zero weights. The source explicitly accepts alpha in [0, 1], and the tests exercise both endpoints.\n\nCounterargument: it is correct that the Notes equation alone does not determine the endpoint value. I checked this numerically, so 'unique solution' is inaccurate at alpha=0 and 1. The repetition sentence still requires the weighted call to give the same answer as the expanded call, whichever endpoint convention is used. SciPy's tests set that convention as the sample minimum and maximum, which for the expanded sample are 2 and 5. The returned values instead depend on observations with zero weight.\n\nSupporting behaviour, not documentation: on the same weighted input, alpha=1e-300 returns 2.0 while alpha=0 returns 0.0. Interior levels I tried agree with the expanded sample to rounding.\n\nLimit: the defect I observed is confined to exact endpoint levels where a zero-weighted value lies outside the range of the positively weighted data, so its practical severity is likely low. This gate did not check upstream for existing reports."
+  },
+  "run_at": "2026-12-05T07:16:50Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

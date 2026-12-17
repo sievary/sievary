@@ -1,0 +1,292 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py /tmp/claude-1000/s/504240237900/scratchpad/g4audit/candidates/SV-0043-dlaplace-extreme-moments G4 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G4-b-claude-20261205T112108Z",
+    "packet_sha256": "eca1b07c4eb9cc3994cb004a51a711bccc1c4ac225716c72a6c013a55753d749",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "64421f166b5e52dffcb83c3ec66ec58d43321f500e87f92ccefd0d719e3804d6",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Merged 2013. Introduced the current closed-form dlaplace_gen._stats (exp(a), mu4/mu2**2 - 3), with tests only at a=1 and a=log 2. The review touches on corner-case precision in general terms (no precision hunting in scipy.stats so far). It does not mention large a, overflow or the -3/nan results, and does not declare them intended.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/2562"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Old Trac #745 audit. It reports a wrong dlaplace sample variance, which led to _stats being disabled. That was a formula and normalization problem, not large-shape overflow.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/1272"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "'MAINT: silence warnings in stats.dlaplace' (2013). The diff section inspected wraps exp overflow warnings in dlaplace_gen._cdf. The reproducer runs dlaplace_gen._stats.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/commit/89dc88d85"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The owner's earlier registry (finding scipy-015) describes this failure. It is not upstream, so it is not prior art. Its notes say no direct upstream report or fix was found, and the scipy links in it are historical or unrelated items.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 22,
+        "query": "dlaplace",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, repo:scipy/scipy (issues+PRs, all states)"
+      },
+      {
+        "hits": 4,
+        "query": "dlaplace kurtosis",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 22,
+        "query": "dlaplace stats",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace overflow",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "discrete laplacian kurtosis",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 7,
+        "query": "dlaplace moments",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace variance",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 6,
+        "query": "kurtosis overflow stats discrete distribution",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "excess kurtosis -3 large shape parameter",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 43,
+        "query": "kurtosis returns -3",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "_stats overflow exp kurtosis inf/inf",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy (retried after rate limit)"
+      },
+      {
+        "hits": 6,
+        "query": "discrete distribution moments overflow large parameter",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy (retried after rate limit)"
+      },
+      {
+        "hits": 0,
+        "query": "boltzmann planck kurtosis overflow",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy (retried after rate limit)"
+      },
+      {
+        "hits": 0,
+        "query": "geom planck stats overflow kurtosis wrong",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy (retried after rate limit)"
+      },
+      {
+        "hits": 9,
+        "query": "kurtosis wrong large a overflow",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy (retried after rate limit)"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace cdf overflow nan large a",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace in:title",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "stats kurtosis overflow in:title",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "stats moments overflow large shape in:title",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace _stats",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "discrete laplace overflow variance large a",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "kurtosis nan large parameter stats distribution overflow exp",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "stats discrete _stats overflow expm1 variance kurtosis",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "dlaplace precision",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace created:>2026-09-01",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "kurtosis overflow discrete created:>2025-01-01",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "gh search prs, scipy/scipy, open"
+      },
+      {
+        "hits": 0,
+        "query": "planck kurtosis",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "gh search issues, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "stats overflow kurtosis large parameter",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "gh search issues, scipy/scipy"
+      },
+      {
+        "hits": 10,
+        "query": "dlaplace",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "GitHub search/commits, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "commit titles inspected for a dlaplace moments fix",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "commit history of scipy/stats/_discrete_distns.py (latest 40)"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace|discrete laplac|2562",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "doc/source/release notes on main, 1.14.0 through 2.0.0"
+      },
+      {
+        "hits": 1,
+        "query": "dlaplace_gen._stats compared with claim (unchanged, uses exp(a) and mu4/mu2**2 - 3)",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "main@8eb5fdd scipy/stats/_discrete_distns.py"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace / discrete Laplace / kurtosis",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "https://www.licklider.ai/engineering/"
+      },
+      {
+        "hits": 0,
+        "query": "laplace",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "github.com/bahumanyarg11/ulpaudit (tarball grep)"
+      },
+      {
+        "hits": 1,
+        "query": "dlaplace (one finding, scipy-015; links no direct upstream report of this failure)",
+        "run_at": "2026-12-05T11:25:30Z",
+        "where": "github.com/1337isnot1337/scientific-correctness (tarball grep; not upstream)"
+      }
+    ],
+    "why": "I found no upstream issue, PR, commit, release note or maintainer statement reporting or accepting this failure.\n\nMain (8eb5fdd, 2026-12-05) still has the same dlaplace_gen._stats: ea = exp(a), mu4 = 2*ea*(ea**2+10*ea+1)/(ea-1)**4, returning mu4/mu2**2 - 3. At the pinned build (9542bb9), stats(180, moments='vk') returns kurtosis -3.0 with an overflow warning in the mu4 power. It also returns -3.0 at a=178 and nan at a=300 and 400. So the bug is not fixed on main.\n\nThe nearest upstream items are historical: PR #2562, which introduced the formula; Trac issue #1272, an earlier variance error; and a 2013 warning-silencing commit for _cdf. Other hits for \"dlaplace\" (for example #18564 on unbounded-below support, #5202 on spurious pdf/logcdf warnings, #11069 on rvs, and #11948 on fitting) concern other behaviour. Recent kurtosis and overflow items such as #27002/#27013 (kstat integer wraparound) and #26902 (invweibull moments) involve other code and causes.\n\nprevious_leads was empty. Neither Licklider nor ulpaudit mentions dlaplace. The owner's registry does, but it is not upstream.\n\nSome GitHub searches hit rate limits. The key ones were rerun successfully or covered by similar queries."
+  },
+  "run_at": "2026-12-05T11:25:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 36 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

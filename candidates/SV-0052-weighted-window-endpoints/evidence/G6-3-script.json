@@ -1,0 +1,154 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 3,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/g6.py ~/sievary/candidates/SV-0052-weighted-window-endpoints",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G1-1.json": "8c515afd92272aed7ce6dea799512c8ae51996aa1f56c307a44292ae193ee270",
+      "patch/fix.patch": "b3e6816c4928ca68563081b34fd4d2e125a21c1da6506d6ac33caf7c1ac61990",
+      "patch/test.patch": "4c88291cdd7c33c6a91bbf9f76466d382d16c55a95c43312afd7b2c7cbf3c65c",
+      "reproduce.py": "941a2d3c7b8ad14f32bc692e4820a1c0936f134ae4e02522ae76d59eaa6ec257"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G6-script-20261205T104255536385Z",
+    "packet_sha256": "fa7a0b346a109bdb02bd55bd64f4378c0eb4c9467c609de931f4e0f23a59ae89",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "script",
+  "record_sha256": "0ad71e676565e92b029f7737592c16b0ac351d6877bcb7f3d3608ded6ce2c4b3",
+  "result": {
+    "diff_stats": {
+      "fix": {
+        "added": 21,
+        "files": [
+          "pandas/core/window/rolling.py"
+        ],
+        "removed": 12
+      },
+      "test": {
+        "added": 13,
+        "files": [
+          "pandas/tests/window/test_win_type.py"
+        ],
+        "removed": 0
+      }
+    },
+    "junit_sha256": {
+      "after.xml": "9ab84af334098f360dfde275706b073673d0736e2f6dd121bdf464ba4bb086c2",
+      "before.xml": "98ceb33cdf1178bbb403a7f17bfe2f62cdbb2834b38f0e84d5d758cfe79d7af2",
+      "neighbors-base.xml": "a348cc7943fb1144476b3e78b96dba5e976c5052de3417f6c4b13c63d0ca9b0f",
+      "neighbors-full.xml": "be774eb16e0b26fe5d0c52f1ea09fc839061cf912d0318fb27bf9eed5b4926f4"
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 286
+      },
+      "baseline_failures": [],
+      "command": "/opt/env/bin/python -I -B -m pytest -c /pytest-config/pyproject.toml --rootdir=/opt/env/lib/python3.14/site-packages -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/opt/env/lib/python3.14/site-packages/pandas /opt/env/lib/python3.14/site-packages/pandas/tests/window/test_win_type.py",
+      "lost_tests": [],
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 318
+      },
+      "patched_failures": []
+    },
+    "pytest_config": {
+      "commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "path": "pyproject.toml",
+      "repo": "https://github.com/pandas-dev/pandas",
+      "sha256": "0caa0d38ee253d09d0469789119f744aa2cb3e8ef2abcfddc4457a890d6797ab"
+    },
+    "regression_test": {
+      "after": {
+        "command": "/opt/env/bin/python -I -B -m pytest -c /pytest-config/pyproject.toml --rootdir=/opt/env/lib/python3.14/site-packages -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/opt/env/lib/python3.14/site-packages/pandas /opt/env/lib/python3.14/site-packages/pandas/tests/window/test_win_type.py -k weighted_window_endpoints",
+        "counts": {
+          "passed": 32
+        },
+        "exit": 0,
+        "failed": []
+      },
+      "before": {
+        "command": "/opt/env/bin/python -I -B -m pytest -c /pytest-config/pyproject.toml --rootdir=/opt/env/lib/python3.14/site-packages -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/opt/env/lib/python3.14/site-packages/pandas /opt/env/lib/python3.14/site-packages/pandas/tests/window/test_win_type.py -k weighted_window_endpoints",
+        "counts": {
+          "failed": 24,
+          "passed": 8
+        },
+        "exit": 1,
+        "failed": [
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-mean-both]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-mean-left]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-mean-neither]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-std-both]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-std-left]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-std-neither]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-sum-both]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-sum-left]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-sum-neither]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-var-both]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-var-left]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[False-var-neither]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-mean-both]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-mean-left]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-mean-neither]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-std-both]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-std-left]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-std-neither]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-sum-both]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-sum-left]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-sum-neither]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-var-both]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-var-left]",
+          "pandas.tests.window.test_win_type::test_weighted_window_endpoints[True-var-neither]"
+        ]
+      }
+    },
+    "runner_sha256": {
+      "g6.py": "aee4e0c576ce3e1f9c9f3977938dc67114f827b1d02a35935bcb5181351d12ca",
+      "native_g6.py": "df02cf8bb6e0138b0eb3ae35246e811f402e32a969507576bae5ee88835711c9",
+      "pytest_config.py": "a551209b53eb8a8ebff037619a0ad591dcb588cddba1b411bdac5e6d018f500f",
+      "python_g6.py": "94a811c621eab567ab1804ba497ad27e923a3365664a364d6c49a4187c7cba55"
+    },
+    "runtime": {
+      "commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "env": "sp",
+      "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+      "package": "pandas",
+      "python": "~/sc-review/sp/bin/python",
+      "version": "3.2.0.dev0+814.g2e82c4e"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        33,
+        60
+      ],
+      "test_lines": [
+        13,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0052/G6-script-20261205T104255536385Z/upstream"
+  },
+  "run_at": "2026-12-05T10:43:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "24 selected regression cases failed before and passed after. All 286 passing baseline neighbors still pass.",
+  "verdict": "pass"
+}

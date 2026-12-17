@@ -1,0 +1,23 @@
+diff --git a/scipy/stats/tests/test_stats.py b/scipy/stats/tests/test_stats.py
+index c760bb9..bb95bd3 100644
+--- a/scipy/stats/tests/test_stats.py
++++ b/scipy/stats/tests/test_stats.py
+@@ -9368,6 +9368,18 @@ class TestExpectile:
+         w = xp.asarray(rng.random(size=20).tolist(), dtype=dtype)
+         xp_assert_close(stats.expectile(x, 0.5, weights=w), _xp_mean(x, weights=w))
+ 
++    @pytest.mark.parametrize('alpha', [0.25, 0.5, 0.75])
++    @pytest.mark.parametrize('dtype, low, high', [
++        ('float32', 1_000_000_000, 1_000_000_256),
++        ('float64', 0., 2.**-1020),
++        ('float64', -2.**1023, 2.**1023),
++    ])
++    def test_affine_scale(self, alpha, dtype, low, high, xp):
++        # For two equally weighted observations, the balance equation is linear.
++        data = xp.asarray([low, high], dtype=getattr(xp, dtype))
++        expected = xp.asarray((1 - alpha)*low + alpha*high, dtype=data.dtype)
++        xp_assert_equal(stats.expectile(data, alpha), expected)
++
+     def test_minimum(self, xp):
+         rng = np.random.default_rng(42)
+         x = xp.asarray(rng.random(size=20))

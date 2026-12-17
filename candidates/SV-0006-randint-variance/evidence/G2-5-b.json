@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 5,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-6.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G1-6.json": "17c4ca035c54225a207e65eaa067c84399531ffaf1799e961fd90002b31ecf66"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G2-b-claude-20261205T100012Z",
+    "packet_sha256": "4b43950266fce6111e229cdd934ec6f5c3aeef914bc05c5c7fdd2ed203ddff56",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "514d717bc7eec9ba93723c0e361df50381df3187baafb24e08e87e859cf191a0",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "docs.txt only gives the generic \"variance of the distribution\". I took scipy.stats.randint(low, high) to be the standard discrete uniform on the integers low, ..., high-1 (high exclusive), with loc=0, so low=0 and high=2**32. The exact value is 1537228672809129301.25, and the reported float is its nearest double. After deriving this, I ran call.py: it returned a scalar float, -0.08333333333333333, which is negative and so cannot be a variance. I did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nlow, high = 0, 2**32\nn = high - low\nS1 = Fraction((n-1)*n, 2)\nS2 = Fraction((n-1)*n*(2*n-1), 6)\nv = S2/n - (S1/n)**2\nassert v == Fraction(n*n-1, 12)\nfor m in range(1,50):\n    mu = Fraction(sum(range(m)), m)\n    assert sum((k-mu)**2 for k in range(m))/m == Fraction(m*m-1,12)\nprint(v, float(v).hex(), repr(float(v)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.5372286728091292e+18",
+    "method": "Exact rational arithmetic. The variance of the discrete uniform on {0,...,n-1} with n=2**32 was computed from Faulhaber power sums with fractions.Fraction. It equals (n^2-1)/12 = 6148914691236517205/4 exactly, then rounded to the nearest float. The closed form was also checked by brute force for n from 1 to 49.",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T10:00:26Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.5372286728091292e+18 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

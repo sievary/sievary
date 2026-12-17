@@ -1,0 +1,51 @@
+schema: sievary.candidate/v0
+id: SV-0067
+title: SciPy bradford reports an excess kurtosis of -17.47 at c = 0.001, below the minimum of -2
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.bradford.stats
+  source_paths:
+  - scipy/stats/_continuous_distns.py
+claim:
+  summary: stats.bradford.stats(0.001, moments='k') returns -17.4652776706976; the excess kurtosis is
+    -1.1999998687027384, and no distribution has one below -2. The closed forms cancel as c -> 0, so the
+    skewness is 14 times too large at c = 0.001 and the variance is -82 at c = 1e-6.
+  observed: '-17.4652776706976'
+  expected: '-1.1999998687027384'
+  derivation: 'The density c/(log(1+c)(1+cx)) on [0, 1] has raw moments E[X^n] = I_n/log(1+c), where
+    I_n = integral of c x^n/(1+cx) over [0, 1] satisfies I_0 = log(1+c) and I_n = 1/n - I_(n-1)/c. Evaluated
+    in 80-digit decimal arithmetic, where the cancellation in the recurrence costs about 12 digits at
+    c = 0.001, the central moments give an excess kurtosis m4/m2^2 - 3 of -1.1999998687027384. As c -> 0
+    the distribution tends to the uniform on [0, 1], whose excess kurtosis is -1.2.'
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_continuous_distns.py#L1103-L1105
+    quote: for :math:`0 <= x <= 1` and :math:`c > 0`.
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_distn_infrastructure.py#L1159-L1164
+    quote: '''k'' = (Fisher''s) kurtosis.'
+  supported_input: The shape c = 0.001 is a finite binary64 value with c > 0, the documented domain, and
+    not an extreme one.
+  call: |
+    from scipy import stats
+
+    print(stats.bradford.stats(0.001, moments='k'))
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: test_stats_small_c
+  neighbor_selector: scipy/stats/tests/test_distributions.py::TestBradford
+provenance:
+  submitted_by: claude.lead
+  submitted_at: '2026-12-05'
+  found_with: The lead's screen of scipy.stats distributions (coordination/screens/impossible-moments),
+    which samples shapes across each documented domain and flags a negative variance, an excess kurtosis
+    below skew**2 - 2, or a mean outside the support. The lead then measured the error against an 80-digit
+    reference and wrote the patch (Claude Opus 5.5).
+  origin: coordination/screens/impossible-moments/hits-seed1.txt
+security: false

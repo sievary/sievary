@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0057",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0057-holm-missing-decisions G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c34bf70daf1a7ea816c2ca7a0745b3be9890f0dad4e8c0131dc5084ff61977f",
+      "evidence/G1-1.json": "3948ce1d9dfeb2655c2ce76993fb6ef6ea5485cf230db46ff3b5e9496b6004b1",
+      "reproduce.py": "61596903cb0622c2059df72f3916e99c19e3eedb141d81e320268b253c3474b2"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0057/G3-a-claude-20261205T100847Z",
+    "packet_sha256": "a578aa9ffae3b7122cd939bd6af4b8589b9fdc50b36716f5f08ba24b7f415b40",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "22e893ba3f288716b65f8270cbe7ededf4e6eed4e6201626eec5f78762f0eb42",
+  "result": {
+    "citations": [
+      {
+        "quote": "pvals : array_like, 1-d\n        uncorrected p-values.   Must be 1-dimensional.",
+        "source": "statsmodels/stats/multitest.py:107-108"
+      },
+      {
+        "quote": "reject : ndarray, bool\n        true for hypothesis that can be rejected for given alpha",
+        "source": "statsmodels/stats/multitest.py:144-145"
+      },
+      {
+        "quote": "- `holm` : step-down method using Bonferroni adjustments",
+        "source": "statsmodels/stats/multitest.py:118"
+      },
+      {
+        "quote": "Except for 'fdr_twostage', the p-value correction is independent of the\n    alpha specified as argument. In these cases the corrected p-values\n    can also be compared with a different alpha.",
+        "source": "statsmodels/stats/multitest.py:157-159"
+      },
+      {
+        "quote": "notreject = pvals > alphaf / np.arange(ntests, 0, -1)",
+        "source": "statsmodels/stats/multitest.py:234"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": false,
+    "strongest_counterargument": "NaN is not a p-value. The docstring asks for \"uncorrected p-values\" and says nothing about missing values, NaN propagation or a nan_policy, so callers should drop or handle undefined tests before calling multipletests. Output for NaN input is therefore unspecified. NaN handling also differs across methods (hommel rejects nothing; the FDR and Simes-Hochberg methods return all-NaN corrected p-values), so no consistent NaN convention is promised.",
+    "why": "I reproduced the behavior: holm and holm-sidak return reject = True for the NaN entry while its corrected p-value is NaN. NaN sorts last, `NaN > threshold` is False, and so the entry is never marked as not rejected.\n\nThis looks like a real defect on common-sense grounds. A hypothesis with no p-value is being declared rejected, and the result disagrees with the function's own corrected p-value. The \"true for hypothesis that can be rejected for given alpha\" line and the note that corrected p-values can be compared with alpha both lean toward the claimant.\n\nNeither passage addresses NaN, though, and the docstring never says NaN is accepted or excluded. I found no NaN statement in multitest.py that settles the point; the NaN uses I saw in test_multi.py are expected-value placeholders or the empty-input case. Behavior of bonferroni and sidak on NaN comes from plain comparison semantics and is not a documented promise.\n\nThe documentation is therefore silent on whether this input is supported, and no citation defeats the unsupported-input argument. It is also not documented or intended behavior, so the verdict is inconclusive rather than fail. The two false booleans mean \"not established by the docs\", not \"explicitly excluded\"."
+  },
+  "run_at": "2026-12-05T10:09:14Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=False, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

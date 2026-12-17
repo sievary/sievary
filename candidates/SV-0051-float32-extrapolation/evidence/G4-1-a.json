@@ -1,0 +1,362 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0051",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0051-float32-extrapolation G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "38e92773bd878ed9377e9d9a241602fc13aeb4c8995c18291806fd62b85c4cdc",
+      "evidence/G1-1.json": "3c3b1aefb5224e1679daac8270c49e622e4a130e4f3fd6d014ead9cc7fc60a8a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0051/G4-a-codex-20261205T100017Z",
+    "packet_sha256": "80aa01abf8a6fe158f708571ebc3252f5234c05906f183383c14a0699cdc4aa3",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/pandas-dev/pandas/pull/70981 (no)",
+  "record_sha256": "3d6f4ae5bcc0515ad5385851ae098d3d0d246b87496ea401ef7ee0feb831d11d",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "The merged diff at ab75b464b23122e4f2d7b3da6c2ac8422f38a5d0 changes pandas/core/missing.py::_interpolate_1d and adds _extrapolate_linear, both reached by the reproducer through Series.interpolate(method='index'). The PR explicitly prevents overflow in the same coordinate differences for integer indexes by converting the operands to uint64. The float32 path still subtracts before widening, so the fix leaves this case failing.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/70981"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The wide-timestamp case also overflows a difference before promotion, in NumPy's quantile interpolation on int64 data. The merged diff in pandas/core/array_algos/quantile.py changes _nanquantile and adds _nanquantile_i8_exact to compute the gap in uint64. It also changes ArrowExtensionArray._quantile in pandas/core/arrays/arrow/array.py. The reproducer runs _interpolate_1d and _extrapolate_linear in pandas/core/missing.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/71823"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The issue and comments document endpoint repetition and the controls for filling leading or trailing values. The linked PR #70981 addresses integer coordinate overflow as part of implementing linear extrapolation.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/31949"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The release note records the fix for linear methods ignoring fill_value='extrapolate' and repeating the edge value.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/blob/main/doc/source/whatsnew/v3.2.0.rst#L378"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The same interpolation API gives inaccurate interior values when converting large integer timestamps to float64 loses coordinate precision. Draft PR #64800 shifts datetime-like coordinates in _index_to_interp_indices.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/34601"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The original quantile report reproduces rounding at a datetime endpoint. Its fix PR #71823 also addresses overflow for wide timestamp spans.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/49110"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The discussion concerns forwarding left and right endpoint values to numpy.interp and points to #31949 for extrapolation behavior.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/55144"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "A previous regression raised ValueError when Series.interpolate received fill_value. It concerned keyword validation.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/54920"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The report concerns default endpoint filling over trailing missing values.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/8000"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The request concerns restricting interpolation to interior gaps. PR #16307 implements the area control.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/16284"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed change concerns SciPy-backed interpolation with only one valid point.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/67119"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The performance PR discusses float32 equivalence in a neighbor-based interpolation path that requires an NA fill value.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/66965"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry records the float32 failure and a draft fix. Its upstream links lead to #31949, #70981, and the development release notes. The finding and its registry review contain no pandas report specifically about this float32 failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/pandas/pandas-004-float32-extrapolation/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue \"Series.interpolate\" extrapolate",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 9,
+        "query": "repo:pandas-dev/pandas is:pr interpolate overflow",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"Series.interpolate\" float32",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr \"Series.interpolate\" float32",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:pandas-dev/pandas is:issue interpolate overflow",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr \"Series.interpolate\" extrapolate",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 9,
+        "query": "repo:pandas-dev/pandas is:issue interpolate float32",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 13,
+        "query": "repo:pandas-dev/pandas is:pr interpolate float32",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue extrapolat* overflow",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr extrapolat* overflow",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue interpolate \"overflow encountered in subtract\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr interpolate \"overflow encountered in subtract\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:pandas-dev/pandas is:issue \"fill_value\" \"extrapolate\" interpolate",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pandas-dev/pandas is:pr \"fill_value\" \"extrapolate\" interpolate",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue interpolate \"negative infinity\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr interpolate \"negative infinity\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pandas-dev/pandas is:issue extrapolate interpolate in:title",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr extrapolate interpolate in:title",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue \"float32\" \"extrapolate\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr \"float32\" \"extrapolate\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas extrapolate",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas float32 interpolation",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas \"extrapolation\" \"overflow\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue extrapolation overflow",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr extrapolation overflow",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"_extrapolate_linear\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr \"_extrapolate_linear\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:pandas-dev/pandas is:issue \"PANDAS-004\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 9,
+        "query": "repo:pandas-dev/pandas is:pr \"PANDAS-004\"",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 31,
+        "query": "doc/source/whatsnew/index.rst and 29 version files from v2.0.0 through v3.2.0, scanned for words beginning with interpolat or extrapolat and references to #31949 or #70981",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub file connector, pandas default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "Read pandas-dev/pandas repository metadata and contents/pandas/core/missing.py with the default ref and with ref=main. Direct requests failed.",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "gh API and public API page"
+      },
+      {
+        "hits": 3,
+        "query": "pandas-dev/pandas pandas/core/missing.py at the default branch, packet pin, and #70981 merge commit",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub file connector"
+      },
+      {
+        "hits": 1,
+        "query": "pandas-dev/pandas main/pandas/core/missing.py, find span, dist = x_inner",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "GitHub raw source"
+      },
+      {
+        "hits": 0,
+        "query": "pandas and extrapolat",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "pandas and extrapolat",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "ulpaudit README and STATUS.md"
+      },
+      {
+        "hits": 1,
+        "query": "repo:1337isnot1337/scientific-correctness is:issue pandas interpolate",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "Scientific correctness registry GitHub issues"
+      },
+      {
+        "hits": 1,
+        "query": "PANDAS-004, float32 extrapolation, and linked pandas upstream reports",
+        "run_at": "2026-12-05T10:04:28Z",
+        "where": "Scientific correctness registry index, finding and review"
+      }
+    ],
+    "why": "Under G4, #70981 triggers fail because it addresses coordinate subtraction overflow in the same extrapolator. Its integer guard leaves the float32 failure open. The supplied Python build returned -inf with a float32 index and -4.0 with the same coordinates stored as float64. Its missing.py matched the default-branch blob byte for byte. The GitHub connector supplied the source and search results after direct API access failed. No exact upstream float32 report or maintainer decision on this case surfaced. Licklider and ulpaudit had no relevant report or pandas link. The packet listed no previous leads. [Default-branch extrapolator](https://github.com/pandas-dev/pandas/blob/main/pandas/core/missing.py#L632-L675)"
+  },
+  "run_at": "2026-12-05T10:04:28Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 37 queries, 1 blocking upstream matches, 1 in other code to cite, fixed on main=False.",
+  "verdict": "inconclusive"
+}

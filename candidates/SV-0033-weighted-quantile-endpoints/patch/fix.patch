@@ -1,0 +1,43 @@
+diff --git a/numpy/lib/_function_base_impl.py b/numpy/lib/_function_base_impl.py
+index b54f4da..7390f4f 100644
+--- a/numpy/lib/_function_base_impl.py
++++ b/numpy/lib/_function_base_impl.py
+@@ -4897,16 +4897,20 @@ def _quantile(
+         # returns 2 instead of 1 because 0.4 is not binary representable.
+         if quantiles.dtype.kind == "f":
+             cdf = cdf.astype(quantiles.dtype)
+-        # Weights must be non-negative, so we might have zero weights at the
+-        # beginning leading to some leading zeros in cdf. The call to
+-        # np.searchsorted for quantiles=0 will then pick the first element,
+-        # but should pick the first one larger than zero. We
+-        # therefore simply set 0 values in cdf to -1.
+-        if np.any(cdf[0, ...] == 0):
+-            cdf[cdf == 0] = -1
+-
+-        def find_cdf_1d(arr, cdf):
++        # Rounding can put a positive weight on a CDF plateau at 0 or 1.
++        # Determine the support endpoints from the sorted weights themselves.
++        at_min = quantiles == 0
++        at_max = quantiles == 1
++        first = np.argmax(weights != 0, axis=0) if np.any(at_min) else None
++        last = (values_count - 1 - np.argmax(weights[::-1] != 0, axis=0)
++                if np.any(at_max) else None)
++
++        def find_cdf_1d(arr, cdf, kk):
+             indices = np.searchsorted(cdf, quantiles, side="left")
++            if first is not None:
++                indices = np.where(at_min, first[kk], indices)
++            if last is not None:
++                indices = np.where(at_max, last[kk], indices)
+             # We might have reached the maximum with i = len(arr), e.g. for
+             # quantiles = 1, and need to cut it to len(arr) - 1.
+             indices = minimum(indices, values_count - 1)
+@@ -4930,7 +4934,7 @@ def _quantile(
+         Nk = arr.shape[1:]
+         for kk in np.ndindex(Nk):
+             result[(...,) + kk] = find_cdf_1d(
+-                arr[np.s_[:, ] + kk], cdf[np.s_[:, ] + kk]
++                arr[np.s_[:, ] + kk], cdf[np.s_[:, ] + kk], kk
+             )
+ 
+         # Make result the same as in unweighted inverted_cdf.

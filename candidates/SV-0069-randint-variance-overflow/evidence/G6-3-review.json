@@ -1,0 +1,75 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0069",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0069-randint-variance-overflow G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "9401b3fddb9f01f1991cdcbf5aeea215f92e924c36ee198aa7cbb7f0bdb2f9cd",
+      "evidence/G6-3-script.json": "7386ee42ae27a98c83967a7fff24b0cf362a9151bfac4c739651be633304d342",
+      "patch/fix.patch": "c371c046dc12bffbb049438da084233ba807e706c332051d592f3f2e149adafc",
+      "patch/test.patch": "c38e5482fbe572b33289242cba6b2ee6aaf3b87566f0eaf882673249cbcc14ae"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0069/G6-review-claude-20261205T173850Z",
+    "packet_sha256": "464a1dfd28dd786f45378ba951b8d4d175ad32e263228fadb79041485e41d112",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "8bb3b92818b2b3d23d84f8d42b6d74dd967df2f4b98fc3806659fecb06309530",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "For integer-kind low and high, computes d = high - low by casting both to int64, subtracting modulo 2**64 and reading the result as uint64. Other dtypes still use m2 - m1. Adds a three-line comment.",
+        "why": "high - low overflows narrow and signed types, so an exact difference is part of the root cause. However, the uint64 reading is only exact when the true difference is below 2**64. With a signed low and a uint64 high it can be larger, and the patch then returns a wrong variance and kurtosis where the unpatched code (float64 promotion) was correct. The comment's claim that high > low makes the reading exact is false for that case."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "Converts d to float64 before d*d in both var and g2.",
+        "why": "Squaring in integer arithmetic is the claimed wrong result (randint.var(0, 2**32) = -0.083). The conversion also fixes the kurtosis, which uses the same d*d. It applies to non-integer dtypes too, a minor side effect."
+      },
+      {
+        "file": "scipy/stats/tests/test_distributions.py",
+        "needed": true,
+        "summary": "Adds the parametrized test_stats_large_range, checking variance and kurtosis for wide, large-offset, int32 and int8 ranges.",
+        "why": "It tests the claimed overflow in d and d*d, including kurtosis, which shares the faulty operation. It has no mixed signed/unsigned case, so it misses the regression."
+      }
+    ],
+    "left_unfixed": [
+      "Regression introduced by the patch: randint.stats(-2**62, np.uint64(2**64-1), moments='vk') gives var 1.77e36 after the patch. The expected value is 4.43e37, which the unpatched code returned.",
+      "Regression introduced by the patch: randint.stats(np.int64(-2**63), np.uint64(2**63+5), moments='vk') gives var 2.0 and kurtosis -1.3 after the patch. The expected values are 2.84e37 and -1.2, which the unpatched code returned for var.",
+      "Adjacent, a separate addition overflow in the mean rather than the claimed high - low / d*d fault: mu = (high + low - 1)/2 still wraps. randint.mean(2**62, 2**62+10) gives -4.61e18 (expected +4.61e18), and randint.mean(2**63, 2**63+10) gives 4.5. The new test uses (2**62, 2**62+10) but checks only variance and kurtosis."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.asarray, astype, dtype.kind and the int64/uint64/float64 types, all available under requires-python >=3.12 and numpy>=2.0.0, and the test uses only existing pytest and numpy testing features.",
+    "minimal_alternative": "No unrelated changes need removing, but the difference must be exact for every integer dtype pair. For example, in the integer branch use `d = m2.astype(object) - m1.astype(object)` (Python ints, no wrap), followed by the existing `d = np.asarray(d, dtype=np.float64)`. This sketch was not run. Also add a signed-low / uint64-high case with a difference of 2**64 or more to the test.",
+    "scope_ok": false,
+    "unrelated_changes": [],
+    "why": "Every hunk targets the claimed overflow, and the claim's examples, int8/int16/int32/uint32 ranges and full-width int64 and uint64 ranges are fixed. I checked this by swapping the patched _stats into the installed scipy and calling randint.stats. However, the int64-to-uint64 difference wraps when a signed low and a uint64 high differ by 2**64 or more. Those inputs gave a correct variance before the patch and a silently wrong one after it. The inputs are extreme, but this is a new wrong result from the same operation the patch rewrites, and the code comment claims exactness that does not hold."
+  },
+  "run_at": "2026-12-05T17:39:26Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 3 of 3 hunks needed; 0 unrelated changes; 3 inputs left wrong.",
+  "verdict": "fail"
+}

@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0016",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0016-wilcoxon-tail G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/scipy-1.17.1/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b4a6dadbb2a7e242138e2b31d6188557d7d7f6881398bd9eb17e27215c49d38c",
+      "evidence/G1-1.json": "37e151599c530766e2c4415fdf4034d7f1d27b222b048a2b89835a4030c970aa",
+      "reproduce.py": "7a96c799654ba99875b7d0a0838a9d7d60c7417bedca7789c2046f84d0fb0e73"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0016/G3-a-claude-20261205T084641Z",
+    "packet_sha256": "95c6b05bc23abb283df8c277b621477b50971979d49810221c27314d1c4fa4e0",
+    "upstream_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae"
+  },
+  "lane": "a",
+  "record_sha256": "2498aa81d22b43e1a684e4e2a7689ebcb3bcfe90d0cb82f852fc363f134d9cc9",
+  "result": {
+    "citations": [
+      {
+        "quote": "The presence of \"ties\" (i.e. not all elements of ``d`` are unique) or\n\"zeros\" (i.e. elements of ``d`` are zero) changes the null distribution\nof the test statistic, and ``method='exact'`` no longer calculates\nthe exact p-value.",
+        "source": "docs.txt:123-126 (scipy.stats.wilcoxon docstring, Notes; also https://docs.scipy.org/doc/scipy-1.17.1/reference/generated/scipy.stats.wilcoxon.html)"
+      },
+      {
+        "quote": "the median is greater than zero. The p-values above are exact. Using the",
+        "source": "docs.txt:216 (docstring, Examples)"
+      },
+      {
+        "quote": "pvalue : array_like\n    The p-value for the test depending on `alternative` and `method`.",
+        "source": "docs.txt:85-86 (docstring, Returns)"
+      },
+      {
+        "quote": "- When ``len(d)`` is small, the normal approximation may not be accurate,\n  and ``method='exact'`` is preferred (at the cost of additional\n  execution time).\n\n- The default, ``method='auto'``, selects between the two:\n  ``method='exact'`` is used when ``len(d) <= 50``, and\n  ``method='asymptotic'`` is used otherwise.",
+        "source": "docs.txt:115-121 (docstring, Notes: size guidance, with no upper limit stated for method='exact')"
+      },
+      {
+        "quote": "# computing SF. This preserves symmetry w.r.t. alternatives and\n        # order of the input arguments. See gh-19872.",
+        "source": "scipy/stats/_wilcoxon.py:245-246"
+      },
+      {
+        "quote": "# Check that one-sided exact tests obey required symmetry. Bug reported\n        # in gh-19872 and again in gh-20752; example from gh-19872 is more concise:",
+        "source": "scipy/stats/tests/test_morestats.py:1956-1957"
+      },
+      {
+        "quote": "def sf(self, k):\n        k, mn, out = self._prep(k)\n        return xpx.apply_where(\n            k <= mn, (k, self.n),\n            self._sf,\n            lambda k, n: 1 - self._cdf(k-1, n))[()]",
+        "source": "scipy/stats/_wilcoxon.py:50-55 (cause: for k above the mean, the small upper tail is computed as 1 - cdf)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "\"Exact\" means the p-value comes from the exact null distribution rather than the normal approximation. It is still evaluated in float64, and no relative accuracy is promised in extreme tails. The absolute error here (about 8e-17) is below machine epsilon relative to 1, and no conventional significance decision changes. The docs recommend 'exact' for small samples, 'auto' switches to the asymptotic method above n=50, and the distribution test (test_exact_basic) only covers n up to 50. A maintainer could therefore treat a zero at n=100 as ordinary cancellation outside the intended regime.",
+    "why": "Verified on SciPy 1.17.1:\n- The reproducer returns a two-sided p-value of 0.0. An integer subset count gives 8.12511917099255e-17.\n- Negating every difference, which should leave a two-sided test unchanged, makes SciPy return exactly 8.12511917099255e-17. So the value is neither unrepresentable nor beyond the library's own distribution table.\n- 'greater' on the claim input returns 0.0, while the mirrored 'less' call returns 4.0626e-17. Both this pair and the two-sided pair fail SciPy's own xp_assert_close at its default settings (rtol about 6e-8, atol=0).\n- With only rank 1 negative at n=100, alternative='greater' returns -2.22e-16, a negative probability from the same code path.\n\nContract: the docstring implies that method='exact' calculates the exact p-value when there are no ties or zeros, and these inputs have neither. A two-sided p-value of 0 is impossible for this null distribution.\n\nInputs: 100 distinct nonzero differences with an explicit, documented method='exact'. I found no documented size limit. The 50 threshold only governs what 'auto' selects.\n\nCounterargument: the project's source comment and test treat symmetry of the test under swapped input order as intended and required, and this input breaks it with 100% relative error. The cause is in sf(), which uses the complement on the small tail, whereas cdf() sums its small tail directly. I found nothing documenting this as a limitation or intended trade-off.\n\nLimits for any report:\n- No documentation line explicitly promises relative accuracy in the tails. The \"exact p-value\" promise is inferred from the ties/zeros sentence.\n- The symmetry comment and test were written for a case with tied data, not extreme tails.\n- The impact is confined to very small p-values with larger samples. In my probes, n=20 and n=50 matched exactly, n=60 returned 0.0 for the smallest statistics, and n=100 with a rank sum of 400 was about 82% off.\n- Reaching it at these sizes requires requesting method='exact' explicitly.\n- The negative p-value is worth including in a report because it is harder to dismiss as tolerance.\n\nI did not open any upstream pages, so I did not check for existing reports. I also left the agent mail inbox unread to keep this review independent."
+  },
+  "run_at": "2026-12-05T08:48:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

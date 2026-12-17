@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G1-2.json": "5f4d82465aba63220c714618c209bfb6cce3307d41f75dbe3fec177a717f85fb",
+      "reproduce.py": "f49133670fbb7b59b2f7be9e9c116a02e011cde201bc1507f9bd5f35daf4dd50"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G3-refuter-codex-20261205T172643Z",
+    "packet_sha256": "ee5f712a395a35de32bfc6fa4f7faf7f6eaacc3c806681a66b6a6c1231df0622",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "b9e234d10ebc89f01f1cac8c226ff9b6edde868d434ee3f7fbf3f70248175fae",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "Survival function  (also defined as ``1 - cdf``, but `sf` is sometimes more accurate).",
+        "source": "scipy/stats/_distn_infrastructure.py:81"
+      },
+      {
+        "quote": "Uses expm1 and xlog1py to avoid loss of precision when\n    (1 + x)**y is close to 1.",
+        "source": "scipy/stats/_continuous_distns.py:2291"
+      },
+      {
+        "quote": "F(x, a, c) = [1-\\exp(-x^c)]^a\n\n    for :math:`x > 0`, :math:`a > 0`, :math:`c > 0`.",
+        "source": "scipy/stats/_continuous_distns.py:2327"
+      },
+      {
+        "quote": "assert_allclose(sf, ref, rtol=1e-14)",
+        "source": "scipy/stats/tests/test_distributions.py:7717"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "SciPy evaluates the survival function separately to preserve accuracy when the upper-tail probability is tiny. The docstring says `sf` is only sometimes more accurate than `1 - cdf`, so some disagreement between the two calculations is expected in floating-point arithmetic.",
+    "why": "The accuracy caveat gives no basis for accepting an absolute error of about 0.501 at a supported point near the median. I reproduced `sf = 1.0` against the 80-digit reference of `0.4988127663727277` and verified that a stable binary64 evaluation reaches the reference. The inverse also returns the support boundary `0.0` at `q = 0.5`, where `ppf(0.5)` gives approximately `0.0009765625`. Both failures arise from rounding an intermediate to 1 before a later operation needs the small difference."
+  },
+  "run_at": "2026-12-05T17:27:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is weak.",
+  "verdict": "pass"
+}

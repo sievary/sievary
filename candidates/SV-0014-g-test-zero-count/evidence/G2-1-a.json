@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0014",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0014-g-test-zero-count G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "4831bb953fed4aa9707bd4555315b9c83f982ad04a2e4ddcf88b5b0c984dd638",
+      "evidence/G1-2.json": "86b0f4fe46ab310a94bf89d9f296ea4193ef415c088252ac4a6cc017aadcc84a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0014/G2-a-codex-20261205T084202Z",
+    "packet_sha256": "7e696c29dc1e2a4418dd1b69f80d32a7e1413597a27b8e7bbb76f6d1ddb9d2ac",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "c22b59c26791188de63e3a9fd1d8ad1eb0ae5326f04768eeac5c009bfa3cef32",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": false,
+    "assumptions": "The documented five-category example implies ddof=0, giving two degrees of freedom for three categories. The zero observed count contributes zero by continuity.",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\nfrom fractions import Fraction\n\nobserved = (0, 15, 15)\nexpected = (10, 10, 10)\n\n# At lambda = 0, the likelihood-ratio statistic is\n# 2 * sum(o * ln(o/e)). The summand at o = 0 has limit zero.\n# With three categories and ddof = 0, chi-square has two degrees\n# of freedom, so the upper-tail probability is exp(-D / 2).\nwith localcontext() as context:\n    context.prec = 80\n    discrepancy = 2 * sum(\n        Decimal(o) * (Decimal(o) / Decimal(e)).ln()\n        for o, e in zip(observed, expected)\n        if o > 0\n    )\n    pvalue = Fraction(2, 3) ** 30\n    assert abs((-discrepancy / 2).exp() - (\n        Decimal(pvalue.numerator) / Decimal(pvalue.denominator)\n    )) < Decimal(\"1e-79\")\n    print((float(discrepancy), float(pvalue)))",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "(24.327906486489862, 5.2150950508465636e-06)",
+    "method": "Computed the log-likelihood-ratio statistic as 60 ln(3/2) using 80-digit decimal arithmetic. The chi-square upper-tail probability with two degrees of freedom is exp(-D/2), which simplifies to the exact fraction (2/3)**30. A separate run of call.py confirmed the return structure as a tuple of two scalar floats and inspected only their types and shapes."
+  },
+  "run_at": "2026-12-05T08:42:51Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived value matches neither the claim nor the library within tolerance (or could not be compared).",
+  "verdict": "inconclusive"
+}

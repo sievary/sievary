@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0030",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0030-power-divergence-small-exponent G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b63c98b552d904fabad2a7b0653cbbcaa82f694ef82a9ec1bd2511a95980bdad",
+      "evidence/G1-1.json": "3f82cccef7e8ac475eb3d4ac4e1cefb47830ca71733c456d1e5cfd956e3b970d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0030/G2-a-codex-20261205T091136Z",
+    "packet_sha256": "5efefbc56e9a15d6ddc69b06cea7cb4f0d948a147ce61f3c669d41244f20d648",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "f6be2694794b51934f98bb4ebd2673df4aed4d2c29031ab4e48c6369418bf57f",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\n\n\ndef reference(precision):\n    with localcontext() as context:\n        context.prec = precision\n        power = Decimal(1) / (2**60)\n        observed = (23, 17)\n        expected = (20, 20)\n        numerator = sum(\n            obs * ((power * (Decimal(obs) / exp).ln()).exp() - 1)\n            for obs, exp in zip(observed, expected)\n        )\n        return 2 * numerator / (power * (1 + power))\n\n\nvalue = float(reference(120))\nassert value == float(reference(80))\nprint(repr(value))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.903405746332953",
+    "method": "Evaluated the Cressie\u2013Read statistic 2 * sum(O * ((O/E)**lambda - 1)) / (lambda * (1 + lambda)) using Python Decimal. The 80- and 120-digit calculations rounded to the same float.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:12:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.903405746332953 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

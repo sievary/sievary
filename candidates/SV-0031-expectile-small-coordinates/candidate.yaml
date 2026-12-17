@@ -1,0 +1,45 @@
+schema: sievary.candidate/v0
+id: SV-0031
+title: A two-point expectile collapses to zero at a small representable scale
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.expectile
+  source_paths:
+  - scipy/stats/_stats_py.py
+claim:
+  summary: At level 1/4 the two observations 0 and 2**-1020 give an expectile of zero. The balancing point
+    is the exactly representable interior value 2**-1022.
+  observed: '0.0'
+  expected: '2.2250738585072014e-308'
+  derivation: Let h be the upper observation and t the expectile between zero and h. With equal weights,
+    α(h-t)=(1-α)t, so t=αh. All inputs and the output are exact powers of two.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L10535-L10543
+    quote: \alpha E((X - t)_+) = (1 - \alpha) E((t - X)_+)
+  supported_input: Two distinct finite float64 observations and a level strictly between zero and one
+    satisfy the contract. Both the upper observation and the reference are normal binary64 values.
+  call: |
+    from scipy.stats import expectile
+
+    values = [0.0, 2.0**-1020]
+    alpha = 0.25
+    print(expectile(values, alpha=alpha))
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: affine_scale
+  neighbor_selector: scipy/stats/tests/test_stats.py::TestExpectile
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry. Codex adapted the public-API
+    example and replayed it on the pinned development wheel.
+  origin: SCIPY-014 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-014-expectile-coordinate-scale
+security: false

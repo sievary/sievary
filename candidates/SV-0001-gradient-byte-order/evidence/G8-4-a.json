@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0001-gradient-byte-order G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json",
+      "evidence/G7-4-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G6-2-script.json": "269df33162b0ae5b4501b0f94f79fe744be4f7f9766d87d7f86de672c1ae651f",
+      "evidence/G7-4-a.json": "9fb0969172ed104ea0372ea030281944b4ae3bd3aa40a7dd16e4e084ccfe70d5",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b",
+      "report.md": "a0470f4ebef736fa2a905a035f6bfe17c06f95eebcd19f5bbfaa230e8c06ebda"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G8-a-claude-20261205T083106Z",
+    "packet_sha256": "17de1d544e82e28ebe46042c141086bbd561b16a6822a1fae01d7ed4f2cb3a85",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "59f35746e5a5b14dd3d6522a732615501ad10bb48777e54ea3d6ad06e819779e",
+  "result": {
+    "confusions": [
+      "The 'Related' paragraph is mostly padding. #15207 (unsigned sample wraparound), #10380 (small slopes under SCOOP), #21041 and #21716 (Unicode test fixtures) have no stated connection to this bug. Cut them.",
+      "#33255 is described only as a 'closed, unmerged alternative converting coordinates to native order'. The report does not say what it was an alternative to, whether it covered this bug, or why it was closed. A maintainer will immediately ask whether this was already raised or rejected. Explain it in one sentence next to the cause or fix. This should be resolved before posting.",
+      "The 'Output' block shows only the 'Actual' line, but the script also prints 'Expected [1.0, 1.0, 1.0, 1.0]'.",
+      "The opening sentence says 'integer coordinates', but only 64-bit ones (int64, uint64, timedelta64) are affected; non-native int32 is correct.",
+      "The cause could be stated concretely: on this input the native-order view turns 0,1,2,3 into 0, 2**56, 2*2**56, 3*2**56, so each slope is 2**-56 = 1.39e-17. The reader currently has to work that out.",
+      "Two commits are involved: the reproducer and links use 61ae52f, while the patch targets c8fa8d8. The supplied pristine file is the 61ae52f version, so the fix hunk applies at offset -1 and the test hunk at offset -18. The c8fa8d8 claims cannot be checked from this packet.",
+      "Impact lists timedelta64, but the regression test covers only int64 and uint64. I confirmed that non-native timedelta64 fails before the fix and is correct after it.",
+      "'The latest release, NumPy 2.5.5, gives the correct result' and 'PR #33174 introduced the regression' are asserted without output or a before/after code excerpt. 'The prior float64 cast' refers to code the report never shows.",
+      "The reproducer has no native-byte-order control line, which would show directly that the same values give [1.0, 1.0, 1.0, 1.0].",
+      "The footer says the report 'was reviewed by a person before posting'. Nothing in the packet shows that, so it must be true when posted or be removed."
+    ],
+    "observed_output": "Run with the packet's interpreter (Python 3.14.10, NumPy 2.6.0.dev0+git20261129.61ae52f, git_revision 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb, little-endian host):\nActual [1.3877787807814457e-17, 1.3877787807814457e-17, 1.3877787807814457e-17, 1.3877787807814457e-17]\nExpected [1.0, 1.0, 1.0, 1.0]\nThe \"Actual\" line matches the report exactly. Non-native uint64 and timedelta64[ns] unit coordinates give the same wrong values.",
+    "patch_check": "- Applied patch/fix.patch with `patch -p1` to a scratch copy of upstream/. The hunk succeeded at offset -1 and changed only the intended line. The pristine upstream/ file is byte-identical to the installed NumPy module (blob b54f4da). The diff block in the report is identical to fix.patch plus test.patch.\n- Made before and after copies of the installed NumPy package, with its bundled libraries. test.patch's target file is not in upstream/, so I applied it to the installed package's test file (offset -18).\n- Reproducer: before the fix, 1.3877787807814457e-17 x4; after, [1.0, 1.0, 1.0, 1.0].\n- New regression test: both int64 and uint64 cases fail before and pass after.\n- Full test_function_base.py: after, 1530 passed and 73 skipped; before (test patch only), only the 2 new tests fail, with 1528 passed and 73 skipped.\n- Extra checks, edge_order 1 and 2: non-native results were wrong before and equal to native results after for int64, uint64 and timedelta64, including negative or descending values, large epoch values, values near the uint64 maximum, int64 extremes and random int64. An int32 non-native control was already correct. After the fix, results also matched a reference built from Python integer differences. The int64-extremes case needed a separate exact-difference check because my first float reference lost precision; it agreed.\n- Not verified: application or tests on patch-base commit c8fa8d8 (the upstream/ copy is the 61ae52f version, blob b54f4da, while the patch index says 893728c); the NumPy 2.5.5 claim (I only confirmed that a plain float64 cast then diff gives unit spacing); that PR #33174 introduced the regression; anything about the linked issues and PRs (no upstream access at this gate).",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer gives exactly the reported wrong slopes on the stated commit. Byte order does not change coordinate values, so a unit slope coming out as 1.39e-17 is clearly wrong. The cause matches the supplied source: .view(np.uint64) reinterprets non-native bytes. The one-condition fix corrects it, the new tests fail before and pass after, and test_function_base.py passes. The report explains the problem, cause and fix without outside material. Before posting, trim the unrelated 'Related' links, explain why #33255 was closed, and confirm the human-review statement. The c8fa8d8, NumPy 2.5.5 and PR-history claims were not checked here. I did not open agent mail, to keep the replay cold."
+  },
+  "run_at": "2026-12-05T08:33:12Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

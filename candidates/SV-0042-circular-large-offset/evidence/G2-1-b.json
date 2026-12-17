@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0042",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0042-circular-large-offset G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "606ff75ff0a7cf585694f48be702f2116261cbd2abaeaa2ff66919f0c5ff49ae",
+      "evidence/G1-1.json": "4b3b08fc33116d6719457015d77a09a07394702a45f7524958e0a2227c422368"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0042/G2-b-claude-20261205T094340Z",
+    "packet_sha256": "6fbedb47f35855808c1e725f3600a52dc05d49a7a93dd74abb220a7c7f1fd1ce",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "04e7adb8806600c9a7a49df1eb3a22eb600ec12f47332bf43622ffc22b0bbc75",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "With non-default high and low, a full turn equals high - low, so each sample maps to the angle 2*pi*(x - low)/(high - low) before applying 1 - |mean(exp(i*angle))|. Using 0 instead of low as the origin gives the same result, since the resultant length does not change under rotation and here low is also a whole number of periods. The result is the dimensionless circular variance in [0, 1] and is not rescaled to input units. The inputs are taken as the exact IEEE doubles in the snippet, which equal the intended integers. The expected output is a scalar float, because axis=None and there are no NaNs.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nimport mpmath as mp\n\nmp.mp.dps = 60\n\n# Inputs of call.py, reproduced with plain Python floats (IEEE double)\nlow_f = 2.0**52\nx_f = [low_f + 2.0, low_f + 4.0]\nhigh_f = low_f + 8\n\n# Check that every double equals the intended integer exactly\nlow, high = Fraction(low_f), Fraction(high_f)\nx = [Fraction(v) for v in x_f]\nassert low == 2**52 and high == 2**52 + 8 and x == [2**52 + 2, 2**52 + 4]\nperiod = high - low\nassert period == 8\n\ndef circvar_from_turns(turns):\n    z = sum(mp.expjpi(2 * mp.mpf(t.numerator) / t.denominator) for t in turns) / len(turns)\n    return 1 - abs(z)\n\n# Angle in turns, reduced mod 1 in exact rational arithmetic\na = circvar_from_turns([((v - low) / period) % 1 for v in x])   # origin at low\nb = circvar_from_turns([(v / period) % 1 for v in x])           # origin at 0\nclosed = 1 - mp.sqrt(2) / 2                                     # 1 - cos(pi/4)\n\nprint(\"turns (origin low):\", [str(((v - low) / period) % 1) for v in x])\nprint(\"turns (origin 0):  \", [str((v / period) % 1) for v in x])\nfor name, val in ((\"origin low\", a), (\"origin 0\", b), (\"closed\", closed)):\n    print(name, mp.nstr(val, 40), repr(float(val)))\nassert abs(a - closed) < mp.mpf(\"1e-55\") and abs(b - closed) < mp.mpf(\"1e-55\")\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.2928932188134525",
+    "method": "Closed form 1 - sqrt(2)/2 from the documented definition. All inputs are exactly representable doubles (low = 2^52, x = 2^52+2 and 2^52+4, high = 2^52+8), so the period is exactly 8. The two angles are 1/4 and 1/2 turn, pi/2 apart, giving mean resultant length R = cos(pi/4). I checked this with exact Fraction reduction of the angles and 60-digit mpmath, using both low and 0 as the angular origin; both agree with the closed form (0.29289321881345247559915563789515096...). I did not run call.py. I also did not read the agent mail inbox, to keep this reference blind.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:44:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.2928932188134525 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

@@ -1,0 +1,62 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-review.json",
+      "evidence/G6-5-script.json",
+      "evidence/G7-4-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G6-3-review.json": "4b07c0407eaf36f36af05d539820eb248c94db4c6a82ee07846ef573a32391a0",
+      "evidence/G6-5-script.json": "71cad70159b0502468b64187eda306c9c3cbfedc679341ff3d75aba1d8492eb7",
+      "evidence/G7-4-a.json": "bb920e922e473790c86f5f940e60f491d8f724aa18fcf445edda6da8e26d5706",
+      "patch/fix.patch": "2e092051a690705d0a2a736187f03dd1b579243264d0de0c4a8eb28c1681b8ce",
+      "patch/test.patch": "ccad73313c3f8b2f424e303653a8d259a6a333b316622643041a7d5489d8ce81",
+      "report.md": "e0f3717c512438e60484e06b4ad4ba9692dabedbae5665df38c30a5c87385beb"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G8-a-claude-20261205T112512Z",
+    "packet_sha256": "6a8ef98cf81af5adedc0ae40db126aa0e715d3fe603e80af3f12391f4d00a234",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "99ee44128a2bd4e5af66ab6d4cec9af8d27fed8c007417f31b520d342a39b20a",
+  "result": {
+    "confusions": [
+      "Impact: \"The maximum-value case emits an overflow warning by default and reproduces in NumPy 2.5.5\" joins two unrelated facts. It also leaves unclear whether the smallest-subnormal case reproduces in 2.5.5. I could not check the 2.5.5 claim.",
+      "The Output block leaves out the RuntimeWarning that the reproducer prints on stderr. The warning is only mentioned later, under Impact.",
+      "Cause is very terse. It does not spell out that overflowed hypot(max, max) = inf with finite components falls into the 'imaginary part is infinite' branch, giving [0, 1]. Nor does it say that hypot(s, s) rounds to s, giving [1, 1]. A maintainer can work this out from the linked loop.",
+      "The reproducer only exercises complex128 with equal components. complex64 and clongdouble are covered only by the regression test. Unequal components such as (max, max/2) are also wrong before the patch and are not mentioned.",
+      "\"Impact: Wrong result at dtype limits\" repeats the opening sentence. The phase-factor sentence is generic.",
+      "The footer says the report was 'reviewed by a person before posting'. Nothing in the packet shows that this has happened, so confirm it is true before posting."
+    ],
+    "observed_output": "Pristine wheel (scratch/base/numpy/__init__.py, git revision 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb): \"max [0.0, 1.0]\", \"smallest_subnormal [1.0, 1.0]\", \"expected for both: [0.7071067811865476, 0.7071067811865476]\", plus \"RuntimeWarning: overflow encountered in sign\" for the max case. This matches the report. Patched wheel (scratch/full/numpy/__init__.py): both cases give [0.7071067811865475, 0.7071067811865475], within 1 ulp of the expected value.",
+    "patch_check": "patch/fix.patch passed a dry run and applied cleanly with patch -p1 to a scratch copy of upstream/numpy/_core/src/umath/loops.c.src. I did not rebuild. I installed wheels.pristine and wheels.patched into separate --target directories (no dependencies listed), printed numpy.__file__ for each, and confirmed the _multiarray_umath .so hashes differ. The wheels' git_revision string is the same for both. That the patched wheel was built from exactly fix.patch is taken from the packet and is consistent with its behaviour.\n\nI applied patch/test.patch to each installed copy of test_umath.py. With -k test_sign, pristine had 6 failed (all six new finite_range cases) and 12 passed; patched had 18 passed. Full test_umath.py: pristine had 6 failed, 4795 passed, 60 skipped; patched had 4801 passed, 60 skipped.\n\nAn extra probe on complex64, complex128 and clongdouble showed (max, max/2) is wrong before the patch ([0, 1]) and correct after (about [0.894, 0.447]). inf, nan, signed-zero, zero and 3+4j results were the same in both builds.\n\nNot checked: application to main at c8fa8d8b, reproduction on NumPy 2.5.5, the documentation quote, and the PR #25441 attribution (no network lookups). The upstream/ copy does not include test_umath.py, so the test patch was applied to the copy shipped in the wheels.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer gives exactly the reported wrong output on the pristine build and the correct result on the patched build. The six regression cases fail before the fix and pass after it, and the full test_umath.py run shows no new failures. The report alone states the problem, the documented x / abs(x) contract it violates, the cause and the fix, with the patch inline. The remaining issues are minor wording and completeness points. Claims about 2.5.5, main at c8fa8d8b, the doc quote and the related PR were not independently checked."
+  },
+  "run_at": "2026-12-05T11:26:01Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

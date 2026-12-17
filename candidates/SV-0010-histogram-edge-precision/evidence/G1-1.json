@@ -1,0 +1,100 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0010",
+  "command": "sievary reproduce candidates/SV-0010-histogram-edge-precision --review-root ~/.cache/sievary-w5-20261205/historical/numpy-1.26.4 --main-review-root ~/.cache/sievary-w5-20261205/envs/numpy",
+  "env": {
+    "packages": {
+      "numpy": "1.26.4"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "numpy": "2.7.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+          "version": "2.7.0.dev0+git20261204.c8fa8d8"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "numpy": "1.26.4"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.12.15",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.12/site-packages/numpy/__init__.py",
+          "version": "1.26.4"
+        }
+      }
+    },
+    "python": "3.12.15",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.12/site-packages/numpy/__init__.py",
+      "version": "1.26.4"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "42de71dcf63447e0c033e6288a382a485dd7466997630634d3465def2dd3cd95",
+      "reproduce.py": "647c82a6db0b91bff035681c5042b2c1b5149f221200d31b07448cac63af7101"
+    }
+  },
+  "record_sha256": "4d9f6f39bfd0103b2c75ef75b9b3f13bb8cc0887bd4c39cfb97631c220df1196",
+  "result": {
+    "main": {
+      "already_fixed": true,
+      "bug_present": false,
+      "commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "detail": "Checked adjacent edges.",
+      "expected": "no accepted zero-width bins",
+      "head_checked_at": "2026-12-05T07:06:48Z",
+      "observed": "no accepted zero-width bins",
+      "protocol_valid": true,
+      "requested_commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": false, \"observed\": \"no accepted zero-width bins\", \"expected\": \"no accepted zero-width bins\", \"detail\": \"Checked adjacent edges.\"}\n",
+      "stdout_sha256": "e373c3b957d7083870d7fff1516e75edfbc066a3a5d2254d34df19550dfa36fe",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+      "detail": "Checked adjacent edges.",
+      "expected": "no accepted zero-width bins",
+      "observed": "9 accepted zero-width bins",
+      "protocol_valid": true,
+      "requested_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"9 accepted zero-width bins\", \"expected\": \"no accepted zero-width bins\", \"detail\": \"Checked adjacent edges.\"}\n",
+      "stdout_sha256": "0bac722ed1dddf876cefc6756acc533127939d32838072ad9fb5e54357b1bade",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T07:06:49Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "The discrepancy reproduced at the pinned revision and was absent at checked main.",
+  "verdict": "fail"
+}

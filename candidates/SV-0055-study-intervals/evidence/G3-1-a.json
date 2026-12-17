@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0055",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0055-study-intervals G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "85f0d5fff61711f9cfe1e8136cde7766aa67be0d8a698960936683d7f87dfb10",
+      "evidence/G1-1.json": "f63cc5dbffdaf2173b76096c9a910fee9fdec880cf8dd4d3bd7eb9e4ca863de6",
+      "reproduce.py": "f28c5667a1610974a4da58bd77d0bd381f37365ef09c33778969357bff5ddf4e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0055/G3-a-claude-20261205T100538Z",
+    "packet_sha256": "8f562b2e33c61eb1fcb312950b7ee3cbe846392fba720c83ee8cd8a9078d8a6d",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "49298b80f43e2ca3abe7c7dd3b6c8a93e5009bdf2e7e2036d0b88e759c8316fa",
+  "result": {
+    "citations": [
+      {
+        "quote": "If use_t is false, then confidence intervals are based on the\n            normal distribution. If it is true, then the t-distribution is\n            used.",
+        "source": "statsmodels/stats/meta_analysis.py:97-99 (conf_int_samples docstring)"
+      },
+      {
+        "quote": "nobs : None or float, optional\n            Number of observations used for degrees of freedom computation.\n            Only used if use_t is true.",
+        "source": "statsmodels/stats/meta_analysis.py:100-102"
+      },
+      {
+        "quote": "\"`use_t=True` requires `nobs` for each sample \"\n                    \"or `ci_func`. Using normal distribution for \"\n                    \"confidence interval of individual samples.\"",
+        "source": "statsmodels/stats/meta_analysis.py:141-143 (warning emitted by the first, nobs-less call)"
+      },
+      {
+        "quote": "if (alpha, use_t) in self.cache_ci:\n            return self.cache_ci[(alpha, use_t)]",
+        "source": "statsmodels/stats/meta_analysis.py:122-123"
+      },
+      {
+        "quote": "# memoize ci_samples",
+        "source": "statsmodels/stats/meta_analysis.py:74"
+      },
+      {
+        "quote": "# cached: a second call with the same (alpha, use_t) returns the\n    # exact cached arrays rather than recomputing",
+        "source": "statsmodels/stats/tests/test_meta.py:498-499"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "The memoization is deliberate and tested (test_meta.py:498-502). summary_array, summary_frame and plot_forest have no nobs argument, so a cache keyed on (alpha, use_t) lets a user compute sample intervals once with nobs or ci_func and have later summaries reuse them. On this view, the first computation for a given (alpha, use_t) wins. The method is also described as provisional (\"This is likely to change in future\").",
+    "why": "The docstring says use_t=True uses the t-distribution and that nobs is used for the degrees of freedom. The public docstring does not mention caching or any first-call-wins rule. After summary_frame(use_t=True), an explicit conf_int_samples(use_t=True, nobs=8) returns the normal-quantile interval (-0.19199, 0.59199) instead of the t(7) interval (-0.27292, 0.67292). I reproduced this; a fresh object gives the t interval.\n\nThe first call's warning says use_t=True \"requires `nobs`\", yet supplying nobs afterwards has no effect. The second call emits no new warning. The same key also makes nobs=100 after nobs=8 return the nobs=8 interval.\n\nThe counterargument justifies reusing cached intervals when a later call gives no new information, which is what summary_frame does. It does not justify discarding an explicitly passed nobs against the documented parameter. The test comment covers only repeating a call with identical arguments (use_t=False, no nobs), so it does not establish that a different nobs should be ignored. The \"likely to change\" note concerns needing extra information for non-normal intervals, and does not permit ignoring that information when it is given.\n\nThe inputs are ordinary: a scalar nobs, positive variances and public methods. One scope limit: if summary_frame() and conf_int_samples(nobs=8) both leave use_t=None in the second call, the cache keys differ and the result is correct. The failure needs the same explicit (alpha, use_t) key as the earlier cached call. I did not check upstream for existing reports."
+  },
+  "run_at": "2026-12-05T10:06:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

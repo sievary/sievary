@@ -1,0 +1,399 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 3,
+  "candidate": "SV-0004",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0004-weighted-expectile-endpoints G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "bef315d6223e18a796f4add917e111ca7bf7f6ef7aff8b804946b8bafcdbf5ba",
+      "evidence/G1-2.json": "2d1fc992b6a8d916c0c421deac7473d60db44682411e471f372ac1c9128e57c3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0004/G4-a-codex-20261205T084412Z",
+    "packet_sha256": "2fb6aa65d8f372468e8398f9c5713f27f0cbd60b6cd97e7277b353ec0a9ec864",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/scipy/scipy/pull/23941 (no); https://github.com/scipy/scipy/pull/23941#issuecomment-3502700271 (no); https://github.com/scipy/scipy/pull/23941#issuecomment-3503554361 (no)",
+  "record_sha256": "51f46a828e976488f9a469e9e234a82d5644f601c5d389c9317786cd4812d3d2",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "The review reproduced zero-frequency observations changing the endpoints of weighted stats.quantile. The merged fix makes _quantile_iv in scipy/stats/_quantile.py move zero-weight observations out of the effective sample and subtract them from its size. The candidate runs expectile in scipy/stats/_stats_py.py, which takes its bounds from the full input and never calls _quantile_iv. The PR names expectile and demonstrates frequency-weight equivalence at alpha=0.7 using positive counts.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/23941"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "The review reproducer shows leading or trailing zero-frequency values changing quantiles at p=0 or p=1. The fix is in scipy/stats/_quantile.py::_quantile_iv. The candidate uses scipy/stats/_stats_py.py::expectile. The parent PR names expectile in an interior-level example.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/23941#issuecomment-3502700271"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "The maintainer confirms that the quantile implementation should move zero-frequency observations out of the sorted sample and exclude them from its size. The merged change is in scipy/stats/_quantile.py::_quantile_iv. The candidate uses scipy/stats/_stats_py.py::expectile. The parent PR names expectile in an interior-level example.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/23941#issuecomment-3503554361"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry indexes the same endpoint claim as SCIPY-007 and points to its own review issue #29. The entry links no upstream report.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness#readme"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry records the same expectile failure and links a local draft patch and an upstream source commit. It links no upstream report.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/issues/29"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry reports numerical conditioning failures at interior expectile levels and points back to SCIPY-007 for zero-weight endpoints. It links no upstream report of the endpoint failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/issues/62"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Weighted gmean produces NaN when the logarithm of a zero-valued observation is multiplied by its zero weight. The closure concerns gmean's reliance on NumPy's weighted average.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/19647"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "This issue documents the existing rule that weighted Chebyshev distance takes the maximum over positively weighted coordinates. It concerns a distance function that already excludes zero weights when other weights are positive.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/21181"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged change in scipy/spatial/distance.py::chebyshev documents the existing positive-weight maximum and returns zero for an all-zero weight vector.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21182"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Infinite p makes pmean return 1 because the outer exponent becomes zero. Discussion raises positive-weight extrema as a potential design requirement for infinite orders.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/23111"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The resolution of #23111 makes scipy/stats/_stats_py.py::pmean reject infinite orders. The PR cites zero weights as one complication of implementing infinite orders.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/23692"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces expectile and describes the interpretation of integer weights as observation counts. The review considers endpoint special-casing and frequency weighting without discussing their interaction for zero counts.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/17039"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses whether to special-case alpha=0 and alpha=1 using extrema. The exchange leaves the sample support under zero weights unspecified.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/17039#discussion_r978890119"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Corrects the weighted empirical CDF denominator in the expectile docstring. The implementation is unchanged by this PR.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/18053"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Vectorizes expectile and switches it to find_root with full-sample extrema as bounds. The endpoint tests use unweighted samples.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/24181"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Suggests an unweighted alpha=1 test against the sample maximum. It does not test zero weights.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/24181#discussion_r2632304675"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The unmerged proposal changes scipy/stats/_quantile.py::_quantile_hf to address fractional-weight scale invariance and midpoint arithmetic. It adds zero-weight boundary tests that exercise the quantile code's existing exclusion of zero-frequency observations.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26744"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The original empirical-expectile feature request describes the estimator and provides an unweighted example.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/16985"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The superseded vectorization proposal uses unweighted endpoint examples to illustrate alpha broadcasting.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/17983"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds a test that omitting an observation agrees with giving it zero weight for Wasserstein and energy distances.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/23878"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:issue expectile",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:scipy/scipy is:pr expectile",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:issue expectile in:title,body,comments",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:scipy/scipy is:pr expectile in:title,body,comments",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue expectile endpoint",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr expectile endpoint",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"zero weight\" \"expectile\" in:comments",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr \"zero weight\" \"expectile\" in:comments",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile \"zero weight\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy \"zero weight\" \"minimum\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"zero-weight\" \"endpoint\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy \"zero weights\" \"maximum\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 10,
+        "query": "repo:scipy/scipy \"frequency weights\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"zero-weight observations\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 28,
+        "query": "repo:scipy/scipy is:issue \"zero weight\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"zero weight\" \"quantile\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy issues, all states"
+      },
+      {
+        "hits": 47,
+        "query": "repo:scipy/scipy is:pr \"zero weight\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 47,
+        "query": "repo:scipy/scipy is:pr \"zero-weight\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 36,
+        "query": "repo:scipy/scipy is:pr \"zero weights\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr \"frequency weights\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr \"zero weight\" endpoint",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy PRs, all states"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy expectile \"zero weight\" OR \"zero-weight\" OR \"endpoint\"",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 5,
+        "query": "Search 25 release-note files from 1.10.0 through 2.0.0 for expectile, zero weight, zero-weight, and #23941. Count files with a match.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "SciPy release index and GitHub main, doc/source/release"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy to identify the default branch. Connection failed.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub API via gh"
+      },
+      {
+        "hits": 1,
+        "query": "Read scipy/scipy default branch.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub repository metadata connector"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_stats_py.py. Endpoint unavailable through public web tool.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub Contents API via public web"
+      },
+      {
+        "hits": 2,
+        "query": "Read scipy/stats/_stats_py.py on main and at 9542bb9269102777b3498661380d3b7dc3ab591c. Count branch and pinned revisions.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub Contents connector and raw GitHub"
+      },
+      {
+        "hits": 15,
+        "query": "Read each of the 15 previous_leads URLs, including four individual discussion anchors.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub issue, PR, and review discussion reads"
+      },
+      {
+        "hits": 1,
+        "query": "Read merged #23941 commit 277da4104025fc7b53fb9e129698488009362394 and inspect the quantile zero-weight patch.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy commit and PR diff"
+      },
+      {
+        "hits": 26,
+        "query": "Fetch issues #16985, #26743, #22794, #6931, #26841 and PRs #17983, #22698, #24876, #23692, #22894, #23930, #22580, #26868, #24587, #26342, #26468, #26611, #23878, #20743, #25660, #22560, #26847, #21601, #13907, #24490, #24018.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub SciPy follow-up reads"
+      },
+      {
+        "hits": 8,
+        "query": "site:licklider.ai/engineering SciPy expectile weights endpoint",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "Search the Engineering index for expectile.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 14,
+        "query": "site:github.com/bahumanyarg11/ulpaudit expectile",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "Search README.md and ATLAS.md for expectile.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 3,
+        "query": "Read README and issues #29 and #62 for the weighted-endpoint claim and any linked upstream report.",
+        "run_at": "2026-12-05T08:49:06Z",
+        "where": "GitHub 1337isnot1337/scientific-correctness"
+      }
+    ],
+    "why": "SciPy PR #23941 contains an upstream report of the same mechanism in stats.quantile. Its merged fix excludes zero-frequency observations in _quantile_iv. The PR names expectile in a positive-count interior example, and I found no upstream report or maintainer decision on the specific expectile endpoint case. GitHub's Contents connector returned the same _stats_py.py blob on main and at the pinned revision. The packet interpreter reproduced [0.0, 9.0] for the weighted input and [2.0, 5.0] for the expanded sample. The shared expectile implementation uses the full-sample minimum and maximum as root-finder bounds, so the quantile fix does not cover it. The release notes report quantile frequency weights and expectile vectorization, with no expectile endpoint fix. Licklider's Engineering index and ulpaudit's README and atlas yielded no expectile report."
+  },
+  "run_at": "2026-12-05T08:49:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 35 queries, 3 blocking upstream matches, fixed on main=False.",
+  "verdict": "inconclusive"
+}

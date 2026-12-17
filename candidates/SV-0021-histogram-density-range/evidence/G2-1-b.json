@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0021",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0021-histogram-density-range G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2a07f3cdfec73db01f8722dd639aee7ca6346f449234c58f3450f1345332130d",
+      "evidence/G1-1.json": "e0e26972a91bdd24fd789e7a570912d95faaba0f6d6679495877c810046c4d06"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0021/G2-b-claude-20261205T082220Z",
+    "packet_sha256": "78fca9434aedaaf32fac50cd25671f33559f5a5f0929d119eb02133446847c9e",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "770332183db36c07a89340c3140d8189d470f6b9239c41151491fb07523f69a5",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "(1) Because sample is an ndarray of shape (1, 4), it is one point in 4 dimensions. (2) docs.txt does not state the bin-boundary convention. The point lies on the lower edge of the only bin in each dimension, and I treated it as inside, following the usual left-inclusive convention. (3) The only sample is in range, so sample_count = 1 whether it means all samples or only in-range ones. (4) The correct value is the exact real-arithmetic result of the documented formula. docs.txt says nothing about overflow or underflow in the intermediate volume calculation, and the errstate settings in call.py only control warnings, not the mathematical definition.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom itertools import product\n\n# Inputs from call.py, held exactly (powers of two are exact binary64 values).\nexponents = [-700, -700, 700, 700]\nedges = [[Fraction(0), Fraction(2) ** e] for e in exponents]\nsamples = [[Fraction(0)] * 4]          # (N=1, D=4) array: each row is one point\nD = len(edges)\n\ndef bin_index(x, e):\n    # half-open bins [e[i], e[i+1]), last bin also closed on the right\n    for i in range(len(e) - 1):\n        last = i == len(e) - 2\n        if e[i] <= x and (x < e[i + 1] or (last and x == e[i + 1])):\n            return i\n    return None\n\nshape = [len(e) - 1 for e in edges]\ncounts = {idx: 0 for idx in product(*(range(n) for n in shape))}\nfor p in samples:\n    idx = tuple(bin_index(x, e) for x, e in zip(p, edges))\n    if None not in idx:\n        counts[idx] += 1\ntotal = sum(counts.values())\n\ndensity = {}\nfor idx, c in counts.items():\n    vol = Fraction(1)\n    for d in range(D):\n        vol *= edges[d][idx[d] + 1] - edges[d][idx[d]]\n    density[idx] = Fraction(c, total) / vol\n\nintegral = Fraction(0)\nfor idx, v in density.items():\n    vol = Fraction(1)\n    for d in range(D):\n        vol *= edges[d][idx[d] + 1] - edges[d][idx[d]]\n    integral += v * vol\n\n(only,) = density.values()\nprint(\"shape\", shape, \"count\", total, \"N\", len(samples))\nprint(\"density exact\", only, \"float\", float(only), \"integral\", integral)\n# every individual width is a finite, nonzero binary64 number\nprint([float(e[1]) for e in edges])\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "Exact rational arithmetic (fractions.Fraction) from the documented definition density = bin_count / sample_count / bin_volume. There is one 4-D sample at the origin and one bin per dimension, so count = 1 and N = 1. The bin volume is 2^-700 * 2^-700 * 2^700 * 2^700 = 1, giving a density of exactly 1, and the density integrates to 1. Every edge and the final result are exactly representable in binary64, although some partial products of the widths (2^-1400 or 2^1400) are not. I did not run call.py: the .item() call already fixes the output as a single scalar. I also left the Agent Mail inbox unread to keep this review blind."
+  },
+  "run_at": "2026-12-05T08:22:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

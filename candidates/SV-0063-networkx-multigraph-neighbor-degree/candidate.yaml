@@ -1,0 +1,55 @@
+schema: sievary.candidate/v0
+id: SV-0063
+title: NetworkX average_neighbor_degree returns 3/7 on a multigraph whose neighbours have degrees 1 and 2
+target:
+  project: networkx
+  repo: https://github.com/networkx/networkx
+  pinned_commit: ca5b71c1ae9cc146dc0f16b3e796769da6502f06
+  api: networkx.average_neighbor_degree
+  source_paths:
+  - networkx/algorithms/assortativity/neighbor_degree.py
+claim:
+  summary: In a MultiGraph where node 0 has edges of weight 4 and 1 to node 1 and an edge of weight 2 to
+    node 2, average_neighbor_degree(G, nodes=[0], weight="weight") returns 0.42857142857142855 (3/7). The
+    documented weighted average of the neighbour degrees 2 and 1 is 12/7, and no weighted average of 1 and
+    2 with positive weights can be below 1.
+  observed: '0.42857142857142855'
+  expected: '1.7142857142857142'
+  derivation: 'The documented weighted measure is (1/s_i) * sum over neighbours j of w_ij * k_j. Node 0 has
+    weighted degree s_0 = 4 + 1 + 2 = 7. The edges to node 1 weigh 4 + 1 = 5 in total and node 1 has degree
+    2; the edge to node 2 weighs 2 and node 2 has degree 1. So the value is (5*2 + 2*1)/7 = 12/7. Counting
+    each parallel edge separately gives the same 12/7.'
+  contract:
+  - url: https://github.com/networkx/networkx/blob/ca5b71c1ae9cc146dc0f16b3e796769da6502f06/networkx/algorithms/assortativity/neighbor_degree.py#L26-L35
+    quote: where `s_i` is the weighted degree of node `i`, `w_{ij}` is the weight of the edge that links
+      `i` and `j` and `N(i)` are the neighbors of node `i`.
+  - url: https://github.com/networkx/networkx/blob/ca5b71c1ae9cc146dc0f16b3e796769da6502f06/networkx/algorithms/assortativity/neighbor_degree.py#L53-L55
+    quote: The edge attribute that holds the numerical value used as a weight.
+  supported_input: A loop-free undirected nx.MultiGraph with positive numeric edge weights, which the
+    function accepts without error.
+  call: |
+    import networkx as nx
+
+    G = nx.MultiGraph()
+    G.add_edge(0, 1, weight=4)
+    G.add_edge(0, 1, weight=1)
+    G.add_edge(0, 2, weight=2)
+    print(nx.average_neighbor_degree(G, nodes=[0], weight="weight")[0])
+  tolerance: correctly rounded binary64
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: test_parallel_edges
+  neighbor_selector: networkx/algorithms/assortativity/tests/test_neighbor_degree.py
+provenance:
+  submitted_by: claude.lead
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry (NETWORKX-001). The lead split
+    the registry patch into fix and test and wrote the claim around the weighted case, where the result
+    falls below every neighbour's degree.
+  origin: NETWORKX-001 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/networkx/networkx-001-average-neighbor-degree-multigraph
+security: false

@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0046",
+  "command": "sievary --repo-root . gate candidates/SV-0046-theilslopes-integer-timestamps G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "5c1420feecd31d44f527837f3029a3d4868ede87e2dab43d10108fc185d41ef1",
+      "reproduce.py": "2eb8efbc2810e3a658a50f1d97119fb120e27949444e3b3a14ed4436f82339f6"
+    }
+  },
+  "record_sha256": "52d249ce229e9af014cb4b3658918f13ec402a68681fc01ad64ece8368ea75ba",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:31:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

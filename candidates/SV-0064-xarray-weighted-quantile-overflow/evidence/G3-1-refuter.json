@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0064",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0064-xarray-weighted-quantile-overflow G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4d22dd200f33eec6e7d28af19ba6d4153f8d01da49e286daa0208ded59de7d2c",
+      "evidence/G1-1.json": "6159123e7c11c16a556477195e1f828f344a8afe7f9f62d1f82fef475fda7024",
+      "reproduce.py": "873f379c714d95dd43c3cf48c1bca55cd5d3bd4051e10e027d2cf63121f04bca"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0064/G3-refuter-codex-20261205T114705Z",
+    "packet_sha256": "de560dd7ce336d39866be55da5a43d2d0632bd5a91b05a63ddc11d56566b2712",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "refuter",
+  "record_sha256": "45a314b83dbbaece5476b121114078b135fd57d8ebc9b204cf864860d261ee4e",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "Weights are interpreted as *sampling weights* (or probability weights) and\ndescribe how a sample is scaled to the whole population [1]_. There are\nother possible interpretations for weights, *precision weights* describing the\nprecision of observations, or *frequency weights* counting the number of identical\nobservations, however, they are not implemented here.",
+        "source": "docs.txt"
+      },
+      {
+        "quote": "# if all weights are equal (!= 0), should yield the same result as quantile",
+        "source": "xarray/tests/test_weighted.py:334"
+      },
+      {
+        "quote": "nw = weights.sum() ** 2 / (weights**2).sum()",
+        "source": "xarray/computation/weighted.py:381"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The documentation excludes frequency weights, so an expectation based on repeating each observation 16 times would be outside the API contract.",
+    "why": "The claim uses 16 and 16 as equal sampling weights, which satisfy the invariant stated in xarray's test. The supplied reproducer returned NaN. The weights sum to 32, but squaring them in uint8 wraps both squares to zero, causing a division by zero. The same weights represented as float64 returned the expected 2.0."
+  },
+  "run_at": "2026-12-05T11:47:37Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

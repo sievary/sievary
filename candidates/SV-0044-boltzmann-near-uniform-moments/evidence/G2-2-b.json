@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G2-b-claude-20261205T102516Z",
+    "packet_sha256": "c36a60f5d892b7b0c6b17b11d54dbc393f89db22c63ab71cbbf0ac5b7ef5af90",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "9f5041a8cf40504d104a21651dff726767efe6e01ea651dee328d3e280c7e5bb",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "lambda is taken as the IEEE double nearest 1e-12, and loc is the default 0. The mean is that of the documented pmf on k=0..N-1. After the derivation I ran call.py only for comparison. It printed 27756036.256835938, which lies outside the support [0, 3], and I did not change the derived value because of it.",
+    "called_code_under_test": false,
+    "code": "from mpmath import mp, mpf, exp\nmp.dps=80\nl=mpf(1e-12); N=4\nw=[exp(-l*k) for k in range(N)]\nm=sum(k*w[k] for k in range(N))/sum(w)\nprint(m); print(repr(float(m)))\n# cross-check: series (N-1)/2 - l*(N^2-1)/12\nprint(mpf(3)/2 - l*15/12)\n# closed form\nprint(1/(exp(l)-1) - N/(exp(l*N)-1))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.49999999999875",
+    "method": "I computed the mean directly from the documented pmf with mpmath at 80 digits, as sum(k*exp(-lambda*k))/sum(exp(-lambda*k)) for k=0..3. The common normalising factor cancels. I cross-checked it against the small-lambda series (N-1)/2 - lambda*(N^2-1)/12 and the closed form 1/(e^lambda-1) - N/(e^(lambda*N)-1). All three agree to double precision.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:25:29Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.49999999999875 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

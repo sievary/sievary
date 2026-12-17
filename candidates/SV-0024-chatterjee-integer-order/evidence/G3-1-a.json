@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0024",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0024-chatterjee-integer-order G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a38d9192171562c3bdd04daaafd383f8d2883759a409aeb67c95bde826e9bd18",
+      "evidence/G1-1.json": "aca98267ee4f4384af89eaa072c0484521cff3a78aa133a4750a7248e8b7b9f0",
+      "reproduce.py": "686f0d388fd81223f6b929fdbd840568cdb6697fcf4a906747084b40eea99b95"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0024/G3-a-claude-20261205T085658Z",
+    "packet_sha256": "97aa8b76469304d6884d8bcb428c66bb4827ae48ef7f4eba088705e4d643e141",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "338773b75f62b2fb364e349e7b71b0bceb5b62ab8038b400a538afe1ef1ec203",
+  "result": {
+    "citations": [
+      {
+        "quote": "x, y : array-like\n        The samples: corresponding observations of the independent and\n        dependent variable. The (N-d) arrays must be broadcastable.",
+        "source": "scipy/stats/_correlation.py:107-109 (chatterjeexi docstring; same text at docs.txt:11-13)"
+      },
+      {
+        "quote": "statistic : float\n            The xi correlation statistic.",
+        "source": "scipy/stats/_correlation.py:132-133 (Returns)"
+      },
+      {
+        "quote": "There is currently no special handling of ties in `x`; they are broken arbitrarily",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_correlation.py#L143-L149 (installed scipy/stats/_correlation.py:144)"
+      },
+      {
+        "quote": "x, y = xp_promote(x, y, force_floating=True, xp=xp)",
+        "source": "scipy/stats/_correlation.py:223 (implementation, not documentation)"
+      },
+      {
+        "quote": "# - integer arrays are converted to floating point, so some very large distinct\n        #   integers will no longer be distinct.",
+        "source": "scipy/stats/_stats_py.py:603-604 (code comment on the MArray path of a different function; not a documented policy for chatterjeexi)"
+      },
+      {
+        "quote": ">>> x = rng.integers(10, size=1000)\n    >>> y = rng.integers(10, size=1000)",
+        "source": "scipy/stats/_correlation.py:196-197 (docstring example using integer samples, all small values)"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "chatterjeexi computes in floating point and deliberately promotes both samples with force_floating=True. Near 2**60 the float64 spacing is 256, so int64 values offset by [256, 128, 64, 0] become [256, 0, 0, 0]: three real ties in x as the routine sees it. The Notes say ties in x get no special handling and are broken arbitrarily. Nothing documents exact int64 arithmetic or that distinct integers above 2**53 stay distinct. This is the usual limit of converting integers to float64, which a SciPy code comment elsewhere acknowledges. The caller can subtract an offset or rank x first, and both give 0.4.",
+    "why": "Reproduced on the installed build (2.0.0.dev0+git20261201.9542bb9): the call returns 0.0. Subtracting 2**60 from x, or ranking the shifted x first, returns 0.4. The cause is the float64 promotion at _correlation.py:223, which reduces four distinct x values to two.\n\nContract: the claimant's quoted note concerns ties in x. The original x has none, so the note does not clearly sanction this result for the caller's data. It also promises nothing about keeping large integers distinct. The docstring only says it returns \"the xi correlation statistic\" for array-like samples. In the chatterjeexi docstring and the source passages I searched or read, I found no documented promise of exact integer handling, and no documented statement that precision is lost. So I do not count this as a documented contract violation.\n\nInputs: int64 array-likes are not excluded, and the docstring examples use integer samples, though only small ones. Magnitudes above 2**53 are not addressed either way. I treat the inputs as supported only in the sense that nothing excludes them.\n\nCounterargument: no citation defeats it. There is a reasonable case for improvement, since xi depends only on ordering and x would not obviously need float conversion. That is a design argument, not a documented promise. The behavior is also not documented or clearly intended for this function (the explicit float promotion does not show that merging distinct integers was meant), so the verdict is inconclusive rather than fail.\n\nLimits: I did not open the upstream URL or any other upstream page; I checked the quoted text against the installed source. I left the Agent Mail inbox unread to keep this review independent."
+  },
+  "run_at": "2026-12-05T08:58:15Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

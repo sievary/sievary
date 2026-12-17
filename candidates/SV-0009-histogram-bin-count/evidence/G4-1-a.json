@@ -1,0 +1,277 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0009",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0009-histogram-bin-count G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "38c06e2ddd452a9d09dd1d2c1a520a3c8398e4ebbba462f7d43fa6963b6c9507"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0009/G4-a-codex-20261205T074108Z",
+    "packet_sha256": "60e872b18cdd92fd3102b5ad8957a08b8ffd4188e43b79937e5df365e4381ff1",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "446ad6e8feabab7c74ccf159ffeac4f30fa731454efa8cb83b48d34ecf5535bb",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "note": "The 2020 report supplies edges [1, 2, 3, 4], observes [1, 2, 4], and expects [1, 2, 2, 2]. NumPy contributor rossbar pointed to the documented bin-edge semantics and closed the issue the same day.",
+        "relation": "exact",
+        "url": "https://github.com/numpy/numpy/issues/16698"
+      },
+      {
+        "note": "An earlier report used an integer bin count to generate unit-width intervals and observed the same grouping of the two largest integer values in the final bin. The archived discussion explicitly records a wontfix decision to preserve histogram semantics.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/1894"
+      },
+      {
+        "note": "Requests automatic bin selection that better handles discrete integer samples.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/8521"
+      },
+      {
+        "note": "Requests control over right-edge inclusion and describes the existing inclusive final edge.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/23849"
+      },
+      {
+        "note": "Requests that digitize support the same rightmost endpoint treatment as histogram.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/4217"
+      },
+      {
+        "note": "Proposes a digitize endpoint option to align with histogram's existing edge convention.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/24446"
+      },
+      {
+        "note": "The owner's registry lists distinct histogram density and bin-selection findings. The registry is excluded from upstream prior art under the packet rules.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "gh api repos/numpy/numpy",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": -1,
+        "query": "gh api repos/numpy/numpy/contents/numpy/lib/_histograms_impl.py",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": -1,
+        "query": "gh search issues --repo numpy/numpy 'histogram \"last bin\"'",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": -1,
+        "query": "gh search prs --repo numpy/numpy 'histogram \"last bin\"'",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": 1,
+        "query": "site:github.com/numpy/numpy/issues \"histogram\" \"bin edges\" \"last bin\" | site:github.com/numpy/numpy/pull \"histogram\" \"bin edges\" \"last bin\" | site:github.com/numpy/numpy/issues \"numpy.histogram\" \"off by one\" \"bins\" | site:github.com/numpy/numpy/pull \"numpy.histogram\" \"rightmost\" \"bins\"",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "Public web search, combined batch"
+      },
+      {
+        "hits": -1,
+        "query": "GET /repos/numpy/numpy/contents/numpy/lib/_histograms_impl.py",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub REST public URL via web"
+      },
+      {
+        "hits": 30,
+        "query": "repo:numpy/numpy is:issue histogram \"last bin\" (30 results returned at the requested limit)",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 17,
+        "query": "repo:numpy/numpy is:issue \"numpy.histogram\" in:title",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:numpy/numpy is:issue histogram \"rightmost bin\"",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue histogram \"integer categories\"",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:issue histogram \"bin edges\" \"inclusive\"",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy is:pr \"numpy.histogram\" in:title,body",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy is:pr histogram \"last bin\"",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr histogram \"rightmost\"",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr histogram \"bin edges\" \"inclusive\"",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 4,
+        "query": "Read NumPy #16698, #1894, #4217 and #23849",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub issue pages"
+      },
+      {
+        "hits": -1,
+        "query": "Read NumPy #8521 (issue body retrieved through issue search)",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub issue page"
+      },
+      {
+        "hits": -1,
+        "query": "Read NumPy #10186 and #24446 (PR bodies retrieved through PR search)",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub PR pages"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/lib/_histograms_impl.py, lines 350\u2013420, 420\u2013480 and 867\u2013982, blob 30d7be0b222c1215a3d407a73944223e3c8b6f4d",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub Contents connector, default branch main"
+      },
+      {
+        "hits": 1,
+        "query": "numpy.histogram Notes, find half-open",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "NumPy stable API reference"
+      },
+      {
+        "hits": 2,
+        "query": "Read main/doc/release and main/doc/release/upcoming_changes",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "numpy/numpy on GitHub"
+      },
+      {
+        "hits": 0,
+        "query": "Find histogram in the directory listing",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "numpy/numpy upcoming_changes directory page"
+      },
+      {
+        "hits": 0,
+        "query": "numpy/numpy: histogram doc/release/upcoming_changes",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub default-branch code search"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/numpy/numpy \"upcoming_changes\" \"histogram\" \"release\"",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "Find histogram",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "NumPy GitHub releases page"
+      },
+      {
+        "hits": 1,
+        "query": "Read the stable release index",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "NumPy release documentation"
+      },
+      {
+        "hits": 0,
+        "query": "Find histogram in each version's notes",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "NumPy 2.5.0 and 2.6.0 release notes"
+      },
+      {
+        "hits": 0,
+        "query": "Find histogram in the engineering report index",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "https://www.licklider.ai/engineering/"
+      },
+      {
+        "hits": 0,
+        "query": "Find histogram in the repository overview",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "https://github.com/bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 0,
+        "query": "repo:bahumanyarg11/ulpaudit histogram",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub issue search, ulpaudit"
+      },
+      {
+        "hits": 2,
+        "query": "Find histogram in the registry index",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "https://github.com/1337isnot1337/scientific-correctness"
+      },
+      {
+        "hits": 4,
+        "query": "repo:1337isnot1337/scientific-correctness histogram",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "GitHub issue search, scientific-correctness"
+      },
+      {
+        "hits": -1,
+        "query": "Open the NUMPY-005 and NUMPY-008 finding READMEs linked from the registry",
+        "run_at": "2026-12-05T07:43:32Z",
+        "where": "scientific-correctness GitHub file pages"
+      }
+    ],
+    "why": "NumPy #16698 already reports the exact behavior and was closed after a contributor explained the documented semantics. Current main preserves them. Four explicit edges define three intervals, and the last interval [3, 4] includes both 3 and 4, yielding [1, 2, 4] for the published example. The packet interpreter reproduced those counts. The GitHub CLI could not connect, so the issue and PR searches and default-branch source check used the read-only GitHub connector and public pages. Search counts are results returned, and -1 denotes a failed lookup."
+  },
+  "run_at": "2026-12-05T07:43:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 33 queries, 7 matches, fixed on main=False.",
+  "verdict": "fail"
+}

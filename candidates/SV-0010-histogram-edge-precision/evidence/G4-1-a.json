@@ -1,0 +1,295 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0010",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0010-histogram-edge-precision G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "42de71dcf63447e0c033e6288a382a485dd7466997630634d3465def2dd3cd95"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0010/G4-a-codex-20261205T074503Z",
+    "packet_sha256": "89143cc9939e522e6b8f0be76ad1f8e234bd997d829927493cef2559d21966a5",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "87d4c21c9e1d78a4b5df9606e212e957309e9387df834f44c827322eeaf14c21",
+  "result": {
+    "fixed_on_main": true,
+    "matches": [
+      {
+        "note": "The August 8, 2024 report uses numpy.histogram with ten bins over two adjacent float64 values near 1. Its printed widths include exactly nine zeros.",
+        "relation": "exact",
+        "url": "https://github.com/numpy/numpy/issues/27142"
+      },
+      {
+        "note": "Merged into main on August 9, 2024. The fix rejects repeated generated bin edges with ValueError and closes #27142.",
+        "relation": "exact",
+        "url": "https://github.com/numpy/numpy/pull/27148"
+      },
+      {
+        "note": "The NumPy 2.2.0 changelog records the fix and links directly to #27148.",
+        "relation": "exact",
+        "url": "https://github.com/numpy/numpy/blob/main/doc/changelog/2.2.0-changelog.rst#L149"
+      },
+      {
+        "note": "This ten-bin plot disappears for nearly identical float values. NumPy #27142 explicitly traces its reproducer to this report.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/matplotlib/matplotlib/issues/28685"
+      },
+      {
+        "note": "A tiny range causes the bin-index normalization to overflow and raise IndexError.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/23110"
+      },
+      {
+        "note": "Equal-width edge generation rejects a very wide range after endpoint subtraction overflows, even though the requested edges are representable.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33499"
+      },
+      {
+        "note": "For large constant data, the default expansion of the input range rounds away before bin edges are generated, triggering the existing guard.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33501"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "GET repos/numpy/numpy",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "gh API"
+      },
+      {
+        "hits": -1,
+        "query": "GET repos/numpy/numpy/contents/numpy/lib/_histograms_impl.py",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 17,
+        "query": "repo:numpy/numpy is:issue \"numpy.histogram\" in:title",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr \"numpy.histogram\" in:title",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy is:issue histogram \"zero-width\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy is:pr histogram \"zero-width\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:issue histogram \"too many bins\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:pr histogram \"too many bins\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue histogram \"duplicate bin edges\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr histogram \"duplicate bin edges\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue histogram \"adjacent floats\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue histogram \"numeric precision\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr histogram \"numeric precision\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr histogram \"finite bin sizes\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/numpy/numpy numpy histogram \"too many bins\" edges finite precision linspace",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Web search, returned results"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/numpy/numpy histogram \"zero-width bins\" OR \"zero width bins\" OR \"duplicate bin edges\"",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Web search, returned results"
+      },
+      {
+        "hits": 14,
+        "query": "site:github.com/numpy/numpy histogram \"adjacent floats\" OR \"finite precision\" OR \"rounding\" bin edges",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Web search, returned results"
+      },
+      {
+        "hits": 18,
+        "query": "site:numpy.org release histogram \"too many bins\" OR \"bin edges\" precision",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Web search, returned results"
+      },
+      {
+        "hits": 1,
+        "query": "NumPy PR #27148 and merge status",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Public GitHub pages"
+      },
+      {
+        "hits": 2,
+        "query": "NumPy issue #23110 and PR #24161",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Public GitHub pages"
+      },
+      {
+        "hits": 1,
+        "query": "Matplotlib issue #28685 and its histogram reproducer",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Public GitHub pages"
+      },
+      {
+        "hits": 0,
+        "query": "zero-width",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Matplotlib issue #28685"
+      },
+      {
+        "hits": 1,
+        "query": "doc/changelog/2.2.0-changelog.rst for #27148",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub connector, NumPy default branch"
+      },
+      {
+        "hits": 0,
+        "query": "doc/changelog/{2.1.0,2.1.2}-changelog.rst for #27148",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub connector, NumPy default branch"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release.rst and release notes for 2.0.2, 2.1.0, 2.1.1, and 2.2.0 for #27148",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub connector, NumPy default branch"
+      },
+      {
+        "hits": -1,
+        "query": "NumPy GitHub releases index, tags v2.0.2, v2.1.0, and v2.1.1 for #27148, and NumPy 2.1.1 HTML release notes",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Public release pages"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/lib/_histograms_impl.py, lines 427\u2013475 and 795\u2013817",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub connector, NumPy default branch"
+      },
+      {
+        "hits": -1,
+        "query": "https://raw.githubusercontent.com/numpy/numpy/main/numpy/lib/_histograms_impl.py",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Public raw GitHub page"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/numpy commit 9815c16f449e12915ef35a8255329ba26dacd5c0",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Public GitHub commit page"
+      },
+      {
+        "hits": 0,
+        "query": "numpy/lib/_histograms_impl.py at 9815c16f449e12915ef35a8255329ba26dacd5c0",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub connector, pinned NumPy commit"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/lib/histograms.py at 9815c16f449e12915ef35a8255329ba26dacd5c0, lines 414\u2013471",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub connector, pinned NumPy commit"
+      },
+      {
+        "hits": 0,
+        "query": "https://www.licklider.ai/engineering/ for histogram",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 10,
+        "query": "site:licklider.ai/engineering NumPy histogram bin precision",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Web search, returned results"
+      },
+      {
+        "hits": 0,
+        "query": "Repository README.md and ATLAS.md for histogram",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub connector, bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/bahumanyarg11/ulpaudit numpy histogram bins",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "Web search, returned results"
+      },
+      {
+        "hits": 0,
+        "query": "Repository README.md for the ten-bin adjacent-float failure",
+        "run_at": "2026-12-05T07:48:16Z",
+        "where": "GitHub connector, 1337isnot1337/scientific-correctness"
+      }
+    ],
+    "why": "NumPy #27142 reports the same nine zero-width bins, and merged PR #27148 fixes them. The pinned source returns the linspace edges directly. Default-branch _get_bin_edges raises ValueError when consecutive generated edges are equal or decreasing. The packet interpreter's installed NumPy also raised ValueError for ten bins across two adjacent float64 values. The GitHub connector supplied the default-branch source after gh could not connect. A hit count of -1 indicates a lookup that returned no usable count. The listed external sources yielded no additional matching report."
+  },
+  "run_at": "2026-12-05T07:48:16Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 36 queries, 7 matches, fixed on main=True.",
+  "verdict": "fail"
+}

@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0008",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0008-spearman-integer-ranks G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "036c0d281f8b234dbd806930551666b6095e539e5d3c09360550fc466726564e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0008/G2-b-claude-20261205T073456Z",
+    "packet_sha256": "f9f5ead0aa5075da49830be467239cee28b548cfb0eecf62edf745f063fbda9d",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "b",
+  "record_sha256": "aafef9b062c23d5eab3d3325d2cadc3bfb9478061920b1608872e199b00cd7fe",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "\"Spearman rank correlation\" is taken in its standard sense: the Pearson correlation of the ranks, with average ranks for ties (there are no ties here). Ranks are taken on the exact int64 values, which are three distinct, strictly increasing integers. The documentation describes no conversion to float64 before ranking. Such a conversion would round all three x values to 2**60, making x look constant and the correlation undefined (nan). I treat that as a numerical artifact, not part of the definition. The two Series share the default index 0, 1, 2 and have no missing values, so alignment and exclusion of missing values change nothing.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom itertools import combinations\nfrom math import isqrt\n\n# Inputs copied from call.py as exact Python integers (both use the default index 0,1,2; nothing missing).\nx = [2**60, 2**60 + 1, 2**60 + 2]\ny = [1, 2, 3]\nn = len(x)\nassert all(-2**63 <= v < 2**63 for v in x)          # representable exactly in int64\nassert len(set(x)) == n and len(set(y)) == n        # no ties\n\ndef avg_ranks(v):\n    # average (mid) rank, using exact integer comparisons\n    return [Fraction(sum(b < a for b in v)) + Fraction(sum(b == a for b in v) + 1, 2) for a in v]\n\ndef exact_sqrt(q):\n    p, d = isqrt(q.numerator), isqrt(q.denominator)\n    assert p * p == q.numerator and d * d == q.denominator\n    return Fraction(p, d)\n\nrx, ry = avg_ranks(x), avg_ranks(y)\nmx, my = sum(rx) / n, sum(ry) / n\nsxy = sum((a - mx) * (b - my) for a, b in zip(rx, ry))\nsxx = sum((a - mx) ** 2 for a in rx)\nsyy = sum((b - my) ** 2 for b in ry)\nrho = sxy / exact_sqrt(sxx * syy)                   # Spearman = Pearson on ranks\n\n# cross-check: tie-free shortcut formula\nrho2 = 1 - Fraction(6 * sum((a - b) ** 2 for a, b in zip(rx, ry)), n * (n * n - 1))\n# cross-check: every pair is concordant (strictly monotone relation)\nassert all((x[j] - x[i]) * (y[j] - y[i]) > 0 for i, j in combinations(range(n), 2))\nassert rho == rho2\nprint(\"ranks x:\", [str(r) for r in rx])\nprint(\"ranks y:\", [str(r) for r in ry])\nprint(\"sxy, sxx, syy:\", sxy, sxx, syy)\nprint(\"rho exact:\", rho, \"->\", float(rho))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "Independent implementation from the documented definition, in exact integer and rational arithmetic. Spearman's rho was computed as the Pearson correlation of average ranks, with ranks from exact integer comparisons. Both rank vectors are [1, 2, 3] and Sxy = Sxx = Syy = 2, so rho = 1 exactly. Two checks agree: the tie-free formula 1 - 6*sum(d^2)/(n(n^2-1)) also gives 1, and all pairs are concordant. I did not run call.py; the documented return type is a scalar float. I also skipped the shared mail inbox to keep this review blind."
+  },
+  "run_at": "2026-12-05T07:35:26Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

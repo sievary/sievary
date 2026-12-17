@@ -1,0 +1,52 @@
+diff --git a/scipy/stats/tests/test_mstats_basic.py b/scipy/stats/tests/test_mstats_basic.py
+index c842083..eb5763f 100644
+--- a/scipy/stats/tests/test_mstats_basic.py
++++ b/scipy/stats/tests/test_mstats_basic.py
+@@ -1322,6 +1322,13 @@ class TestTtest_rel:
+     def setup_method(self):
+         self.rng = np.random.default_rng(9373599542)
+ 
++    def test_unsigned_differences_with_mask(self):
++        mask = [False, False, False, True]
++        a = ma.array([3, 5, 8, 255], dtype=np.uint8, mask=mask)
++        b = ma.array([4, 7, 11, 0], dtype=np.uint8, mask=mask)
++        result = mstats.ttest_rel(a, b, alternative='less')
++        assert_allclose(result, (-np.sqrt(12), 0.5 - np.sqrt(3/14)))
++
+     def test_vs_nonmasked(self):
+         outcome = self.rng.standard_normal((20, 4)) + [0, 0, 1, 2]
+ 
+diff --git a/scipy/stats/tests/test_stats.py b/scipy/stats/tests/test_stats.py
+index c760bb9..41698bc 100644
+--- a/scipy/stats/tests/test_stats.py
++++ b/scipy/stats/tests/test_stats.py
+@@ -5146,6 +5146,29 @@ class TestKSTwoSamples:
+ @pytest.mark.filterwarnings('ignore:invalid value:RuntimeWarning:dask')
+ @make_xp_test_case(stats.ttest_rel)
+ class TestTTestRel:
++    @pytest.mark.parametrize("a, b, a_dtype, b_dtype", [
++        ([3, 5, 8], [4, 7, 11], 'uint8', 'uint8'),
++        ([-128, -127, -126], [-1, 1, 3], 'int8', 'int8'),
++        ([2**29, 2**29 + 3, 2**29 + 6],
++         [2**29 + 1, 2**29 + 5, 2**29 + 9], 'int32', 'int32'),
++        ([-2**63] * 3, [1, 2**62, 2**63 - 1], 'int64', 'int64'),
++        ([2**55, 2**55 + 3, 2**55 + 6],
++         [2**55 + 1, 2**55 + 5, 2**55 + 9], 'int64', 'int64'),
++        ([2**63 - 1, 2**63 - 2, 2**63 - 3], [2**63] * 3, 'uint64', 'uint64'),
++    ])
++    def test_integer_differences(self, a, b, a_dtype, b_dtype, xp):
++        if is_torch(xp) and 'uint64' in (a_dtype, b_dtype):
++            pytest.skip('PyTorch does not implement uint64 subtraction or bit shifts')
++
++        dtype = xpx.default_dtype(xp)
++        differences = xp.asarray([float(x - y) for x, y in zip(a, b)], dtype=dtype)
++        a = xp.asarray(a, dtype=getattr(xp, a_dtype))
++        b = xp.asarray(b, dtype=getattr(xp, b_dtype))
++        ref = stats.ttest_1samp(differences, 0, alternative='less')
++        res = stats.ttest_rel(a, b, alternative='less')
++        xp_assert_close(res.statistic, ref.statistic, check_dtype=False)
++        xp_assert_close(res.pvalue, ref.pvalue, check_dtype=False)
++
+     def test_ttest_rel_xp(self, xp):
+         # stats.ttest_rel had no tests using the xp fixture. As a temporary
+         # measure to get tools/linting/check_xp_untested.py to pass, a portion of

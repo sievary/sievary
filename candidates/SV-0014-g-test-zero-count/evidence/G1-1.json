@@ -1,0 +1,86 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0014",
+  "command": "sievary reproduce candidates/SV-0014-g-test-zero-count --review-root ~/.cache/sievary-w5-20261205/historical/statsmodels-0.15.0 --main-review-root ~/.cache/sievary-w5-20261205/envs/statsmodels",
+  "env": {
+    "packages": {
+      "statsmodels": "0.15.0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "statsmodels": "0.1.dev1+g64d1362e2"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {}
+      },
+      "pinned": {
+        "packages": {
+          "statsmodels": "0.15.0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {}
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {}
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4831bb953fed4aa9707bd4555315b9c83f982ad04a2e4ddcf88b5b0c984dd638",
+      "reproduce.py": "fe94dc6e827820d54dc91e4638a343afee67fad63ec4c7b9078c12f17cf2f743"
+    }
+  },
+  "record_sha256": "5a1bcd52aca823855739e8e2805e4029a2b096dc1f0f681d739dcafbf39c28be",
+  "result": {
+    "main": {
+      "bug_present": false,
+      "commit": null,
+      "detail": "Observed G=24.327906486489862, p=5.215095050846569e-06; reference G=24.327906486489862, p=5.215095050846565e-06",
+      "error": "The installed runtime has no full revision in the named review environment",
+      "expected": "finite G statistic and p-value matching reference",
+      "head_checked_at": "2026-12-05T07:08:26Z",
+      "observed": "finite G statistic and p-value matching reference",
+      "protocol_valid": true,
+      "requested_commit": "64d1362e2ddc1519d11aad0eb9f17fb6fd00d677",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": false, \"observed\": \"finite G statistic and p-value matching reference\", \"expected\": \"finite G statistic and p-value matching reference\", \"detail\": \"Observed G=24.327906486489862, p=5.215095050846569e-06; reference G=24.327906486489862, p=5.215095050846565e-06\"}\n",
+      "stdout_sha256": "ee7317972b9bdd7f65610d349e5797f9d91644bbd82e27c190377928f9b16652",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": null,
+      "detail": "Observed G=nan, p=nan; reference G=24.327906486489862, p=5.215095050846565e-06",
+      "error": "The installed runtime has no full revision in the named review environment",
+      "expected": "finite G statistic and p-value matching reference",
+      "observed": "(nan, nan)",
+      "protocol_valid": true,
+      "requested_commit": "278ff9950636cdd4939b4055e339a8e681d79cab",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/statsmodels/stats/gof.py:177: RuntimeWarning: divide by zero encountered in log\n  D_obs = 2*n * np.sum(o/(1.0*nt) * np.log(o/e), axis=axis)\n/opt/env/lib/python3.14/site-packages/statsmodels/stats/gof.py:177: RuntimeWarning: invalid value encountered in multiply\n  D_obs = 2*n * np.sum(o/(1.0*nt) * np.log(o/e), axis=axis)\n",
+      "stderr_sha256": "cd51ad73ffbfecb9e1ba1274ca89cd4b88450c726be0b96b41c09d427247bdab",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"(nan, nan)\", \"expected\": \"finite G statistic and p-value matching reference\", \"detail\": \"Observed G=nan, p=nan; reference G=24.327906486489862, p=5.215095050846565e-06\"}\n",
+      "stdout_sha256": "9b4af41ff168c9ff045795d13d800ceefe9abf8f2c15b5b72dda4dc16dd39bb3",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T07:08:28Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "The local replay showed the discrepancy. The pinned runtime revision remains unverified.",
+  "verdict": "inconclusive"
+}

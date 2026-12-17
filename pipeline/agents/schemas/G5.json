@@ -1,0 +1,137 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scores",
+    "worth_reporting",
+    "why"
+  ],
+  "properties": {
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wrongness",
+        "silence",
+        "reach",
+        "consequence"
+      ],
+      "properties": {
+        "wrongness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "anchor",
+            "why"
+          ],
+          "properties": {
+            "score": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "anchor": {
+              "type": "string",
+              "description": "The rubric anchor text you chose, quoted."
+            },
+            "why": {
+              "type": "string"
+            }
+          }
+        },
+        "silence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "anchor",
+            "why"
+          ],
+          "properties": {
+            "score": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "anchor": {
+              "type": "string",
+              "description": "The rubric anchor text you chose, quoted."
+            },
+            "why": {
+              "type": "string"
+            }
+          }
+        },
+        "reach": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "anchor",
+            "why"
+          ],
+          "properties": {
+            "score": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "anchor": {
+              "type": "string",
+              "description": "The rubric anchor text you chose, quoted."
+            },
+            "why": {
+              "type": "string"
+            }
+          }
+        },
+        "consequence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "anchor",
+            "why"
+          ],
+          "properties": {
+            "score": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "anchor": {
+              "type": "string",
+              "description": "The rubric anchor text you chose, quoted."
+            },
+            "why": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "worth_reporting": {
+      "type": "boolean"
+    },
+    "why": {
+      "type": "string"
+    }
+  }
+}

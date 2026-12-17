@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0069",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0069-randint-variance-overflow G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-review.json",
+      "evidence/G6-4-script.json",
+      "evidence/G7-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "9401b3fddb9f01f1991cdcbf5aeea215f92e924c36ee198aa7cbb7f0bdb2f9cd",
+      "evidence/G6-4-review.json": "51dd6e31cbc9200f76f4f247460b5ad974abc0f1922990c7be6e2f7b3f672035",
+      "evidence/G6-4-script.json": "f12aeb836e5690ddb9f21280675fa65e63b74b9967c54b8b704ded4cec9b0df8",
+      "evidence/G7-1-a.json": "d5cee1e6736b07806ef46ab4c48e90ffba4ce369bd67a64114436274f2ad7169",
+      "patch/fix.patch": "6c53df2034959d3a00bffab208d7b2824395c66bc8cdfad608cef642076c9839",
+      "patch/test.patch": "c38e5482fbe572b33289242cba6b2ee6aaf3b87566f0eaf882673249cbcc14ae",
+      "report.md": "7eb6902412134f398b5f17ec376c5576ffded60679fa1b83e86ff733ac40781a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0069/G8-a-claude-20261205T174417Z",
+    "packet_sha256": "a282211423abed264c25a3a31915a11142e4f8965fd1edc04abf5dfe20146a08",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "9a957c5604ac8e73680826a3b8f160d244bdcc6d3efbc2962d5743322daebf78",
+  "result": {
+    "confusions": [
+      "Cause says the product 'wraps to zero before division'. That is true only for particular widths such as 2**32. At width 10**10 it wraps to a nonzero positive value, and just above about 3.04e9 it wraps negative. 'Wraps modulo 2**64' would be accurate.",
+      "Cause and Impact do not mention the second failure mode that the fix and tests address: high - low itself overflowing a narrow dtype. For example, np.int8(-100), np.int8(100) gives var 5.25 instead of 3333.25. A reader only learns of it indirectly from the Fix paragraph and the patch comment.",
+      "The threshold (width above about 3e9) appears only in a patch comment. Stating it in Impact would show the scope immediately.",
+      "Fix says width is recovered 'for integer dtypes other than uint64' and does not say what happens to uint64. In testing, uint64 bounds (0, 2**40) were also wrong before the patch and correct after it, through the float64 squaring. No uint64 case is in the regression test.",
+      "The kurtosis effect is tested but never described. Unpatched, randint(0, 2**32) gives excess kurtosis 1.2 instead of -1.2, and std returns nan with a RuntimeWarning.",
+      "'On 9542bb9..., 6 regression cases failed before the fix and all 7 passed after it' is correct but does not say that the 2**62 case already passed before the fix.",
+      "The SciPy 1.18.1 statement has no output or evidence in the report, and it was not verified in this replay.",
+      "The footer says the report 'was reviewed by a person before posting'. This replay cannot confirm that, so it must be true before the report is sent."
+    ],
+    "observed_output": "Ran with ~/sc-review/sp/bin/python (Python 3.14.10, SciPy 2.0.0.dev0+git20261201.9542bb9):\nActual -0.08333333333333333\nExpected 1.5372286728091292e+18\nAt width 10**10, var = 6.471899692876868e+17 against an expected 8.333333333333333e+18 (12.88 times too small).",
+    "patch_check": "I copied the installed SciPy package into scratch/pristine and scratch/patched, with a symlink to the installed scipy.libs. The installed _discrete_distns.py is byte-identical to upstream/. Both copies got the upstream file. fix.patch and test.patch applied to the patched copy with patch -p1; only test.patch applied to the pristine copy. The printed __file__ confirmed which copy was imported.\n\nReproducer: pristine gives -0.08333333333333333; patched gives 1.5372286728091292e+18, matching the expected value.\n\npytest -k TestRandInt: pristine had 6 failed and 4 passed (3 baseline tests plus the 2**62 case). Patched had 10 passed. This matches the report.\n\nExtra patched checks of variance and kurtosis agreed with exact integer reference values: widths either side of the roughly 3.04e9 threshold, uint64 and uint32 bounds, the full int64 span, 2**63, float bounds, int8, and array inputs. Width 1 still gives var 0 and kurtosis -inf, with a divide-by-zero warning, as before.\n\nThe patch embedded in the report is identical to patch/fix.patch followed by patch/test.patch. The cited line ranges (1194-1199, 1273-1276, var docstring at 1426) match the local source.\n\nNot verified: the SciPy 1.18.1 claim and the 'Related: none found' search.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows the reported negative variance on the stated SciPy commit. The patch gives the correct value, and the regression test results match the report's counts: 6 new cases fail before the fix, and all 7 new plus 3 baseline tests pass after it. The report alone explains the problem, why a negative or wrong variance is a bug, the cause and the fix. The listed issues are minor wording and completeness points that do not change the conclusion."
+  },
+  "run_at": "2026-12-05T17:45:10Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

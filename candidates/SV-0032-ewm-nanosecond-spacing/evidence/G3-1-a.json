@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G1-1.json": "73686bc330bcbb56b4dbe8b59fc10b3b18c87dabacc23f4a4a721569e8777cad",
+      "reproduce.py": "bdf80be5d53b3b2d14b91da391aafb57d1f517f7b52a8192bfba89fa597b80e6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G3-a-claude-20261205T091803Z",
+    "packet_sha256": "db0252c8268084cddfe970b48cfc5fc99e6215465b2bec3e8f3b7ec82489dd65",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "8e383dcde01c78bcbb8929055738ad742511830560e2a3a23624b4b702d266dc",
+  "result": {
+    "citations": [
+      {
+        "quote": "If ``times`` is specified, a timedelta convertible unit over which an\n        observation decays to half its value.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/ewm.py:155-156 (packet URL: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/window/ewm.py#L149-L158)"
+      },
+      {
+        "quote": "If ``times`` is specified, a timedelta convertible unit over which an\n            observation decays to half its value.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/generic.py:12682-12683 (public ewm docstring)"
+      },
+      {
+        "quote": "Times corresponding to the observations. Must be monotonically increasing and\n        ``datetime64[ns]`` dtype.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/ewm.py:207-208"
+      },
+      {
+        "quote": "- When ``adjust=True`` (default), the EW function is calculated using weights\n          :math:`w_i = (1 - \\alpha)^i`.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/ewm.py:172-173"
+      },
+      {
+        "quote": "Return the diff of the times divided by the half-life. These values are used in\n    the calculation of the ewm mean.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/ewm.py:101-102 (private helper _calculate_deltas)"
+      },
+      {
+        "quote": "_times = np.asarray(times.view(np.int64), dtype=np.float64)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/ewm.py:121"
+      },
+      {
+        "quote": "return np.diff(_times) / _halflife",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/ewm.py:123"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "EWM is float64 arithmetic, and pandas converts epoch timestamps to float64. Near 2026, adjacent float64 values in nanoseconds are 256 ns apart, so a 1 ns half-life on present-day wall-clock times is below what that representation can resolve. A maintainer could call this ordinary floating-point precision in an unrealistic edge case: no documentation promises nanosecond accuracy, the error is small at millisecond spacing (delta 0.999936 instead of 1), and users who need finer resolution could rebase their times near the epoch.",
+    "why": "The docs require `datetime64[ns]` times and define `halflife` as the time over which an observation decays to half its value. They state no minimum half-life, resolution limit or tolerance in the docstrings I read. A \"1ns\" string half-life with two strictly increasing `datetime64[ns]` timestamps is within that use. With adjust=True and no other decay argument, the documented weights give 1/(1+0.5) = 2/3.\n\nVerified on the installed build (3.2.0.dev0+814.g2e82c4e):\n- The claimed call returns 0.5, so the older sample does not decay at all.\n- The exact int64 time difference is 1 ns, but casting to float64 before differencing (ewm.py:121-123) makes it 0.\n- The same spacing rebased to 1970 returns 2/3.\n- In 2026, a 100 ns gap with a 100 ns half-life also returns 0.5.\n- A 1 us gap and half-life gives a delta of 1.024 instead of 1 (mean 0.67035).\n- With adjust=False, the 1 ns case returns 0.0, giving the new sample no weight.\n\nThe floating-point-tolerance defense fails on the documented nanosecond input dtype and half-life definition. The input difference is exactly representable, and the helper's own docstring describes the difference of the times divided by the half-life. The precision is lost through the order of operations, and in the claimed case the decay disappears entirely.\n\nLimits: the practical impact is confined mainly to sub-microsecond and microsecond time scales, and any report should say so. The user guide is not bundled with the installed package and I did not fetch it. I did not check for earlier upstream reports. I did not read session mail, to keep this review confined to the run directory."
+  },
+  "run_at": "2026-12-05T09:19:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

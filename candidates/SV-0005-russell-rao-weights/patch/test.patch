@@ -1,0 +1,38 @@
+diff --git a/scipy/spatial/distance/tests/test_distance.py b/scipy/spatial/distance/tests/test_distance.py
+index 597ed1f..75f7557 100644
+--- a/scipy/spatial/distance/tests/test_distance.py
++++ b/scipy/spatial/distance/tests/test_distance.py
+@@ -2197,6 +2197,33 @@ class TestRussellrao:
+         xp_assert_duplication_weight(russellrao, x, y)
+         xp_assert_split_weight(russellrao, x, y)
+ 
++    def test_unit_weights_float16(self):
++        x = np.ones(4096, dtype=bool)
++        y = x.copy()
++        y[-1] = False
++        w = np.ones(x.size, dtype=np.float16)
++        assert russellrao(x, y, w=w) == 1 / x.size
++
++    @pytest.mark.parametrize(("dtype", "small"), [
++        ("float32", 2**-25), ("float64", 2**-54),
++    ])
++    def test_small_positive_weight(self, xp, dtype, small):
++        dtype = getattr(xp, dtype)
++        x = xp.asarray([[True, False], [True, True], [True, False]])
++        y = xp.asarray([[True, False], [True, False], [True, True]])
++        w = xp.asarray([1, small], dtype=dtype)
++        # Each of FF, TF and FT contributes to the numerator.
++        actual = russellrao(x, y, w=w)
++        expected = small / (1 + small)
++        xp_assert_equal(actual, xp.asarray([expected] * 3, dtype=actual.dtype))
++
++    def test_small_positive_weight_pairwise(self):
++        x = np.asarray([[True, False], [True, True]])
++        w = [1., 2**-54]
++        within = pdist(x, metric='russellrao', w=w)[0]
++        between = cdist(x[:1], x[1:], metric='russellrao', w=w)[0, 0]
++        np.testing.assert_array_equal([within, between], [w[1], w[1]])
++
+     def test_non_01_input(self, xp):
+         x, y = xp.asarray([-10, 2.5, 0]), xp.asarray([2, -5, 2])
+         xp_assert_close(russellrao(x, y), xp.asarray(1 / 3))

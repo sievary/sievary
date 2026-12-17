@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G6-3-script.json": "516625ee62b3baca4f2cda00d6a4b526e808c8d961a0371bb68aaa3320de452e",
+      "patch/fix.patch": "86c1d42ebaa65781a70a4a53a62f7a56ecd8353cfea1b8e42ef781a14ff3a09f",
+      "patch/test.patch": "7df8fa0cd3304b3b94c041490f28188d851da6472f1e7ee0b3403690be79bd63"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G6-review-claude-20261205T103513Z",
+    "packet_sha256": "bcef023ddcd464124ae69ddf74f938d7215a997bd87cd75a763e88419ac3c88f",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "eff15fa214b5d7c1c0492222606a1e2b046ef284b7117b3eb9935feecfce9f0a",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In boltzmann_gen._stats, only the mean (mu) changes. The denominators 1-z and 1-zN become -expm1(...) under np.errstate. For lambda*N < 1, mu is replaced by a 12-term Bernoulli-number series of the difference of the two terms, with N cast to float64. var, g1, g2 and the signature are untouched.",
+        "why": "The claimed result comes from cancellation between the two terms of mu, which expm1 alone does not remove when lambda*N is small, so the series is required. The expm1 denominators fix the same operation for lambda*N >= 1: at lambda=1e-12, N=10**12 the original relative error is about 5e-5 and the patched one about 3e-16. errstate only wraps the direct expression, which np.where discards where it can overflow or be invalid (subnormal lambda)."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "pyproject.toml requires Python >=3.12 and numpy >=2.0.0, and the patch uses only long-standing features (np.errstate, np.where, np.asarray, expm1, and the in-tree special.bernoulli and special.factorial), with nothing newer found.",
+    "minimal_alternative": "None needed: the patch has no unrelated changes and is confined to the computation of the mean.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "I applied the patched _stats to the installed SciPy, whose _discrete_distns.py is identical to upstream/, and compared boltzmann.mean with high-precision mpmath references.\n\n- **Claim:** mean(1e-12, 4) now gives 1.49999999999875.\n- **Random sweep:** over 6000 points with N from 2 to about 1e9 and lambda*N from 1e-12 to about 300, the worst relative error was 7e-16.\n- **Edge cases:** subnormal lambda, N=1, N up to 1e300, and NumPy integer N types gave correct means. At lambda=800 the mean returns 0, where the true value is below the float64 range.\n- **Lower precision:** float32 and float16 lambda gave means accurate to roughly their own precision, including small-lambda cases that were badly wrong before.\n\nThe test checks only the claimed mean, at two near-uniform rates and one at lambda*N = 1. It does not cover the large-N, lambda*N >= 1 case that the expm1 denominators improve.\n\nOutside this claim, var in the same _stats method still suffers analogous cancellation: var(1e-12, 4) is about 5.55e19 on the patched code. It also returns nan for subnormal or very small lambda such as 1e-300. The skew and kurtosis formulas are unchanged and were not tested. These are other statistics, so they belong in a separate report and are not counted as unfixed inputs here, though a maintainer may ask about them."
+  },
+  "run_at": "2026-12-05T10:36:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

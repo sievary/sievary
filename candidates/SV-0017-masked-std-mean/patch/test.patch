@@ -1,0 +1,22 @@
+diff --git a/numpy/ma/tests/test_core.py b/numpy/ma/tests/test_core.py
+index 1481fcc..fcb5f2d 100644
+--- a/numpy/ma/tests/test_core.py
++++ b/numpy/ma/tests/test_core.py
+@@ -4490,6 +4490,17 @@ def test_varstd(self):
+             assert_almost_equal(np.sqrt(mXvar0[k]),
+                                 mX[:, k].compressed().std())
+ 
++    @pytest.mark.parametrize("values, mask", [
++        ([100_000_000, 100_000_008], nomask),
++        ([100_000_000, 100_000_008, 0], [False, False, True]),
++    ])
++    def test_std_precomputed_mean(self, values, mask):
++        x = array(values, dtype=np.float32, mask=mask)
++        mean = x.mean(dtype=np.float64, keepdims=True)
++        # The exact mean falls halfway between consecutive float32 values.
++        # Both unmasked observations are four units from that mean.
++        assert_equal(np.std(x, mean=mean), 4.0)
++
+     @pytest.mark.filterwarnings(WARNING_MARK_SPEC)
+     def test_varstd_specialcases(self):
+         # Test a special case for var

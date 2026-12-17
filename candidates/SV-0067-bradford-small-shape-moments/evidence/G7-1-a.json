@@ -1,0 +1,104 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G7 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G7",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-1-a.json",
+      "evidence/G2-1-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json",
+      "evidence/G5-1-a.json",
+      "evidence/G6-1-review.json",
+      "evidence/G6-1-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G1-1.json": "f90931b9ad3b605aa1d542e9ef5db36d0623bd3a332434a76e566dc5f61c1595",
+      "evidence/G2-1-a.json": "66232e70efcbabeef0d6248289765a61167ebf1d80da459a3d2deb02efe55ac8",
+      "evidence/G2-1-b.json": "5f8dadcbebecc19456c79c9992c002f367d53705c8dc1dcc3614b2a764854885",
+      "evidence/G3-1-a.json": "0295ad983747fbb02b223b463c410700e7e593b62602e45effd56a32809d9fae",
+      "evidence/G3-1-refuter.json": "33ab3028a8dc78dfe4fe4fc1018a5e05ffba62fc6a46c0787b4dbaaeecb0ff31",
+      "evidence/G4-1-a.json": "e8298303c0c25593559c75a1b491b8d1fce3c63983eea9c1d37fd3feed08a801",
+      "evidence/G5-1-a.json": "25b4c23de61be6ef76a5e8b866f114133d5e89f2688ede44b9aaa54fa4c33592",
+      "evidence/G6-1-review.json": "f36a6afbd62ff1a98f1ecf88957085ec12896ca699e4dd7a7cc6ba946664501c",
+      "evidence/G6-1-script.json": "e7d0622b863baa9ba1734c384244f3505ee1b0d9bab712e420e85af6afe60fc9",
+      "patch/fix.patch": "be78ca232ac7dd3f83400db9f1429a21377981dc0f94ff4c499c761df34efb3d",
+      "patch/test.patch": "3f45ea7b2e025d742e8d66a7a296af3adb0c2819929fb07529fe388e67c5ba4a",
+      "report.md": "a07f10e583b2ad8cb146fa374dfd545c5f5f07a2618bf781aca1db7aeff649d6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G7-a-codex-20261205T120746Z",
+    "packet_sha256": "82fd884855fc9b79c7075cffcff08b53582c6bfdd2bf1585ded91ecbdaf4cfc7",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "a197807bdfea96eecf7e484c982d489a52cc264a48c4a9916440758e00bcffe4",
+  "result": {
+    "lint": [
+      {
+        "detail": "218 prose words (limit 250)",
+        "ok": true,
+        "rule": "budget"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "sections"
+      },
+      {
+        "detail": "3 non-empty lines",
+        "ok": true,
+        "rule": "reproducer_lines"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_hype"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_first_person_ai"
+      },
+      {
+        "detail": "disclosure line present",
+        "ok": true,
+        "rule": "disclosure"
+      }
+    ],
+    "patch_base": {
+      "applies_to_checked_main": true,
+      "checked_main_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "fragment_sha256": {
+        "patch/fix.patch": "be78ca232ac7dd3f83400db9f1429a21377981dc0f94ff4c499c761df34efb3d",
+        "patch/test.patch": "3f45ea7b2e025d742e8d66a7a296af3adb0c2819929fb07529fe388e67c5ba4a"
+      },
+      "patch_tested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "pinned_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+    },
+    "report_sha256": "a07f10e583b2ad8cb146fa374dfd545c5f5f07a2618bf781aca1db7aeff649d6",
+    "word_count": 218
+  },
+  "run_at": "2026-12-05T12:09:16Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Report written (218 prose words); lint clean.",
+  "verdict": "pass"
+}

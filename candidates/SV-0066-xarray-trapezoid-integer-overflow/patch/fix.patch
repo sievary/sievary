@@ -1,0 +1,80 @@
+diff --git a/xarray/core/duck_array_ops.py b/xarray/core/duck_array_ops.py
+index 6dce597..60cb4c1 100644
+--- a/xarray/core/duck_array_ops.py
++++ b/xarray/core/duck_array_ops.py
+@@ -217,27 +217,63 @@ def notnull(data):
+     return ~isnull(data)
+ 
+ 
+-def trapz(y, x, axis):
+-    if axis < 0:
+-        axis = y.ndim + axis
++def _trapezoid_segments(y: Any, x: Any, axis: int) -> Any:
+     x_sl1 = (slice(1, None),) + (None,) * (y.ndim - axis - 1)
+     x_sl2 = (slice(None, -1),) + (None,) * (y.ndim - axis - 1)
+     slice1 = (slice(None),) * axis + (slice(1, None),)
+     slice2 = (slice(None),) * axis + (slice(None, -1),)
+-    dx = x[x_sl1] - x[x_sl2]
+-    integrand = dx * 0.5 * (y[tuple(slice1)] + y[tuple(slice2)])
++    x_after, x_before = x[x_sl1], x[x_sl2]
++    dx = x_after - x_before
++    xp = get_array_namespace(x)
++    if dtypes.isdtype(x.dtype, "unsigned integer", xp=xp):
++        # Subtract in the direction that has a nonnegative exact difference.
++        dx = where(
++            x_after < x_before,
++            -astype(x_before - x_after, xp.float64),
++            astype(dx, xp.float64),
++        )
++    elif dtypes.isdtype(x.dtype, "signed integer", xp=xp):
++        # Keep exact small steps even when the absolute coordinates round to
++        # the same float, and recover large steps when subtraction wraps.
++        wrapped = (dx < 0) != (x_after < x_before)
++        dx = where(
++            wrapped,
++            astype(x_after, xp.float64) - astype(x_before, xp.float64),
++            astype(dx, xp.float64),
++        )
++
++    y_after, y_before = y[slice1], y[slice2]
++    xp = get_array_namespace(y)
++    if dtypes.isdtype(y.dtype, "bool", xp=xp):
++        y_after = astype(y_after, xp.float64)
++        y_before = astype(y_before, xp.float64)
++    pair_sum = y_before + y_after
++    if dtypes.isdtype(y.dtype, "integral", xp=xp):
++        # A non-wrapping sum retains cancellation between opposite-sign
++        # integers that would round to the same magnitude as floats.
++        wrapped = ((y_after > 0) & (pair_sum < y_before)) | (
++            (y_after < 0) & (pair_sum > y_before)
++        )
++        midpoint = where(
++            wrapped,
++            0.5 * astype(y_before, xp.float64) + 0.5 * astype(y_after, xp.float64),
++            0.5 * astype(pair_sum, xp.float64),
++        )
++        return dx * midpoint
++    return dx * 0.5 * pair_sum
++
++
++def trapz(y: Any, x: Any, axis: int) -> Any:
++    if axis < 0:
++        axis = y.ndim + axis
++    integrand = _trapezoid_segments(y, x, axis)
+     return sum(integrand, axis=axis, skipna=False)
+ 
+ 
+-def cumulative_trapezoid(y, x, axis):
++def cumulative_trapezoid(y: Any, x: Any, axis: int) -> Any:
+     if axis < 0:
+         axis = y.ndim + axis
+-    x_sl1 = (slice(1, None),) + (None,) * (y.ndim - axis - 1)
+-    x_sl2 = (slice(None, -1),) + (None,) * (y.ndim - axis - 1)
+-    slice1 = (slice(None),) * axis + (slice(1, None),)
+-    slice2 = (slice(None),) * axis + (slice(None, -1),)
+-    dx = x[x_sl1] - x[x_sl2]
+-    integrand = dx * 0.5 * (y[tuple(slice1)] + y[tuple(slice2)])
++    integrand = _trapezoid_segments(y, x, axis)
+ 
+     # Pad so that 'axis' has same length in result as it did in y
+     pads = [(1, 0) if i == axis else (0, 0) for i in range(y.ndim)]

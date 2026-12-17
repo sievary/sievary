@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G1-1.json": "8c515afd92272aed7ce6dea799512c8ae51996aa1f56c307a44292ae193ee270",
+      "reproduce.py": "941a2d3c7b8ad14f32bc692e4820a1c0936f134ae4e02522ae76d59eaa6ec257"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G3-a-claude-20261205T100113Z",
+    "packet_sha256": "24da227d87c401d51be22b453f1bd3912ae9158f58c0015f9d72e1f0f33b4404",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "490ce288621dd3508d47c3bcc7f519f23557a63e0e184c4d4bdef06ddd8b4491",
+  "result": {
+    "citations": [
+      {
+        "quote": "If an integer, the delta between the start and end of each window.\n        The number of points in the window depends on the ``closed`` argument.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/rolling.py:883-884"
+      },
+      {
+        "quote": "closed : str, default None\n        Determines the inclusivity of points in the window\n\n        If ``'right'``, uses the window (first, last] meaning the last point\n        is included in the calculations.\n\n        If ``'left'``, uses the window [first, last) meaning the first point\n        is included in the calculations.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/rolling.py:931-938"
+      },
+      {
+        "quote": "win_type : str, default None\n        If ``None``, all points are evenly weighted.\n\n        If a string, it must be a valid `scipy.signal window function",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/rolling.py:911-914"
+      },
+      {
+        "quote": "This argument is only implemented when specifying ``engine='numba'``\n        in the method call.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/rolling.py:961-962"
+      },
+      {
+        "quote": "if self.closed is not None and self.closed not in [\n            \"right\",\n            \"both\",\n            \"left\",\n            \"neither\",\n        ]:\n            raise ValueError(\"closed must be 'right', 'left', 'both' or 'neither'\")",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/rolling.py:175-181"
+      },
+      {
+        "quote": "return func(\n                    x,\n                    window,\n                    self.min_periods if self.min_periods is not None else len(window),\n                )",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/rolling.py:1214-1218"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "Weighted windows (the Window class) are a separate fixed-weight implementation that never uses `closed`; its `_apply` passes only values, weights and min_periods to the kernel. A maintainer could say `closed` was only ever meant for Rolling, and that it has no clear meaning for scipy weights: 'both' would need width+1 points for width weights, and 'neither' width-1. On that view this is a missing feature or a missing validation or documentation note, and the right fix might be to raise rather than return 3.0.",
+    "why": "The `rolling` docstring covers both Rolling and Window. It says that for an integer window the number of points depends on `closed`, and that 'left' means [first, last). It gives no exception for `win_type`, although it does state restrictions for some other arguments, such as `method`. `win_type` requires an integer window, and `closed='left'` passes validation, so the inputs are within the documented signature. I found no docstring text or window test in the installed package that excludes or defines the combination.\n\nOn pandas 3.2.0.dev0+814.g2e82c4e, the boxcar sum with `closed='left'` returns [1, 3, 102, 104], the same as the default. All four `closed` values give that same output with boxcar. The unweighted `rolling(2, closed='left', min_periods=1)` returns [nan, 1, 3, 102], so 3.0 at label 2 matches pandas' own left-closed window.\n\nThe design-limitation argument is defeated only to this extent: the documented promise covers integer windows, and nothing documented limits `closed` to unweighted windows. It does not settle which fix maintainers would choose. Honoring `closed` and raising an error are both plausible, especially since 'both' and 'neither' raise questions about how many weights to use. A report should present the problem as `closed` being silently ignored with `win_type`. I did not check the user guide (not in the installed package) or the upstream tracker for prior discussion."
+  },
+  "run_at": "2026-12-05T10:03:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

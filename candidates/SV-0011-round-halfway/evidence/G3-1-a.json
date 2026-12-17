@@ -1,0 +1,62 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0011",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0011-round-halfway G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c97fe8e05219afb6657b167ad9c38c041a05fc1416a9d243b411da536670a40a",
+      "reproduce.py": "f9ad19879ae8889d546d27ebf01755a3006102f72d71d0b70230e85ebad113a1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0011/G3-a-claude-20261205T074206Z",
+    "packet_sha256": "5e6b76a1dc3d9370ea5e2a3c43b7945686c974a97ea9bd8d60423778ea3f97f9",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "39cbfb2a911ed1d1557c6e7b162405d29a17605b5bc4735881ea672820b3d79e",
+  "result": {
+    "citations": [
+      {
+        "quote": "For values exactly halfway between rounded decimal values, NumPy\n    rounds to the nearest even value. Thus 1.5 and 2.5 round to 2.0,\n    -0.5 and 0.5 round to 0.0, etc.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/_core/fromnumeric.py:3906-3908"
+      },
+      {
+        "quote": ">>> np.round([.5, 1.5, 2.5, 3.5, 4.5]) # rounds to nearest even value\n    array([0., 2., 2., 4., 4.])",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/_core/fromnumeric.py:3952-3953"
+      },
+      {
+        "quote": "For values exactly halfway between rounded decimal values, NumPy\nrounds to the nearest even value. Thus 1.5 and 2.5 round to 2.0,\n-0.5 and 0.5 round to 0.0, etc.",
+        "source": "docs.txt:36-38"
+      },
+      {
+        "quote": "Evenly round to the given number of decimals.",
+        "source": "https://numpy.org/doc/1.26/reference/generated/numpy.round.html (quote as given in packet.json; same line at docs.txt:1)"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "Returning 4.0 for np.round(4.5) is deliberate and documented. NumPy rounds exact ties to the nearest even value. The docstring's Notes say so, and an example includes 4.5 itself with the result 4. The claim's expected 5.0 comes from a half-up convention that none of the supplied documentation promises. The one line the claimant cites, \"Evenly round...\", is explained by those Notes and does not support half-up.",
+    "why": "The observed value is exactly what the documentation promises. The installed NumPy (2.6.0.dev0+git20261129.61ae52f) returns 4.0 for np.round(4.5). It also returns 6.0 for 5.5 and -4.0 for -4.5, consistent with ties-to-even. The docstring states this tie rule, and its example maps 4.5 to 4. The input is a supported, exactly representable finite scalar with the default decimals, so floating-point representation error plays no part. The reproducer's \"bug_present\": true only reflects its comparison against Python's Decimal ROUND_HALF_UP, which is not NumPy's contract. I did not fetch the 1.26 URL; I relied on the packet's quote, docs.txt and the installed docstring. I also did not read peer mail, to keep this review independent."
+  },
+  "run_at": "2026-12-05T07:42:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "fail"
+}

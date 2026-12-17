@@ -1,0 +1,368 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0035",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0035-isclose-finite-complex G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bf362cd7601517434faebcfeb02ac61f9d1c75d8f9707b64d097c84c8d8ae46",
+      "evidence/G1-2.json": "da0ef5763e8561d03b4380205322c8709e8e093ffc6297411d6100519506b1e5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0035/G4-a-codex-20261205T100431Z",
+    "packet_sha256": "ab8757019b42ad04747d41e635ba74e832acc5d73f89302f0006a06551d628b5",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/numpy/numpy/pull/26798",
+  "record_sha256": "b0239ca54c01421cc99721cdd8ff52c4ee77a0c50f4fb77d70f3aa1190e343db",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The PR reproduces overflow when the magnitude of a finite complex128 value exceeds the dtype maximum even though the final result fits. Its open patch changes nc_log1p@c@ in numpy/_core/src/umath/funcs.inc.src to call nc_log@c@ for large inputs. The candidate runs isclose in numpy/_core/numeric.py and reaches the complex absolute-value ufunc. The diff leaves that path unchanged, and the PR and its review discussion do not name numpy.isclose.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/26798"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports false positives for large integers whose differences disappear when converted to floating point. The closure addresses integer conversion.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/15618"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses isclose with input components that are already infinite or NaN, including the semantics of equal_nan.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/15959"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports false negatives in allclose with infinite complex components. The discussion traces them to the old broadcast multiplication producing NaNs.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/20291"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports an invalid-multiply warning for complex input containing infinity. The reported Boolean results are correct.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/23669"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Includes an old allclose false negative caused by signed-integer abs(INT_MIN) wraparound.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/5018"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged diff adds array-valued tolerance support and revises handling of genuinely infinite inputs. Its isclose implementation still forms abs(y) before multiplying by rtol.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/24878"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed patch rescales norm reductions in numpy/linalg/_linalg.py for issues #8775 and #19097. Those reductions overflow in a sum of squares even when the norm itself fits. Here the complex magnitude itself exceeds float64 range before the tolerance scaling.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/31927"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses invalid tolerance input, specifically an explicitly infinite rtol multiplied by zero.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/28205"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the deliberate asymmetry of the documented comparison and how absolute and relative tolerances combine. Its examples concern finite real arithmetic and the choice of comparison formula.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/10161"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the cost of complex abs and overflow in the naive sum-of-squares alternative when the magnitude itself can fit.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/3994"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External implementation of complex torch.isclose. It links to NumPy #15959 for the handling of inputs with NaN or infinite components.",
+        "relation": "related",
+        "url": "https://github.com/pytorch/pytorch/pull/36456"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry entry reproduces the exact pair and includes a local draft patch. It links to related NumPy discussions and the upstream revision tested. It contains no link to a NumPy report of this reproducer.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-011-isclose-finite-complex/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 35,
+        "query": "repo:numpy/numpy is:issue isclose",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 13,
+        "query": "repo:numpy/numpy is:issue isclose in:title",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 20,
+        "query": "repo:numpy/numpy is:pr isclose in:title",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 28,
+        "query": "repo:numpy/numpy is:issue isclose complex",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy is:pr isclose complex",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy is:issue isclose overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:numpy/numpy is:pr isclose overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 12,
+        "query": "repo:numpy/numpy is:issue allclose overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 11,
+        "query": "repo:numpy/numpy is:pr allclose overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue \"complex magnitude\" overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr \"complex magnitude\" overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 17,
+        "query": "repo:numpy/numpy is:issue \"absolute\" \"complex\" \"overflow\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 14,
+        "query": "repo:numpy/numpy is:pr \"absolute\" \"complex\" \"overflow\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 9,
+        "query": "repo:numpy/numpy is:issue \"finite complex\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:pr \"finite complex\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"isclose\" \"1.4e308\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"isclose\" \"1.4e308\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:issue \"rtol\" \"magnitude\" \"overflow\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"rtol\" \"magnitude\" \"overflow\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 21,
+        "query": "repo:numpy/numpy is:issue sign complex overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 14,
+        "query": "repo:numpy/numpy is:pr sign complex overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy is:issue hypot complex overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy is:pr hypot complex overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:pr log1p complex overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"complex\" \"1.4e308\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"complex\" \"1.4e308\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"isclose\" \"infinite tolerance\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"isclose\" \"infinite tolerance\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 17,
+        "query": "repo:numpy/numpy is:issue \"isclose\" \"abs(y)\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:numpy/numpy is:pr \"isclose\" \"abs(y)\"",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/numpy numpy/_core/numeric.py on the default branch and at 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub Contents API"
+      },
+      {
+        "hits": 5,
+        "query": "isclose, allclose, and complex magnitude or overflow in 2.0.0, 2.4.0, 2.5.0\u20132.5.5, and the 2.6.0 and 2.7.0 drafts",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "NumPy default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "isclose",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "NumPy upcoming release notes directory"
+      },
+      {
+        "hits": 0,
+        "query": "isclose",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "NumPy reports involving finite complex magnitude overflow",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "isclose or allclose",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "ulpaudit README and ATLAS.md"
+      },
+      {
+        "hits": 1,
+        "query": "NUMPY-011",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "scientific-correctness registry"
+      },
+      {
+        "hits": 10,
+        "query": "Read all ten URLs in previous_leads, using the Contents API for the registry write-up",
+        "run_at": "2026-12-05T10:08:55Z",
+        "where": "GitHub public pages and read-only API"
+      }
+    ],
+    "why": "NumPy PR #26798 documents the same overflow mechanism in complex log1p. Its proposed fix leaves the isclose path unchanged, which still triggers the gate's fail rule for a same-mechanism report. GitHub's Contents API returned the same numeric.py blob on the default branch and at the pinned commit. Running that isclose definition with the packet's Python build returned True for the supplied complex128 arrays. Both components of b are finite, but abs(b) becomes inf before multiplication by rtol, making the computed tolerance infinite instead of approximately 1.98e303. The issue and PR searches covered both open and closed items. The first broad issue query returned the requested maximum of 35 results. Narrower searches and the release notes yielded no exact upstream report, covering fix, or maintainer decision for the finite-complex comparison. The Licklider engineering index and ulpaudit README and atlas contained no matching report."
+  },
+  "run_at": "2026-12-05T10:08:55Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 38 queries, 0 blocking upstream matches, 1 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

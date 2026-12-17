@@ -1,0 +1,65 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-review.json",
+      "evidence/G6-8-script.json",
+      "evidence/G7-5-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G6-2-review.json": "ad7d004a80113876631073ba1fb35a02d5040c9f00f15f1b334ac9d2fd9917a1",
+      "evidence/G6-8-script.json": "a76bb5fb6fa0c4de1df2e3f66ffdcb91fdd1ff0f52d97500affc60d2888c88a4",
+      "evidence/G7-5-a.json": "50c078cd08f47fb5b8f69fe43f837799ed8ba09715721958d1abff2c9fa36c50",
+      "patch/fix.patch": "c595e6db4cb735eece986e209f50c135dd2a0db9a1c0318656e81144e206eb02",
+      "patch/test.patch": "53a1b59141541ecfe984a2c15631273829949f228c27725fe6a96f09c7b46f16",
+      "report.md": "9ec1b59a75020311dc3c25fc1eef26aac328f1b860c6841b65069decd438279a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G8-a-claude-20261205T093006Z",
+    "packet_sha256": "a5fffd04b2c8cc546c28df4ca78c34696d9d565ed3de9179642b8db9d86dc6c6",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "f838827bca04edbfa9c8ceab79d96197e963e916f834352496bd9bceeeb5ac23",
+  "result": {
+    "confusions": [
+      "Missing, and the main item to fix before posting: the line just above the patched one, `mu = (m2 + m1 - 1.0) / 2`, still adds in the endpoints' dtype, so the mean overflows. With the patch applied, randint.mean(np.int8(100), np.int8(116)) returns -20.5 (expected 107.5, outside the support). These are the same inputs the new regression test uses for var. randint.mean(2**62, 2**62+10) returns about -4.6116860184e+18 (expected positive). randint.mean(np.int32(2000000000), np.int32(2000000010)) returns -147483643.5 (expected 2000000004.5). The report neither fixes this nor says it is out of scope.",
+      "Impact is understated. Unpatched, randint.std(0, 2**32) returns nan, and the excess kurtosis from randint.stats(0, 2**32, moments='mvsk') is +1.2 instead of about -1.2, because g2 uses the same wrapped d. The patch changes both, but the report mentions neither and the test covers neither.",
+      "The Cause paragraph only explains d*d wrapping to zero for the headline input. It does not explain why the subtraction itself must be done on Python objects (full signed-range width overflows int64; int64/uint64 promotes to float64 and rounds the width away). Only the patch comment hints at this.",
+      "No wrong outputs are shown for the other tested cases (full int64 range gives 0.0; (2**63-10, 2**63) and int8(100, 116) give -0.083; int32(0, 100000) gives 117505450.58 instead of 833333333.25). The title's 'wide integer range' also hides that narrow dtypes with small ranges, such as int8 100..116, are affected.",
+      "The test coverage sentence is garbled: 'Python integer endpoints inferred as int64, including the full signed range, mixed int64/uint64 endpoints...' lists mixed int64/uint64 as a kind of int64-inferred endpoint.",
+      "Two commits are named (reproducer on 9542bb9, patch on main 8eb5fdd) without saying how they relate or whether the reproducer was run on 8eb5fdd. The source links are pinned to 9542bb9.",
+      "'The bug is present in SciPy 1.18.1' is asserted with no output shown, and I could not verify it here.",
+      "The 'Related' line lists two PRs without saying what a maintainer should take from them. It reads as padding.",
+      "The footer says the report 'was reviewed by a person before posting' and that items were 'checked independently'. Nothing in the materials shows the human review, so the sentence must be true at the time of posting or be removed."
+    ],
+    "observed_output": "Actual: -0.08333333333333333\nExpected: 1.5372286728091292e+18\n(Python 3.14.10, SciPy 2.0.0.dev0+git20261201.9542bb9, NumPy 2.6.0.dev0+git20261129.61ae52f; exit 0)",
+    "patch_check": "- upstream/_discrete_distns.py is byte-identical to the installed file. Its blob (32f01e3) matches the patch's base index, and the patched blob is 5334f76.\n- fix.patch applied cleanly with `git apply`. The diff embedded in report.md is identical to fix.patch plus test.patch.\n- I made two scratch copies of the installed SciPy (plus scipy.libs). Both got test.patch, and only one got fix.patch. The installed test file's blob (8ba8da8) matches the test patch base.\n- Reproducer: unpatched gives -0.08333333333333333. Patched gives 1.5372286728091292e+18, matching Expected.\n- New test: fails unpatched at its first assertion and passes patched. I checked all five assertions separately: all are wrong unpatched (-0.0833, 0.0, -0.0833, 117505450.58, -0.0833) and all are correct patched.\n- scipy/stats/tests/test_discrete_distns.py: patched, 90 passed. Unpatched, 1 failed (the new test) and 89 passed.\n- Exact rational checks of var agree on the patched copy for all probed endpoints. The mean is still wrong for several of them (see confusions).\n- Not checked: main commit 8eb5fdd, SciPy 1.18.1, the GitHub links and PRs (no network use), and test files other than test_discrete_distns.py. The cited line ranges match the local copies of the two source files.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows the reported negative variance, and (n**2 - 1)/12 is the correct value for a discrete uniform distribution. The stated cause (int64 d*d wrapping to zero) matches the source. The patch applies cleanly, gives the correct variance, its test fails without the fix and passes with it, and test_discrete_distns.py passes (90 tests). The report alone is enough to understand the problem, cause and fix. The pass covers the variance claim only: before posting, the report should fix or explicitly disclose the adjacent mean overflow, which survives the patch and affects some of the same test inputs. I did not read the Agent Mail inbox, to keep this replay cold."
+  },
+  "run_at": "2026-12-05T09:31:58Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

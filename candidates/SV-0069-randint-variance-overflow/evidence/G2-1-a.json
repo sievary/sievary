@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0069",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0069-randint-variance-overflow G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "9401b3fddb9f01f1991cdcbf5aeea215f92e924c36ee198aa7cbb7f0bdb2f9cd",
+      "evidence/G1-1.json": "7dab5438cb5a289a18c0940975eadf7a911c02c91d7315da635e51bfd24214ec"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0069/G2-a-codex-20261205T172628Z",
+    "packet_sha256": "d7bead55b618905a35fc46562091a01cc02d2a966ff1cd2f222d999ce911657e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "6dba9680365224866823b216b1bb45081d1fdc694461dc9e15f495cb8e7ca96f",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied documentation refers to an instance docstring for the shape parameters. I used the SciPy randint convention of equal probability for each integer from low inclusive to high exclusive, with the documented default loc=0.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nlow, high = 0, 2**32\ncount = high - low\n# Variance is invariant under translation, so the support is 0 through last.\nlast = count - 1\nmean = Fraction(last, 2)\nsecond_moment = Fraction(last * (2 * last + 1), 6)\nvariance = second_moment - mean**2\nprint(variance)\nprint(repr(float(variance)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "1.5372286728091292e+18",
+    "method": "Used exact rational arithmetic and the closed forms for the first two moments of a discrete uniform distribution. The exact variance is 6148914691236517205/4, which was converted to float for the documented return type.",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T17:26:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.5372286728091292e+18 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0034",
+  "command": "sievary --repo-root . gate candidates/SV-0034-masked-complex-covariance G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "reproduce.py": "4d9faaed34d60aa7491d9a0f42aac14d26dcc9c149f3964c231b2544b774ad29"
+    }
+  },
+  "record_sha256": "f5a9c17ead9ad5331f40604f48f608062a38b532de56b9a283a74ec5760fd66a",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:32:16Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

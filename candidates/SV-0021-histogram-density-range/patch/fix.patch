@@ -1,0 +1,58 @@
+diff --git a/numpy/lib/_histograms_impl.py b/numpy/lib/_histograms_impl.py
+--- a/numpy/lib/_histograms_impl.py
++++ b/numpy/lib/_histograms_impl.py
+@@ -688,6 +688,37 @@ def histogram_bin_edges(a, bins=10, range=None, weights=None):
+     return bin_edges
+ 
+ 
++def _histogramdd_density(hist, widths):
++    total = hist.sum()
++
++    def divide_widths():
++        density = hist
++        for width in widths:
++            density = density / width
++        return density / total
++
++    try:
++        with np.errstate(over='raise', under='raise'):
++            return divide_widths()
++    except FloatingPointError:
++        if (hist.dtype.kind not in 'biuf'
++                or any(width.dtype.kind not in 'biuf' for width in widths)):
++            return divide_widths()
++
++    # Divide significands separately so only the final density needs to fit
++    # in the output dtype. The exponents of the bin widths can cancel.
++    dtype = np.result_type(hist, *widths, np.float64)
++    fraction, exponent = np.frexp(hist.astype(dtype, copy=False))
++    for width in widths:
++        width_fraction, width_exponent = np.frexp(width.astype(dtype, copy=False))
++        fraction /= width_fraction
++        exponent -= width_exponent
++    total_fraction, total_exponent = np.frexp(np.asarray(total, dtype=dtype))
++    fraction /= total_fraction
++    exponent -= total_exponent
++    return np.ldexp(fraction, exponent, out=fraction)
++
++
+ def _histogram_dispatcher(
+         a, bins=None, range=None, density=None, weights=None):
+     return (a, bins, weights)
+@@ -1081,13 +1112,12 @@ def histogramdd(sample, bins=10, range=None, density=None, weights=None):
+     hist = hist[core]
+ 
+     if density:
+-        # calculate the probability density function
+-        s = hist.sum()
++        widths = []
+         for i in _range(D):
+             shape = np.ones(D, int)
+             shape[i] = nbin[i] - 2
+-            hist = hist / dedges[i].reshape(shape)
+-        hist /= s
++            widths.append(dedges[i].reshape(shape))
++        hist = _histogramdd_density(hist, widths)
+ 
+     if (hist.shape != nbin - 2).any():
+         raise RuntimeError(

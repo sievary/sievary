@@ -1,0 +1,35 @@
+diff --git a/numpy/lib/tests/test_histograms.py b/numpy/lib/tests/test_histograms.py
+index 3e9472c..ca04e6b 100644
+--- a/numpy/lib/tests/test_histograms.py
++++ b/numpy/lib/tests/test_histograms.py
+@@ -78,6 +78,15 @@ def test_density(self):
+             [1, 2, 3, 4], [0.5, 1.5, np.inf], density=True)
+         assert_equal(counts, [.25, 0])
+ 
++    @pytest.mark.parametrize("dtype", [np.int8, np.int16, np.int32, np.int64])
++    def test_density_signed_bin_widths(self, dtype):
++        lo, hi = np.iinfo(dtype).min, np.iinfo(dtype).max
++        edges = np.array([lo, hi - 1, hi], dtype=dtype)
++        density, _ = histogram(edges, bins=edges, density=True)
++        # The wide bin contains one point. The final unit-width bin contains two.
++        expected = [1 / (3 * (hi - 1 - lo)), 2 / 3]
++        assert_allclose(density, expected, rtol=1e-15, atol=0)
++
+     def test_outliers(self):
+         # Check that outliers are not tallied
+         a = np.arange(10) + .5
+@@ -858,6 +867,14 @@ def test_density_non_uniform_2d(self):
+         hist, edges = histogramdd((y, x), bins=(y_edges, x_edges), density=True)
+         assert_equal(hist, 1 / (8 * 8))
+ 
++    @pytest.mark.parametrize("y_edges", [[-1, 1], [-100, 100]])
++    def test_density_signed_bin_area(self, y_edges):
++        x = np.array([-100, 100], dtype=np.int8)
++        y = np.array(y_edges, dtype=np.int8)
++        hist, _ = histogramdd((x, y), bins=(x, y), density=True)
++        area = 200 * (y_edges[1] - y_edges[0])
++        assert_allclose(hist, [[1 / area]], rtol=1e-15, atol=0)
++
+     def test_density_non_uniform_1d(self):
+         # compare to histogram to show the results are the same
+         v = np.arange(10)

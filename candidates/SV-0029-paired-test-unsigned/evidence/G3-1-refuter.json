@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0029",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0029-paired-test-unsigned G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6fee7caa6de1347b8287c83d785d500fb8376f6612749ce78319e40508c0f9c4",
+      "evidence/G1-1.json": "a43a92ed0e246eaf1d8557c8848409758b9ab0d0c2a7dd465840ca3d01e25dbd",
+      "reproduce.py": "494849f661d195fe563724f22b729fa38b8093a281828e70993a96c67f3cf201"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0029/G3-refuter-codex-20261205T091038Z",
+    "packet_sha256": "1d0dadd78c58cbd340f41aa757f1d39418ee4b454815d644ec5fb98ccda5d0af",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "f7d11940810b01ff64e39377a62889fa5e6ed88ee355fb7195789d9d257ccb4d",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "The t-statistic is calculated as ``np.mean(a - b)/se``",
+        "source": "[ttest_rel docstring at the tested revision](https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L7007-L7010)"
+      },
+      {
+        "quote": "return ttest_1samp(a - b, popmean=0., axis=axis, alternative=alternative,\n                       _no_deco=True)",
+        "source": "[Installed ttest_rel implementation](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:7033)"
+      },
+      {
+        "quote": "a, b : array_like\n    The arrays must have the same shape.",
+        "source": "[Packet documentation, input contract](~/.local/share/sievary/runs/SV-0029/G3-refuter-codex-20261205T091038Z/docs.txt:8)"
+      },
+      {
+        "quote": "xp_assert_close(r2.statistic, -r1.statistic)\n        xp_assert_close(r2.pvalue, r1.pvalue)",
+        "source": "[Installed regression test for swapped samples with NaN omission](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/tests/test_stats.py:5359)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "A literal reading of the documented formula, `np.mean(a - b)/se`, lets NumPy determine the dtype of `a - b`. For two `uint8` arrays, NumPy produces [255, 254, 253], and the installed implementation passes those values directly to `ttest_1samp`. The reported statistic is correct for those wrapped differences.",
+    "why": "The formula explains the result under a literal reading. Treating unsigned wraparound as part of the contract requires an inference that the input documentation does not support. I reproduced +439.9409051224949 and verified that swapping the same uint8 samples gives +3.464101615137755, although swapping paired samples should negate the statistic. The same observations stored as int16 or float64 give \u22123.464101615137755 in the original order. The overflow changes the direction of the paired comparison for valid, exactly represented inputs."
+  },
+  "run_at": "2026-12-05T09:11:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (intended_design) is moderate.",
+  "verdict": "pass"
+}

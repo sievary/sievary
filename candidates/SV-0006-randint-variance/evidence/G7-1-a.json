@@ -1,0 +1,73 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0006-randint-variance G7 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G7",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bcaad0e842e9e91f910b7f23733d57d23fcd56687a0c2695b2d0991022ad0ab1",
+      "patch/fix.patch": "a589997175d61ad1999272b436997c8f6ed9d8e991690cb82bd73357fe80f584",
+      "patch/test.patch": "a1a2a20677c0f58f3961c8a90b43c7ca680dba4b3e44b78e8229ef008e448a22"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G7-a-codex-20261205T075837Z",
+    "packet_sha256": "f11eaacfb53c2a0e02118115ae649c479e742213f79b2b2b80c44ebe5d6f05e8",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "8aeaf394ba7e4d54931984f7d5468b885341b3ce37dc4e6927b46d363dfe179e",
+  "result": {
+    "lint": [
+      {
+        "detail": "246 prose words (limit 250)",
+        "ok": true,
+        "rule": "budget"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "sections"
+      },
+      {
+        "detail": "9 non-empty lines",
+        "ok": true,
+        "rule": "reproducer_lines"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_hype"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_first_person_ai"
+      },
+      {
+        "detail": "disclosure line present",
+        "ok": true,
+        "rule": "disclosure"
+      }
+    ],
+    "report_sha256": "61689013dce0aff396aa9d05c61efa1d430016887e8cf8d2029429ed2d4802f2",
+    "word_count": 246
+  },
+  "run_at": "2026-12-05T08:00:10Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Report written (246 prose words); lint clean.",
+  "verdict": "pass"
+}

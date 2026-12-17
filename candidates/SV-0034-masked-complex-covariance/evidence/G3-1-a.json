@@ -1,0 +1,82 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G1-1.json": "066f98195881c32f9a362a62bdd45eb8e8b4c206dc2bef10dc1ab270f787f32a",
+      "reproduce.py": "4d9faaed34d60aa7491d9a0f42aac14d26dcc9c149f3964c231b2544b774ad29"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G3-a-claude-20261205T094418Z",
+    "packet_sha256": "795548179e4b6dfec85a390eaa960cc39b2dc5bd4f98a2dc0cf4fe4db8144b00",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "851a2925ac4f424a26ba88e65271fc001614c42303d236659ccb1c88e1c3fd48",
+  "result": {
+    "citations": [
+      {
+        "quote": "Except for the handling of missing data this function does the same as\n    `numpy.cov`. For more details and examples, see `numpy.cov`.",
+        "source": "https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/ma/extras.py#L1728-L1729"
+      },
+      {
+        "quote": "x : array_like\n        A 1-D or 2-D array containing multiple variables and observations.",
+        "source": "numpy/ma/extras.py:1739-1740"
+      },
+      {
+        "quote": "then the covariance matrix element :math:`C_{ij}` is the covariance of\n    :math:`x_i` and :math:`x_j`. The element :math:`C_{ii}` is the variance\n    of :math:`x_i`.",
+        "source": "https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/lib/_function_base_impl.py#L2729-L2731"
+      },
+      {
+        "quote": "Note that for complex numbers, the absolute value is taken before\n    squaring, so that the result is always real and nonnegative.",
+        "source": "https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/_core/fromnumeric.py#L4427-L4428"
+      },
+      {
+        "quote": "# Handles complex arrays too",
+        "source": "numpy/lib/_function_base_impl.py:2843"
+      },
+      {
+        "quote": "x = np.array([[1, 2, 3], [1j, 2j, 3j]])\n        res = np.array([[1., -1.j], [1.j, 1.]])\n        assert_allclose(cov(x), res)",
+        "source": "numpy/lib/tests/test_function_base.py:2926-2928"
+      },
+      {
+        "quote": "data = np.dot(filled(x, 0), filled(x.T.conj(), 0)) / fact",
+        "source": "numpy/ma/extras.py:1814"
+      },
+      {
+        "quote": "x = ma.array(x, ndmin=2, copy=True, dtype=float)",
+        "source": "numpy/ma/extras.py:1671"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "np.ma.cov is effectively real-only. `_covhelper` explicitly coerces x (line 1671) and y (line 1697) to float, and NumPy emits a ComplexWarning, so the loss is announced. Neither the np.ma.cov nor the np.cov docstring mentions complex data. \"Does the same as numpy.cov\" is only a loose summary, since np.ma.cov already lacks np.cov's fweights, aweights and dtype parameters. On this view, complex support would be an enhancement request.",
+    "why": "I reproduced this on the installed 2.6.0.dev0+git20261129.61ae52f. np.ma.cov(1j*np.arange(3)) returns 0.0 with ComplexWarning, while np.cov returns 1+0j on the same unmasked data. A second probe, [1+1j, 2+3j, 4+2j], gives 3.33 from np.cov and 2.33 from np.ma.cov.\n\nContract: the np.ma.cov docstring promises the same behavior as numpy.cov except for missing-data handling. Nothing is masked here, so the exception does not apply. numpy.cov handles complex input, as its source comment, its test_complex test and its complex type-stub overloads show. Its docstring defines C_ii as the variance, and the np.var docs define complex variance using the absolute value, which gives 1 here.\n\nInputs: x is documented as array_like in a 1-D or 2-D layout, with no dtype restriction. The np.ma.cov stub types it as ArrayLike. The call uses default arguments.\n\nCounterargument: the missing fweights, aweights and dtype parameters are visible differences in the signature. They do not license a different value for an accepted input under default arguments. I found no real-only restriction in the np.ma.cov docstring. Its own computation applies .conj() (lines 1808 and 1814), which only matters for complex data and is undone by the earlier float cast. This points to the cast being a defect rather than a documented design choice. A ComplexWarning reports the discarded imaginary part but does not document a limitation.\n\nLimits: neither cov docstring explicitly says \"complex\", so support rests on the sameness promise combined with numpy.cov's tested behavior. I did not check git history or upstream discussions for why the float cast was added."
+  },
+  "run_at": "2026-12-05T09:45:42Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

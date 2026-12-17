@@ -1,0 +1,43 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0001-gradient-byte-order G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "25e7309b49e2dcb4835bfc539d72da4ffa440b795e1183a531bbc7587b978798",
+      "reproduce.py": "5e4e388f5bbf9e88b244473c6177b9f0a13108a9e3fc44a8356d4c87c627c658"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G3-a-claude-20261205T065832Z",
+    "packet_sha256": "28591026350973deb36b72d203891b687e014485d142e2bd60e77474135ea69b",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "07fe812382a5464913f74b1347c841d2229c22fcb9dd4f27b4d75cdcbfae03ff",
+  "result": {
+    "citations": null,
+    "contract_violated": null,
+    "error": "no valid JSON output (exit 1): Expecting value: line 1 column 1 (char 0)",
+    "strongest_counterargument": null
+  },
+  "run_at": "2026-12-05T06:58:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Agent run failed: no valid JSON output (exit 1): Expecting value: line 1 column 1 (char 0)",
+  "verdict": "inconclusive"
+}

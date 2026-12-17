@@ -1,0 +1,29 @@
+diff --git a/numpy/lib/tests/test_function_base.py b/numpy/lib/tests/test_function_base.py
+index b0a62b8..ea8d312 100644
+--- a/numpy/lib/tests/test_function_base.py
++++ b/numpy/lib/tests/test_function_base.py
+@@ -3003,6 +3003,24 @@ def test_aweights(self):
+         w = -1.0 * np.ones(3)
+         assert_raises(ValueError, cov, self.x1, aweights=w)
+ 
++    @pytest.mark.parametrize("scale", [1e-200, 1e200, 1e308])
++    @pytest.mark.parametrize("frequencies, expected", [(None, 2), ([2, 1], 4 / 3)])
++    def test_aweights_extreme_scale(self, scale, frequencies, expected):
++        with np.errstate(all="raise"):
++            actual = cov([1., 3.], fweights=frequencies, aweights=[scale, scale])
++        assert_allclose(actual, expected)
++
++    def test_aweights_extreme_scale_zero_frequency(self):
++        with np.errstate(all="raise"):
++            actual = cov([0., 1., 3.], fweights=[0, 2, 1],
++                         aweights=[1e308, 1e-200, 1e-200])
++        assert_allclose(actual, 4 / 3)
++
++    def test_aweights_extreme_scale_ddof_zero(self):
++        with np.errstate(all="raise"):
++            actual = cov([1., 3.], aweights=[1e308, 1e308], ddof=0)
++        assert_allclose(actual, 1)
++
+     def test_unit_fweights_and_aweights(self):
+         assert_allclose(cov(self.x2, fweights=self.frequencies,
+                             aweights=self.unit_weights),

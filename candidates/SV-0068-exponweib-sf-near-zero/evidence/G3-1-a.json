@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G1-2.json": "5f4d82465aba63220c714618c209bfb6cce3307d41f75dbe3fec177a717f85fb",
+      "reproduce.py": "f49133670fbb7b59b2f7be9e9c116a02e011cde201bc1507f9bd5f35daf4dd50"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G3-a-claude-20261205T172628Z",
+    "packet_sha256": "1624bca8c36845ff02b70f812319c21e0c54a4ab51a01262b13553f617987955",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "83379a19f9e14b00acbc0565ae0027f408bb83c76c8128559c741c8428cea50f",
+  "result": {
+    "citations": [
+      {
+        "quote": "F(x, a, c) = [1-\\exp(-x^c)]^a",
+        "source": "scipy/stats/_continuous_distns.py:2327"
+      },
+      {
+        "quote": "for :math:`x > 0`, :math:`a > 0`, :math:`c > 0`.",
+        "source": "scipy/stats/_continuous_distns.py:2329"
+      },
+      {
+        "quote": "Survival function (1 - `cdf`) at x of the given RV.",
+        "source": "scipy/stats/_distn_infrastructure.py:2218"
+      },
+      {
+        "quote": "Survival function  (also defined as ``1 - cdf``, but `sf` is sometimes more accurate).",
+        "source": "scipy/stats/_distn_infrastructure.py:81"
+      },
+      {
+        "quote": "Inverse survival function (inverse of `sf`) at q of the given RV.",
+        "source": "scipy/stats/_distn_infrastructure.py:2349"
+      },
+      {
+        "quote": "The main reason would be to improve numerical accuracy: for example,\n    the survival function ``_sf`` is computed as ``1 - _cdf`` which can\n    result in loss of precision if ``_cdf(x)`` is close to one.",
+        "source": "scipy/stats/_distn_infrastructure.py:1783-1785"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is an ordinary floating-point limitation in an extreme corner (a = 0.01, c = 10, x^c = 1e-30). exp(-x^c) rounds to 1 in binary64. The _sf override using _pow1pm1 was written to keep accuracy in the right tail, which is tested and works, and SciPy does not promise full accuracy for every combination of shape parameters.",
+    "why": "The documented CDF and domain (x > 0, a > 0, c > 0) include these inputs, and sf is documented as 1 - cdf. On the installed 2.0.0.dev build (9542bb9), cdf(0.001, 0.01, 10) = 0.5011872336272722 but sf = 1.0, so their sum is 1.5011872336272722. The correct sf is about 0.4988, an ordinary mid-distribution value, so this is not tail underflow or a tolerance matter.\n\nThe plain 1 - cdf from the same library gives 0.49881276637272776. The _sf override is therefore far less accurate here than the generic default, although the docs say such overrides exist mainly to improve accuracy and that sf is \"sometimes more accurate\" than 1 - cdf. The cause is that -exp(-x**c) rounds to -1 before _pow1pm1 is applied (_continuous_distns.py:2372).\n\nisf(0.5, 0.01, 10) also returns 0.0, while ppf(0.5, 0.01, 10) = 0.0009765624999999997. sf at that returned isf value is 1.0, not 0.5, which contradicts the documented inverse relationship.\n\nI found no documented accuracy limitation for exponweib in its docstring that would excuse this. The existing sf and isf tests shown cover mainly tail values and require tight relative tolerances (1e-14 and 5e-14). I did not search the full SciPy tutorials or the upstream issue tracker."
+  },
+  "run_at": "2026-12-05T17:26:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

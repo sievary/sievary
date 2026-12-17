@@ -1,0 +1,100 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0012",
+  "command": "sievary reproduce candidates/SV-0012-wald-sample-support --review-root ~/.cache/sievary-w5-20261205/historical/numpy-1.26.4 --main-review-root ~/.cache/sievary-w5-20261205/envs/numpy",
+  "env": {
+    "packages": {
+      "numpy": "1.26.4"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "numpy": "2.7.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+          "version": "2.7.0.dev0+git20261204.c8fa8d8"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "numpy": "1.26.4"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.12.15",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.12/site-packages/numpy/__init__.py",
+          "version": "1.26.4"
+        }
+      }
+    },
+    "python": "3.12.15",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.12/site-packages/numpy/__init__.py",
+      "version": "1.26.4"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "7827b00b5c0757ec1399a63ee7b8e62ba795e6e3558be1643591859dae20f68e",
+      "reproduce.py": "cfce340c2a9624ee76b2cb4a1626babf998e72fb36b91b1f228acca97a082c06"
+    }
+  },
+  "record_sha256": "269e86d45a0cd737ea3340e739928b712918e9019f0e60ecff5cb9c9e77c1ca5",
+  "result": {
+    "main": {
+      "already_fixed": true,
+      "bug_present": false,
+      "commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "detail": "Count of negative samples in a fixed sequence.",
+      "expected": "0",
+      "head_checked_at": "2026-12-05T07:06:54Z",
+      "observed": "0",
+      "protocol_valid": true,
+      "requested_commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": false, \"observed\": \"0\", \"expected\": \"0\", \"detail\": \"Count of negative samples in a fixed sequence.\"}\n",
+      "stdout_sha256": "f118e3a1ab103780a3c7ca85be0ae0fd874e86aac0de4ffa4015adf6e39237ea",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+      "detail": "Count of negative samples in a fixed sequence.",
+      "expected": "0",
+      "observed": "3",
+      "protocol_valid": true,
+      "requested_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"3\", \"expected\": \"0\", \"detail\": \"Count of negative samples in a fixed sequence.\"}\n",
+      "stdout_sha256": "ec4ce6bde9cf93da017a4c306b50a76358b7d57df609ebc31030bf94d00b55f7",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T07:06:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "The discrepancy reproduced at the pinned revision and was absent at checked main.",
+  "verdict": "fail"
+}

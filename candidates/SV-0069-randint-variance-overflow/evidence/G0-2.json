@@ -1,0 +1,34 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 2,
+  "candidate": "SV-0069",
+  "command": "sievary --repo-root . gate candidates/SV-0069-randint-variance-overflow G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "9401b3fddb9f01f1991cdcbf5aeea215f92e924c36ee198aa7cbb7f0bdb2f9cd",
+      "reproduce.py": "e652af1d395c5d997159b82481a7c902393cf5a9808bd564e8df46d9a14f9269"
+    }
+  },
+  "record_sha256": "ff4b447aaf7b1fdfb91fab6af96fd24fb60751db26f3f0b649a38ea115b6ddbd",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "no_earlier_duplicate": false,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T17:59:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks failed: no_earlier_duplicate.",
+  "verdict": "fail"
+}

@@ -1,0 +1,418 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0025",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0025-lombscargle-floating-offset G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "90c3c78429ed648ce83dd86edb009f515a5a628ed5590ad7b27d47bf10a3bc16",
+      "evidence/G1-1.json": "493b8a5b1fa4a1ae2198311f87335daf48d0d95dd71449e6efb010d8cacf6bab"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0025/G4-a-codex-20261205T090050Z",
+    "packet_sha256": "389cfc81a319d8cd6a05227ee4c13ddfc425c2cca57de6b3bf7a921a7255861f",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/scipy/scipy/pull/21729 (no)",
+  "record_sha256": "557fb4f7a97a637b6c67b80348a833b2eab19dca23f60b52252d057412241357",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "The discussion identifies floating-mean cancellation when the square of a mean is subtracted from a raw second moment. It affects the sine and cosine variances near pseudo-Nyquist frequencies. The merged fix in scipy/signal/_spectral_py.py::lombscargle floors the CC and SS fit denominators. It preserves the same raw-moment subtraction for the measurement variance YY used by the candidate's normalized-power branch. A four-sample cosine with a 2**27 baseline still returned inf when run against the merged source.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/21729"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports ZeroDivisionError for sample times on a regular grid with gaps at a multiple of the pseudo-Nyquist frequency. The associated fix is #21729. The original report concerns degeneracy in the trigonometric fit.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/8787"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the zero fit determinant for #8787. The merged changes handle array-like inputs and clarify documentation. The denominator work continued in #21729.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21721"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports division by zero in the legacy phase-angle formula when cc equals ss.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/3787"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Uses atan2 to remove the problematic phase-angle division in the legacy Cython implementation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/3788"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a zero division in the legacy compiled trigonometric fit with default, unnormalized power.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/13812"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a spurious last-frequency value for a perfect harmonic signal on SciPy 1.5.0. The notebook became unavailable and the issue was closed with #21729 mentioned as a possible resolution.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/13180"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses normalization conventions and documentation, including input centering and the output normalization option.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/2162"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces floating-mean fitting and the raw-moment measurement variance used for normalized power. The diff and discussion cover offset handling and the normalization formula.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21277"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Records the compatibility decision to default floating_mean to False. The candidate explicitly enables it.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/21696"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports mutation of the input array while subtracting its offset with the legacy precenter=True option.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/23474"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The complex-input proposal retains raw-moment subtraction for normalized power in its proposed diff.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26725"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Documents the introduction of floating-mean fitting and lists the fit-denominator changes in #21729.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/blob/main/doc/source/release/1.15.0-notes.rst"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry independently shows infinite normalized power from a common measurement offset with a different data set. Its SciPy links lead to the implementation and PRs #21277, #21729 and #26725. The registry page links no upstream report of the measurement-offset failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-004-lombscargle-offset/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External report of overflow while summing finite input weights. It links SciPy PRs #21277 and #21729 as background and links no upstream report of the weight overflow.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-005-lombscargle-weights/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 23,
+        "query": "lombscargle",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 11,
+        "query": "\"Lomb-Scargle\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "lombscargle \"floating_mean\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "lombscargle \"division by zero\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle \"cancellation\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle \"overflow\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "lombscargle \"normalized\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "lombscargle \"offset\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle \"inf\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "lombscargle \"variance\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 5,
+        "query": "\"catastrophic cancellation\" \"variance\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"mean of squares\" \"variance\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"lombscargle\" \"large offset\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"lombscargle\" \"negative power\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issues, open and closed"
+      },
+      {
+        "hits": 22,
+        "query": "lombscargle",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PRs, open and closed"
+      },
+      {
+        "hits": 7,
+        "query": "\"Lomb-Scargle\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PRs, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "lombscargle \"floating_mean\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "lombscargle \"division by zero\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle cancellation",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle overflow",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle \"normalized\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PRs, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "lombscargle offset",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle variance",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle \"inf\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PRs, open and closed"
+      },
+      {
+        "hits": 21,
+        "query": "lombscargle",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 6,
+        "query": "\"Lomb-Scargle\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 3,
+        "query": "\"floating mean\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 3,
+        "query": "lombscargle normalization",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 30,
+        "query": "\"division by zero\"",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 132,
+        "query": "Read comments for #8787, #21729, #21277, #2162, #13812, #26754, #26725, #12572, #21721 and #13180",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issue and PR discussions"
+      },
+      {
+        "hits": 6,
+        "query": "Read diffs for #21729, #21721, #3788, #21277, #26725 and #26754",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy PR diffs"
+      },
+      {
+        "hits": 2,
+        "query": "Read #13180 and #23474",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy issue pages"
+      },
+      {
+        "hits": 11,
+        "query": "Count lines mentioning lombscargle, floating_mean or the associated issue and PR numbers in 1.15.0, 1.16.0, 1.17.0, 1.18.0 and 1.18.1",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "Retrieve 1.19.0 notes via GitHub Contents, rendered GitHub, raw GitHub and devdocs",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub SciPy release notes and SciPy devdocs"
+      },
+      {
+        "hits": 0,
+        "query": "Resolve SciPy default branch and read repos/scipy/scipy/contents/scipy/signal/_spectral_py.py. Direct access failed",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "gh CLI and public GitHub REST URL"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/signal/_spectral_py.py on default branch and at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub Contents connector"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/signal/_spectral_py.py at the merges of #21729 and #21277",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "GitHub Contents connector"
+      },
+      {
+        "hits": 4,
+        "query": "Licklider Engineering, ulpaudit and scientific-correctness scoped searches for Lomb\u2013Scargle, plus SciPy lombscargle floating_mean normalized variance cancellation large offset inf GitHub",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "Web search, four queries in one batch"
+      },
+      {
+        "hits": 0,
+        "query": "Lomb and Lomb-Scargle",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "Licklider Engineering page"
+      },
+      {
+        "hits": 0,
+        "query": "Lomb",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "ulpaudit GitHub README"
+      },
+      {
+        "hits": 2,
+        "query": "Lomb\u2013Scargle",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "scientific-correctness GitHub README"
+      },
+      {
+        "hits": 0,
+        "query": "peak infinite",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "scientific-correctness GitHub README"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "scientific-correctness GitHub commits"
+      },
+      {
+        "hits": 2,
+        "query": "Read the external registry's SCIPY-004 and SCIPY-005 finding pages and check their upstream links",
+        "run_at": "2026-12-05T09:05:30Z",
+        "where": "scientific-correctness GitHub Contents"
+      }
+    ],
+    "why": "SciPy PR #21729 qualifies as same-mechanism prior art because it documents cancellation in the same raw-moment variance formula within lombscargle. Its fix covers the trigonometric fit denominators. The candidate's measurement variance still rounds to zero before the normalized-power division. The default-branch source and packet pin had the same file blob, and a four-sample check against the fetched default-branch function returned approximately 1 with no baseline and inf with an exactly representable 2**27 baseline. The exact large-offset failure appeared in the external registry. Licklider Engineering and ulpaudit yielded no Lomb\u2013Scargle match. The 1.19.0 notes were unavailable. Issue, PR and source checks succeeded through the GitHub connector."
+  },
+  "run_at": "2026-12-05T09:05:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 44 queries, 1 blocking upstream matches, fixed on main=False.",
+  "verdict": "inconclusive"
+}

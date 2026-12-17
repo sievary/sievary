@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0011",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0011-round-halfway G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c97fe8e05219afb6657b167ad9c38c041a05fc1416a9d243b411da536670a40a",
+      "evidence/G1-1.json": "c6b07e68cd4ec6d3e54a33c0aa9eecb91ef17c369058a1e4a571616b74117a21",
+      "reproduce.py": "f9ad19879ae8889d546d27ebf01755a3006102f72d71d0b70230e85ebad113a1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0011/G3-refuter-codex-20261205T082151Z",
+    "packet_sha256": "6292cef2f43c545de7d1c3ac30ecdff3e867f05bac92f5445403f15fc3adebe0",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "refuter",
+  "record_sha256": "13ac8b7af837fee885d24312e263a804b6dd88cff1b950abcfefe5de59cecdaa",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "For values exactly halfway between rounded decimal values, NumPy\nrounds to the nearest even value.",
+        "source": "NumPy 1.26.4, numpy/core/fromnumeric.py:3307\u20133308 (numpy.round docstring, Notes)"
+      },
+      {
+        "quote": ">>> np.round([.5, 1.5, 2.5, 3.5, 4.5]) # rounds to nearest even value\narray([0., 2., 2., 4., 4.])",
+        "source": "docs.txt (Examples)"
+      }
+    ],
+    "concede": false,
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "strength": "strong",
+    "strongest_counterargument": "NumPy documents that exact ties round to the nearest even value. With the default of zero decimal places, 4.5 is halfway between 4 and 5, so 4.0 is the specified result.",
+    "why": "The supplied reproducer confirmed the scalar result of 4.0. Its expected value of 5.0 comes from Decimal's ROUND_HALF_UP mode, which applies a different tie-breaking rule."
+  },
+  "run_at": "2026-12-05T08:22:10Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter found a strong cited argument: intended_design.",
+  "verdict": "fail"
+}

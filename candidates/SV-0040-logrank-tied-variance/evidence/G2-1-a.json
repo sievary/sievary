@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0040",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0040-logrank-tied-variance G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "evidence/G1-2.json": "7d365d1166433b46d13f79261398137adcbf7ad88a90d656d4a623d178bd7f55"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0040/G2-a-codex-20261205T094030Z",
+    "packet_sha256": "1adb86e6a8a2da327de947239c389a8c5cfc5821d8066a09ecb49f6c660ab1a4",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "c65552ed6768354d8309688a6385f56bf991f30d7302b4cfede0a0a2d85d0bb7",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\nfrom fractions import Fraction\n\nk, excess = 40_000, 70\nobserved_x = k + excess\nobserved_y = k - excess\nat_risk_x = observed_x + (k - excess)\nat_risk_y = observed_y + (k + excess)\nevents = observed_x + observed_y\nat_risk = at_risk_x + at_risk_y\n\nexpected_x = Fraction(events * at_risk_x, at_risk)\nvariance_x = (\n    expected_x\n    * Fraction(at_risk - events, at_risk)\n    * Fraction(at_risk_y, at_risk - 1)\n)\nsquared_z = (observed_x - expected_x) ** 2 / variance_x\nwith localcontext() as ctx:\n    ctx.prec = 80\n    z = (Decimal(squared_z.numerator) / Decimal(squared_z.denominator)).sqrt()\n    if observed_x < expected_x:\n        z = -z\n    print(repr(float(z)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.699997812496582",
+    "method": "Applied the documented signed logrank formula using exact rational arithmetic. All 160,000 subjects were at risk at the sole event time, when 80,000 failures occurred. Group X had 40,070 observed failures and 40,000 expected failures. The right-censoring times contribute no additional events. Evaluated the square root with 80-digit Decimal precision and reported the float repr.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:41:07Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.699997812496582 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

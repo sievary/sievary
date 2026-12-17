@@ -1,0 +1,29 @@
+diff --git a/numpy/_core/tests/test_umath.py b/numpy/_core/tests/test_umath.py
+index a87c36c..3f65730 100644
+--- a/numpy/_core/tests/test_umath.py
++++ b/numpy/_core/tests/test_umath.py
+@@ -3288,6 +3288,24 @@ def test_sign_complex(self):
+             assert_(res is out)
+             assert_equal(res, tgt)
+ 
++    @pytest.mark.parametrize("dtype", [np.complex64, np.complex128, np.clongdouble])
++    @pytest.mark.parametrize("limit", ["max", "smallest_subnormal"])
++    def test_sign_complex_finite_range(self, dtype, limit):
++        finfo = np.finfo(dtype)
++        value = getattr(finfo, limit)
++        samples = np.empty(4, dtype=dtype)
++        samples.real = [value, -value, value, -value]
++        samples.imag = [value, value, -value, -value]
++
++        unit = np.sqrt(finfo.dtype.type(0.5))
++        expected = np.empty_like(samples)
++        expected.real = [unit, -unit, unit, -unit]
++        expected.imag = [unit, unit, -unit, -unit]
++        with np.errstate(over='ignore', under='ignore'):
++            result = np.sign(samples)
++        assert_equal(result.dtype, expected.dtype)
++        assert_allclose(result, expected, rtol=2 * finfo.eps, atol=0)
++
+     def test_sign_dtype_object(self):
+         # In reference to github issue #6229
+ 

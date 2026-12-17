@@ -1,0 +1,57 @@
+{
+  "purpose": "Independent main execution for owner review",
+  "candidate": "SV-0052",
+  "repo": "https://github.com/pandas-dev/pandas",
+  "main_commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+  "main_checked_at": "2026-12-05T11:25:47Z",
+  "main_after_run": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+  "main_rechecked_at": "2026-12-05T11:26:06Z",
+  "submission_sha256": {
+    "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+    "reproduce.py": "941a2d3c7b8ad14f32bc692e4820a1c0936f134ae4e02522ae76d59eaa6ec257",
+    "patch/test.patch": "4c88291cdd7c33c6a91bbf9f76466d382d16c55a95c43312afd7b2c7cbf3c65c",
+    "patch/fix.patch": "8abce5f2581f19f08e8d50039ca918edbe0e51054203833cac54a0f33ba06910"
+  },
+  "diagnostic_manifest_sha256": "ae9c2c0e4e0de5651bd810af9bedaca2ff01a152db6006035e86081e6cd2b7b6",
+  "reproducer_wheel": {
+    "filename": "pandas-0+untagged.1.g6a5ad6d-cp314-cp314-linux_x86_64.whl",
+    "wheel_sha256": "ae71880868a04e5c5c9d00e1bbd4a6edbe1d249e4d7247b3a8ebe868da5cf2a4",
+    "installed_record_sha256": "898e26e797d27237f65150863bd98850f2b613632116a9b89b82fdfc76ac3b44"
+  },
+  "pytest_config": {
+    "commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+    "path": "pyproject.toml",
+    "repo": "https://github.com/pandas-dev/pandas",
+    "sha256": "45155dc752140810ebb4ac153373efc32a9e457f6a7ab51f3b2d03cf33cf78a7"
+  },
+  "verdict": "pass",
+  "summary": "24 selected regression cases failed before and passed after. All 286 passing baseline neighbors still pass.",
+  "selected": {
+    "after": {
+      "passed": 32
+    },
+    "before": {
+      "failed": 24,
+      "passed": 8
+    }
+  },
+  "neighbors": {
+    "baseline_counts": {
+      "passed": 286
+    },
+    "patched_counts": {
+      "passed": 318
+    },
+    "new_failures": [],
+    "lost_tests": []
+  },
+  "g1_record_sha256": "a11bf37c13aae721a31e95151fd7b165e04573164bbcdd395825d94fdf47f4b4",
+  "g6_record_sha256": "76b8fcd17a4cc79ff7d7c322bb6ffb8820c430afac3de972559aa846ae2b3834",
+  "junit_sha256": {
+    "after.xml": "77cd048af947a1fd6312205d59cfb916d713aee0553f1922d875dad45d00c07f",
+    "before.xml": "d6c84a7652c73fb750447e551aefdb612b096916573850114d6f9f7e45e2ad99",
+    "neighbors-base.xml": "e68888d539eb3f342e7933cf27d51c8109c99ffc74832dd19552f57116d4249d",
+    "neighbors-full.xml": "4bc294ddd22ca3cce5ac0369ce0027f2403ca5b3151ae3428b3d6f2e68da9d57"
+  },
+  "retained_work": "~/.cache/sievary/main-execution/SV-0052-thm4fagk"
+}

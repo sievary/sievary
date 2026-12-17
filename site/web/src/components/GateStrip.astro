@@ -1,0 +1,36 @@
+---
+// Ten cells, G0 to G9, filled with the same code as the grains. The resting gate gets a heavier frame.
+import { GATES, type Candidate } from "../lib/data";
+interface Props { c: Candidate; }
+const { c } = Astro.props;
+const word: Record<string, string> = { pass: "passed", fail: "failed", inconclusive: "unresolved", pending: "not run", stale: "stale" };
+---
+<ol class="strip" aria-label="Gate results">
+  {GATES.map((g, i) => {
+    const s = c.gates[g.code]?.status ?? "pending";
+    return (
+      <li data-state={s} class:list={{ here: i === c.restsAt }}>
+        <a href={`#${g.code.toLowerCase()}`}>
+          <span class:list={["cell", { hatch: s === "inconclusive" }]} aria-hidden="true"></span>
+          <span class="code">{g.code}</span>
+          <span class="name">{g.name}</span>
+          <span class="vh">{word[s] ?? s}</span>
+        </a>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .strip { list-style: none; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+  .strip a { display: grid; gap: 4px; text-decoration: none; }
+  .cell { display: block; height: 22px; border: 1.5px solid var(--ink); background: var(--paper); }
+  [data-state="pass"] .cell { background: var(--brass); }
+  [data-state="fail"] .cell { background: var(--ink); }
+  .here .cell { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .code { font-weight: 800; font-size: var(--size-s); line-height: 1; }
+  .name { font-size: 0.8125rem; line-height: 1.2; color: var(--muted); }
+  .strip a:hover .name { color: var(--ink); text-decoration: underline; }
+  .strip a:focus-visible { outline-offset: 4px; }
+  @media (max-width: 700px) { .name { display: none; } .strip { gap: 4px; } }
+</style>

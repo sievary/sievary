@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0051",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0051-float32-extrapolation G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "38e92773bd878ed9377e9d9a241602fc13aeb4c8995c18291806fd62b85c4cdc",
+      "evidence/G1-1.json": "3c3b1aefb5224e1679daac8270c49e622e4a130e4f3fd6d014ead9cc7fc60a8a",
+      "reproduce.py": "fd01957f2a5bb8602765ec9ae82c942a05dcdd882ad61dbbfd8b69776bb3d210"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0051/G3-a-claude-20261205T100013Z",
+    "packet_sha256": "c0739bf318a27a9693619389ef84de4dd736922f401372594eabbbda3d0f6af1",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "dd91b1054e3a32266cf5396e6d516361420e66233acf648964a863684dad83bc",
+  "result": {
+    "citations": [
+      {
+        "quote": "* 'index': The interpolation uses the numerical values\n              of the DataFrame's index to linearly calculate missing values.",
+        "source": "pandas/core/generic.py:8306-8307 (installed source; https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/generic.py#L8306-L8307)"
+      },
+      {
+        "quote": "NaNs before the first or after the last valid value are filled\n            with the nearest valid value by the NumPy-based methods and left\n            as NaN by the `scipy.interpolate.interp1d` methods. Pass\n            ``fill_value=\"extrapolate\"`` to extrapolate them instead. Leading\n            NaNs are only filled when ``limit_direction`` is 'backward' or\n            'both'.",
+        "source": "pandas/core/generic.py:8354-8359 (docstring, **kwargs; also in docs.txt)"
+      },
+      {
+        "quote": "# distances that overflow int64",
+        "source": "pandas/tests/series/methods/test_interpolate.py:986"
+      },
+      {
+        "quote": "# every difference below is larger minus smaller, which is exact in uint64\n        # where int64 can overflow (e.g. ns timestamps over 292 years apart)",
+        "source": "pandas/core/missing.py:652-653"
+      },
+      {
+        "quote": "span, dist = x_inner - x_edge, x_edge - new_x[outside]",
+        "source": "pandas/core/missing.py:669"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The index is float32, and the distance from the first index value to the nearest valid one (5*2**126) exceeds the float32 maximum (just under 4*2**126). Subtracting in the index's own dtype therefore overflows, as NumPy float32 arithmetic normally does, and NumPy emits a RuntimeWarning, so the failure is not silent. The docstring promises linear extrapolation but says nothing about working precision, widening the index to float64, or handling coordinates whose differences exceed the dtype's range. Index values around 1e38 in float32 are an edge-of-range construction unlikely to occur in real data.",
+    "why": "Reproduced on the installed 3.2.0.dev build: a float32 index returns -inf, with an overflow RuntimeWarning from missing.py:669. The same data with a float64 index returns -4.0.\n\nThe docstring says method='index' calculates linearly from the index's numerical values, and that fill_value=\"extrapolate\" extrapolates the outer NaNs. -inf is not the linear extrapolation of (2**127, 1) and (3*2**126, 2). The input is a finite, strictly increasing numeric Index, and no documentation I read excludes float32 or large magnitudes.\n\nThe documentation does not address precision or intermediate overflow for float indexes. There is evidence that the authors care about this class of problem: a test requires correct extrapolation when index distances overflow int64, and a code comment explains the uint64 workaround. Both cover integer and datetime-like indexes only, so neither promises the same for float32. In a separate run, in-range interpolation across an equally wide float32 gap gave a correct finite result. That suggests the extrapolation path is inconsistent with the np.interp path, but it is an observation rather than a documented promise.\n\nNo citation specifically rules out the float32 dtype-limit defence, so the result is inconclusive rather than pass. A claim at less extreme magnitudes or an explicit statement on working precision would be needed to settle it."
+  },
+  "run_at": "2026-12-05T10:00:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

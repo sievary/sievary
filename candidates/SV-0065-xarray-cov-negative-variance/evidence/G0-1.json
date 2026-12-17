@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0065",
+  "command": "sievary --repo-root . gate candidates/SV-0065-xarray-cov-negative-variance G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "d23988cb3d37fef3b38e76f39b36cfc14684e331ffe10f9c7c988cc0a022a0b0",
+      "reproduce.py": "b753313bca77454dc656e9c23f3073d42d6b6cdbee9d9de1cbf88ae2e8afc695"
+    }
+  },
+  "record_sha256": "b6b702f0a228300f1c7d7c27291076e96460b483232eff9b1c17bf87db62754d",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T11:49:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0012",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0012-wald-sample-support G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "7827b00b5c0757ec1399a63ee7b8e62ba795e6e3558be1643591859dae20f68e",
+      "reproduce.py": "cfce340c2a9624ee76b2cb4a1626babf998e72fb36b91b1f228acca97a082c06"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0012/G3-a-claude-20261205T075024Z",
+    "packet_sha256": "fb0e1db98291afe56498e7862c15b53abcfd2afc41073a02d0008fda91ed71a8",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "da253ae392c2592b6b6d04612edc2679389a50a73f38fc096b978aa79ebcd505",
+  "result": {
+    "citations": [
+      {
+        "quote": "Draw samples from a Wald, or inverse Gaussian, distribution.",
+        "source": "https://numpy.org/doc/1.26/reference/random/generated/numpy.random.Generator.wald.html (docs.txt:3; same text in the installed numpy 1.26.4 Generator.wald.__doc__)"
+      },
+      {
+        "quote": "Drawn samples from the parameterized Wald distribution.",
+        "source": "docs.txt:29"
+      },
+      {
+        "quote": ".. math:: P(x;mean,scale) = \\sqrt{\\frac{scale}{2\\pi x^3}}e^\n                            \\frac{-scale(x-mean)^2}{2\\cdotp mean^2x}",
+        "source": "docs.txt:35-36"
+      },
+      {
+        "quote": "mean : float or array_like of floats\n    Distribution mean, must be > 0.",
+        "source": "docs.txt:16-17"
+      },
+      {
+        "quote": "scale : float or array_like of floats\n    Scale parameter, must be > 0.",
+        "source": "docs.txt:18-19"
+      },
+      {
+        "quote": "extremely large arguments, the algorithm that is used to compute the",
+        "source": "numpy 1.26.4 numpy.random.Generator.hypergeometric.__doc__ (installed; contrasting case where a precision limit is documented)"
+      },
+      {
+        "quote": "assert_(np.all(r > -np.pi) and np.all(r <= np.pi))",
+        "source": "numpy/random/tests/test_generator_mt19937.py:1833 (test_vonmises_large_kappa_range, kappa up to 1e15)"
+      },
+      {
+        "quote": "``Generator`` does not provide a version compatibility guarantee. In\nparticular, as better algorithms evolve the bit stream may change.",
+        "source": "numpy 1.26.4 numpy.random.Generator.__doc__ (installed)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "mean=1e9 with scale=2.25 gives mean/scale of about 4.4e8, an extreme regime where the sampler loses precision to double-precision cancellation. NumPy promises no sampling accuracy at every extreme, and the wald docstring never states in words that output is strictly positive. A maintainer could call this a floating-point limitation that at most needs a documented parameter limit, as hypergeometric has. They might also be reluctant to change seeded output streams.",
+    "why": "The docstring promises samples from the Wald (inverse Gaussian) distribution and gives its density with sqrt(scale/(2*pi*x^3)). That is not real-valued for x<0 when scale>0, so a negative draw cannot come from the documented distribution. The only documented input conditions are mean>0 and scale>0, and the call meets both. No upper bound, ratio limit or precision caveat is given for wald.\n\nOn the precision defence: NumPy states such a limit explicitly where it has one (hypergeometric), and one of its tests requires vonmises output to stay in range even at kappa=1e15. The Generator docstring also allows the bit stream to change when algorithms improve, which answers the stream-stability objection.\n\nReproduced on numpy 1.26.4: 3 negatives in 1000 draws (-105.96, -52.98, -105.96). A further 512 draws are exactly 0, also outside the support, so this is not a small rounding error at a boundary; the true median is about 4.9. A Python reimplementation of the textbook root transform also produced negatives and zeros. A sign-safe algebraic form on the same normals produced neither, with a median of 4.90 for that root. This points to cancellation that can be avoided in double precision.\n\nLimits: positivity follows from the density formula and is not written as 'x > 0' in the docstring. No citation promises accuracy at any particular mean/scale ratio; the defeat of the precision defence rests on the unrestricted documented domain and the absence of any caveat. The C source is not in the installed package, so the cancellation mechanism is inferred from the reimplementation. Upstream reports and later fixes were not checked."
+  },
+  "run_at": "2026-12-05T07:52:04Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

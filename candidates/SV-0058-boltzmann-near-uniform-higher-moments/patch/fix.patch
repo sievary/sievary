@@ -1,0 +1,70 @@
+diff --git a/scipy/stats/_discrete_distns.py b/scipy/stats/_discrete_distns.py
+--- a/scipy/stats/_discrete_distns.py
++++ b/scipy/stats/_discrete_distns.py
+@@ -1162,18 +1162,54 @@
+         temp = self._cdf(vals1, lambda_, N)
+         return np.where(temp >= q, vals1, vals)
+ 
+-    def _stats(self, lambda_, N):
+-        z = exp(-lambda_)
+-        zN = exp(-lambda_*N)
+-        mu = z/(1.0-z)-N*zN/(1-zN)
+-        var = z/(1.0-z)**2 - N*N*zN/(1-zN)**2
+-        trm = (1-zN)/(1-z)
+-        trm2 = (z*trm**2 - N*N*zN)
+-        g1 = z*(1+z)*trm**3 - N**3*zN*(1+zN)
+-        g1 = g1 / trm2**(1.5)
+-        g2 = z*(1+4*z+z*z)*trm**4 - N**4 * zN*(1+4*zN+zN*zN)
+-        g2 = g2 / trm2 / trm2
+-        return mu, var, g1, g2
++    def _stats(self, lambda_, N, moments="mvsk"):
++        mu = None
++        if 'm' in moments:
++            z, zN = exp(-lambda_), exp(-lambda_*N)
++            mu = z/(1.0-z)-N*zN/(1-zN)
++            if moments == 'm':
++                return mu, None, None, None
++
++        rate, n = np.broadcast_arrays(lambda_, N)
++        dtype = np.result_type(rate, n, np.float64)
++        rate, n = rate.astype(dtype, copy=False), n.astype(dtype, copy=False)
++        out = np.full((3,) + n.shape, np.nan, dtype=dtype)
++        out[0] = 0  # A one-point distribution has zero variance.
++        near = (n > 1) & (rate <= 4.5/n)
++        if np.any(near):
++            b, size = rate[near], n[near]
++            x = b*size
++            # Differentiate log(sinh(x/2)/(x/2)) minus its value at b.
++            # At x=4.5, the omitted fourth derivative is below 1e-21.
++            m = np.arange(2, 178, 2)
++            c = 2*(-1.)**(m//2+1)*special.zeta(m) / (2*np.pi)**m
++            squares = np.stack((x*x, b*b))
++            deriv = []
++            for r, start in ((2, 0), (3, 1), (4, 1)):
++                c *= m-r+1
++                outer, inner = np.polynomial.polynomial.polyval(squares, c[start:])
++                deriv.append(outer - (1/size)**m[start]*inner)
++            v, s, k = deriv
++            with np.errstate(over='ignore'):
++                out[:, near] = ((v*size)*size, (-s/(v*sqrt(v)))*x, k/v**2)
++
++        far = (n > 1) & ~near
++        if np.any(far):
++            b, size = rate[far], n[far]
++            # Subtract the cumulants of the geometric tails. Factor out
++            # exp(-b)/(1-exp(-b))**r before taking standardized moments.
++            with np.errstate(over='ignore', divide='ignore', under='ignore'):
++                x, gap = b*size, b*(size-1)
++                q, qn = exp(-b), exp(-x)
++                d = -expm1(-b)
++                scale = size*d / -expm1(-x)
++                tail = exp(-gap)*scale*scale
++                v = 1 - tail
++                s = 1+q - (tail*scale)*(1+qn)
++                k = 1+4*q+q*q - (tail*scale*scale)*(1+4*qn+qn*qn)
++                out[:, far] = ((exp(-b/2)*sqrt(v)/d)**2,
++                               s/(v*sqrt(v))/exp(-b/2), k/v**2/q)
++        return mu, *out
+ 
+ 
+ boltzmann = boltzmann_gen(name='boltzmann', a=0,

@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0061",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0061-randint-mean-overflow G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6378f5cd9cbf3d365f13800751a61f535e384a0f419292f02ca3af553f9b38e0",
+      "evidence/G1-1.json": "87e1daa7008c5858a3a41291b59b5c461d61b9f8a6e111e592655c8914405426",
+      "reproduce.py": "90be87270db32b16289ff717f6059c6831269f15601fcafd891a1ef94c23224f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0061/G3-refuter-codex-20261205T110536Z",
+    "packet_sha256": "bb84e5c2d060d2e8bd65676d7e63823736884fe8e106d64c072b4f0c991978a7",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "06835978359b2ce3ab5f291ee0e9def5bc42d0ec59c0bbee14eb921007ac1546",
+  "result": {
+    "argument_type": "none_found",
+    "citations": [
+      {
+        "quote": "To shift distribution use the ``loc`` parameter.",
+        "source": "Installed scipy.stats.randint docstring, generated from scipy/stats/_distn_infrastructure.py:347"
+      },
+      {
+        "quote": "return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "scipy/stats/_discrete_distns.py:1252"
+      },
+      {
+        "quote": "m2, m1 = np.asarray(high), np.asarray(low)\n        mu = (m2 + m1 - 1.0) / 2",
+        "source": "scipy/stats/_discrete_distns.py:1273"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "SciPy documents `loc` as the way to shift a distribution. The equivalent call `randint.mean(0, 10, loc=2**62)` returns the correctly rounded mean, giving callers a documented workaround.",
+    "why": "The `loc` documentation gives callers an option and states no endpoint restriction. The original endpoints pass SciPy\u2019s validation and both fit in int64. Their sum overflows before floating-point arithmetic begins. I reproduced the resulting negative mean for an entirely positive support, whose correctly rounded mean is 4.611686018427388e+18."
+  },
+  "run_at": "2026-12-05T11:06:21Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (none_found) is weak.",
+  "verdict": "pass"
+}

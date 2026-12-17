@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G1-1.json": "ad857fbfefc1dfacb713a15ca57d8460338b0009bee0050ef5053f46b834588c",
+      "reproduce.py": "585f176bd8a3459c0d4e2821ebb8125e715473513daba60cc0252faeb0300004"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G3-refuter-codex-20261205T100658Z",
+    "packet_sha256": "65c1592da94229d40a73af5ef6945ef853cbe5bca4dd03828499245cdd9ee28e",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "45616a83fb714a43e87863bf106987edf7773e630e11c5ad5f0486bab2cbd396",
+  "result": {
+    "argument_type": "documented_limitation",
+    "citations": [
+      {
+        "quote": "For complex inputs, the `sign` function returns ``x / abs(x)``, the\ngeneralization of the above (and ``0 if x==0``).",
+        "source": "docs.txt:8"
+      },
+      {
+        "quote": "- ignore: Take no action when the exception occurs.",
+        "source": "Installed NumPy, _core/_ufunc_config.py:32"
+      },
+      {
+        "quote": "- Overflow: result too large to be expressed.",
+        "source": "Installed NumPy, _core/_ufunc_config.py:66"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The documented formula uses a magnitude that exceeds the float64 range, and the reproducer explicitly suppresses overflow handling. If the formula is read as a sequence of operations in the input's working precision, the expected 45-degree result assumes protection against intermediate overflow that the docstring never promises.",
+    "why": "The overflow documentation explains the warning behavior. The installed complex128 loop takes its infinity branch when the intermediate magnitude overflows, which produces 1j for two equal finite components. Even evaluating the formula literally with NumPy gives 0j in this case. Halving both components preserves their direction and makes sign return approximately 0.7071 + 0.7071j, confirming that the intended result is representable and the intermediate overflow is avoidable."
+  },
+  "run_at": "2026-12-05T10:07:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (documented_limitation) is moderate.",
+  "verdict": "pass"
+}

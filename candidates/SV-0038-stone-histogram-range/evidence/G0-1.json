@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0038",
+  "command": "sievary --repo-root . gate candidates/SV-0038-stone-histogram-range G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "65c7857723373e26584ad9e2e56c8236d0685ef35fbba5d1e8564c94d9f9dabb",
+      "reproduce.py": "0b5527417ec5d0ab4614197aea6df695985ec4e4116020081e8ad320bd83a2bf"
+    }
+  },
+  "record_sha256": "553ab3a305b7396604a1c2fb05d2a1dc65f555952e4f61bb43c27d4d2b2f60b0",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:40:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

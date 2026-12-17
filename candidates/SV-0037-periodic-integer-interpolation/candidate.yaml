@@ -1,0 +1,56 @@
+schema: sievary.candidate/v0
+id: SV-0037
+title: NumPy periodic interp returns one value for four distinct large integer queries
+target:
+  project: numpy
+  repo: https://github.com/numpy/numpy
+  pinned_commit: 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb
+  api: numpy.interp
+  source_paths:
+  - numpy/lib/_function_base_impl.py
+claim:
+  summary: np.interp with period=4 returns [0, 0, 0, 0] for the int64 queries 10**18 + [0, 1, 2, 3] on
+    knots [0, 1, 2, 3] with values [0, 1, 2, 3]. The queries fall exactly on the four knots modulo 4,
+    so the interpolant is [0, 1, 2, 3].
+  observed: '[0.0, 0.0, 0.0, 0.0]'
+  expected: '[0.0, 1.0, 2.0, 3.0]'
+  derivation: 10**18 is divisible by 4, so the queries 10**18 + k have phases k modulo 4 for k = 0, 1,
+    2, 3. Each phase equals a knot, and the piecewise linear interpolant at a knot is that knot's sample
+    value. NumPy converts the queries to binary64 before the remainder; near 10**18 binary64 values are
+    128 apart, so all four queries become 10**18 and get phase 0.
+  supported_input: x is documented as array_like x-coordinates and is a 1-D int64 array of distinct
+    values. The knots and samples are four small binary64 numbers, and period is a nonzero float, which
+    the docstring supports for angular or cyclic coordinates. Integer timestamps are a common periodic
+    coordinate.
+  call: |
+    import numpy as np
+
+    ticks = 10**18 + np.arange(4, dtype=np.int64)
+    print(np.interp(ticks, [0., 1., 2., 3.], [0., 1., 2., 3.], period=4.))
+  contract:
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/lib/_function_base_impl.py#L1564-L1565
+    quote: Returns the one-dimensional piecewise linear interpolant to a function with given discrete
+      data points (`xp`, `fp`), evaluated at `x`.
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/lib/_function_base_impl.py#L1586-L1589
+    quote: A period for the x-coordinates. This parameter allows the proper interpolation of angular
+      x-coordinates. Parameters `left` and `right` are ignored if `period` is specified.
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/lib/_function_base_impl.py#L1572-L1575
+    quote: Otherwise, `xp` is internally sorted after normalizing the periodic boundaries with ``xp =
+      xp % period``.
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: test_periodic_integer_coordinates
+  neighbor_selector: numpy/lib/tests/test_function_base.py::TestInterp
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: NUMPY-014 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/numpy/numpy-014-periodic-integer-interpolation
+security: false

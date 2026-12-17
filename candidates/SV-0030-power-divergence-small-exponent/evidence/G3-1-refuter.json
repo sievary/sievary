@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0030",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0030-power-divergence-small-exponent G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b63c98b552d904fabad2a7b0653cbbcaa82f694ef82a9ec1bd2511a95980bdad",
+      "evidence/G1-1.json": "3f82cccef7e8ac475eb3d4ac4e1cefb47830ca71733c456d1e5cfd956e3b970d",
+      "reproduce.py": "7a5755abf8f9fea51c82723c8e36d0c79907f59ea6402a07e322b1ed95b7bb58"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0030/G3-refuter-codex-20261205T091413Z",
+    "packet_sha256": "54891f37afedc3628224c82bf24f1011d659fcc2aea86a021bf6d0049f764c32",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "8a8b34f9539fb919e44766adc2476c9928248212feb4a95c7a1a30629e660356",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "* ``\"log-likelihood\"`` (value 0)\n        Log-likelihood ratio. Also known as the G-test [3]_.",
+        "source": "docs.txt:33\u201334"
+      },
+      {
+        "quote": "else:\n        # General Cressie-Read power divergence.\n        terms = f_obs * ((f_obs / f_exp)**lambda_ - 1)\n        terms /= 0.5 * lambda_ * (lambda_ + 1)",
+        "source": "Installed scipy/stats/_stats_py.py:7282\u20137285"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The strongest case for leaving this alone is that callers using an exponent this close to zero can use the documented log-likelihood mode. For these counts, that mode agrees with the high-precision result to about 4.4e-15.",
+    "why": "The zero-exponent mode is a practical workaround, and the cited documentation gives no near-zero accuracy limitation for nonzero exponents. I reproduced the zero statistic and confirmed that both powered ratios round to 1 before subtraction. Evaluating the same nonzero-exponent formula with expm1 gives 0.9034057463329486, in agreement with the 100-digit reference. The rounding error also changes the p-value from about 0.342 to 1.0 on documented inputs."
+  },
+  "run_at": "2026-12-05T09:14:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

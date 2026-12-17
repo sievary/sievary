@@ -1,0 +1,25 @@
+diff --git a/numpy/lib/_function_base_impl.py b/numpy/lib/_function_base_impl.py
+index 893728c..2c6f664 100644
+--- a/numpy/lib/_function_base_impl.py
++++ b/numpy/lib/_function_base_impl.py
+@@ -2902,10 +2902,16 @@ def cov(m, y=None, rowvar=True, bias=False, ddof=None, fweights=None,
+         if any(aweights < 0):
+             raise ValueError(
+                 "aweights cannot be negative")
+-        if w is None:
+-            w = aweights
+-        else:
+-            w *= aweights
++        # Analytical weights are relative. Use a common power of two
++        # to keep their squares away from overflow and underflow.
++        active = True if fweights is None else fweights != 0
++        largest = aweights.max(initial=0, where=active)
++        if 0 < largest < np.inf:
++            _, exponent = np.frexp(largest)
++            aweights = np.ldexp(
++                aweights, -exponent, out=np.zeros_like(aweights), where=active
++            )
++        w = aweights if fweights is None else fweights * aweights
+ 
+     avg, w_sum = average(X, axis=1, weights=w, returned=True)
+     w_sum = w_sum[0]

@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-4.json"
+    ],
+    "files": {
+      "candidate.yaml": "52eae648c0c8724988e52198d6837201e87bc2bf664a3b95b92446d9a32e3d43",
+      "evidence/G1-4.json": "98aeba808784b683c8df28b053974e9d60e6da987e74640e790e320bb08644c3",
+      "reproduce.py": "dd008d84fd769164f35ded96e99193059a602da725b59da7de0402a6410126e4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G3-refuter-codex-20261205T082925Z",
+    "packet_sha256": "7fb02c74837271c719216e3ef139e85f67cb2ba3ab3cbc4320628c5867a24a49",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "d6ad9fd2cc907f4ac7ebae0396e0cc1f4cb3dfd86a6726865ebed00fa6de3952",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "Installed scipy/stats/_discrete_distns.py:1252"
+      },
+      {
+        "quote": "d = m2 - m1\n        var = (d*d - 1) / 12.0",
+        "source": "Installed scipy/stats/_discrete_distns.py:1275\u20131276"
+      },
+      {
+        "quote": "var : float\n            the variance of the distribution",
+        "source": "Installed scipy/stats/_distn_infrastructure.py:1440\u20131441"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The strongest defense is an implicit fixed-width arithmetic limit: callers with large support widths could pass integral-valued floats so the intermediate square fits. That workaround returns the expected variance for this case, but the documented input contract gives callers no reason to cast the endpoints.",
+    "why": "The integer endpoints pass SciPy's argument check. Squaring their difference in int64 wraps 2**64 to zero before floating-point division. Using the packet's interpreter, I reproduced -0.08333333333333333 and verified that integral-valued float endpoints returned the expected 1.5372286728091292e+18. The negative result comes from avoidable integer overflow on valid input."
+  },
+  "run_at": "2026-12-05T08:30:01Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

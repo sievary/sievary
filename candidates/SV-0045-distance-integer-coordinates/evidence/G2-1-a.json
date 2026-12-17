@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0045",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0045-distance-integer-coordinates G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ea8b34ca980bdbf4e3da794cddb6c56ccb8f42f89e8700b88980379b0d820733",
+      "evidence/G1-1.json": "8a7c31a2165a0eb012b1d4932007e58579fbdf9ea109d0a64d97edd00f29557d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0045/G2-a-codex-20261205T095130Z",
+    "packet_sha256": "bf26c48726a285985a7a655bd2e45fb04bee06e870799d052dd1dfca184d351b",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "0cb07539a9bd31b0a561fab634b5a5fd16ed87cfafbea38e988a526e2a6037da",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "epoch = 1_700_000_000_000_000_000\nu_point = epoch\nv_point = epoch + 1\ndistance = abs(u_point - v_point)\nprint(repr(float(distance)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "The only coupling moves all unit mass from epoch to epoch + 1. I computed the absolute difference using exact integer arithmetic and converted the result to the documented float return type.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:51:47Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

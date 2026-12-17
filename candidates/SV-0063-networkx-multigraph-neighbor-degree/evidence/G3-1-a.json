@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0063",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0063-networkx-multigraph-neighbor-degree G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d2f1790474cb8b0f7787c3fa697239ba39cf97d22929b7a7b90923f870030c68",
+      "evidence/G1-1.json": "afb74d03cdb22ce3d9a81e0c5ec3b16a19e176cfcf64e7ac4d9f7d1d4460d770",
+      "reproduce.py": "fad20f0a632d508ed46b6574f5513ab34db9c11d63e4814e387734128425d41b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0063/G3-a-claude-20261205T114447Z",
+    "packet_sha256": "02a2229f70b42e6fe76da52abbd5456b35c479dbd61c67e2592ade27fcb33323",
+    "upstream_commit": "ca5b71c1ae9cc146dc0f16b3e796769da6502f06"
+  },
+  "lane": "a",
+  "record_sha256": "337b20a27b9ca5e13492037e5d8b56f70999db4fbd5eddc224fe55f995aa4809",
+  "result": {
+    "citations": [
+      {
+        "quote": "NetworkX algorithms designed for weighted graphs cannot use\n        multigraphs directly because it is not clear how to handle\n        multiedge weights.  Convert to Graph using edge attribute\n        'weight' to enable weighted graph algorithms.",
+        "source": "networkx/classes/multigraph.py:475-478 (MultiGraph.add_edge, Notes)"
+      },
+      {
+        "quote": "where `s_i` is the weighted degree of node `i`, `w_{ij}`\n    is the weight of the edge that links `i` and `j` and\n    `N(i)` are the neighbors of node `i`.",
+        "source": "networkx/algorithms/assortativity/neighbor_degree.py:33-35"
+      },
+      {
+        "quote": "G : NetworkX graph",
+        "source": "networkx/algorithms/assortativity/neighbor_degree.py:40"
+      },
+      {
+        "quote": "weight : string or None, optional (default=None)\n       The edge attribute that holds the numerical value used as a weight.\n       If None, then each edge has weight 1.",
+        "source": "networkx/algorithms/assortativity/neighbor_degree.py:53-55"
+      },
+      {
+        "quote": "The weighted node degree is the sum of the edge weights for\n        edges incident to that node.",
+        "source": "networkx/classes/multigraph.py:991-992 (MultiGraph.degree)"
+      },
+      {
+        "quote": "sum(dd.get(weight, 1) * t_deg[nbr] for nbr, dd in G_S[n].items())",
+        "source": "networkx/algorithms/assortativity/neighbor_degree.py:157"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": false,
+    "strongest_counterargument": "NetworkX's own MultiGraph documentation says weighted-graph algorithms cannot use multigraphs directly, because how to handle multiedge weights is unclear, and tells users to convert to a Graph with a 'weight' attribute first. The average_neighbor_degree formula also assumes one edge per pair: \"w_{ij} is the weight of the edge that links i and j\". It does not say whether parallel edges are summed, or how N(i) and k_j treat them. A weighted call on a MultiGraph is therefore a case where the caller is expected to convert first, and the docstring promises no value for it.",
+    "why": "The observed behaviour is real: reproduce.py returns 3/7. At neighbor_degree.py:157, `dd` for a MultiGraph is the dict of edge keys, so `dd.get(\"weight\", 1)` falls back to 1 and every weight is ignored in the numerator. The denominator, the weighted degree, still sums all parallel weights. The result cannot be read as any weighted average of the neighbour degrees.\n\nThe input, however, is excluded by project documentation. The MultiGraph.add_edge Notes, repeated in multidigraph.py:460-463, say weighted algorithms cannot use multigraphs directly and that users should convert to Graph first.\n\nThe generic \"G : NetworkX graph\" line and the weight parameter text do not specifically promise multigraph support or say how parallel weights combine. The formula refers to a single edge between i and j. The missing `not_implemented_for(\"multigraph\")` guard does not amount to a documented promise. No citation I found defeats the counterargument. I searched the assortativity module and its neighbor-degree tests for multigraph support and saw none for this function.\n\nA maintainer might still welcome a hardening change, such as raising on multigraphs or summing parallel weights, because the output is silently meaningless. That differs from the claimed violation of a documented contract on supported input."
+  },
+  "run_at": "2026-12-05T11:45:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=False, counterargument defeated=False.",
+  "verdict": "fail"
+}

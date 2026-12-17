@@ -1,0 +1,65 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0006-randint-variance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json",
+      "evidence/G7-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "bcaad0e842e9e91f910b7f23733d57d23fcd56687a0c2695b2d0991022ad0ab1",
+      "evidence/G6-2-script.json": "8d1a35bd681fcb21d377c32c29b752e844a5b002c24e877e5791d2a3cf91bbae",
+      "evidence/G7-2-a.json": "91947d1618192f0e57e744837c415945ad98007e28b9e6bc1a9bee5ff9e96696",
+      "patch/fix.patch": "6797b21fd0556cc989f23fb9ccdce05a0918294d8e22136fbe0a30c4bef42030",
+      "patch/test.patch": "c02b0ce3e35dae4a46d96edaa61b207cd806228fca7827cf66eec7fe019ec3cf",
+      "report.md": "a81185b4f324491d1c0df32483dc70f676f9ba8e06ce996aefe6f56024404c7a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G8-a-claude-20261205T081021Z",
+    "packet_sha256": "cfbed7d8515b39f3a534a479e3619e3441227564cfd164fe75bb8afee4ae55e1",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "259a256976abacfca4396d66186b278c7abf3345b027e31fedac7971d5b64a2f",
+  "result": {
+    "confusions": [
+      "Important omission: the patch skips 64-bit integers (`itemsize < 8`), including plain Python ints, and the same symptom remains. On patched code, randint.stats(0, 2**32, moments='mvk') gives variance -0.08333 and kurtosis 1.2 (exact: 1.537e18 and -1.2). randint.stats(0, 4*10**9) gives variance -2.04e17. The report never says 64-bit overflow is left unfixed, and the title, Cause and patch comment can lead a reader to think only narrow types are at risk.",
+      "Other 64-bit failures on patched code: int64 endpoints (2**62, 2**62+10) give mean -4.6e18 (exact +4.6e18). uint64 (2**63, 2**63+10) gives mean 4.5. uint64 (0, 2**32) gives kurtosis +1.2. Float endpoints (0.0, 2.0**32) give correct results, so float64 arithmetic would cover the moderately large cases, though it is not exact above 2**53. The report should either extend the fix or state the limit.",
+      "Other randint methods still overflow with int8 endpoints after the patch, and the report does not mention it. With low=np.int8(-100), high=np.int8(100): cdf(0)=0.0 (correct 0.505), sf(0)=1.0 (correct 0.495), and ppf(0.5)=median=-129.0 (correct -1), which is outside the support. entropy emits overflow/invalid-value warnings and returns a low-precision 5.296875 (correct 5.29832). A maintainer would likely ask why only _stats is changed.",
+      "Scope is understated: only int8 is shown. On unpatched code int16, int32, uint8 and uint32 endpoints also give wrong moments, and the patch fixes them. For example, np.int32(0), np.int32(100000) gives variance 1.175e8 instead of 8.33e8, which is a more realistic case than int8.",
+      "'Wrong moments without a warning' holds for stats, mean and var, but the standard-deviation case in the next sentence does emit 'RuntimeWarning: invalid value encountered in sqrt'.",
+      "The kurtosis and standard-deviation claims come with no code or numbers. Observed: kurtosis 1.2 vs -1.2094, std nan vs 4.6098.",
+      "'Main had the same implementation file on 2026-12-05' next to 'Patch base on main unverified' reads as contradictory. The report should say what was not checked (the test file, or applying the patch). I could not check anything about main here.",
+      "The regression test covers only int8 mean and variance. It does not cover kurtosis, unsigned types, int32 or 64-bit endpoints.",
+      "Minor padding: the quoted generic 'Variance of the distribution' docstring adds little, since a negative variance is plainly wrong. The 'Expected' paragraph largely repeats the printed output.",
+      "The related issue #19759 and PR #21353 could not be checked offline. The existing dtype=np.int64 widening in _pmf and test_gh19759 are consistent with the description.",
+      "The footer says the report 'was reviewed by a person before posting'. Nothing provided here confirms that, so it must be true before the report is sent."
+    ],
+    "observed_output": "Verbatim reproducer with ~/sc-review/sp/bin/python (SciPy 2.0.0.dev0, git 9542bb9269102777b3498661380d3b7dc3ab591c; NumPy 2.6.0.dev0), exit 0:\nActual mean and variance: -20.5 -0.08333333333333333\nExpected mean and variance: 107.5 21.25\n\nThis matches the report exactly. Excess kurtosis is 1.2 (int-endpoint value: -1.2094). std() is nan (correct: 4.6098) and emits \"RuntimeWarning: invalid value encountered in sqrt\".",
+    "patch_check": "- fix.patch applied cleanly with git apply to a scratch copy of upstream/. The source blob went from 32f01e3 to 881b3b6, matching the patch index. The diff embedded in the report equals fix.patch + test.patch byte for byte.\n- I redirected the import of scipy.stats._discrete_distns to the scratch file and ran the reproducer unchanged. Unpatched gave -20.5 / -0.0833; patched gave 107.5 / 21.25.\n- upstream/ has no test file, so I applied test.patch to a scratch copy of the pinned interpreter's installed test_discrete_distns.py. Its blob 8ba8da8 matches the patch index, and the result is ceca710.\n- The new test fails on unpatched source (-20.5 vs 107.5) and passes on patched source. The full patched test file gave 90 passed; the original file on unpatched source gave 89 passed.\n- Extra probes on patched code: int8, uint8, int16, int32 and uint32 cases give correct mean, variance and kurtosis. Several int64/uint64 cases are still wrong, as are some other methods with int8 endpoints (see confusions).\n- Cited line ranges: L1190-1199 and L1273-1276 match upstream/. L1426-1441 of _distn_infrastructure.py matches the installed pinned build.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported wrong output. The patch applies cleanly and corrects it, the regression test fails before and passes after, and the patched test file passes (90 tests). The report alone explains the int8 problem, its cause and the fix, so it meets the cold-replay criteria.\n\nThis pass does not mean randint's integer overflow is fixed. Before posting, the report should at least disclose that 64-bit endpoints, including ordinary Python ints such as (0, 2**32), still return negative variance after the patch, and that cdf, sf, ppf and median still fail for some int8 endpoints. Extending the fix would be better.\n\nI did not read Agent Mail, to keep the replay cold."
+  },
+  "run_at": "2026-12-05T08:13:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

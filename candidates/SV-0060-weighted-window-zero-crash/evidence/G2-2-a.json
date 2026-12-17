@@ -1,0 +1,56 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0060",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0060-weighted-window-zero-crash G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "68edc789ad08994b1ac8388396c6b645eeeb49f66adc76e60cf334640e483f22",
+      "evidence/G1-1.json": "4ee586e8332837769ca10b162c19d7c564fd80610e67a8e9fa9b5f148382b942"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0060/G2-a-codex-20261205T103419Z",
+    "packet_sha256": "24e8ed5f7c3123b6bf4144cee58eb226f6e5923c90ff36b2426817411e2163ee",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "267e95361333f55b65129a9e2e34d424c1d760f5aac7384f8091eafd8355c396",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied documentation does not explicitly specify zero-length weighted variance. I interpret the documented interval rule as applying at size zero and represent undefined variance as NaN. The empty-window result is independent of the degrees-of-freedom convention.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom math import nan\n\nvalues = [1.0, 2.0, 3.0]\nwindow_size = 0\nmin_periods = window_size\nright = 0\nleft = right - window_size\nwindow = [\n    Fraction(value)\n    for index, value in enumerate(values)\n    if left < index <= right\n]\n\ncount = len(window)\nif count < min_periods or count <= 1:\n    result = nan\nelse:\n    mean = sum(window) / count\n    result = float(sum((value - mean) ** 2 for value in window) / (count - 1))\n\nprint(repr(result))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "nan",
+    "library_observation": "no value (G1 verified the discrepancy)",
+    "method": "I applied the documented right-closed interval to the first index. With a window size of zero, the interval is (0, 0] and contains no observations. The variance is undefined even though the observation count meets the default min_periods of zero.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:34:42Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived nan without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

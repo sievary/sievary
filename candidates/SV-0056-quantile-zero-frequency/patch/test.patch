@@ -1,0 +1,26 @@
+diff --git a/statsmodels/stats/tests/test_weightstats.py b/statsmodels/stats/tests/test_weightstats.py
+index 7380ab8..8aee0b0 100644
+--- a/statsmodels/stats/tests/test_weightstats.py
++++ b/statsmodels/stats/tests/test_weightstats.py
+@@ -855,6 +855,21 @@ def test_weightstats_2d_w2():
+     assert (d1.quantile([0, 0.5, 1.0]) == 1).all().all()
+ 
+ 
++def test_quantile_ignores_zero_frequency_weights():
++    data = np.array([1.0, 10.0, 10.0, 20.0, 30.0, 100.0])
++    weights = np.array([0, 1, 1, 0, 2, 0], dtype=np.intp)
++    probs = [0, 0.25, 0.5, 0.75, 1]
++    repeated = np.repeat(data, weights)
++    expected = np.quantile(repeated, probs, method="averaged_inverted_cdf")
++    result = DescrStatsW(data, weights).quantile(probs, return_pandas=False)
++    np.testing.assert_array_equal(result, expected)
++
++    # no nonmissing observation with positive weight in the first column
++    data = np.array([[np.nan, 2.0], [10.0, 15.0]])
++    result = DescrStatsW(data, [1, 0]).quantile([0, 0.5, 1], return_pandas=False)
++    np.testing.assert_array_equal(result, [[np.nan, 2.0]] * 3)
++
++
+ def test_invalid_usevar_raises():
+     rs = np.random.RandomState(90210)
+     x1 = rs.standard_normal(20)

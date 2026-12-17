@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 5,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-review.json",
+      "evidence/G6-3-script.json",
+      "evidence/G7-5-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G6-3-review.json": "6e8d5a15e66a68ed760cb85c672d67b186a6b9da5b7506f7681f7643e95428f8",
+      "evidence/G6-3-script.json": "9980266e1e4c5795468672a5466346a5c69ece65c37fe36ab9c1f3fbd9a527f0",
+      "evidence/G7-5-a.json": "40d7ace0bcc0821d4f600dbcf62f9d5d1b33610045112efcf505316d9931bbd1",
+      "patch/fix.patch": "5362d59dcd105972789f91139c9334ff9af249e16f2b0450b114eea7a11448b4",
+      "patch/test.patch": "50c49ec963695333f608103bd600bd6b7230fb82412c776e611688465c54db93",
+      "report.md": "a6c4c4a06ef8c760df553e12600c22d609725054fed93262d33fd2cac621c12a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G8-a-claude-20261205T112724Z",
+    "packet_sha256": "c76bdddd9b98f00dfbb5afeba2878d99d86257288701cb97d6c5faf39b89d91d",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "ca52c4d20ab995adae2087bacfdc534aca8a99aaaa8b17d1ec2e8797ddd4bca0",
+  "result": {
+    "confusions": [
+      "'Object-dtype arrays containing complex values raise TypeError with the fix applied' reads like a regression introduced by the patch. The unpatched code raises the identical TypeError (float() argument must be ... not 'complex'). Say it is pre-existing and unchanged, or drop it.",
+      "'With the fix, passing a list containing np.ma.masked as y emits the conversion UserWarning twice' gives no baseline or cause. Unpatched code emits it once. The second one presumably comes from the added np.iscomplexobj(y) call converting the list. This is a small side effect of the patch that the report should name as such.",
+      "The doubled UserWarning also happens for a list x containing np.ma.masked (observed 1 before, 2 after), but the report mentions only y. In my 1-D x test both builds then raised AxisError.",
+      "Both caveat sentences are packed into the 'Fix' paragraph after the test results, with no context for why a maintainer should care. They would be clearer as a short separate limitations note.",
+      "The regression test covers only y omitted, so the changed y cast has no test (the report does say 'with y omitted'). I checked the y path separately and it matched np.cov and np.corrcoef.",
+      "'The patch pair applies to main at c8fa8d8b...' is unclear wording: 'pair' is not explained, since the report shows a single combined diff. The commit hashes and test counts in that paragraph are more detail than needed.",
+      "The footer states the report 'was reviewed by a person before posting'. Nothing in the packet shows this, so confirm it is true before posting.",
+      "The claims about NumPy 2.5.5, applying to main at c8fa8d8b, and 'Related: none found' could not be checked from the packet."
+    ],
+    "observed_output": "The report's reproducer, run with the packet interpreter (NumPy 2.6.0.dev0+git20261129.61ae52f, Python 3.14.10), printed \"Actual 0.0\", \"ComplexWarning\", \"Expected (1+0j)\", exactly as reported. With the patch applied to a scratch copy it printed \"Actual (1+0j)\", \"Expected (1+0j)\" and no warning.",
+    "patch_check": "upstream/numpy/ma/extras.py is byte-identical to the installed one. patch/fix.patch applied cleanly with patch -p1 to the upstream copy. The ```diff block in the report is identical to fix.patch followed by test.patch. I copied the installed numpy and numpy.libs into scratch/pristine and scratch/patched, with test.patch applied to both and fix.patch to patched only. I put each first on PYTHONPATH and printed __file__ to confirm which copy ran (scratch/pristine/... and scratch/patched/...). In numpy/ma/tests/test_extras.py, pristine gave 4 failed (all 4 new test_complex_covariance cases) and 146 passed; patched gave 150 passed.\n\nExtra checks on random complex data, covering both rowvar settings and y given (complex/real, real/complex, complex/complex): patched ma.cov and ma.corrcoef matched np.cov and np.corrcoef to within about 3e-16, while pristine was off by up to about 2. With a fully masked column, patched ma.cov matched np.cov on the remaining columns. complex64 input gives complex128.\n\nReport side claims: a list y containing np.ma.masked emits 1 UserWarning before the fix and 2 after. Object-dtype complex input raises the same TypeError both before and after. The cited source lines 1671, 1697 and 1728-1729 match the upstream file.\n\nNot checked: the NumPy 2.5.5 claim, that the patch applies to main at c8fa8d8b, and the related-issue search.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The wrong output reproduces exactly: np.ma.cov returns 0.0 with a ComplexWarning for 1j*arange(3), where np.cov gives 1. The cause (dtype=float casts in _covhelper) is visible in the upstream source, and the docstring promises numpy.cov behaviour apart from missing data. The patch fixes it: the 4 new tests fail before and the 150 tests in test_extras.py pass after. The report alone explains the problem, why it is a bug and the fix. The remaining issues are wording in the caveat sentences, especially that the object-dtype TypeError is pre-existing, and they should be tightened but do not make the report wrong."
+  },
+  "run_at": "2026-12-05T11:28:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

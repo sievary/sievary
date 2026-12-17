@@ -1,0 +1,327 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0044-boltzmann-near-uniform-moments G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G4-a-codex-20261205T101344Z",
+    "packet_sha256": "76d5744ccf536682e8299c1845b209aa0f7543d811cd6694ddbb5202adb9a182",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/pull/9670; https://github.com/scipy/scipy/issues/4035; https://github.com/scipy/scipy/issues/4031; https://github.com/scipy/scipy/issues/1334; https://github.com/scipy/scipy/issues/4033; https://github.com/scipy/scipy/issues/6228; https://github.com/scipy/scipy/issues/6216",
+  "record_sha256": "43a053c5801a940773ef54edd412a6653eba62cf16251d0af69ca1409384e789",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged PR removes near-zero exponential subtraction from planck_gen._stats, including its mean, and from other Planck methods in scipy/stats/_discrete_distns.py. The reproducer calls boltzmann_gen._stats in the same file. The patch leaves both its inaccurate denominators and its subtraction of two large quotients in place.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/9670"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The truncexpon report shows precision loss from evaluating 1-exp(-x) near zero. Merged PR #4425 changes truncexpon_gen._pdf, _logpdf, _cdf and _ppf in scipy/stats/_continuous_distns.py. The reproducer runs boltzmann_gen._stats in scipy/stats/_discrete_distns.py and still fails.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/4035"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The Gompertz report identifies cancellation when an exponential rounded near one is subtracted from one. Merged PR #4407 changes gompertz_gen._logpdf, _cdf and _ppf in scipy/stats/_continuous_distns.py. The reproducer runs boltzmann_gen._stats in scipy/stats/_discrete_distns.py and still fails.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/4031"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The exponential lower-tail example exposes cancellation in 1-exp(-x). Commits e39f1bc and d422fc4 update expon_gen._cdf, _sf, _isf and _ppf in the historical scipy/stats/distributions.py. The latter also stabilizes denominators in truncexpon_gen._munp and planck_gen._stats. The reproducer runs boltzmann_gen._stats in scipy/stats/_discrete_distns.py and still fails.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/1334"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The Lomax round trip loses precision in near-one power expressions. PR #4415 changes lomax_gen._logpdf, _cdf, _sf, _logsf and _ppf in scipy/stats/_continuous_distns.py. The reproducer runs boltzmann_gen._stats in scipy/stats/_discrete_distns.py and still fails.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/4033"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The Gumbel report shows cancellation in 1-exp(-exp(x)) for very negative x. PR #6236 changes gumbel_l_gen._cdf and _ppf and adds tail methods in scipy/stats/_continuous_distns.py. The reproducer runs boltzmann_gen._stats in scipy/stats/_discrete_distns.py and still fails.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/6228"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The Bradford round trip loses precision partly by subtracting one from a power rounded near one. PR #6239 changes bradford_gen._pdf, _cdf and _ppf in scipy/stats/_continuous_distns.py. The reproducer runs boltzmann_gen._stats in scipy/stats/_discrete_distns.py and still fails.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/6216"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The unmerged draft flags a possible Boltzmann accuracy problem while checking higher moments. It gives no failing Boltzmann parameters or diagnosis. The Boltzmann hunk in scipy/stats/distributions.py changes docstring spacing.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/2821"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The issue settles the discrete ppf(0) endpoint convention. A maintainer explicitly checks that convention for Boltzmann alongside other distributions. The discussion concerns quantile endpoints and gives no decision about the mean.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/4054"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The issue asks whether Planck should be deprecated given its equivalence to a shifted geometric distribution and mentions negative-rate validation. Its closing PR #9670 separately contains the numerical stabilization.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/9359"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes nonzero Boltzmann probability mass beyond N-1 by setting the support bound. The reported mean instead comes from the analytical moment formula.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/8760"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The reporter initially suspected boltzmann.pmf in a macOS numerical regression and ultimately traced the discrepancy to an OpenBLAS version change.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/20110"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Corrects the Boltzmann shape parameter name used by the fitting API.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/16752"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external SCIPY-016 entry reproduces the exact mean failure. It links SciPy #2821, #8760, #20110 and #16752, which were checked. Those links cover a higher-moment accuracy concern, the PMF support bound, an OpenBLAS discrepancy and a fit parameter name, respectively.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness#findings"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 17,
+        "query": "repo:scipy/scipy is:issue boltzmann",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy boltzmann",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy \"catastrophic cancellation\" label:scipy.stats",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub issues"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"loss of precision\" \"expm1\" label:scipy.stats",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub issues"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy \"small lambda\" label:scipy.stats",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub issues"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"truncated discrete exponential\"",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub issues"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"boltzmann.mean\"",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub issues"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy \"expm1\" \"boltzmann\"",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub issues"
+      },
+      {
+        "hits": 19,
+        "query": "repo:scipy/scipy is:issue expm1 label:scipy.stats",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub issues"
+      },
+      {
+        "hits": 31,
+        "query": "repo:scipy/scipy \"catastrophic cancellation\" label:scipy.stats",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub PRs"
+      },
+      {
+        "hits": 34,
+        "query": "repo:scipy/scipy \"expm1\" label:scipy.stats",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub PRs"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy \"small lambda\" label:scipy.stats",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"boltzmann.mean\"",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"truncated discrete exponential\"",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub PRs"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy \"6216\" OR \"6228\" label:scipy.stats",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub PRs"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy boltzmann",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub commits"
+      },
+      {
+        "hits": 7,
+        "query": "repo:scipy/scipy truncexpon",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub commits"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy planck",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub commits"
+      },
+      {
+        "hits": 2,
+        "query": "boltzmann path:doc/source/release",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy main release notes"
+      },
+      {
+        "hits": 3,
+        "query": "planck path:doc/source/release",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy main release notes"
+      },
+      {
+        "hits": 4,
+        "query": "truncexpon path:doc/source/release",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy main release notes"
+      },
+      {
+        "hits": 3,
+        "query": "Read scipy/stats/_discrete_distns.py on main and 9542bb9269102777b3498661380d3b7dc3ab591c, and scipy/stats/_distn_infrastructure.py on main",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub contents"
+      },
+      {
+        "hits": 4,
+        "query": "Read previous leads #4031, #4035, #4054 and #9359 with comments",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub issues"
+      },
+      {
+        "hits": 10,
+        "query": "Read #9358, #1334, #4033, #4034, #6216, #6228, #8842, #1272, #1329 and #9644",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub issues and PRs"
+      },
+      {
+        "hits": 6,
+        "query": "Read #20110 comments and #2821, #8760, #4407, #4425 and #9670 discussions",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub discussion"
+      },
+      {
+        "hits": 14,
+        "query": "Read PR diffs #2821, #4050, #4407, #4415, #4425, #4426, #6236, #6239, #7769, #8760, #9670 and #18449 and commit diffs e39f1bc and d422fc4",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy GitHub diffs"
+      },
+      {
+        "hits": 6,
+        "query": "Read the release index and notes for 0.7.1, 0.16.0, 1.3.0, 1.18.1 and 2.0.0",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "SciPy main release notes"
+      },
+      {
+        "hits": 1,
+        "query": "Read the #findings lead, then check the current README for boltzmann and 27756036 and follow the SCIPY-016 entry and review",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "Scientific Correctness registry"
+      },
+      {
+        "hits": 0,
+        "query": "Check listed upstream reports for boltzmann or exponential",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Check for boltzmann or stats",
+        "run_at": "2026-12-05T10:18:05Z",
+        "where": "ulpaudit README and upstream report table"
+      }
+    ],
+    "why": "SciPy previously fixed the same loss of precision from subtracting an exponential rounded near one in other distributions, including the Planck mean. Those fixes leave the Boltzmann mean path unchanged and meet G4's fail criterion for a shared mechanism. I found no upstream report of this specific mean failure or maintainer decision accepting it. The default-branch source has the same blob as the pinned revision. Running its extracted boltzmann_gen._stats with the packet interpreter returned 27756036.256835938, while summing the four weighted outcomes at high precision gave 1.49999999999875. Licklider Engineering and ulpaudit had no matching report."
+  },
+  "run_at": "2026-12-05T10:18:05Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 30 queries, 0 blocking upstream matches, 7 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

@@ -1,0 +1,134 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 4,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/g6.py candidates/SV-0034-masked-complex-covariance",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G1-1.json": "066f98195881c32f9a362a62bdd45eb8e8b4c206dc2bef10dc1ab270f787f32a",
+      "patch/fix.patch": "a44f8b940c6f122d41af8b4d2b54cd5832341a2dd3f9b9f3d35a8c4feef44320",
+      "patch/test.patch": "3eb8c96f544639739b945ba0f9f0723ccaa17d7d883c85095e4210402e249374",
+      "reproduce.py": "4d9faaed34d60aa7491d9a0f42aac14d26dcc9c149f3964c231b2544b774ad29"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G6-script-20261205T123535822190Z",
+    "packet_sha256": "25fb6e5ce93d070bdcd5b33ca0d2e225be4d9db4222e6e97d654035dde12f7d1",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "script",
+  "record_sha256": "7bad96c87836c03e4ce660781206a71f391fbab6f1837e473a9db7f5b90e5847",
+  "result": {
+    "diff_stats": {
+      "fix": {
+        "added": 7,
+        "files": [
+          "numpy/ma/extras.py"
+        ],
+        "removed": 2
+      },
+      "test": {
+        "added": 16,
+        "files": [
+          "numpy/ma/tests/test_extras.py"
+        ],
+        "removed": 0
+      }
+    },
+    "junit_sha256": {
+      "after.xml": "9027d3623c6ae16133516afed6de87e4e5e3f3bf4941f25f9db99feb2fc2e640",
+      "before.xml": "bf6e12291ff0ac61111e8e63b83b94cc696227ef1a5678398cae2c6e269dd95d",
+      "neighbors-base.xml": "7eb4a60774025cdb45dc7cf3b55bf9bb7c429ca2c267a3306256b5dc539ae8b9",
+      "neighbors-full.xml": "aa8a0a9cbb60418a2d66518e30b5ba14506e68f5bf209768a1cf5af8d4b64f30"
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 146
+      },
+      "baseline_failures": [],
+      "command": "/opt/env/bin/python -I -B -m pytest -c /pytest-config/pytest.ini --rootdir=/opt/env/lib/python3.14/site-packages -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/opt/env/lib/python3.14/site-packages/numpy /opt/env/lib/python3.14/site-packages/numpy/ma/tests/test_extras.py",
+      "lost_tests": [],
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 151
+      },
+      "patched_failures": []
+    },
+    "pytest_config": {
+      "commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "path": "pytest.ini",
+      "repo": "https://github.com/numpy/numpy",
+      "sha256": "49e4b32b64eef1a21de3a424067b4383480d1f439ffc3f1dfe3cc41577101627"
+    },
+    "regression_test": {
+      "after": {
+        "command": "/opt/env/bin/python -I -B -m pytest -c /pytest-config/pytest.ini --rootdir=/opt/env/lib/python3.14/site-packages -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/opt/env/lib/python3.14/site-packages/numpy /opt/env/lib/python3.14/site-packages/numpy/ma/tests/test_extras.py -k test_complex_covariance",
+        "counts": {
+          "passed": 5
+        },
+        "exit": 0,
+        "failed": []
+      },
+      "before": {
+        "command": "/opt/env/bin/python -I -B -m pytest -c /pytest-config/pytest.ini --rootdir=/opt/env/lib/python3.14/site-packages -p no:cacheprovider --junitxml=/out/results.xml -q -rf --confcutdir=/opt/env/lib/python3.14/site-packages/numpy /opt/env/lib/python3.14/site-packages/numpy/ma/tests/test_extras.py -k test_complex_covariance",
+        "counts": {
+          "failed": 5
+        },
+        "exit": 1,
+        "failed": [
+          "numpy.ma.tests.test_extras.TestCov::test_complex_covariance[False-corrcoef]",
+          "numpy.ma.tests.test_extras.TestCov::test_complex_covariance[False-cov]",
+          "numpy.ma.tests.test_extras.TestCov::test_complex_covariance[True-corrcoef]",
+          "numpy.ma.tests.test_extras.TestCov::test_complex_covariance[True-cov]",
+          "numpy.ma.tests.test_extras.TestCov::test_complex_covariance_separate_inputs"
+        ]
+      }
+    },
+    "runner_sha256": {
+      "g6.py": "aee4e0c576ce3e1f9c9f3977938dc67114f827b1d02a35935bcb5181351d12ca",
+      "native_g6.py": "bba68408ac8a1c4eb943d7df22d63d81463848b2e5d4330b429bb9de0a7ae926",
+      "pytest_config.py": "0697551463847784109742314876196addc6ab9fca3e4d9e6893f8f0f232b84c",
+      "python_g6.py": "15559c7cc989256ccc942716b99dc6eb965fac8e5d7c696d049db9ab151ecb42"
+    },
+    "runtime": {
+      "commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "env": "sp",
+      "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+      "package": "numpy",
+      "python": "~/sc-review/sp/bin/python",
+      "version": "2.6.0.dev0+git20261129.61ae52f"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        9,
+        60
+      ],
+      "test_lines": [
+        16,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0034/G6-script-20261205T123535822190Z/upstream"
+  },
+  "run_at": "2026-12-05T12:35:51Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "5 selected regression cases failed before and passed after. All 146 passing baseline neighbors still pass.",
+  "verdict": "pass"
+}

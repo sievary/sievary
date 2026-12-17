@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0064",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0064-xarray-weighted-quantile-overflow G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4d22dd200f33eec6e7d28af19ba6d4153f8d01da49e286daa0208ded59de7d2c",
+      "evidence/G1-1.json": "6159123e7c11c16a556477195e1f828f344a8afe7f9f62d1f82fef475fda7024"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0064/G2-b-claude-20261205T114651Z",
+    "packet_sha256": "16aa92fc5ea339369cc664dab3f79363d3d4b5339f79c0b3675ea45d6676e9f3",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "b",
+  "record_sha256": "39bb5a339919442448073063b3598b91c4db8ddf5ec6e0cb3e138613b77deaf3",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "Weights are taken as their mathematical values (16, 16); the uint8 storage dtype does not change the defined result, and the docs state no restriction on weight dtype. The effective sample size is Kish's (sum w)^2 / sum w^2, as in the cited Akinshin method. After deriving the value, I ran call.py only for confirmation. It printed nan with divide-by-zero and invalid-value RuntimeWarnings, which differs from the derivation. I did not change the derivation. The documented NaN case (weights summing to 0) does not apply mathematically, since the sum is 32.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\ndef wq(x,w,q):\n    pairs=sorted((F(a),F(b)) for a,b in zip(x,w) if b!=0)\n    x=[p[0] for p in pairs]; w=[p[1] for p in pairs]\n    s=sum(w); neff=s*s/sum(i*i for i in w)\n    h=(neff-1)*q+1\n    cum=[F(0)]\n    for i in w: cum.append(cum[-1]+i/s)\n    u=[max((h-1)/neff,min(h/neff,c)) for c in cum]\n    v=[t*neff-h+1 for t in u]\n    return sum(a*(v[i+1]-v[i]) for i,a in enumerate(x))\nr=wq([1,3],[16,16],F(1,2)); print(r, repr(float(r)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "2.0",
+    "method": "Exact rational arithmetic with fractions.Fraction, using my own implementation of the weighted Type 7 quantile (Akinshin 2023) with Kish's effective sample size. For equal weights this reduces to numpy's linear median of [1, 3], which is 2.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T11:47:05Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 2.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

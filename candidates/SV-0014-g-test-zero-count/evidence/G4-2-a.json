@@ -1,0 +1,330 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0014",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0014-g-test-zero-count G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-3.json"
+    ],
+    "files": {
+      "candidate.yaml": "ad20b1845156d17ed614675519c8722e3243d414c8cf6c7dbabec1a1339506e4",
+      "evidence/G1-3.json": "9396316a8c387930ae5347e7a54ce261b91b03b70fc5bed2f491c34579880c33"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0014/G4-a-codex-20261205T090828Z",
+    "packet_sha256": "892574ec2a3ce0d8d2394c2e4eac391bd16a20916d6d7ce43a2047a9cea4495a",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "9d90e5aba06d10edead3a58d5d5dd7c9b35b253abc380fa0cb933d852e21d345",
+  "result": {
+    "fixed_on_main": true,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "yes",
+        "note": "The closed issue reports the same API, zero-count input, NaN outputs, and expected values. Its merged fix in #10704 changes the `lambd=0` branch of `statsmodels/stats/gof.py::powerdiscrepancy`, which the reproducer runs.",
+        "relation": "exact",
+        "url": "https://github.com/statsmodels/statsmodels/issues/10703"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "yes",
+        "note": "Merge commit 15327e7abb6bc8aae910c09e946bde8bb9a57445 replaces the direct multiply-by-log expression with `scipy.special.xlogy` in `statsmodels/stats/gof.py::powerdiscrepancy`, the function the reproducer runs. Its regression uses observed `[0, 15, 15]` and expected `[10, 10, 10]`.",
+        "relation": "exact",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10704"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no_fix",
+        "note": "This follow-up reproduces the same before-and-after values. Its merged diff changes the docstring of `statsmodels/stats/gof.py::powerdiscrepancy`, the release note, and the zero-count tests in `statsmodels/stats/tests/test_gof.py`. The calculation the reproducer runs was fixed by #10704.",
+        "relation": "exact",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10761"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "yes",
+        "note": "The default-branch release notes document this exact behavior change and cite #10703 and #10704. The linked fix changes the reproduced G-test branch in `statsmodels/stats/gof.py::powerdiscrepancy`.",
+        "relation": "exact",
+        "url": "https://github.com/statsmodels/statsmodels/blob/main/docs/source/release/version0.16.0.rst#L228"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External write-up of the same example. It directly links upstream issue #10703, PR #10704, and the merge commit.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/statsmodels-gtest-zero-counts/"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External registry entry about cancellation in SciPy's `power_divergence` for positive counts and exponents near 0 or \u22121. It links historical SciPy work and has no link to an upstream report for this statsmodels zero-count failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-013-power-divergence-limits/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "repos/statsmodels/statsmodels",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 0,
+        "query": "repos/statsmodels/statsmodels/contents/statsmodels/stats/gof.py",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 1,
+        "query": "statsmodels/statsmodels repository metadata and default branch",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "GitHub API"
+      },
+      {
+        "hits": 4,
+        "query": "is:issue \"powerdiscrepancy\"",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 10,
+        "query": "is:pr \"powerdiscrepancy\"",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 11,
+        "query": "is:issue \"zero observed\"",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "is:pr \"zero observed\"",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 15,
+        "query": "is:issue \"zero counts\"",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 24,
+        "query": "is:pr \"zero counts\"",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 10,
+        "query": "is:issue \"likelihood ratio\" NaN",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 9,
+        "query": "is:pr \"likelihood ratio\" NaN",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 50,
+        "query": "is:issue \"G-test\"",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub issues, all states, capped at 50"
+      },
+      {
+        "hits": 50,
+        "query": "is:pr \"G-test\"",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PRs, all states, capped at 50"
+      },
+      {
+        "hits": 1,
+        "query": "is:issue \"G-test\" \"powerdiscrepancy\"",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "is:pr \"G-test\" \"powerdiscrepancy\"",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "#10703",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub issue"
+      },
+      {
+        "hits": 5,
+        "query": "#10703",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub issue comments"
+      },
+      {
+        "hits": 1,
+        "query": "#10704",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PR and diff"
+      },
+      {
+        "hits": 1,
+        "query": "#10761",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PR and diff"
+      },
+      {
+        "hits": 1,
+        "query": "#11410",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PR and diff"
+      },
+      {
+        "hits": 1,
+        "query": "#11326",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PR and diff"
+      },
+      {
+        "hits": 1,
+        "query": "#11411",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub PR and diff"
+      },
+      {
+        "hits": 1,
+        "query": "15327e7abb6bc8aae910c09e946bde8bb9a57445",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub commit and diff"
+      },
+      {
+        "hits": 1,
+        "query": "7a3678f58f6f523aaa6dc1eb11b6565f286eb421",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels GitHub commit and diff"
+      },
+      {
+        "hits": 1,
+        "query": "statsmodels/stats/gof.py",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels main via GitHub Contents API"
+      },
+      {
+        "hits": 1,
+        "query": "statsmodels/stats/tests/test_gof.py, lines 38\u2013120",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels main via GitHub Contents API"
+      },
+      {
+        "hits": 1,
+        "query": "278ff9950636cdd4939b4055e339a8e681d79cab:statsmodels/stats/gof.py",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels pinned commit via GitHub Contents API"
+      },
+      {
+        "hits": 2,
+        "query": "docs/source/release/version0.16.0.rst, zero-count entries for #10703 and #10704",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels main release notes"
+      },
+      {
+        "hits": 0,
+        "query": "docs/source/release/version0.15.1.rst",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "statsmodels main release notes"
+      },
+      {
+        "hits": 1,
+        "query": "https://www.licklider.ai/engineering/",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "Licklider external engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "G-test",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "Licklider external engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "https://www.licklider.ai/engineering/statsmodels-gtest-zero-counts/",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "Licklider external write-up"
+      },
+      {
+        "hits": 1,
+        "query": "https://github.com/bahumanyarg11/ulpaudit",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "External ulpaudit repository page"
+      },
+      {
+        "hits": 1,
+        "query": "README.md",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "External ulpaudit GitHub Contents API"
+      },
+      {
+        "hits": 0,
+        "query": "powerdiscrepancy",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "External ulpaudit code search"
+      },
+      {
+        "hits": 0,
+        "query": "https://github.com/1337isnot1337/scientific-correctness",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "External scientific-correctness repository page"
+      },
+      {
+        "hits": 1,
+        "query": "README.md",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "External scientific-correctness GitHub Contents API"
+      },
+      {
+        "hits": 1,
+        "query": "powerdiscrepancy",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "External scientific-correctness code search"
+      },
+      {
+        "hits": 0,
+        "query": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-013-power-divergence-limits/README.md",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "External scientific-correctness web page"
+      },
+      {
+        "hits": 1,
+        "query": "findings/scipy/scipy-013-power-divergence-limits/README.md",
+        "run_at": "2026-12-05T09:11:21Z",
+        "where": "External scientific-correctness GitHub Contents API"
+      }
+    ],
+    "why": "Issue #10703 reports the exact failure, and merged PR #10704 fixes it. The pinned source multiplies the zero observed term by `log(0)`. On verified default branch `main`, the corresponding `xlogy` call contributes zero for the zero observed count with positive expectation. Main retains regression tests for the reported inputs, and its v0.16.0 release notes document the change. The Licklider index points to the write-up that links the upstream report. The ulpaudit search returned no `powerdiscrepancy` matches. The scientific-correctness search returned one incidental hit about argument validation in a Holm-correction record. The two `gh api` requests failed to connect, and the GitHub connector supplied the repository metadata and source. The registry README and supplied SciPy lead were also read through the connector after the web opens failed. The former v0.15.1 release-note path returned 404 on main."
+  },
+  "run_at": "2026-12-05T09:11:21Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 40 queries, 4 blocking upstream matches, fixed on main=True.",
+  "verdict": "fail"
+}

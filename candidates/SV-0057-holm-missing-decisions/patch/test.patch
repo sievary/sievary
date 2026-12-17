@@ -1,0 +1,24 @@
+diff --git a/statsmodels/stats/tests/test_multi.py b/statsmodels/stats/tests/test_multi.py
+index b229f69..4544a4e 100644
+--- a/statsmodels/stats/tests/test_multi.py
++++ b/statsmodels/stats/tests/test_multi.py
+@@ -702,3 +702,19 @@ def test_multipletests_empty(method):
+     # the corrected alphas are undefined when there is nothing to correct
+     assert np.isnan(alphac_sidak)
+     assert np.isnan(alphac_bonf)
++
++
++@pytest.mark.parametrize("method", ["holm", "holm-sidak"])
++@pytest.mark.parametrize(
++    "pvals, is_sorted, expected",
++    [
++        ([0.002, np.nan, 0.001], False, [True, False, True]),
++        ([0.001, 0.002, np.nan], True, [True, True, False]),
++        ([np.nan, np.nan], True, [False, False]),
++        ([np.nan, 0.001, np.nan, 0.002], False, [False, True, False, True]),
++    ],
++)
++def test_holm_missing_pvalues_are_not_rejected(method, pvals, is_sorted, expected):
++    reject, corrected, _, _ = multipletests(pvals, method=method, is_sorted=is_sorted)
++    assert_equal(reject, expected)
++    assert_equal(np.isnan(corrected), np.isnan(pvals))

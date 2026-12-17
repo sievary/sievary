@@ -1,0 +1,15 @@
+diff --git a/statsmodels/stats/weightstats.py b/statsmodels/stats/weightstats.py
+index 5a49703..3cf81b7 100644
+--- a/statsmodels/stats/weightstats.py
++++ b/statsmodels/stats/weightstats.py
+@@ -314,7 +314,9 @@ class DescrStatsW:
+         df = pd.DataFrame(index=np.arange(len(self.weights)))
+         df["weights"] = self.weights
+         df["vec"] = vec
+-        dfg = df.groupby("vec").agg("sum")
++        dfg = df.loc[df["weights"] > 0].groupby("vec").agg("sum")
++        if dfg.empty:
++            return np.full(probs.shape, np.nan)
+         weights = dfg.values[:, 0]
+         values = np.asarray(dfg.index)
+ 

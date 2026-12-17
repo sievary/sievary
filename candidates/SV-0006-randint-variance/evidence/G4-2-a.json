@@ -1,0 +1,432 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0006-randint-variance G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bcaad0e842e9e91f910b7f23733d57d23fcd56687a0c2695b2d0991022ad0ab1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G4-a-codex-20261205T075023Z",
+    "packet_sha256": "62a1a8d24e8c42bf4fe8ffa7153a346164254f6fa5c9163014343df3b0780272",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "6cbdede1acb9e246130ab775ebbe8d40bc6a820b47d8e4485abfe25905b8202c",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "note": "Reports zero probability mass when the support-width subtraction wraps in int32. The candidate's width subtraction produces the correct value of 16, and overflow occurs when the variance path squares that width in int8.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/19759"
+      },
+      {
+        "note": "Widens one endpoint before subtraction inside `_pmf`. The merged change and its regression test cover the probability-mass calculation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21353"
+      },
+      {
+        "note": "Lists the probability-mass issue and PR. Both entries concern `_pmf`.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/blob/main/doc/source/release/1.15.0-notes.rst"
+      },
+      {
+        "note": "The historical fourth-moment change introduced `d*d` into the variance expression. Its diff and commit message contain no discussion of integer wraparound.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/commit/9692c54a42b3e96e010058c3e858589050452751"
+      },
+      {
+        "note": "Reports wraparound when `kstat` raises integer sample values to powers before summation. That computation uses a separate implementation from the `randint` support-width calculation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/27002"
+      },
+      {
+        "note": "Reports a wrong hypergeometric mean from overflow in Boost's unsigned C++ parameter multiplication.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/18511"
+      },
+      {
+        "note": "Reports errors in generic Poisson and Skellam higher-moment summation. `randint.var` uses its own closed-form variance.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/1596"
+      },
+      {
+        "note": "The external registry documents the exact int8 failure. Its upstream links lead to SciPy #19759, PR #21353 and the probability-mass release notes. The registry links no upstream variance report.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-022-randint-moments/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "repos/scipy/scipy (default branch)",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "gh api"
+      },
+      {
+        "hits": -1,
+        "query": "repos/scipy/scipy/contents/scipy/stats/_discrete_distns.py",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "gh api"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:issue \"randint\" \"variance\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:scipy/scipy is:pr \"randint\" \"variance\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"scipy.stats.randint.var\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"scipy.stats.randint.var\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:issue \"randint\" \"overflow\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:pr \"randint\" \"overflow\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"randint\" \"int8\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr \"randint\" \"int8\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"randint\" \"negative variance\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"randint\" \"negative variance\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"randint\" \"wraparound\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr \"randint\" \"wraparound\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 14,
+        "query": "repo:scipy/scipy is:issue \"integer overflow\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy is:pr \"integer overflow\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"discrete uniform\" \"overflow\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"discrete uniform\" \"overflow\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:scipy/scipy is:issue randint in:title",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr randint in:title",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"randint._stats\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"randint._stats\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 19,
+        "query": "randint",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub commits, scipy/scipy"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:issue \"randint\" \"dtype\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:scipy/scipy is:pr \"randint\" \"dtype\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"randint.stats\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"randint.stats\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:issue \"negative variance\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr \"negative variance\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:issue \"rv_discrete\" \"overflow\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr \"rv_discrete\" \"overflow\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:issue \"randint\" \"moment\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:scipy/scipy is:pr \"randint\" \"moment\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"discrete uniform\" \"variance\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr \"discrete uniform\" \"variance\" in:title,body,comments",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_discrete_distns.py",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub Contents, scipy/scipy default branch"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_discrete_distns.py",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub Contents, scipy/scipy at 9542bb9269102777b3498661380d3b7dc3ab591c"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_distn_infrastructure.py",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub Contents, scipy/scipy default branch"
+      },
+      {
+        "hits": 1,
+        "query": "doc/source/release.rst",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub Contents, scipy/scipy default branch"
+      },
+      {
+        "hits": 4,
+        "query": "randint in 31 release notes indexed by doc/source/release.rst, from 2.0.0 through 1.8.0",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub Contents, scipy/scipy default branch"
+      },
+      {
+        "hits": 8,
+        "query": "Read issues #19759, #27002, #1596, #18511, #1066, #17832, #2867 and PR #21353",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "Read comments on issue #19759",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "Read discussion on PR #21353",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "Read comments on issue #18511",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub, scipy/scipy"
+      },
+      {
+        "hits": 12,
+        "query": "Read comments on issue #17832",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "Read diffs for commits 33c5bfa219c98a3c303f0a823e2ee38c42b84b9c, 12664b95827f26c3297ea5fc5301ae36d386db1b, 9692c54a42b3e96e010058c3e858589050452751, b18eaa9c7ab2ec2cff7b5bee8f04b2d9c0547b9e",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "GitHub, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "Open the three pages listed in packet.json",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "External pages"
+      },
+      {
+        "hits": 0,
+        "query": "randint",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "Licklider Engineering, page text"
+      },
+      {
+        "hits": 0,
+        "query": "negative variance",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "Licklider Engineering, page text"
+      },
+      {
+        "hits": 0,
+        "query": "discrete uniform",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "Licklider Engineering, page text"
+      },
+      {
+        "hits": 0,
+        "query": "16 integers",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "Licklider Engineering, page text"
+      },
+      {
+        "hits": 7,
+        "query": "site:licklider.ai randint SciPy variance overflow",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai SciPy \"discrete uniform\" \"variance\"",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "randint",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "ulpaudit GitHub landing page"
+      },
+      {
+        "hits": 0,
+        "query": "Read STATUS.md and ATLAS.md and check for randint, discrete uniform variance and integer wraparound",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "ulpaudit GitHub Contents"
+      },
+      {
+        "hits": 0,
+        "query": "randint",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "scientific-correctness GitHub landing page"
+      },
+      {
+        "hits": 1,
+        "query": "Read README.md and find the matching SciPy finding in its index",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "scientific-correctness GitHub Contents"
+      },
+      {
+        "hits": 2,
+        "query": "Read SCIPY-022 and its registry review #86 for links to upstream reports",
+        "run_at": "2026-12-05T07:54:20Z",
+        "where": "scientific-correctness GitHub"
+      }
+    ],
+    "why": "The upstream searches found no report, fix, or maintainer decision covering overflow in the squared support width used by `randint.var`. SciPy main and the pinned commit have the same `_discrete_distns.py` blob, and main still passes the integer endpoints to `_stats`, where 16 squared wraps to zero in int8. The specified interpreter returned \u22120.08333333333333333 with int8 endpoints and 21.25 with Python integer endpoints. Licklider and ulpaudit yielded no matching case. The two gh CLI connection failures are recorded as \u22121. The GitHub connector completed the issue, PR, commit and source checks."
+  },
+  "run_at": "2026-12-05T07:54:20Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 58 queries, 0 upstream matches (0 elsewhere), fixed on main=False.",
+  "verdict": "pass"
+}

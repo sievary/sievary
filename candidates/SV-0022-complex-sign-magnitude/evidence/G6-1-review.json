@@ -1,0 +1,71 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G6-4-script.json": "0b695a0fdd3ff2486e6a6d731c5113542267ded0f96a578a910b332ef2f25eb5",
+      "patch/fix.patch": "2e092051a690705d0a2a736187f03dd1b579243264d0de0c4a8eb28c1681b8ce",
+      "patch/test.patch": "ccad73313c3f8b2f424e303653a8d259a6a333b316622643041a7d5489d8ce81"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G6-review-claude-20261205T093716Z",
+    "packet_sha256": "e07922c5000c74101fddbde58926abeff3b9a73e4ae625578eaa709ac72ff543",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "dd1014e49825e73706dc1bf196d9da8642650e370c037fff882e9084a312fb60",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/_core/src/umath/loops.c.src",
+        "needed": true,
+        "summary": "Adds #include <float.h>.",
+        "why": "It declares the FLT/DBL/LDBL _MAX and _MIN macros that the new threshold test uses."
+      },
+      {
+        "file": "numpy/_core/src/umath/loops.c.src",
+        "needed": true,
+        "summary": "Adds the template variable #LIM = FLT, DBL, LDBL# to the complex-type repeat block.",
+        "why": "It selects the limit macros matching npy_float, npy_double and npy_longdouble in the sign loop, and changes no other loop."
+      },
+      {
+        "file": "numpy/_core/src/umath/loops.c.src",
+        "needed": true,
+        "summary": "In @TYPE@_sign, drops const from in_r and in_i. When both are finite and the larger magnitude is above MAX/2, or is nonzero and below MIN, it divides both by that magnitude before calling hypot.",
+        "why": "The MAX/2 branch fixes the claim: hypot overflows to inf and the isinf branch then returns 1j. The below-MIN branch fixes the same unscaled-hypot normalization in the same function for subnormal inputs (unpatched: smallest_subnormal*(1+1j) gives 1+1j, three times that gives 0.75+0.75j), and the regression test exercises it. Dropping const is required for the in-place rescale."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "With requires-python >=3.12, the fix uses only standard C <float.h> macros and existing npy_* helpers, and the test uses long-available pytest features and this tree's own NumPy APIs; I found no newer language or library feature.",
+    "minimal_alternative": "No smaller complete patch is needed, since there are no unrelated changes. Dropping the `scale < MIN` condition would narrow it to the overflow example but leave subnormal complex inputs wrong through the same normalization.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "All three hunks serve the fix to complex sign normalization, with no refactor, signature or message change. The test covers the same fault at both range limits, for all three complex dtypes and four quadrants.\n\nI compiled the patched @TYPE@_sign body on its own (gcc, x86_64, system libm), not as a full NumPy rebuild. I ran 12,900 finite inputs per complex type, random across the exponent range plus edge pairs, against a 200-bit mpmath reference. Every result was finite, with worst component errors of 1.70 ulp (complex64), 1.94 ulp (complex128) and 2.18 ulp (clongdouble).\n\nFor inputs that skip the rescale (larger magnitude zero or within [MIN, MAX/2]), results matched the installed unpatched NumPy, including zero signs. Results for the sampled inf/NaN inputs also matched.\n\nIn sampled floating-point flag checks, the patched loop raised no overflow. It raised underflow only for very lopsided pairs such as (max, 1), where the unpatched code also reports underflow.\n\nNot verified: other long double formats (for example PowerPC double-double) and non-glibc libm. The errstate(over, under) wrapper in the test means it does not assert that spurious warnings are gone; that is not a scope problem. I did not read peer mail, to keep this review independent."
+  },
+  "run_at": "2026-12-05T09:39:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 3 of 3 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

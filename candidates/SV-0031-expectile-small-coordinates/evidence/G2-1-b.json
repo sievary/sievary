@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0031",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0031-expectile-small-coordinates G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "fdba97b1465285718576fa3d5f79791cf2edda3071f2e21cc714b59b143a76a8",
+      "evidence/G1-1.json": "00efb3f83887819171270131016d26a5689ccfc512592955c48600d15eaca2c1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0031/G2-b-claude-20261205T091518Z",
+    "packet_sha256": "e6b4cb00a6524bbe578053db54a3438c19f9811ba03216988a6c2eeb6d9a41af",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "ced9b6a341e5e62639d30fba51f45bd3cb682d6d74380aae03693601d891cd34",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "Documented defaults apply: weights=None gives each value weight 1.0, axis=0 reduces the 1-D input, and nan_policy has no effect because there are no NaNs. The inputs are taken as their exact binary double values (0 and 2^-1020, with alpha exactly 1/4). The documentation states no scale restriction or absolute tolerance, so the correct output is the exact root of the defining equation. After the derivation was written and run, expectile was called once on this input, printing only the result's type, shape and dtype (float64 scalar, shape ()), not its value. I did not open the agent mail inbox, to keep this review blind.",
+    "called_code_under_test": false,
+    "code": "# Independent derivation of the empirical expectile from its definition, exact rational arithmetic.\nfrom fractions import Fraction\nimport math, sys\n\nvalues = [0.0, 2.0**-1020]\nalpha = 0.25\nweights = [1, 1]          # documented default: every value has weight 1.0\n\na = [Fraction(v) for v in values]   # exact binary values of the doubles\nw = [Fraction(x) for x in weights]\nal = Fraction(alpha)\n\ndef g(t):\n    \"\"\"alpha*sum w (a-t)_+  -  (1-alpha)*sum w (t-a)_+  (strictly decreasing in t).\"\"\"\n    up = sum(wi * max(ai - t, 0) for ai, wi in zip(a, w))\n    dn = sum(wi * max(t - ai, 0) for ai, wi in zip(a, w))\n    return al * up - (1 - al) * dn\n\npts = sorted(set(a))\nroots = []\nfor lo, hi in zip(pts, pts[1:]):\n    glo, ghi = g(lo), g(hi)\n    if glo >= 0 >= ghi:\n        # g is linear between adjacent data points\n        roots.append(lo + (hi - lo) * glo / (glo - ghi))\nroots = sorted(set(roots))\nassert len(roots) == 1\nt = roots[0]\nassert g(t) == 0\n\n# closed form for two equally weighted points {0, b}: t = alpha*b\nassert t == al * a[1]\nassert t == Fraction(1, 2**1022)\n\nft = float(t)\nassert Fraction(ft) == t   # exactly representable as a double\nprint(\"exact t == 2^-1022:\", t == Fraction(1, 2**1022))\nprint(\"float:\", repr(ft))\nprint(\"hex:\", ft.hex())\nprint(\"smallest normal double:\", repr(sys.float_info.min), ft == sys.float_info.min)\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "2.2250738585072014e-308",
+    "method": "Exact rational arithmetic (fractions.Fraction) on the documented defining equation alpha*sum w_i(a_i-t)_+ = (1-alpha)*sum w_i(t-a_i)_+. The left side minus the right side is strictly decreasing and piecewise linear in t, so the root was solved exactly between the two data points. It matches the closed form for two equally weighted points {0, b}: t = alpha*b = 0.25*2^-1020 = 2^-1022, the smallest normal double, which is exactly representable.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:15:49Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 2.2250738585072014e-308 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

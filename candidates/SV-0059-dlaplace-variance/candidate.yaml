@@ -1,0 +1,47 @@
+schema: sievary.candidate/v0
+id: SV-0059
+title: dlaplace returns zero variance at shape 355 and infinity at shape 1e-17
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.dlaplace
+  source_paths:
+  - scipy/stats/_discrete_distns.py
+claim:
+  summary: dlaplace.var(355.0) returns 0.0 although the documented distribution assigns positive mass to both
+    -1 and 1. Its variance is 1.3381010762532299e-154. At the opposite extreme, a=1e-17 gives infinity for
+    a finite variance of approximately 2e34.
+  call: |
+    from scipy.stats import dlaplace
+
+    print(float(dlaplace.var(355.0)))
+  observed: '0.0'
+  expected: '1.3381010762532299e-154'
+  derivation: Write q=exp(-a). The distribution is symmetric, so its mean is zero. Summing its second moment
+    gives 2*(1-q)/(1+q)*sum(k**2*q**k, k>=1). Differentiating the geometric series twice gives sum(k**2*q**k)=q*(1+q)/(1-q)**3.
+    The variance is therefore 2*q/(1-q)**2, evaluated with 100-digit decimal arithmetic at a=355.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_discrete_distns.py#L1495-L1501
+    quote: f(k) = \tanh(a/2) \exp(-a |k|) for integers :math:`k` and :math:`a > 0`.
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_distn_infrastructure.py#L1159-L1170
+    quote: '''v'' = variance,'
+  supported_input: Both shape parameters are positive, finite binary64 values in the documented domain. Both
+    expected variances are normal binary64 values.
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: variance_extreme_shape
+  neighbor_selector: scipy/stats/tests/test_distributions.py::TestDLaplace
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Codex separated the variance from the kurtosis in SCIPY-015 and SV-0043, reproduced both ends
+    of the shape range, and checked the variance against the documented probability mass function.
+  origin: SCIPY-015 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-015-discrete-laplace-moments
+security: false

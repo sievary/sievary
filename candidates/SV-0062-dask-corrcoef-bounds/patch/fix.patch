@@ -1,0 +1,22 @@
+diff --git a/dask/array/routines.py b/dask/array/routines.py
+index a8f6fd9..2c51fdf 100644
+--- a/dask/array/routines.py
++++ b/dask/array/routines.py
+@@ -1625,7 +1625,16 @@ def corrcoef(x, y=None, rowvar=1):
+     d = diag(c)
+     d = d.reshape((d.shape[0], 1))
+     sqr_d = sqrt(d)
+-    return (c / sqr_d) / sqr_d.T
++    correlation = (c / sqr_d) / sqr_d.T
++
++    def clip_correlation(block):
++        block = block.copy()
++        block.real.clip(-1, 1, out=block.real)
++        if np.issubdtype(block.dtype, np.complexfloating):
++            block.imag.clip(-1, 1, out=block.imag)
++        return block
++
++    return correlation.map_blocks(clip_correlation, dtype=correlation.dtype)
+ 
+ 
+ @implements(np.round)

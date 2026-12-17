@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0002",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0002-masked-average-count G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "d06fc040ce9ba09de27c4c426beff1102037be8372e9f34ee122b78dc3a04bc2"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0002/G2-b-claude-20261205T070839Z",
+    "packet_sha256": "877e6776733704d24b7ae20d7c1d509cbfdd6f6ebded6368d54ed5e9544b6762",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "85ed9eb17b4dcc3a9af41edecc1c418506e39d60bbfbbd3417802538b632cd40",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": true,
+    "assumptions": "weights=None means every element has weight one, as documented. np.full returns a plain ndarray with no mask, so all elements are included. The docs state that a returned sum_of_weights is always float64, so the float16 dtype of the input does not limit its value or precision. The exact sum, 65536, is above the largest finite float16 value (65504), but that has no bearing on the documented float64 result. The call prints only element [1] of the returned tuple, the sum of weights, not the average (which would be 0.5).",
+    "called_code_under_test": false,
+    "code": "# Independent derivation of np.ma.average(tile, returned=True)[1] from docs.txt.\n# No numpy import: only exact rational arithmetic.\nfrom fractions import Fraction\nfrom itertools import product\nimport struct\n\nrows, cols = 256, 256\nfill = Fraction(1, 2)          # 0.5 is exactly representable in float16\n\n# axis=None -> all elements; plain (unmasked) input -> all included;\n# weights=None -> every element has weight 1.\nsum_w = Fraction(0)\nsum_aw = Fraction(0)\nfor _ in product(range(rows), range(cols)):\n    w = Fraction(1)\n    sum_w += w\n    sum_aw += fill * w\n\nassert sum_w == rows * cols\nprint(\"sum_of_weights (exact):\", sum_w)\nprint(\"average (exact):\", sum_aw / sum_w)\n\n# Documented dtype of sum_of_weights is float64: check exact representability.\nas_f64 = float(sum_w)\nassert Fraction(as_f64) == sum_w\nprint(\"as float64:\", repr(as_f64))\n\n# Context: largest finite IEEE binary16 value, for comparison with the exact sum.\nmax_f16 = struct.unpack(\"<e\", struct.pack(\"<H\", 0x7BFF))[0]\nprint(\"max finite binary16:\", max_f16, \"| exact sum exceeds it:\", sum_w > Fraction(max_f16))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "65536.0",
+    "method": "Exact rational arithmetic with fractions.Fraction, from the definition in docs.txt. With axis=None and weights=None on an unmasked 256x256 array, all 65536 elements are included with weight 1, so the sum of weights is 256*256 = 65536. This is exactly representable in float64, the documented type of sum_of_weights. I did not run call.py. I also left the Agent Mail inbox unread so the review stays blind."
+  },
+  "run_at": "2026-12-05T07:09:10Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived value matches neither the claim nor the library within tolerance (or could not be compared).",
+  "verdict": "inconclusive"
+}

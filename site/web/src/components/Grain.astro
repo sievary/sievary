@@ -1,0 +1,44 @@
+---
+// One claimed bug as a grain: an irregular polygon seeded by its id, so a candidate keeps its shape everywhere.
+// Fill encodes where it stands at its resting gate (solid retained, hatched unresolved, outline waiting).
+import { seeded } from "../lib/data";
+
+interface Props {
+  verdict: string;
+  id?: string;
+  href?: string;
+  title?: string;
+  note?: string;
+  drop?: number;
+  sample?: boolean;
+  size?: number;
+}
+const { verdict, id = "sample", href, title, note, drop = 0, sample = false, size = 26 } = Astro.props;
+const r = seeded(id + verdict);
+const n = 7 + Math.floor(r() * 3);
+const pts = Array.from({ length: n }, (_, k) => {
+  const a = (k / n) * Math.PI * 2 + (r() - 0.5) * 0.5;
+  const rad = 7.2 + r() * 3.6;
+  return `${(11 + Math.cos(a) * rad).toFixed(1)},${(11 + Math.sin(a) * rad * 0.82).toFixed(1)}`;
+}).join(" ");
+const vt = id !== "sample" ? `grain-${id.toLowerCase()}` : undefined;
+const Tag = href ? "a" : "span";
+---
+<Tag
+  class:list={["grain", { sample }]}
+  href={href}
+  data-verdict={verdict}
+  data-drop={drop}
+  style={vt ? `view-transition-name:${vt}` : undefined}
+  aria-label={href ? `${id}: ${title}. ${note}` : undefined}
+>
+  <svg viewBox="0 0 22 22" width={size} height={size} aria-hidden="true" focusable="false"><polygon points={pts} /></svg>
+  {!sample && <span class="gid">{id?.replace("SV-", "")}</span>}
+  {href && (
+    <span class="tip" aria-hidden="true">
+      <span class="tip-id">{id}</span>
+      <span class="tip-title">{title}</span>
+      <span class="tip-note">{note}</span>
+    </span>
+  )}
+</Tag>

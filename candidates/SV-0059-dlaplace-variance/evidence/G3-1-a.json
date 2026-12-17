@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0059",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0059-dlaplace-variance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ab705d5abb3199237e6387adc999bf4ff16cb17cb3f8def949dbe08dfac5ff57",
+      "evidence/G1-1.json": "0b70a78cd9f337b240ae1f5b0df8602ebfbb63278994d821cc44b0ba8b713eae",
+      "reproduce.py": "8fae56f046090c41d53c11257a06e7d9e176ab5e746d8b5b4802c4cde9c26a76"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0059/G3-a-claude-20261205T110056Z",
+    "packet_sha256": "645c89454221ea068d1559a150e0659b49670367c45b69118a8b79594fac6f3f",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "061f3860665c4cb0010db38263c76f97396d042d88e2f641016b4add35b2d057",
+  "result": {
+    "citations": [
+      {
+        "quote": "f(k) = \\tanh(a/2) \\exp(-a |k|)",
+        "source": "scipy/stats/_discrete_distns.py:1499"
+      },
+      {
+        "quote": "for integers :math:`k` and :math:`a > 0`.",
+        "source": "scipy/stats/_discrete_distns.py:1501"
+      },
+      {
+        "quote": "return [_ShapeInfo(\"a\", False, (0, np.inf), (False, False))]",
+        "source": "scipy/stats/_discrete_distns.py:1512"
+      },
+      {
+        "quote": "\"\"\"Variance of the distribution.",
+        "source": "scipy/stats/_distn_infrastructure.py:1426"
+      },
+      {
+        "quote": "the variance of the distribution",
+        "source": "scipy/stats/_distn_infrastructure.py:1441"
+      },
+      {
+        "quote": "ea = exp(a)\n        mu2 = 2.*ea/(ea-1.)**2",
+        "source": "scipy/stats/_discrete_distns.py:1538-1539"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is an ordinary double-precision limit at an extreme parameter, not a broken promise. At a=355 essentially all the mass is at 0 (pmf(\u00b11) is about 6.7e-155) and the true variance is about 1.3e-154, so returning 0.0 has negligible absolute error. The intermediate (e^a-1)^2 overflows, and NumPy emits a RuntimeWarning, so the failure is not completely silent. The docstrings define the distribution and the method but promise no relative accuracy, or accuracy across all of a>0. Such a parameter is unlikely in practical use.",
+    "why": "Reproduced on the packet's build (9542bb9): dlaplace.var(355.0) returns 0.0, while 2q/(1-q)^2 with q=e^-355 is about 1.338e-154, a normal double. At a=354.8 the result is still correct (1.634e-154). The cause is overflow of (ea-1)**2 in _stats. The input is within the documented domain (a>0, shape bounds (0, inf), no stated upper limit). The documented PMF and \"Variance of the distribution\" imply a positive variance here, so the returned value does not match what is documented.\n\nThe weak point is the floating-point-limit defence. The citations establish the domain and what var is meant to return, but none states an accuracy or tolerance guarantee at extreme parameters. A search of the stats infrastructure and discrete-distribution sources for accuracy or overflow wording found nothing that settles it either way. The view that a 100% relative error from avoidable overflow is a defect is reasonable, but it is judgement rather than a citation.\n\nThe a=1e-17 case in the claim summary also reproduces (inf instead of about 2e34). It is a more consequential error than the a=355 call, and comes from exp(a) rounding to 1. It faces the same absence of a documented accuracy promise. The verdict is therefore inconclusive."
+  },
+  "run_at": "2026-12-05T11:01:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

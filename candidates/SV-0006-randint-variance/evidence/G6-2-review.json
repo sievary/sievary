@@ -1,0 +1,61 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-8-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G6-8-script.json": "a76bb5fb6fa0c4de1df2e3f66ffdcb91fdd1ff0f52d97500affc60d2888c88a4",
+      "patch/fix.patch": "c595e6db4cb735eece986e209f50c135dd2a0db9a1c0318656e81144e206eb02",
+      "patch/test.patch": "53a1b59141541ecfe984a2c15631273829949f228c27725fe6a96f09c7b46f16"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G6-review-claude-20261205T092621Z",
+    "packet_sha256": "f00df02087cfe090f04d3d8e10ed155018c71b546d9dc3c83707c0fb51b4f8ae",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "3d5503a384c3fe3b1af7938719d279d52b152499de91d1dfc254b476396779f4",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In randint_gen._stats, replaces d = m2 - m1 with an exact subtraction on object (Python number) values, then converts the width to float64, with a two-line comment. Squaring d now happens in float64.",
+        "why": "Without it, randint.var(0, 2**32) stays -0.0833 because d*d wraps in int64. The same width computation also fails for other inputs: the width itself wraps (int8 -100..100, full int64), mixed int64/uint64 endpoints round it to 0, and narrow int or float dtypes overflow or round d*d. Excess kurtosis (g2) uses the same d, so it is corrected too (for 0..2**32 it goes from 1.2 to -1.2). That follows from fixing the shared variable and is not a separate edit. Other side effects of the float64 width: float32/float16 variance is now computed in double precision, and longdouble endpoints, which raised TypeError in var, now return a value."
+      }
+    ],
+    "left_unfixed": [
+      "Extreme float endpoints only, not ordinary input: for widths of roughly 1.34e154 to 4.6e154, d*d overflows float64 before the division by 12. For example, randint.var(0.0, 2.0**512) returns inf both before and after the patch, although the variance (about 1.5e307) fits in float64."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "pyproject.toml requires Python >=3.12 and numpy >=2.0.0, and the fix uses only long-standing ndarray.astype(object), object-array subtraction and np.asarray(..., dtype=np.float64); I found no newer feature, but I ran it only on Python 3.14.10 with a NumPy 2.6 development build, not at the minimum versions.",
+    "minimal_alternative": "None needed, since there are no unrelated changes and the fix is a single changed statement plus its comment. The obvious shorter forms are incomplete: np.asarray(m2 - m1, dtype=np.float64) fixes the 2**32 example but still gets the width wrong for int8 -100..100 (-56), int32 -2e9..2e9, full int64 (-1) and 2**63-10..2**63 (0). Converting each endpoint to float64 before subtracting still gives width 0 for 2**63-10..2**63.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The only code change is to the width calculation that causes the claimed negative variance, with no signature, warning, error-message or refactoring changes. I tested the patched _stats by swapping it into an installed SciPy whose _discrete_distns.py is identical to upstream/. Variance matched the exact value on all int8 and uint8 endpoint pairs and on 8907 random pairs across mixed integer dtypes (scalar and array), with no mismatches. Loc, frozen, std, broadcasting and make_distribution cases showed no regression. The test asserts only variance, and each of its five inputs gives a wrong value with the original code; the extra four exercise the same width or width-squared fault. The one remaining variance case found needs astronomically wide float endpoints.\n\nOutside this patch's scope, and suitable for a separate report: the mean has its own overflow in the sum m2 + m1. randint.mean(np.int8(100), np.int8(116)) returns -20.5 and randint.mean(2**62, 2**62 + 10) returns about -4.6e18, before and after the patch, so moment(2) is also still wrong for such inputs. A maintainer may notice this because the test reuses the int8 endpoints. Python ints too large for uint64 (such as 0..2**64) raise TypeError both before and after, in the integrality check rather than in this calculation."
+  },
+  "run_at": "2026-12-05T09:28:49Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 1 inputs left wrong.",
+  "verdict": "pass"
+}

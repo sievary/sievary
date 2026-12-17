@@ -1,0 +1,58 @@
+{
+  "purpose": "Independent main execution for owner review",
+  "candidate": "SV-0001",
+  "repo": "https://github.com/numpy/numpy",
+  "main_commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+  "main_checked_at": "2026-12-05T10:55:10Z",
+  "main_after_run": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+  "main_rechecked_at": "2026-12-05T10:55:43Z",
+  "submission_sha256": {
+    "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+    "reproduce.py": "5e4e388f5bbf9e88b244473c6177b9f0a13108a9e3fc44a8356d4c87c627c658",
+    "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b",
+    "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8"
+  },
+  "diagnostic_manifest_sha256": "65577e8cb9f05d82888c65447c1b533848fac0f702c00dc866b063254f46187d",
+  "reproducer_wheel": {
+    "filename": "numpy-2.7.0.dev0-cp314-cp314-linux_x86_64.whl",
+    "wheel_sha256": "2ffc735f2e1f61da6398978213a3406c59dbecdc0b3404a6ef164263081cfded",
+    "installed_record_sha256": "e8a888d0336bce2c47b43097ce88a269db84fea7ce78d75a8edc28eb291d415f"
+  },
+  "pytest_config": {
+    "commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+    "path": "pytest.ini",
+    "repo": "https://github.com/numpy/numpy",
+    "sha256": "49e4b32b64eef1a21de3a424067b4383480d1f439ffc3f1dfe3cc41577101627"
+  },
+  "verdict": "pass",
+  "summary": "2 selected regression cases failed before and passed after. All 1529 passing baseline neighbors still pass.",
+  "selected": {
+    "after": {
+      "passed": 2
+    },
+    "before": {
+      "failed": 2
+    }
+  },
+  "neighbors": {
+    "baseline_counts": {
+      "passed": 1529,
+      "skipped": 79
+    },
+    "patched_counts": {
+      "passed": 1531,
+      "skipped": 79
+    },
+    "new_failures": [],
+    "lost_tests": []
+  },
+  "g1_record_sha256": "d2042abfb0bb16c9bf4335c05e2496c228a08092a057d760c2d9f99f5ba1261e",
+  "g6_record_sha256": "b3cd27741a83304117482f1ea664a7cdd458b7cfbb71f38c41a8360cd61a82fa",
+  "junit_sha256": {
+    "after.xml": "9483439fa62f83d4f1f7bc1a10433e14a5131d093008d718d00dc83dddd00396",
+    "before.xml": "55bc6bead1c3ce2e14fab35c053fbb495354bd46c5bba44c1eea9e426236dddc",
+    "neighbors-base.xml": "4ff21730153342972cfbdeb3ca19a6fbcff7578a797215a16c6ac9ee51d2f41e",
+    "neighbors-full.xml": "84859a197359fc5d6763eac0fe65a3fe13d643531366340f9aebafd067268458"
+  },
+  "retained_work": "~/.cache/sievary/main-execution/SV-0001-grwp3vrq"
+}

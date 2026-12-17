@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-6.json",
+      "evidence/G2-4-a.json",
+      "evidence/G2-4-b.json",
+      "evidence/G3-4-a.json",
+      "evidence/G3-4-refuter.json",
+      "evidence/G4-6-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G1-6.json": "17c4ca035c54225a207e65eaa067c84399531ffaf1799e961fd90002b31ecf66",
+      "evidence/G2-4-a.json": "93b86d887e629062baed1b09e9522309d30feb4d2cc2f1269bc299cd32947fdb",
+      "evidence/G2-4-b.json": "ca769b7e2c64d5f9cade1a1408d2608816008cf25801b9f546f0825e8f506012",
+      "evidence/G3-4-a.json": "5f7bcf0e977815ff7aebf7bbae668db17a556c6d1604704896d7d8532cf505b7",
+      "evidence/G3-4-refuter.json": "3db57c565c118a02b7340d15526200af3b8b8d5d1c6cda955e0b7254c4f33527",
+      "evidence/G4-6-a.json": "061bd853576b6ce59d95468061c23ecc18e076b2ca47513366e9e357ef453985"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G5-a-claude-20261205T092449Z",
+    "packet_sha256": "3eb20daedf43e296e0f279d7eac6ce477485f8302add716f7f3c4eea39b945e7",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "b604d8b666b3add2264b18bffb434df96990f0253e129490efd037b3fbc9f034",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "-0.08333333333333333",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "diagnostics or intermediate values",
+        "score": 1,
+        "why": "A theoretical moment of so wide a uniform range could be reported directly or fed into standardization or error calculations, and since both that anchor and the reported-statistic anchor can fit, I take the lower one."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "With Python integers the width must exceed about 3.04e9 so that its square overflows int64 (the full uint32 range is a legitimate but extreme input), and the latest stable release, 1.18.1, is affected."
+      },
+      "silence": {
+        "anchor": "plausible-looking but odd output (NaN, obvious overflow)",
+        "score": 2,
+        "why": "var emits no warning, but a negative variance is visibly impossible (and std returns nan with a RuntimeWarning), so the lower anchor applies to the claimed call even though some other large widths give silent positive wrong values."
+      },
+      "wrongness": {
+        "anchor": "answer on the wrong side of a decision (sign flip, p-value across 0.05, estimate outside its valid range, probability outside [0, 1])",
+        "score": 3,
+        "why": "randint.var(0, 2**32) returns -0.0833 where the exact value is about 1.537e18, so the variance has the wrong sign and lies outside its valid range."
+      }
+    },
+    "scores": {
+      "consequence": 1,
+      "reach": 1,
+      "silence": 2,
+      "wrongness": 3
+    },
+    "severity": "S2",
+    "total": 7,
+    "why": "Total 3+2+1+1 = 7, band S2 (at its lower edge; the input is narrow). All the rubric conditions are met.\n\n- **Bug fix, not a behavior change:** converting the integer width to float64 before squaring it in randint_gen._stats is a small correction that needs no deprecation cycle.\n- **Likely acceptance:** I read SciPy's CONTRIBUTING.rst, its AI policy and the status of related items. The earlier randint.pmf integer-width bug (#19759) was labelled defect and fixed by merged PR #21353. The hypergeom.mean overflow (#18511) was labelled defect and closed after an upstream fix. The kstat integer-overflow report (#27002) is open with a defect label, and is too new to show a maintainer decision.\n- **Supported input:** per G3, the endpoints pass randint's argument check, and no documented range limit excludes them.\n\nAlso observed on the pinned dev build, for the report writer; none of it raised the scores:\n- Excess kurtosis from the same function is +1.2 instead of -1.2 at width 2**32.\n- At width 10**10, var silently returns a positive but wrong 6.47e17 (exact 8.33e18), with no warning.\n- NumPy int32 endpoints fail at much smaller widths: randint.var(np.int32(0), np.int32(46342)) is negative. This goes beyond the claim and was not checked on 1.18.1. A fix should cover it.\n\nOwner action before any submission: SciPy's AI policy says not to use AI to speak for you in issues or pull requests (translation and grammar editing excepted). It also requires AI-use disclosure on pull requests and bars autonomous agent submissions. A human therefore needs to write and submit the report in their own words.\n\nI did not read the agent-mail inbox, to keep this review independent.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T09:26:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 7/12); worth reporting: True.",
+  "verdict": "pass"
+}

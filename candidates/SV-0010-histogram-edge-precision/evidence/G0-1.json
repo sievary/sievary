@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0010",
+  "command": "sievary gate candidates/SV-0010-histogram-edge-precision G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "42de71dcf63447e0c033e6288a382a485dd7466997630634d3465def2dd3cd95",
+      "reproduce.py": "647c82a6db0b91bff035681c5042b2c1b5149f221200d31b07448cac63af7101"
+    }
+  },
+  "record_sha256": "1dfcd5642cc5b916693778e6931f07ff5cee3d434bbaf66b8b015bb5e0405651",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T07:06:46Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

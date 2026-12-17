@@ -1,0 +1,100 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0005",
+  "command": "sievary reproduce candidates/SV-0005-russell-rao-weights --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/envs/scipy",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "79534f609a31941fc6076542cf0916400f4ac44d",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261204.79534f6"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4110d6582aeec140cc11c108ae630aed87c586adbae5c53c35aafa697c5bc71a",
+      "reproduce.py": "dde1413addaf97ffa5282956f054a2fe441ef4d48a99303f5288ca356f7759ea"
+    }
+  },
+  "record_sha256": "00b22967760fe4c47ed09eb64ccb1155a2ab12b0507b451ab64487477445869f",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": null,
+      "detail": "Uniform weights; only the final pair of features differs.",
+      "error": "Runtime revision 79534f609a31941fc6076542cf0916400f4ac44d does not match requested revision b7519350ddaae02a832a1b452fe72291f0f7810b",
+      "expected": "0.000244140625",
+      "head_checked_at": "2026-12-05T07:56:53Z",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "b7519350ddaae02a832a1b452fe72291f0f7810b",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"0.000244140625\", \"detail\": \"Uniform weights; only the final pair of features differs.\"}\n",
+      "stdout_sha256": "af79c8bcf1d96209f86ec96ade70674670d328e6c979d5792e18a4c0a9e5cc26",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "Uniform weights; only the final pair of features differs.",
+      "expected": "0.000244140625",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"0.000244140625\", \"detail\": \"Uniform weights; only the final pair of features differs.\"}\n",
+      "stdout_sha256": "af79c8bcf1d96209f86ec96ade70674670d328e6c979d5792e18a4c0a9e5cc26",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T07:56:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "The pinned runtime reproduced the discrepancy. Current main remains unverified.",
+  "verdict": "inconclusive"
+}

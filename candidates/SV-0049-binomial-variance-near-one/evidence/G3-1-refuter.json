@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0049",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0049-binomial-variance-near-one G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f10a09f9007ffb0d5e2893b27153bf50d5e6a21bd9a546fa33e4bf29f8f10e1c",
+      "evidence/G1-1.json": "b25f817915cacc32ffc65a97feb00f46b3fc73ab77d8c252d2703a8f4cb58aa4",
+      "reproduce.py": "3a0f6dd661840375683bdb9679773ccb5098c864891ced735ed39e8daf5188ed"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0049/G3-refuter-codex-20261205T095806Z",
+    "packet_sha256": "3fc77d8890e4b0d3ce94cbc79c8a0f266e015c7911c47db674de6b07e389d8fe",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "667764808c5a24e4547528e78d5d6ae024c266753774d3eea3e5025163f1744c",
+  "result": {
+    "argument_type": "accepted_tolerance",
+    "citations": [
+      {
+        "quote": "npt.assert_almost_equal(m2 - m1 * m1, v, decimal=10,\n                                err_msg=msg + ' - 2ndt moment')",
+        "source": "scipy/stats/tests/common_tests.py:54"
+      },
+      {
+        "quote": "['binom', (5, 0.4)],",
+        "source": "scipy/stats/_distr_params.py:138"
+      },
+      {
+        "quote": "var = mu - n * np.square(p)",
+        "source": "scipy/stats/_discrete_distns.py:107"
+      },
+      {
+        "quote": "the variance of the distribution",
+        "source": "scipy/stats/_distn_infrastructure.py:1441"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The absolute error is only 5.551115123125782e-16, well within the ten-decimal-place comparison SciPy uses in its generic moment consistency test for discrete distributions, including binom.",
+    "why": "The test tolerance applies to a comparison with a variance reconstructed from raw moments at p=0.4 and provides no documented tolerance for the variance near p=1. I reproduced the zero and verified that the two terms in the subtraction round to the same value. The resulting error is 100% of the variance. Both binom.var(5, 1-p) and the factored formula n*p*(1-p) return the positive reference value in the supplied environment."
+  },
+  "run_at": "2026-12-05T09:59:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (accepted_tolerance) is moderate.",
+  "verdict": "pass"
+}

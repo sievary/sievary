@@ -1,0 +1,516 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0036",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0036-nanvar-wider-dtype G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4c16ab1bbff1a6c0f2bec0de05f2d16950fcdbd2c9044d6419863be3a991102b",
+      "evidence/G1-1.json": "529d2a85daaef2476c7b87a42699ffba325543e670c295743bcf0c31f13b31c0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0036/G4-a-codex-20261205T094731Z",
+    "packet_sha256": "6d6c03bd6b17e242667ac9eb1f4119c8d8cc6548f489e2228f407951c0a4fcac",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/numpy/numpy/pull/14528 (no); https://github.com/numpy/numpy/issues/8000 (no_fix)",
+  "record_sha256": "7936fd6c0adb1695106119e84a042fe6ef3703f555d513969d234e8ca5ec41c1",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "Closed without merging. The proposal widens float16 variance intermediates when dtype is omitted by changing _var and _std in numpy/core/_methods.py. The reproducer supplies float64 and runs the masked nanvar path in numpy/lib/_nanfunctions_impl.py, where the proposed change leaves the in-place squaring in float16. A review comment explicitly names np.nanvar as an entry point the proposal leaves untouched.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/14528"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Open proposal to widen default float16 intermediates for regular variance and standard deviation. Its proposed PR #14528 changes _var and _std in numpy/core/_methods.py. The reproducer runs nanvar in numpy/lib/_nanfunctions_impl.py, so that patch leaves its float16 square unchanged. The issue text names var and std. The nanvar mention appears in the separate PR review.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/8237"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no_fix",
+        "note": "The report identifies the shared use of an input-dtype buffer for intermediate deviations in nanvar. It reports a ComplexWarning from the subtraction writeback with a requested complex dtype. The candidate overflows on the subsequent multiply writeback to the same buffer in numpy/lib/_nanfunctions_impl.py::nanvar. No dtype fix was found. PR #7099 exposed the warning and filtered it in tests while preserving both arithmetic writebacks in the then-named numpy/lib/nanfunctions.py::nanvar.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/8000"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The warning-handling change retained the same subtraction and squaring destinations in nanvar. The tests explicitly reference #8000 when filtering the complex-cast warning.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/7099"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Regular var overflows while reducing many float16 squared deviations with the default dtype. The report and maintainer reply distinguish this reduction overflow from the candidate's overflow on an individual square before the requested float64 reduction.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/21941"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "nanmean overflows during a float16 sum with the default dtype. A wider dtype supplied to nanmean avoids the reported failure.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/23075"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Ordinary variance can return a small positive result for a constant array due to rounding when computing the mean.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/9631"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged nanvar change handles empty object arrays with no requested dtype. The float16 multiply path remains in place on main.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33404"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Describes overflow in a float64 sum of representable squared deviations. Its report and patch links lead to statsmodels #10252 and #10255. No NumPy report for this candidate is linked.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/statsmodels-welch-sumsquares-overflow/"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The Welch repair linked from Licklider's index is in SciPy. It addresses extreme-scale arithmetic in SciPy's statistical tests. The linked Welch example loses range when the degrees-of-freedom formula squares finite variance contributions.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26209"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The owner's registry describes this failure and links to NumPy #8000, PR #14528 and #9631. Those upstream records were assessed separately. The registry links no exact NumPy report for the explicit-wider-dtype overflow.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-013-nanvar-precision/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "GET repos/numpy/numpy (connection failed)",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "gh api"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/numpy/numpy/contents/numpy/lib/_nanfunctions_impl.py (connection failed)",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "gh api"
+      },
+      {
+        "hits": 24,
+        "query": "nanvar",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 45,
+        "query": "float16 overflow",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "variance square overflow",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "variance accumulator dtype",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "nanstd overflow",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "nanvar float16",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"squared deviations\"",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"overflow encountered in multiply\" variance",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "nanvar precision in:comments",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "nanvar overflow",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 12,
+        "query": "nanvar dtype",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"float16\" \"np.var\"",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"nanvar\" \"overflow\" in:comments",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issues, all states"
+      },
+      {
+        "hits": 29,
+        "query": "nanvar",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 48,
+        "query": "float16 overflow",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "variance square overflow",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "variance dtype overflow",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "nanstd overflow",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 6,
+        "query": "nanvar float16",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"squared deviations\"",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"overflow encountered in multiply\" variance",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"8000\" \"nanvar\"",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"ComplexWarning\" nanstd",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 6,
+        "query": "nanvar float16 in:comments",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "nanvar overflow",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 18,
+        "query": "nanvar dtype",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"float16\" \"np.var\"",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"nanvar\" \"overflow\" in:comments",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PRs, all states"
+      },
+      {
+        "hits": 18,
+        "query": "nanvar",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub commit search"
+      },
+      {
+        "hits": 14,
+        "query": "nanstd",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub commit search"
+      },
+      {
+        "hits": 0,
+        "query": "float16 variance",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub commit search"
+      },
+      {
+        "hits": 1,
+        "query": "#8237",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issue lookup"
+      },
+      {
+        "hits": 1,
+        "query": "#9631",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issue lookup"
+      },
+      {
+        "hits": 1,
+        "query": "#8000",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issue comments"
+      },
+      {
+        "hits": 0,
+        "query": "#8237",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issue comments"
+      },
+      {
+        "hits": 3,
+        "query": "#21941",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issue comments"
+      },
+      {
+        "hits": 4,
+        "query": "#23075",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issue comments"
+      },
+      {
+        "hits": 2,
+        "query": "#19111",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issue comments"
+      },
+      {
+        "hits": 12,
+        "query": "#13940",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub issue comments"
+      },
+      {
+        "hits": 4,
+        "query": "#14528 issue comments and review",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PR discussion"
+      },
+      {
+        "hits": 4,
+        "query": "#14528, #7099, #16370, #8222",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub PR patches"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/lib/_nanfunctions_impl.py, lines 65\u2013115, 1785\u20131817 and 1815\u20131970",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub default-branch file contents"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/lib/_nanfunctions_impl.py at 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb, lines 1798\u20131860",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub pinned file contents"
+      },
+      {
+        "hits": 1,
+        "query": "doc/source/release.rst",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub default-branch file contents"
+      },
+      {
+        "hits": 5,
+        "query": "doc/source/release/{2.7.0,2.6.0,2.5.5,2.5.0,2.0.0}-notes.rst",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub default-branch file contents"
+      },
+      {
+        "hits": 3,
+        "query": "nanvar path:doc/source/release",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub default-branch code search"
+      },
+      {
+        "hits": 3,
+        "query": "nanstd path:doc/source/release",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub default-branch code search"
+      },
+      {
+        "hits": 9,
+        "query": "variance path:doc/source/release",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub default-branch code search"
+      },
+      {
+        "hits": 14,
+        "query": "float16 path:doc/source/release",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub default-branch code search"
+      },
+      {
+        "hits": 4,
+        "query": "float16 overflow path:doc/source/release (successful retry after connection error)",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "numpy/numpy GitHub default-branch code search"
+      },
+      {
+        "hits": 2,
+        "query": "site:licklider.ai/engineering NumPy nanvar float16 variance overflow",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "Public web search, source-scoped results"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit nanvar NumPy variance float16",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "Public web search, source-scoped results"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/1337isnot1337/scientific-correctness nanvar float16 variance",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "Public web search, source-scoped results"
+      },
+      {
+        "hits": 1,
+        "query": "Read engineering index",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "nanvar; float16",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "Licklider Engineering index, text find"
+      },
+      {
+        "hits": 1,
+        "query": "NumPy; variance; statsmodels loses finite Welch results",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "Licklider Engineering index, text find"
+      },
+      {
+        "hits": 2,
+        "query": "Read statsmodels Welch sumsquares overflow and checking Welch results with exact rescaling, including their GitHub links",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "Licklider Engineering articles"
+      },
+      {
+        "hits": 1,
+        "query": "Read #26209 linked from the Licklider index",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "scipy/scipy GitHub PR"
+      },
+      {
+        "hits": 1,
+        "query": "Read repository landing page and README.md upstream report list",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "bahumanyarg11/ulpaudit on GitHub"
+      },
+      {
+        "hits": 0,
+        "query": "nanvar",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "bahumanyarg11/ulpaudit GitHub landing page, text find"
+      },
+      {
+        "hits": 0,
+        "query": "nanvar",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "bahumanyarg11/ulpaudit GitHub code search"
+      },
+      {
+        "hits": 1,
+        "query": "Read repository landing page and README.md findings index",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "1337isnot1337/scientific-correctness on GitHub"
+      },
+      {
+        "hits": 1,
+        "query": "Check upstream links in findings/numpy/numpy-013-nanvar-precision/README.md",
+        "run_at": "2026-12-05T09:51:34Z",
+        "where": "1337isnot1337/scientific-correctness on GitHub"
+      }
+    ],
+    "why": "NumPy PR #14528 meets the same-mechanism fail rule. Its review names nanvar, and its proposed patch changes only regular _var and _std. Issue #8000 independently identifies the input-dtype writeback in nanvar itself through the complex-cast warning. The default-branch file and pinned file have the same blob SHA. In both, nanvar writes the squared deviations into the float16 input copy before the float64 sum, so 90000 overflows before accumulation. No exact upstream report, release-note fix or decision on the explicit-float64 overflow was found. ulpaudit's published findings and upstream report list cover other functions and contain no nanvar report. The packet listed no previous leads. GitHub's connector supplied the source and search results after gh could not connect. [NumPy main source](https://github.com/numpy/numpy/blob/main/numpy/lib/_nanfunctions_impl.py#L1799-L1856) [PR review](https://github.com/numpy/numpy/pull/14528#issuecomment-532898466) [NumPy release notes](https://github.com/numpy/numpy/blob/main/doc/source/release.rst)"
+  },
+  "run_at": "2026-12-05T09:51:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 65 queries, 2 blocking upstream matches, 1 in other code to cite, fixed on main=False.",
+  "verdict": "inconclusive"
+}

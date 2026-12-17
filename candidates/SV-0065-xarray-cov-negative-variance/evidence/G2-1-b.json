@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0065",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0065-xarray-cov-negative-variance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d23988cb3d37fef3b38e76f39b36cfc14684e331ffe10f9c7c988cc0a022a0b0",
+      "evidence/G1-1.json": "0134f6c507d780ecc47c99778282fc21d213fa969e1a4350ee43ee8d229f1e31"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0065/G2-b-claude-20261205T115009Z",
+    "packet_sha256": "27b870c0ff86324e69988eb9f761f8f826898fd5222037b416a0a046acb73cfc",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "b",
+  "record_sha256": "586d031c77fcfb791180a6ed90429917de6e4fb812c1e0c37f5a4df56c45a857",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "The docs say: \"If ddof=1, covariance is normalized by N-1 ... else normalization is by N.\" I read this literally, so ddof=3 normalizes by N=2 and gives 0.25. The wording was probably written with only ddof=0 or 1 in mind, and other readings are defensible. (1) Under the usual \"delta degrees of freedom\" convention, the divisor is N-ddof = -1. The raw formula then gives -0.5, which is a negative variance and statistically meaningless. (2) Treating non-positive degrees of freedom as undefined would give nan, or inf under some libraries' clamping convention. The docs do not say what happens when ddof >= N, nor do they say that ddof > 1 is rejected.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\na=[F(1),F(2)]; b=a; ddof=3; N=len(a)\nma=sum(a)/N; mb=sum(b)/N\nS=sum((x-ma)*(y-mb) for x,y in zip(a,b))\ndiv = N-1 if ddof==1 else N   # literal docs rule\nprint(\"S\",S,\"literal\",S/div,repr(float(S/div)))\nprint(\"N-ddof convention divisor\",N-ddof,S/(N-ddof))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "low",
+    "derived_expected": "0.25",
+    "method": "Exact rational arithmetic with fractions.Fraction, applying the normalization rule exactly as docs.txt states it. The mean is 3/2 and the sum of squared deviations is 1/2. Since ddof=3 is not 1, the divisor is N=2, giving 1/4.",
+    "tolerance": "missing versus finite"
+  },
+  "run_at": "2026-12-05T11:50:23Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Reference derivation not independent or low confidence.",
+  "verdict": "inconclusive"
+}

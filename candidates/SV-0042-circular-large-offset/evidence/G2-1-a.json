@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0042",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0042-circular-large-offset G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "606ff75ff0a7cf585694f48be702f2116261cbd2abaeaa2ff66919f0c5ff49ae",
+      "evidence/G1-1.json": "4b3b08fc33116d6719457015d77a09a07394702a45f7524958e0a2227c422368"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0042/G2-a-codex-20261205T094313Z",
+    "packet_sha256": "1288113a83cfa67563de4208918dd85fdc114e30d28c0dc4c1e12c433809160d",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "c9754bb894a808d5205babb617a7f25ab43fdf863d86168e7dad4383406d17df",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\nfrom fractions import Fraction\n\nlow = 2**52\nhigh = low + 8\nsamples = (low + 2, low + 4)\nseparation_in_turns = Fraction(samples[1] - samples[0], high - low)\nassert separation_in_turns == Fraction(1, 4)\n\n# Two unit vectors a quarter-turn apart are orthogonal.\n# Their sum has length sqrt(2), so their mean has length sqrt(2)/2.\nwith localcontext() as context:\n    context.prec = 100\n    variance = Decimal(1) - Decimal(2).sqrt() / 2\n\nprint(repr(float(variance)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.2928932188134525",
+    "method": "Exact rational arithmetic gives a separation of one quarter turn. The two unit vectors are orthogonal, so their mean has length sqrt(2)/2. I evaluated the closed form 1 - sqrt(2)/2 with 100-digit decimal arithmetic and reported the float repr.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:43:40Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.2928932188134525 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

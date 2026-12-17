@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0069",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0069-randint-variance-overflow G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "9401b3fddb9f01f1991cdcbf5aeea215f92e924c36ee198aa7cbb7f0bdb2f9cd",
+      "evidence/G1-1.json": "7dab5438cb5a289a18c0940975eadf7a911c02c91d7315da635e51bfd24214ec"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0069/G2-b-claude-20261205T172628Z",
+    "packet_sha256": "e86e23e599e7c63a9798ebe882fdd181ec2ebc610db903a6ba1e394e5f54274e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "85256041c656df7871e44e19a8866cb609e709881160b70145f7a0eee3701f9f",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "docs.txt only gives the generic variance docstring. I assumed the standard scipy.stats.randint definition: pmf 1/(high-low) on the integers low, ..., high-1 (high exclusive), with low=0, high=2**32 and loc=0. The exact variance is 1537228672809129301.25, and the expected float output is its nearest double.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nlow,high=0,2**32\nn=high-low\n# uniform on {low..high-1}: Var = E[K^2]-E[K]^2 via exact power sums\nm=n-1\nS1=Fraction(m*(m+1),2); S2=Fraction(m*(m+1)*(2*m+1),6)\nv=S2/n-(S1/n)**2\nassert v==Fraction(n*n-1,12)\nprint(v, repr(float(v)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.5372286728091292e+18",
+    "method": "Exact rational arithmetic. I computed E[K^2] - E[K]^2 for the discrete uniform on {0, ..., 2^32-1} using Faulhaber power sums with fractions.Fraction, and checked it against the closed form (n^2-1)/12. The exact value is 6148914691236517205/4 = 1537228672809129301.25, shown here rounded to the nearest double.",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T17:26:39Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.5372286728091292e+18 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

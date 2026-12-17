@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G1-1.json": "066f98195881c32f9a362a62bdd45eb8e8b4c206dc2bef10dc1ab270f787f32a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G2-b-claude-20261205T094415Z",
+    "packet_sha256": "da89b0986f5d5c760fb0cab522b0b09d2b81100d661e3b33fab982f797386875",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "96bcf7b3bbcd535fb3fcc6f599cba222a30e1561fb9080eee0e2dd6111247855",
+  "result": {
+    "agrees_with_claim": null,
+    "agrees_with_library": null,
+    "assumptions": "1) docs.txt says numpy.ma.cov does the same as numpy.cov except for missing data, so I read the numpy.cov docstring from the packet's interpreter (documentation only; numpy.cov was not called). Nothing is masked here, and the defaults rowvar=True, bias=False and ddof=None give one variable normalized by N-1 = 2.\n2) Neither docstring mentions complex input. I used the standard complex variance E[(X-mu)*conj(X-mu)], following \"C_ii is the variance of x_i\". The numpy.cov Notes write dot(m*w, m.T) without a conjugate, but their example is real-valued. Read literally for complex data, that formula would give the pseudo-variance -1, which I rejected because it is not a variance.\n3) The result is a scalar (0-d). I wrote it as complex (1+0j) to match the complex input; its numerical value is the real number 1.\n\nPost-derivation check: I ran call.py only after the derivation. It printed 0.0, a real scalar, with a ComplexWarning that casting complex values to real discards the imaginary part. I did not change the derived value to match it.\n\nI skipped the session's agent-mail check to keep this review blind.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\n\n# Input of the call: 1j * arange(3) -> one variable, three observations, none masked.\n# Complex numbers are held exactly as (real, imag) pairs of Fractions.\nx = [(F(0), F(k)) for k in range(3)]\nN = len(x)\nddof = 1  # bias=False, ddof=None  ->  normalise by N-1\n\nmean = (sum(a for a, _ in x) / N, sum(b for _, b in x) / N)\ndev = [(a - mean[0], b - mean[1]) for a, b in x]\n\ndef mul(p, q):\n    return (p[0]*q[0] - p[1]*q[1], p[0]*q[1] + p[1]*q[0])\n\ndef conj(p):\n    return (p[0], -p[1])\n\n# Variance / Hermitian covariance: sum d * conj(d) / (N - ddof)\nterms = [mul(d, conj(d)) for d in dev]\nvar = (sum(t[0] for t in terms) / (N - ddof), sum(t[1] for t in terms) / (N - ddof))\n\n# For contrast only: non-conjugated \"pseudo-variance\" (not the variance)\npt = [mul(d, d) for d in dev]\npseudo = (sum(t[0] for t in pt) / (N - ddof), sum(t[1] for t in pt) / (N - ddof))\n\nprint(\"mean\", mean)\nprint(\"variance\", var, \"->\", repr(complex(float(var[0]), float(var[1]))))\nprint(\"pseudo-variance (contrast)\", pseudo)\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "(1+0j)",
+    "method": "Exact rational arithmetic from the documented definition, with complex numbers held as pairs of fractions.Fraction. The input is one variable with observations [0, 1j, 2j] and mean 1j. The deviations are [-1j, 0, 1j]. The sum of d*conj(d) is 2, and dividing by N-1 = 2 gives exactly 1. This is a single 0-d (scalar) variance with zero imaginary part and nothing masked.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:44:55Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Could not compare: the derived value or a claimed value is not a numeric literal under 'exact'.",
+  "verdict": "inconclusive"
+}

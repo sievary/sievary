@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0057",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0057-holm-missing-decisions G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c34bf70daf1a7ea816c2ca7a0745b3be9890f0dad4e8c0131dc5084ff61977f",
+      "evidence/G1-1.json": "3948ce1d9dfeb2655c2ce76993fb6ef6ea5485cf230db46ff3b5e9496b6004b1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0057/G2-a-codex-20261205T100802Z",
+    "packet_sha256": "752cb394fe5d25fb7238cac718af0f63884a650fb6a387e49138b4418dcabc53",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "0b72a1bcf6af0e7f4229c15ce8dd871ead7e18afcb931ab36a1b3e2ef3c636a9",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documentation leaves NaN handling unspecified. I treated the missing p-value as 1 and retained all three hypotheses in the family.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nalpha = Fraction(\"0.05\")\n# Represent the missing p-value as 1 and retain all three hypotheses.\npvalues = [Fraction(\"0.002\"), Fraction(1), Fraction(\"0.001\")]\nordered_indices = sorted(range(len(pvalues)), key=pvalues.__getitem__)\nreject = [False] * len(pvalues)\n\nfor remaining, index in zip(range(len(pvalues), 0, -1), ordered_indices):\n    if pvalues[index] > alpha / remaining:\n        break\n    reject[index] = True\n\nprint(repr(reject))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "[True, False, True]",
+    "method": "Used exact rational arithmetic to apply Holm\u2019s step-down rule. In ascending p-value order, compared each p-value with alpha divided by the number of hypotheses remaining, stopped at the first failed comparison, and reported the rejection flags in input order.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:08:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived [True, False, True] without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

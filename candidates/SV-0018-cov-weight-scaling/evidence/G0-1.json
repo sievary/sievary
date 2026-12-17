@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0018",
+  "command": "sievary gate candidates/SV-0018-cov-weight-scaling G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "abca082e7961882a72ff386d483e3910029e8d333cf142cdb41b616af756071a",
+      "reproduce.py": "22a0574dedecb9c15fd2ec3af8974fddb41a9778e7110216014ba91ed9e8682f"
+    }
+  },
+  "record_sha256": "c719eed779ba6e019df3027b8e9d1f62169d3eefbde131cda14aa2eaec8d80aa",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T08:09:45Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

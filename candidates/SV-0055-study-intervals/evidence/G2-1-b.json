@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0055",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0055-study-intervals G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "85f0d5fff61711f9cfe1e8136cde7766aa67be0d8a698960936683d7f87dfb10",
+      "evidence/G1-1.json": "f63cc5dbffdaf2173b76096c9a910fee9fdec880cf8dd4d3bd7eb9e4ca863de6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0055/G2-b-claude-20261205T100509Z",
+    "packet_sha256": "3ea10a742c24cf5e0e37fa93868572af5c2f491c990f64abea25ba073dc4a07f",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "b",
+  "record_sha256": "4fcea9705eb30d9923b134081846c8af4f5f30a14a7a6fbd5129596cbe0f0ea2",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "1) nobs is the number of observations behind each individual sample estimate, and the degrees of freedom are nobs - 1 = 7. The docs only say nobs is \"used for degrees of freedom computation\" and do not give the formula. With df = nobs = 8, the result would be (-0.26120082704083336, 0.6612008270408334).\n2) alpha defaults to 0.05, giving a two-sided interval.\n3) The standard error of each sample is sqrt of its supplied variance (0.04, so 0.2).\n4) An explicit use_t=True with nobs=8 must give a t-based interval for this call, regardless of the earlier summary_frame call.\nAfter the derivation I ran call.py. It printed (-0.1919927969080109, 0.591992796908011), which matches a normal-based interval, and emitted a warning from the earlier summary_frame call that nobs is required for use_t. I did not change the derivation to match it.",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal as D, getcontext\ngetcontext().prec=50\ndef atan(x):\n    k=0\n    while x>D('0.1'):\n        x=x/(1+(1+x*x).sqrt()); k+=1\n    s=t=x; n=1\n    while abs(t)>D('1e-48'):\n        t*=-x*x; n+=2; s+=t/n\n    return s*2**k\nPI=4*atan(D(1))\ndef A(t,nu):  # P(|T|<=t), integer nu (Abramowitz & Stegun 26.7.3/4)\n    th=atan(t/D(nu).sqrt()); c=(D(nu)/(nu+t*t)).sqrt(); s=t/(nu+t*t).sqrt()\n    if nu%2:\n        term=c; tot=c\n        for j in range(3,nu-1,2):\n            term*=c*c*(j-1)/D(j); tot+=term\n        return 2/PI*(th+s*tot)\n    term=D(1); tot=D(1)\n    for j in range(2,nu-1,2):\n        term*=c*c*(j-1)/D(j); tot+=term\n    return s*tot\nfor nu in (7,8):\n    lo,hi=D(1),D(4)\n    for _ in range(160):\n        m=(lo+hi)/2\n        if A(m,nu)<D('0.95'): lo=m\n        else: hi=m\n    se=D('0.04').sqrt()\n    print(nu,float(lo),float(D('0.2')-lo*se),float(D('0.2')+lo*se))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "(-0.27292485031855707, 0.6729248503185571)",
+    "method": "Independent implementation from the documented definition. The interval is eff_i \u00b1 t_{0.975, nobs-1} * sqrt(var_i), with eff_0 = 0.2, var_0 = 0.04 and df = 7. The t quantile was found by 50-digit decimal bisection on the closed-form finite-series Student t CDF for integer df (Abramowitz & Stegun 26.7.3/4). mpmath was not available in the pinned interpreter.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:05:37Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived (-0.27292485031855707, 0.6729248503185571) without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

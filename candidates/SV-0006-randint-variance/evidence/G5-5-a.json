@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 5,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-6.json",
+      "evidence/G2-5-a.json",
+      "evidence/G2-5-b.json",
+      "evidence/G3-5-a.json",
+      "evidence/G3-5-refuter.json",
+      "evidence/G4-7-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G1-6.json": "17c4ca035c54225a207e65eaa067c84399531ffaf1799e961fd90002b31ecf66",
+      "evidence/G2-5-a.json": "f8e9af740ad6a5e11d8174ca75144c02cede29e0df88095684ddc39b1b4b778e",
+      "evidence/G2-5-b.json": "a2a8ff577234efb93a0051b88684088b7b92abce695e737c0d08e54bd4b0da7e",
+      "evidence/G3-5-a.json": "cc9bd319df4262e9582ac7b6546df675545bf959d107bbcf419de100cfa665d6",
+      "evidence/G3-5-refuter.json": "9d3a5d33eced9138a734d6fed14a16445aad4d93264fd7f7d3e51ff2ed865ba8",
+      "evidence/G4-7-a.json": "40283ad033170be3295abab8573458d884c4e278265e92d5bb9992509f65af4d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G5-a-claude-20261205T101450Z",
+    "packet_sha256": "23f921e1e0804b30efe04ffbc6d7a51c018d3f41ad78205bee5d452ffb05f016",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "23e90590a79635da1b8a57cb7b2e3adea0da1aac37c5d21b3e2b2f0aed8d87b6",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "-0.08333333333333333",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "diagnostics or intermediate values",
+        "score": 1,
+        "why": "This is a theoretical moment of a very wide discrete uniform, more likely to feed a check or a later calculation (var, std, stats) than to be a reported conclusion, and the lower of the two fitting anchors applies."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "The claimed input is the full 32-bit range, and int64 endpoints fail only once the width reaches about 3.04e9, which is supported but uncommon when asking for a variance; the latest stable release, 1.18.1, is affected."
+      },
+      "silence": {
+        "anchor": "plausible-looking but odd output (NaN, obvious overflow)",
+        "score": 2,
+        "why": "var returns a negative number with no warning, but a negative variance is visibly impossible to anyone who looks at it, and std on the same input gives NaN with a RuntimeWarning."
+      },
+      "wrongness": {
+        "anchor": "answer on the wrong side of a decision (sign flip, p-value across 0.05, estimate outside its valid range, probability outside [0, 1])",
+        "score": 3,
+        "why": "randint.var(0, 2**32) returns -0.0833 where the true value is about 1.537e18, so the result is sign-flipped and outside the valid range of a variance."
+      }
+    },
+    "scores": {
+      "consequence": 1,
+      "reach": 1,
+      "silence": 2,
+      "wrongness": 3
+    },
+    "severity": "S2",
+    "total": 7,
+    "why": "Total 3+2+1+1 = 7, band S2, at the bottom of the band.\n\n**Conditions:**\n- **Bug fix:** no valid result depends on the wrapped square, so correcting it needs no deprecation cycle. The likely fix is small: compute the width in floating point before squaring in randint_gen._stats.\n- **Documented support:** the report does not rely on unsupported behaviour. The docstring states no width limit and _argcheck accepts these endpoints.\n- **Likely acceptance:** G4 records merged fixes for similar fixed-width overflows in scipy.stats, including #21353 for randint's PMF width. It found no exact upstream report of the variance failure and no fix on main. I did not separately read the contributing guide or recent triage online, so acceptance is inferred from those G4 records.\n\n**Local check on the pinned build:**\n- var is correct at width 3037000499 and negative at 3037000500, 4e9, 2**32 and 6e9. std is NaN with a RuntimeWarning at the negative values.\n- Passing 2.0**32 as a float gives the correct 1.5372286728091292e+18.\n- At width 2**32, kurtosis also comes out as +1.2 instead of about -1.2.\n- Outside the claimed call, np.int32 endpoints (0, 100000) returned var = 117505450.58 instead of 833333333.25. This is a positive, plausible-looking wrong value at a much more ordinary width. It is worth adding to the report so the fix covers narrower integer dtypes. It was not used to raise any score.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T10:15:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 7/12); worth reporting: True.",
+  "verdict": "pass"
+}

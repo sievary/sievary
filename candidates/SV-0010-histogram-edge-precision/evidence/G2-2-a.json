@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0010",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0010-histogram-edge-precision G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "42de71dcf63447e0c033e6288a382a485dd7466997630634d3465def2dd3cd95"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0010/G2-a-codex-20261205T074855Z",
+    "packet_sha256": "26ea97bb8ace7cecf8caf9230aeae2fba94317a30a82278af4cef104bdc3554b",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "41c530c4d3516d9f39191a32916e9a67637e59eb5df6b9af50c8fe67854a45ee",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": false,
+    "assumptions": "Omitted density and weights give unweighted counts. The two sample values are adjacent binary64 numbers, so every interior edge rounds to one of the endpoints. The documentation leaves membership under this rounding unspecified. I assign samples using the exact equal-width intervals and round the edges for the returned values.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nsamples = [1.0, 1.0 + 2e-16] * 10\nvalues = [Fraction(value) for value in samples]\nbin_count = 10\nlower, upper = min(values), max(values)\nwidth = (upper - lower) / bin_count\nedges = [lower + index * width for index in range(bin_count + 1)]\n\ncounts = []\nfor index, (left, right) in enumerate(zip(edges, edges[1:])):\n    if index == bin_count - 1:\n        counts.append(sum(left <= value <= right for value in values))\n    else:\n        counts.append(sum(left <= value < right for value in values))\n\nassert upper - lower == Fraction(1, 2**52)\nassert sum(counts) == len(values)\nprint((counts, [float(edge) for edge in edges]))\n",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "([10, 0, 0, 0, 0, 0, 0, 0, 0, 10], [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0000000000000002, 1.0000000000000002, 1.0000000000000002, 1.0000000000000002, 1.0000000000000002])",
+    "method": "Exact rational arithmetic on the binary64 input samples. Divide the observed range into ten equal intervals, count samples using the documented endpoint rules, and round the returned edges to binary64."
+  },
+  "run_at": "2026-12-05T07:49:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived value matches neither the claim nor the library within tolerance (or could not be compared).",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0008",
+  "command": "sievary reproduce candidates/SV-0008-spearman-integer-ranks --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/envs/pandas",
+  "env": {
+    "packages": {
+      "pandas": "3.2.0.dev0+814.g2e82c4e"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "pandas": "0+untagged.1.g6a5ad6d"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+          "version": "0+untagged.1.g6a5ad6d"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "pandas": "3.2.0.dev0+814.g2e82c4e"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+          "version": "3.2.0.dev0+814.g2e82c4e"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+      "version": "3.2.0.dev0+814.g2e82c4e"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "036c0d281f8b234dbd806930551666b6095e539e5d3c09360550fc466726564e",
+      "reproduce.py": "22a2b2816171f6c0d6a944607ae6ccd1b7c0addb16cae826b9bf4c7f28a77908"
+    }
+  },
+  "record_sha256": "2c3f1afe32ee93410057fb48246d285c2c9e789c7a63d8a3ac947815ede3e575",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+      "detail": "Both rank vectors are [1, 2, 3].",
+      "expected": "1.0",
+      "head_checked_at": "2026-12-05T07:08:17Z",
+      "observed": "nan",
+      "protocol_valid": true,
+      "requested_commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/pandas/core/nanops.py:2122: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.\n  return spearmanr(a, b)[0]\n",
+      "stderr_sha256": "a91e0c12d2d0aea921a36d43f03f663a54ce88c341f21fe9a716eac62b858f88",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"nan\", \"expected\": \"1.0\", \"detail\": \"Both rank vectors are [1, 2, 3].\"}\n",
+      "stdout_sha256": "63cd88bd06c6eeed0b66bc8f03c0738e50b254c860e2a33ab912cb537e8ddd40",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "detail": "Both rank vectors are [1, 2, 3].",
+      "expected": "1.0",
+      "observed": "nan",
+      "protocol_valid": true,
+      "requested_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/pandas/core/nanops.py:2122: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.\n  return spearmanr(a, b)[0]\n",
+      "stderr_sha256": "a91e0c12d2d0aea921a36d43f03f663a54ce88c341f21fe9a716eac62b858f88",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"nan\", \"expected\": \"1.0\", \"detail\": \"Both rank vectors are [1, 2, 3].\"}\n",
+      "stdout_sha256": "63cd88bd06c6eeed0b66bc8f03c0738e50b254c860e2a33ab912cb537e8ddd40",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T07:08:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

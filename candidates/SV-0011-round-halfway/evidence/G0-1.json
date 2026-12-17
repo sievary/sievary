@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0011",
+  "command": "sievary gate candidates/SV-0011-round-halfway G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c97fe8e05219afb6657b167ad9c38c041a05fc1416a9d243b411da536670a40a",
+      "reproduce.py": "f9ad19879ae8889d546d27ebf01755a3006102f72d71d0b70230e85ebad113a1"
+    }
+  },
+  "record_sha256": "647e4e9a8ead09a9c16ea7bf3b906229de234eabe497e90cd392d9cef306ce4c",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T07:06:49Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

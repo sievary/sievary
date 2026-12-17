@@ -1,0 +1,52 @@
+schema: sievary.candidate/v0
+id: SV-0062
+title: Dask corrcoef returns -1.0000000000000002 although its docs say the result is clipped to [-1, 1]
+target:
+  project: dask
+  repo: https://github.com/dask/dask
+  pinned_commit: 62beea4a7024b1ff384ddd8901c14463de45288d
+  api: dask.array.corrcoef
+  source_paths:
+  - dask/array/routines.py
+claim:
+  summary: For the rows [0, 3] and [0, -3], which are exactly anticorrelated, dask.array.corrcoef returns
+    an off-diagonal coefficient of -1.0000000000000002 and diagonal entries of 1.0000000000000002. Its
+    docstring, copied from NumPy, says the real and imaginary parts are clipped to [-1, 1]; numpy.corrcoef
+    returns exactly -1 and 1.
+  observed: '-1.0000000000000002'
+  expected: '-1.0'
+  derivation: The rows [0, 3] and [0, -3] have deviations [-1.5, 1.5] and [1.5, -1.5]. Their covariance
+    is -4.5 and each variance is 4.5, so the Pearson coefficient is -4.5 / sqrt(4.5 * 4.5) = -1 exactly.
+    After clipping to [-1, 1] the value is still -1.
+  contract:
+  - url: https://github.com/numpy/numpy/blob/v2.5.5/numpy/lib/_function_base_impl.py#L2957-L2961
+    quote: The real and imaginary parts are clipped to the interval [-1,  1] in an attempt to improve on
+      that situation
+  - url: https://github.com/dask/dask/blob/62beea4a7024b1ff384ddd8901c14463de45288d/dask/array/routines.py#L1619-L1628
+    quote: '@derived_from(np)'
+  supported_input: A float64 Dask array with two rows, built with da.from_array and default chunks. Any
+    chunking gives the same result.
+  call: |
+    import dask.array as da
+    import numpy as np
+
+    x = da.from_array(np.array([[0.0, 3.0], [0.0, -3.0]]))
+    print(da.corrcoef(x).compute()[0, 1])
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: corrcoef_clips_roundoff
+  neighbor_selector: dask/array/tests/test_routines.py
+provenance:
+  submitted_by: claude.lead
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry (DASK-001). The lead split the
+    registry patch into fix and test, used default chunks in the call, and checked that 1,510 of 2,000
+    random exactly correlated or anticorrelated inputs give a coefficient beyond 1 in absolute value.
+  origin: DASK-001 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/dask/dask-001-corrcoef-bounds
+security: false

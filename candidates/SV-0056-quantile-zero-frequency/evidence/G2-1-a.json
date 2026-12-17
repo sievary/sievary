@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0056",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0056-quantile-zero-frequency G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "8d3b6de36576a550e7c22903f19ba9d7efbb80a349b7e2d6fe8a468281ee01d9",
+      "evidence/G1-1.json": "052ca1d4a8806aade19572284298ddec3d8639bb7db934c8406ff7a353fc03f1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0056/G2-a-codex-20261205T100635Z",
+    "packet_sha256": "e83412a9223b9876ea50d268046766e7a938f41912b6c22c8f9e0a2f22f0a4a2",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "d24232fb3e1005c53f45aff069e118bf32bb0b0290460f45a3749dbbb86db01c",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "I treated zero-weight observations as absent from the weighted sample. The documentation leaves zero-weight handling unspecified. Keeping those observations makes the target equal to the cumulative weight at both 10 and 20, giving competing midpoints of 15 and 25 under the stated equality rule.",
+    "called_code_under_test": false,
+    "code": "from collections import defaultdict\nfrom fractions import Fraction\nfrom itertools import accumulate\n\ndata = [1.0, 10.0, 20.0, 30.0, 100.0]\nweights = [0, 2, 0, 2, 0]\nprobability = Fraction(1, 2)\n\nweight_by_value = defaultdict(int)\nfor value, weight in zip(data, weights):\n    weight_by_value[Fraction(value)] += weight\n\nsupport = sorted(value for value, weight in weight_by_value.items() if weight > 0)\ncumulative = list(accumulate(weight_by_value[value] for value in support))\ntarget = probability * cumulative[-1]\n\nfor index, (value, total) in enumerate(zip(support, cumulative)):\n    if target < total:\n        quantile = value\n        break\n    if target == total:\n        quantile = (value + support[index + 1]) / 2\n        break\n\nprint(repr(float(quantile)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "20.0",
+    "method": "Exact rational arithmetic. The positive-weight observations are 10 and 30, each with weight 2. The target weight is 2, so the documented equality rule gives their midpoint.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:07:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 20.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

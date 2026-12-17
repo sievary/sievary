@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G1-1.json": "73686bc330bcbb56b4dbe8b59fc10b3b18c87dabacc23f4a4a721569e8777cad",
+      "reproduce.py": "bdf80be5d53b3b2d14b91da391aafb57d1f517f7b52a8192bfba89fa597b80e6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G3-refuter-codex-20261205T091906Z",
+    "packet_sha256": "9d2b7c060f6b52ac723188ced37cd2c1e98c4c19f415f698a430e2d52d02c2bb",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "refuter",
+  "record_sha256": "47a1c16cc631980f6b37d1eb4a6a54220ce738d9db88c9efd87826021da30045",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "_times = np.asarray(times.view(np.int64), dtype=np.float64)",
+        "source": "[Installed pandas ewm.py](~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/ewm.py:121)"
+      },
+      {
+        "quote": "If ``times`` is specified, a timedelta convertible unit over which an\n        observation decays to half its value.",
+        "source": "[Installed pandas ewm.py half-life docstring](~/sc-review/sp/lib/python3.14/site-packages/pandas/core/window/ewm.py:155)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "Converting timestamps to float64 before subtraction avoids signed int64 overflow across the full datetime64[ns] range. I verified that subtracting pandas' minimum timestamp from its maximum produces \u22122 ns in int64 and a positive interval in float64. That gives the existing approach a plausible numerical rationale.",
+    "why": "The source shows the conversion order, and the inspected docs and comments give no indication that losing short intervals is an accepted trade-off. I reproduced 0.5 with both the supplied DatetimeIndex and an explicitly documented Series input. Moving the same Series timestamps to the Unix epoch restored 0.6666666666666666. The elapsed time remained exactly 1 ns in both cases, so the dependence on absolute date violates the documented half-life behavior."
+  },
+  "run_at": "2026-12-05T09:19:48Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

@@ -1,0 +1,76 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0062",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0062-dask-corrcoef-bounds G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/dask-62beea4a7024b1ff384ddd8901c14463de45288d/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6ffd16408b3de1b3288ca276ed2336c82325b79b68c98602c7b5492aae542efa",
+      "evidence/G1-1.json": "86e0478c4e11c0a3c34b47b84867494fc734a8657436c4dd508cd5d3850f618e",
+      "reproduce.py": "94025a8fb5bb4dec5cb1926c2c5689f10f25fcc2daeed1e0eda8c58e8b1bf3ff"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0062/G3-refuter-codex-20261205T114337Z",
+    "packet_sha256": "18cb35f6e5edd3b8c69e839dfe861bcda39291243b1657e174ac79c6207e1386",
+    "upstream_commit": "62beea4a7024b1ff384ddd8901c14463de45288d"
+  },
+  "lane": "refuter",
+  "record_sha256": "5ff149d4bd19d22252e6cd63de48bd3068549323508db80bdf5d0437e692dbbd",
+  "result": {
+    "argument_type": "accepted_tolerance",
+    "citations": [
+      {
+        "quote": "def test_corrcoef():\n    x = np.arange(56).reshape((7, 8))\n    d = da.from_array(x, chunks=(4, 4))\n\n    assert_eq(da.corrcoef(d), np.corrcoef(x))",
+        "source": "dask/array/tests/test_routines.py:1326\u20131330"
+      },
+      {
+        "quote": "assert allclose(a, b, equal_nan=equal_nan, **kwargs), msg",
+        "source": "dask/array/utils.py:395"
+      },
+      {
+        "quote": "This docstring was copied from numpy.corrcoef.\n\nSome inconsistencies with the Dask version may exist.",
+        "source": "docs.txt:3\u20135"
+      },
+      {
+        "quote": "The values of `R` are between -1 and 1, inclusive.",
+        "source": "docs.txt:13"
+      },
+      {
+        "quote": "The real and imaginary parts are clipped to the\ninterval [-1,  1] in an attempt to improve on that situation but is not\nmuch help in the complex case.",
+        "source": "docs.txt:49\u201351"
+      },
+      {
+        "quote": "    sqr_d = sqrt(d)\n    return (c / sqr_d) / sqr_d.T",
+        "source": "dask/array/routines.py:1627\u20131628"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "Dask\u2019s own corrcoef test accepts a one-ULP overshoot at the same boundary. I ran its existing fixture and obtained an off-diagonal value of 1.0000000000000002, which passed the test\u2019s NumPy comparison. The reported negative overshoot passes that same comparison.",
+    "why": "The test establishes tolerance for numerical differences. The public docstring gives a specific inclusive range and says the output is clipped, while the implementation returns the normalized covariance directly. The overshoot has a concrete effect despite its size. I verified that NumPy\u2019s arccos returns NaN for Dask\u2019s result and \u03c0 for the documented endpoint."
+  },
+  "run_at": "2026-12-05T11:44:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (accepted_tolerance) is moderate.",
+  "verdict": "pass"
+}

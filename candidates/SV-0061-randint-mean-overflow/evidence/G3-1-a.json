@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0061",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0061-randint-mean-overflow G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6378f5cd9cbf3d365f13800751a61f535e384a0f419292f02ca3af553f9b38e0",
+      "evidence/G1-1.json": "87e1daa7008c5858a3a41291b59b5c461d61b9f8a6e111e592655c8914405426",
+      "reproduce.py": "90be87270db32b16289ff717f6059c6831269f15601fcafd891a1ef94c23224f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0061/G3-a-claude-20261205T110522Z",
+    "packet_sha256": "e7ba1eb5069f0bec2f2981ba74a836997c05f1f712ed3528b867cdfca01d8335",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "842eb92306b20f40c7181870339bfd9395f8bbd7d2071dda6ee21e8dd1e60d69",
+  "result": {
+    "citations": [
+      {
+        "quote": "for :math:`k \\in \\{\\texttt{low}, \\dots, \\texttt{high} - 1\\}`.",
+        "source": "scipy/stats/_discrete_distns.py:1196 (installed source, 9542bb9)"
+      },
+      {
+        "quote": "the mean of the distribution",
+        "source": "scipy/stats/_distn_infrastructure.py:1416 (installed source)"
+      },
+      {
+        "quote": "return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "scipy/stats/_discrete_distns.py:1252 (installed source)"
+      },
+      {
+        "quote": "return low, high-1",
+        "source": "scipy/stats/_discrete_distns.py:1255 (installed source)"
+      },
+      {
+        "quote": "return [_ShapeInfo(\"low\", True, (-np.inf, np.inf), (False, False)),",
+        "source": "scipy/stats/_discrete_distns.py:1248 (installed source)"
+      },
+      {
+        "quote": "mu = (m2 + m1 - 1.0) / 2",
+        "source": "scipy/stats/_discrete_distns.py:1274 (installed source)"
+      },
+      {
+        "quote": "The SciPy implementation of this distribution requires :math:`1 \\le n \\le 2^{53}`.",
+        "source": "scipy/stats/_discrete_distns.py:1400 (installed source, zipfian docstring, for contrast)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "Endpoints near 2**62 are far outside realistic use. float64 cannot even tell the ten support points apart, SciPy never promises correct moments near the int64 limits, and this is an ordinary fixed-width integer overflow in an extreme corner that users should avoid.",
+    "why": "The docstring defines the distribution on the integers low through high-1, and mean is documented as that distribution's mean. A negative mean for a strictly positive support contradicts this.\n\nfloat64 rounding does not explain it: the correctly rounded answer is +4.611686018427388e18, and the observed value has the opposite sign.\n\nThe randint docstring states no magnitude limit, and _argcheck only requires integer endpoints with high > low. Another distribution in the same file (zipfian) does document a size limit where one applies. Both endpoints fit in int64.\n\nWhen run on these inputs, support, var and rvs behave consistently with the documented distribution; median was also correct at this low value. So the library handles these endpoints elsewhere.\n\nThe cause is consistent with line 1274: m2 + m1 is added in int64 and wraps once low + high reaches about 2**63. At low = 2**62 - 100 the mean is correct.\n\nCaveats: the docs make no explicit promise about very large integers, so the support rests on the unrestricted definition. The practical impact is limited to extreme endpoints. This gate did not check whether the issue is already known upstream."
+  },
+  "run_at": "2026-12-05T11:05:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

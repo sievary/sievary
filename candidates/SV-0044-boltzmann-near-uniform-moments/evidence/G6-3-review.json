@@ -1,0 +1,71 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G6-4-script.json": "6c45c4213c0876f1689fbef7258677e6ea7e9248ddee55f7e00500c521a3ea2a",
+      "patch/fix.patch": "86c1d42ebaa65781a70a4a53a62f7a56ecd8353cfea1b8e42ef781a14ff3a09f",
+      "patch/test.patch": "c4582c357c3b92198e3d7dfd30dcca391925bead6a948bf18a2a858019f6ff39"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G6-review-claude-20261205T103822Z",
+    "packet_sha256": "6c3d4623b4bad404aaa14ba4d4dccb4a39c40f18d3a5df2475ea31b5e9f65727",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "4343d2eca5380f445fd00b6836075fa7abeb534a8c91c3750b789cecbb967de2",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In boltzmann_gen._stats, the mean's denominators 1-z and 1-zN become -expm1(-lambda_) and -expm1(-lambda_*N), evaluated under np.errstate(all='ignore').",
+        "why": "1-exp(-x) loses precision for small x, which is part of the claimed wrong mean. The errstate only covers this mean expression, whose result is discarded where the series is used and can overflow or give inf-inf for extremely small lambda."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "For lambda_*N < 1, mu is replaced by a 12-term Bernoulli-number series for 1/expm1(lambda) - N/expm1(lambda*N), with the unused elements masked to lambda=0.",
+        "why": "Even with expm1 the two terms of order 1/lambda nearly cancel, so the mean at lambda=1e-12, N=4 stays inaccurate without a cancellation-free form; the patched mean matched a high-precision reference."
+      },
+      {
+        "file": "scipy/stats/tests/test_discrete_distns.py",
+        "needed": true,
+        "summary": "Adds test_boltzmann_near_uniform_moments, which checks only the mean at rates 1e-17, 1e-12 and 0.25 with N=4, suppressing divide and invalid warnings from the other moments.",
+        "why": "It tests the claimed value plus a more extreme rate and the lambda*N=1 branch boundary, and nothing outside the mean (the function name says 'moments' although only the mean is checked)."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only long-standing features (np.errstate, np.where, np.asarray, expm1, scipy's own special.bernoulli and special.factorial), all compatible with requires-python >=3.12 and numpy>=2.0.0.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Every changed line serves the mean claim, with no changes to signatures, other statistics or messages.\n\nI ran the patched _stats against a high-precision mpmath reference, with lambda from 5e-324 to 1e5 and N from 1 to 1e18. Relative error was at most about 4.4e-16, except for two NaNs: Python-integer lambda (10 or 700) with N=10**18. There the integer product lambda_*N overflows. The same calls with float lambda are correct, and the unpatched code also returns NaN, so this is a separate extreme edge case. Small integer N dtypes (int8, uint8, int32) were correct. float16 and float32 lambda give results limited by that input precision when lambda*N >= 1.\n\nVariance, skew and kurtosis in the same method are still badly wrong near lambda=0. For example, at lambda=1e-12, N=4 the patched code gives variance of about 5.55e19, and at 1e-5 the skew and kurtosis are nonsense. These are other statistics that the mean claim does not cover, so they belong in a separate report and I did not count them as unfixed inputs for this claim. The test comment already says only the mean is checked, though it mentions only the division by zero at 1e-17 and understates the inaccuracy at ordinary small rates. A maintainer might ask for those moments to be fixed too, or for the Bernoulli coefficients to be precomputed."
+  },
+  "run_at": "2026-12-05T10:39:14Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 3 of 3 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

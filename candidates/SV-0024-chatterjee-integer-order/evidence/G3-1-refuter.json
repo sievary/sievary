@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0024",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0024-chatterjee-integer-order G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a38d9192171562c3bdd04daaafd383f8d2883759a409aeb67c95bde826e9bd18",
+      "evidence/G1-1.json": "aca98267ee4f4384af89eaa072c0484521cff3a78aa133a4750a7248e8b7b9f0",
+      "reproduce.py": "686f0d388fd81223f6b929fdbd840568cdb6697fcf4a906747084b40eea99b95"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0024/G3-refuter-codex-20261205T085702Z",
+    "packet_sha256": "68a9ea9d049ed633f0e9a26e269042feb356f6c513cc6a47e627703b85cbfcde",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "4f43c2d8ba63d27dc8ac99e15ea5bdd985a53045cb1e37113f3e1c0c9ea12b6c",
+  "result": {
+    "argument_type": "documented_limitation",
+    "citations": [
+      {
+        "quote": "There is currently no special handling of ties in `x`; they are broken arbitrarily\nby the implementation.",
+        "source": "docs.txt:75"
+      },
+      {
+        "quote": "x, y = xp_promote(x, y, force_floating=True, xp=xp)",
+        "source": "scipy/stats/_correlation.py:223"
+      },
+      {
+        "quote": "j = xp.argsort(x, axis=-1)",
+        "source": "scipy/stats/_correlation.py:26"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "SciPy explicitly promotes both inputs to floating point before sorting. Three timestamps then compare equal, and the documented arbitrary tie-breaking rule permits the ordering that produces 0.0 if the rule is read as applying to the converted values.",
+    "why": "The public API accepts array-like samples, and all four supplied int64 timestamps are distinct. The tie note describes how ties are resolved. Applying it here requires assuming that SciPy may create ties by discarding input precision. I reproduced 0.0 and confirmed that subtracting 2**60 in integer arithmetic preserves the original ordering and restores the expected statistic of 0.4."
+  },
+  "run_at": "2026-12-05T08:57:51Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (documented_limitation) is weak.",
+  "verdict": "pass"
+}

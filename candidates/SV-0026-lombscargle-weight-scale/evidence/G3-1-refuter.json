@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0026",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0026-lombscargle-weight-scale G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4ad9cc00e85172e3b0f9771e5b80323d15458ff430c8c499455da1127f8162ce",
+      "evidence/G1-1.json": "891230d0541b6cc979af3a7703885ba85afc7555e02c16f7eb29aa957010e368",
+      "reproduce.py": "816730658b133890a939f0ddd641a56b14e22f84996c3c3b3986ac0fb4f0e608"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0026/G3-refuter-codex-20261205T090313Z",
+    "packet_sha256": "afe8b74320bb4c11d13f50ba3cb524f3621af7a28b1a5b5fa470e38e52b1aafb",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "813eb95c7ff7a7784681b49092bdf71011c3d68511859bb406ebbfbdc77e4394",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "Input arrays should be 1-D of a real floating data type, which are converted into\n    float64 arrays before processing.",
+        "source": "Installed scipy/signal/_spectral_py.py, lines 52\u201353"
+      },
+      {
+        "quote": "Weights for each sample. Weights must be nonnegative.\nIf any weight is < 0, or the sum of the weights is <= 0.",
+        "source": "Installed scipy/signal/_spectral_py.py, lines 72 and 89"
+      },
+      {
+        "quote": "# weight vector must sum to 1\n    weights = weights * (1.0 / weights.sum())",
+        "source": "Installed scipy/signal/_spectral_py.py, lines 246\u2013247"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The strongest defense is that callers can be expected to scale relative weights so their sum fits in float64. The four weights are individually representable, but their sum is 2**1025 and overflows during the implementation's unit-sum normalization. Passing four unit weights preserves the fit and returns 0.9999999999999998.",
+    "why": "The finite-sum requirement is inferred from the implementation. The documented restrictions cover negative weights and nonpositive totals. I reproduced NaN with the supplied interpreter and verified that rescaling the same weights gives a result within floating-point rounding of 1. The overflowing sum passes the positivity check, and its reciprocal zeroes every weight. Since the common scale cancels mathematically, this is an avoidable numerical robustness bug."
+  },
+  "run_at": "2026-12-05T09:03:51Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is moderate.",
+  "verdict": "pass"
+}

@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0061",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0061-randint-mean-overflow G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6378f5cd9cbf3d365f13800751a61f535e384a0f419292f02ca3af553f9b38e0",
+      "evidence/G1-1.json": "87e1daa7008c5858a3a41291b59b5c461d61b9f8a6e111e592655c8914405426"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0061/G2-a-codex-20261205T110522Z",
+    "packet_sha256": "c8d548b7ccfce63497a233e5a4af7094ba63627611ba4ea0082ebfc958603933",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "2c561c40e33f29b7d5e30e276b0486c78ebd4a230de68544b21ef1fde6fa0812",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied excerpt omits the distribution's support. I used the standard scipy.stats.randint convention of a discrete uniform distribution with an inclusive lower bound and an exclusive upper bound. The documented default loc is 0.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom decimal import Decimal, localcontext\n\nlow = 2**62\nhigh = low + 10\nsupport = range(low, high)\nmean = Fraction(sum(support), len(support))\nwith localcontext() as context:\n    context.prec = 50\n    print(Decimal(mean.numerator) / Decimal(mean.denominator))\nprint(repr(float(mean)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "4611686018427387908.5",
+    "method": "I summed the ten equally likely integers and divided by ten using exact rational arithmetic. The documented float return type gives the Python float repr 4.611686018427388e+18.",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T11:05:49Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 4611686018427387908.5 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

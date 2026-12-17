@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0005",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0005-russell-rao-weights G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4110d6582aeec140cc11c108ae630aed87c586adbae5c53c35aafa697c5bc71a",
+      "reproduce.py": "dde1413addaf97ffa5282956f054a2fe441ef4d48a99303f5288ca356f7759ea"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0005/G3-refuter-codex-20261205T072313Z",
+    "packet_sha256": "ef776d4f7fc3db26ce2d49bde43e4c747cbb9bb8134c49a217f9ca942f79d6d1",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "6f27f58d229b6a6d7f1a7594f03b12e9d5b56c5dad3440548a0eb530bb3ec8a0",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "try:  # follow library's preferred promotion rules",
+        "source": "[Installed SciPy dtype promotion helper](~/sc-review/sp/lib/python3.14/site-packages/scipy/_lib/_array_api.py:474)"
+      },
+      {
+        "quote": "w = xp.asarray(_validate_weights(w, xp=xp), dtype=dtype)",
+        "source": "[Installed SciPy Boolean distance input handling](~/sc-review/sp/lib/python3.14/site-packages/scipy/spatial/distance/_distance.py:176)"
+      },
+      {
+        "quote": "The weights for each value in `u` and `v`. Default is None,\n    which gives each value a weight of 1.0",
+        "source": "[Supplied Russell\u2013Rao documentation](~/.local/share/sievary/runs/SV-0005/G3-refuter-codex-20261205T072313Z/docs.txt:21)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "SciPy follows the backend\u2019s dtype promotion rules and evaluates the documented difference-of-counts formula. With NumPy float16 weights, the total weight of 4096 and the joint-true weight of 4095 both round to 4096 before subtraction. The strongest defense is that this is an ordinary rounding consequence of preserving the selected dtype.",
+    "why": "The dtype policy explains the rounding, but the docstring states no tolerance or float16 restriction that covers losing the entire distance for these unit weights. I reproduced zero with explicit float16 unit weights and obtained exactly 0.000244140625 with omitted weights. Directly summing the weights where the pair is not jointly true also returned exactly 0.000244140625 in float16. The error is avoidable while preserving the selected dtype."
+  },
+  "run_at": "2026-12-05T07:24:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

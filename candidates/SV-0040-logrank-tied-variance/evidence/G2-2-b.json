@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0040",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0040-logrank-tied-variance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "evidence/G1-2.json": "7d365d1166433b46d13f79261398137adcbf7ad88a90d656d4a623d178bd7f55"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0040/G2-b-claude-20261205T102351Z",
+    "packet_sha256": "b50e0faa05f00a36cbc787690a61815be4281a1d1decb44507b257491c122797",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "1ce4c3fe7fe0a022ae92f486281c4dd0edacc0cad38c715089daabc476950d74",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "I used the statistic Z_x for group x, with E and V exactly as written in the docs. Subjects censored at time 2 count as at risk at the event time 1. The default two-sided alternative does not affect the statistic. After finishing the derivation I ran call.py once to check the output shape. It returned a scalar, 2.221598817558578, which differs from my value. I did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nfrom mpmath import mp, mpf, sqrt\nmp.dps = 50\nk, ex = 40000, 70\n# (time, is_event, count) per group\nx = [(1,True,k+ex),(2,False,k-ex)]\ny = [(1,True,k-ex),(2,False,k+ex)]\ntimes = sorted({t for t,e,c in x+y if e})\nnum = F(0); V = F(0)\nfor tj in times:\n    Nx = sum(c for t,e,c in x if t>=tj); Ny = sum(c for t,e,c in y if t>=tj)\n    Ox = sum(c for t,e,c in x if e and t==tj); Oy = sum(c for t,e,c in y if e and t==tj)\n    N, O = Nx+Ny, Ox+Oy\n    E = F(O*Nx, N)\n    num += Ox-E\n    V += E*F(N-O,N)*F(N-Nx,N-1)\nprint(num, V)\nz = mpf(num.numerator)/num.denominator / sqrt(mpf(V.numerator)/V.denominator)\nprint(z, repr(float(z)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.699997812496582",
+    "method": "I implemented the documented logrank statistic myself, using exact rational arithmetic (fractions.Fraction) for the sums and 50-digit mpmath for the square root. There is one event time, t=1, with N=160000, N_x=80000, O=80000 and O_x=40070. This gives E_x=40000, O_x-E_x=70 and V=1600000000/159999, so Z = 70*sqrt(159999)/40000 = 0.69999781249658202056880593281611714628...",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:24:09Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.699997812496582 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

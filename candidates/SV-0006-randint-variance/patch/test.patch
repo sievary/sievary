@@ -1,0 +1,20 @@
+diff --git a/scipy/stats/tests/test_discrete_distns.py b/scipy/stats/tests/test_discrete_distns.py
+index 8ba8da8..f14b784 100644
+--- a/scipy/stats/tests/test_discrete_distns.py
++++ b/scipy/stats/tests/test_discrete_distns.py
+@@ -736,6 +736,15 @@ class TestPoissonBinomial:
+ 
+ 
+ class TestRandInt:
++    def test_integer_endpoint_variance(self):
++        # The support width and its square used to overflow or round in
++        # the endpoints' dtype, giving negative or wrong variances.
++        assert_allclose(randint.var(0, 2**32), (2**64 - 1) / 12)
++        assert_allclose(randint.var(-2**63, 2**63 - 1), (2**128 - 1) / 12)
++        assert_equal(randint.var(2**63 - 10, 2**63), 8.25)
++        assert_equal(randint.var(np.int32(0), np.int32(100000)), 833333333.25)
++        assert_equal(randint.var(np.int8(100), np.int8(116)), 21.25)
++
+     def test_gh19759(self):
+         # test zero PMF values within the support reported by gh-19759
+         a = -354

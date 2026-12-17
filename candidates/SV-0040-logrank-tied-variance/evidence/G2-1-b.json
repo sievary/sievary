@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0040",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0040-logrank-tied-variance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "evidence/G1-2.json": "7d365d1166433b46d13f79261398137adcbf7ad88a90d656d4a623d178bd7f55"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0040/G2-b-claude-20261205T094030Z",
+    "packet_sha256": "18b517d6ede90bc1e833c2eedecbf460fcba7967555f8d4543bb8818d09536dd",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "03f6bd0fa404fb443675e74ae49997519673a49a6005e9ad72c180923b872dd5",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The statistic is the documented Z_x for the first sample x, signed as sum(O_x - E_x)/sqrt(sum V_x). The default two-sided alternative affects only the p-value, not the statistic. \"At risk just before t_j\" means every subject with an observed or censored time >= t_j, so all 160000 subjects are at risk at t=1. The observations censored at t=2 add no event times. The variance is the documented hypergeometric form with the N_j-1 denominator.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom collections import Counter\nfrom mpmath import mp, mpf, sqrt, nstr\nmp.dps = 60\n\nk, excess = 40_000, 70\n# (time, event_observed) multiplicities, taken directly from call.py\nx = Counter({(Fraction(1), True): k + excess, (Fraction(2), False): k - excess})\ny = Counter({(Fraction(1), True): k - excess, (Fraction(2), False): k + excess})\n\nevent_times = sorted({t for g in (x, y) for (t, ev), c in g.items() if ev and c})\nsum_OE = Fraction(0)\nsum_V = Fraction(0)\nfor tj in event_times:\n    Nx = sum(c for (t, _), c in x.items() if t >= tj)   # at risk just before tj\n    Ny = sum(c for (t, _), c in y.items() if t >= tj)\n    Ox = x[(tj, True)]\n    Oy = y[(tj, True)]\n    N, O = Nx + Ny, Ox + Oy\n    E = Fraction(O * Nx, N)\n    V = E * Fraction(N - O, N) * Fraction(N - Nx, N - 1)\n    print(\"t\", tj, \"Nx\", Nx, \"Ny\", Ny, \"Ox\", Ox, \"Oy\", Oy, \"E\", E, \"V\", V)\n    sum_OE += Ox - E\n    sum_V += V\n\nZ2 = sum_OE**2 / sum_V\nsign = 1 if sum_OE > 0 else -1 if sum_OE < 0 else 0\nZ = sign * sqrt(mpf(Z2.numerator) / Z2.denominator)\nclosed = 7 * sqrt(159999) / 4000\nprint(\"O-E\", sum_OE, \"V\", sum_V, \"Z^2\", Z2)\nassert Z2 == Fraction(49 * 159999, 16_000_000)\nprint(\"Z      \", nstr(Z, 40))\nprint(\"closed \", nstr(closed, 40))\nprint(\"float  \", repr(float(Z)), repr(float(closed)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.699997812496582",
+    "method": "I applied the documented logrank definition with exact rational arithmetic (fractions.Fraction), then took the square root in mpmath at 60 digits. The only event time is t=1, where N=160000, N_x=80000, O=80000 and O_x=40070. This gives E_x=40000, O_x-E_x=70 and V=1600000000/159999. So Z^2 = 7839951/16000000 and Z = +7*sqrt(159999)/4000 = 0.699997812496582020568805932816117146281. The rational computation and the closed form agree. I did not run call.py or any SciPy function. The output is a single float scalar, the `statistic` attribute.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:41:04Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.699997812496582 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

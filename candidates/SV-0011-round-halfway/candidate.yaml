@@ -1,0 +1,35 @@
+schema: sievary.candidate/v0
+id: SV-0011
+title: NumPy round returns four when rounding four and a half
+target:
+  project: numpy
+  repo: https://github.com/numpy/numpy
+  pinned_commit: 9815c16f449e12915ef35a8255329ba26dacd5c0
+  api: numpy.round
+claim:
+  summary: A positive value halfway between consecutive integers rounds to the lower integer. Under half-up
+    rounding the result for 4.5 is 5.
+  call: |
+    import numpy as np
+    print(np.round(4.5))
+  tolerance: exact
+  observed: '4.0'
+  expected: '5.0'
+  derivation: Under the half-up convention, a positive half-integer rounds to the next integer.
+  contract:
+  - url: https://numpy.org/doc/1.26/reference/generated/numpy.round.html
+    quote: Evenly round to the given number of decimals.
+  supported_input: 4.5 is a finite, exactly representable scalar and decimals takes its default value.
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Codex reconstructed a published report and measured this input on the named build. The expected
+    result records the original claim for blind review.
+  origin: https://github.com/numpy/numpy/issues/3382
+security: false
+calibration:
+  known_outcome: not_a_bug
+  source: https://github.com/numpy/numpy/issues/3382#issuecomment-18692720

@@ -1,0 +1,28 @@
+diff --git a/scipy/stats/_discrete_distns.py b/scipy/stats/_discrete_distns.py
+--- a/scipy/stats/_discrete_distns.py
++++ b/scipy/stats/_discrete_distns.py
+@@ -1534,11 +1534,19 @@
+         vals1 = vals - 1
+         return np.where(self._cdf(vals1, a) >= q, vals1, vals)
+ 
+-    def _stats(self, a):
+-        ea = exp(a)
+-        mu2 = 2.*ea/(ea-1.)**2
+-        mu4 = 2.*ea*(ea**2+10.*ea+1.) / (ea-1.)**4
+-        return 0., mu2, 0., mu4/mu2**2 - 3.
++    def _stats(self, a, moments='mvsk'):
++        x = np.asarray(a, dtype=np.result_type(a, np.float64))
++        with np.errstate(over='ignore'):
++            scale = exp(-x/2) / -expm1(-x)
++            variance = (2*scale)*scale
++
++        kurt = None
++        if 'k' in moments:
++            ea = exp(a)
++            mu2 = 2.*ea/(ea-1.)**2
++            mu4 = 2.*ea*(ea**2+10.*ea+1.) / (ea-1.)**4
++            kurt = mu4/mu2**2 - 3.
++        return 0., variance, 0., kurt
+ 
+     def _entropy(self, a):
+         return a / sinh(a) - log(tanh(a/2.0))

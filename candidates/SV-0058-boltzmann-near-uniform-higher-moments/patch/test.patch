@@ -1,0 +1,32 @@
+diff --git a/scipy/stats/tests/test_discrete_distns.py b/scipy/stats/tests/test_discrete_distns.py
+--- a/scipy/stats/tests/test_discrete_distns.py
++++ b/scipy/stats/tests/test_discrete_distns.py
+@@ -135,6 +135,28 @@
+     c = boltzmann.cdf(k, lam, N)
+     expected = [0, 0, 0, 4/7, 6/7, 1, 1, 1]
+     assert_allclose(c, expected, rtol=1e-13)
++
++
++def test_boltzmann_near_uniform_higher_moments():
++    # Direct 100-digit central moments of exp(-rate*k) on k=0, 1, 2, 3.
++    rate = np.array([1e-17, 1e-12, 0.25])
++    expected = [[1.25, 1.25, 1.1861489315439764],
++                [1.520526224699857e-17, 1.520526224699857e-12, 0.3801258297007269],
++                [-1.36, -1.36, -1.1791938432955293]]
++    actual = boltzmann.stats(rate, 4, moments="vsk")
++    assert_allclose(actual, expected, rtol=5e-15, atol=0)
++
++
++@pytest.mark.parametrize('rate, n, expected', [
++    (1.01e-5, 100_000, (792490283.7169113, 0.3482899422004547, -1.0316779140839987)),
++    (2e-8, 10**8, (689845847584223.8, 0.679979405417936, -0.5494785442199014)),
++    (2e-12, 10**12, (6.898458475842238e22, 0.6799794054179359, -0.5494785442199014)),
++    (0.025, 257, (1492.534315440946, 1.7396879669803116, 3.6802393311672823)),
++])
++def test_boltzmann_near_uniform_higher_moments_scaling(rate, n, expected):
++    # At 180 decimal digits, differentiate log(expm1(-n*t)/expm1(-t))
++    # at rate. Cumulants r=2,3,4 are (-1)**r times these derivatives.
++    assert_allclose(boltzmann.stats(rate, n, moments="vsk"), expected, rtol=5e-14)
+ 
+ 
+ def test_betabinom_a_and_b_unity():

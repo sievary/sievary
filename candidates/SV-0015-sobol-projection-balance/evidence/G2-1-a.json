@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0015",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0015-sobol-projection-balance G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/scipy-1.17.1/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b7f2d8603dafc30f95fc53c0250f13e5850c883c039984081e251136353050e5",
+      "evidence/G1-1.json": "7866e8aee6dc420b70e6c26ad102923c5caf245145a3f775dfe1b965c8cdf093"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0015/G2-a-codex-20261205T083351Z",
+    "packet_sha256": "2af8568d0118238085ee6c3fd9df5f74b05e404674257880062ab5d672463684",
+    "upstream_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae"
+  },
+  "lane": "a",
+  "record_sha256": "36ebe96b5baa5f85ced11552cd9df8815a0c375aa7c7ef50c94213d90bba88b0",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "bits = 30\nm = 5\n\n# Direction numbers as integers scaled by 2**bits.\nfirst = [1 << (bits - j) for j in range(1, m + 1)]\n\n# Joe\u2013Kuo coordinate 3 uses x\u00b2 + x + 1 and initial numerators 1, 3.\nthird = [1 << (bits - 1), 3 << (bits - 2)]\nfor j in range(2, m):\n    older = third[j - 2]\n    third.append(third[j - 1] ^ older ^ (older >> 2))\n\nbins = set()\nfor n in range(1 << m):\n    gray = n ^ (n >> 1)\n    x0 = x2 = 0\n    for j, (v0, v2) in enumerate(zip(first, third)):\n        if gray & (1 << j):\n            x0 ^= v0\n            x2 ^= v2\n    bins.add((x0 >> (bits - 2), x2 >> (bits - 3)))\n\nprint(len(bins))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "16",
+    "method": "I generated the first 32 unscrambled Sobol points in coordinates 1 and 3 using exact 30-bit integers. For coordinate 3, the referenced Joe\u2013Kuo parameters are the polynomial x\u00b2 + x + 1 and the initial direction numerators 1 and 3. The bin indices are exactly the leading two bits of coordinate 1 and the leading three bits of coordinate 3. The script counted 16 distinct pairs."
+  },
+  "run_at": "2026-12-05T08:34:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

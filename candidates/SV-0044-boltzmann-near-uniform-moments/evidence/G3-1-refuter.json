@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df",
+      "reproduce.py": "54b155987670abd5409f467d8f6c2d77413bb8b3e2b7acf7eb04a823b4d5318b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G3-refuter-codex-20261205T095050Z",
+    "packet_sha256": "7cb498bfe84f9b9085c6a5eccad688e9d604b147eb76ce620460bb57a58655f3",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "ef6060128f878d5a6db442187dec64fc3212902b0ace61ba01ba07d0a27314ee",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "mu = z/(1.0-z)-N*zN/(1-zN)",
+        "source": "scipy/stats/_discrete_distns.py:1165\u20131168"
+      },
+      {
+        "quote": "mean(lambda_, N, loc=0)\n    Mean of the distribution.",
+        "source": "docs.txt:35\u201336"
+      },
+      {
+        "quote": "for :math:`k = 0,..., N-1`.\n\n`boltzmann` takes :math:`\\lambda > 0` and :math:`N > 0` as shape parameters.",
+        "source": "docs.txt:52\u201354"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The closed-form mean takes constant time regardless of N. At very small positive rates, it subtracts two terms of order 1/\u03bb, so floating-point rounding can overwhelm the result.",
+    "why": "I found no documented accuracy exception or minimum positive rate for this method. The installed code accepts both shape parameters. I reproduced the reported mean of 27756036.256835938, which lies outside the support [0, 3], and verified the reference mean of 1.49999999999875 by summing the four weights in high precision."
+  },
+  "run_at": "2026-12-05T09:51:29Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is weak.",
+  "verdict": "pass"
+}

@@ -1,0 +1,31 @@
+diff --git a/scipy/stats/tests/test_circstats.py b/scipy/stats/tests/test_circstats.py
+index 6d90b49..53d9b1a 100644
+--- a/scipy/stats/tests/test_circstats.py
++++ b/scipy/stats/tests/test_circstats.py
+@@ -309,6 +309,26 @@ class TestCircFuncs:
+         xp_assert_close(stats.circvar(x, high=180), xp.asarray(0.2339555554617))
+         xp_assert_close(stats.circstd(x, high=180), xp.asarray(20.91551378))
+ 
++    @pytest.mark.parametrize("name", ["circvar", "circstd"])
++    @pytest.mark.parametrize("dtype, delta", [("float32", 1e-5), ("float64", 1e-9)])
++    def test_circdispersion_nearly_identical(self, name, dtype, delta, xp):
++        func = getattr(stats, name)  # look up at run time for lazy backends
++        dtype = getattr(xp, dtype)
++        sample = xp.asarray([-delta, delta], dtype=dtype)
++        delta = float(sample[1])
++        # R = cos(delta) for this symmetric pair. Compute 1 - R without
++        # subtracting nearly equal numbers.
++        var = 2 * math.sin(delta / 2)**2
++        expected = var if name == "circvar" else math.sqrt(-2 * math.log1p(-var))
++        xp_assert_close(func(sample), xp.asarray(expected, dtype=dtype), atol=0)
++
++    @pytest.mark.parametrize("dtype, delta", [("float32", 1e-25), ("float64", 1e-200)])
++    def test_circstd_when_variance_underflows(self, dtype, delta, xp):
++        dtype = getattr(xp, dtype)
++        sample = xp.asarray([-delta, delta], dtype=dtype)
++        # sqrt(-2 log(cos(delta))) differs from delta by O(delta**3).
++        xp_assert_close(stats.circstd(sample), sample[1], atol=0)
++
+     def test_circstd_zero(self, xp):
+         # circstd() of a single number should return positive zero.
+         y = stats.circstd(xp.asarray([0]))

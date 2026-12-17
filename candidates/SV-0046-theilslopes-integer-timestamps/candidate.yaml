@@ -1,0 +1,49 @@
+schema: sievary.candidate/v0
+id: SV-0046
+title: theilslopes returns slope 3.5 for four points on a line of slope 7 with int64 x near 2**53
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.theilslopes
+  source_paths:
+  - scipy/stats/_correlation.py
+claim:
+  summary: For four points lying exactly on a line of slope 7, with int64 x values 2**53 through 2**53
+    + 3, theilslopes reports a slope of 3.5. Every pairwise slope is exactly 7, so the median slope is 7.
+  observed: '3.5'
+  expected: '7.0'
+  derivation: The points are (2**53 + i, 7*i) for i = 0, 1, 2, 3. For any two of them the change in y is
+    7 times the change in x, so each of the six pairwise slopes is exactly 7 in rational arithmetic, and
+    so is their median.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_correlation.py#L402-L403
+    quote: computes the slope as the median of all slopes between paired values.
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_correlation.py#L409-L410
+    quote: 'Independent variable. If None, use ``arange(len(y))`` instead.'
+  supported_input: x and y are documented as array_like with no dtype restriction. Both are int64 arrays
+    of four distinct, exactly representable values; the x values have the magnitude of nanosecond timestamps
+    (about 104 days after the Unix epoch) with consecutive ticks one apart.
+  call: |
+    import numpy as np
+    from scipy.stats import theilslopes
+
+    ticks = np.arange(4, dtype=np.int64)
+    print(theilslopes(7 * ticks, 2**53 + ticks).slope)
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: large_integer_coordinates
+  neighbor_selector: scipy/stats/tests/test_correlation.py
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: SCIPY-018 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-018-robust-integer-slopes
+security: false

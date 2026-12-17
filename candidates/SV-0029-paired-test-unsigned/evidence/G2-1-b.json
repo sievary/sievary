@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0029",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0029-paired-test-unsigned G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6fee7caa6de1347b8287c83d785d500fb8376f6612749ce78319e40508c0f9c4",
+      "evidence/G1-1.json": "a43a92ed0e246eaf1d8557c8848409758b9ab0d0c2a7dd465840ca3d01e25dbd"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0029/G2-b-claude-20261205T090900Z",
+    "packet_sha256": "6765df155a630787a4bc0266089ad5f376e7b7f26285e8f0b21f225ffd44576a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "cd571a62052ccbc9146b8e513ec56a8e4943a8140fc5c5d37eafd38149c0999e",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "(1) The uint8 inputs are scores with the values 3, 5, 8 and 4, 7, 11. The dtype is only storage, so a \u2212 b means the true signed differences. (2) The docs write the formula as np.mean(a - b)/se. Run literally on uint8 NumPy arrays, a \u2212 b would wrap modulo 256 to [255, 254, 253] and give +254\u00b7\u221a3 (about 439.94). I rejected that reading because the test is defined on the average values of the two samples, mean(a) = 16/3 is less than mean(b) = 22/3, and the docs do not mention modular arithmetic. The docs also do not explicitly say how unsigned integer input is converted. (3) se is the usual paired t-test standard error, s_d/\u221an with ddof=1. The docs say only \"standard error\" and cite the dependent t-test. (4) With the defaults (axis=0, nan_policy='propagate', two-sided) and no NaNs, .statistic is a single scalar. The alternative argument does not affect it.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nimport math\nimport mpmath as mp\n\nmp.mp.dps = 60\n\n# Scores from call.py, taken as the integers they represent (uint8 is only the storage type).\na = [3, 5, 8]\nb = [4, 7, 11]\n\nn = len(a)\nd = [Fraction(x) - Fraction(y) for x, y in zip(a, b)]          # paired differences a - b\nmean = sum(d) / n\nvar = sum((x - mean) ** 2 for x in d) / (n - 1)                 # unbiased sample variance\nt_sq = mean ** 2 * n / var                                      # t^2, exact\nsign = 1 if mean > 0 else -1\nt = sign * mp.sqrt(mp.mpf(t_sq.numerator) / t_sq.denominator)   # t = mean / sqrt(var / n)\n\nprint(\"d      =\", [str(x) for x in d])\nprint(\"mean   =\", mean, \" var =\", var, \" t^2 =\", t_sq)\nprint(\"t (mp) =\", mp.nstr(t, 50))\nprint(\"t      =\", repr(float(t)))\nprint(\"check  =\", repr(float(-2 * mp.sqrt(3))), repr(-math.sqrt(12)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "-3.4641016151377544",
+    "method": "Exact rational arithmetic from the paired t-test definition. The differences a \u2212 b are [-1, -2, -3], their mean is -2, the sample variance (ddof=1) is 1 and n = 3, so t\u00b2 = 12 exactly and t = -2\u221a3. The square root was evaluated with mpmath at 60 digits (-3.46410161513775458705489268301174473388561050762...) and rounded to the nearest double. I did not run call.py or any SciPy function. I also did not read the agent-mail inbox, to keep this review blind.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:09:41Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived -3.4641016151377544 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

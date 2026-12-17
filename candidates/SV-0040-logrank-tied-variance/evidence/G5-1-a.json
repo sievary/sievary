@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0040",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0040-logrank-tied-variance G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json",
+      "evidence/G2-1-a.json",
+      "evidence/G2-1-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "evidence/G1-2.json": "7d365d1166433b46d13f79261398137adcbf7ad88a90d656d4a623d178bd7f55",
+      "evidence/G2-1-a.json": "e8c2900a6c732eb5b0c14c0fe2e348c4fa9cea5ce40ad5127464175d0b35cc22",
+      "evidence/G2-1-b.json": "a54be11d9072562bb5c2d5ad932c15714d443ce298b75668a417921c27ce4029",
+      "evidence/G3-1-a.json": "905edab70fb4646772caf850cb3a40267a72cae7d29380ece5b6ff57787c4b17",
+      "evidence/G3-1-refuter.json": "c33052e69c6231194a0d581420777172a91ce93b24edb0ea20f27adddb53a6cb",
+      "evidence/G4-1-a.json": "0a3429274e4e171967a566f5bef4ff750678b16d115b96b4754a83714c70a7f5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0040/G5-a-claude-20261205T095452Z",
+    "packet_sha256": "6aeb58498b6cf91dc889f764af21592e0c42d260a53ae20e18a06089509ebd43",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "30c5d59596c1206718838cee55e293d51589e93e0d25244cdd56a0248f9563b6",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "2.221598817558578",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "conclusions or decisions (test results, fitted models, published numbers)",
+        "score": 3,
+        "why": "The wrong values are the statistic and p-value of a hypothesis test, which users rely on directly to decide whether survival curves differ."
+      },
+      "reach": {
+        "anchor": "realistic data that some users have (large offsets such as timestamps, integer counts, tied values, zero weights)",
+        "score": 2,
+        "why": "The exact reproducer is stylised, but my check with simulated month-rounded follow-up censored at 60 months and 200,000 subjects per group gave -9.52 instead of -4.31, so large cohorts with tied times trigger it, and the latest release (1.18.1) is affected."
+      },
+      "silence": {
+        "anchor": "silent, plausible, wrong",
+        "score": 3,
+        "why": "G3 records that no warning is raised on this input, and a statistic of 2.22 with p = 0.026 looks like an ordinary significant result."
+      },
+      "wrongness": {
+        "anchor": "answer on the wrong side of a decision (sign flip, p-value across 0.05, estimate outside its valid range, probability outside [0, 1])",
+        "score": 3,
+        "why": "On the claimed input the statistic is 2.2216 (p = 0.026) where the documented formula gives 0.7000 (p = 0.48), so the p-value crosses 0.05."
+      }
+    },
+    "scores": {
+      "consequence": 3,
+      "reach": 2,
+      "silence": 3,
+      "wrongness": 3
+    },
+    "severity": "S1",
+    "total": 11,
+    "why": "Total is 11/12, band S1, though only large samples reach it, so the report should state that limit plainly rather than suggest typical clinical-trial sizes are affected.\n\n**Conditions for worth reporting:**\n- **Bug fix:** Doing the variance arithmetic in floating point restores the documented formula. It changes no API and needs no deprecation cycle.\n- **Likely acceptance:** G4 records merged SciPy fixes for the same kind of fixed-width count overflow in other statistics functions (PRs #18193, #5554, #10845, #18137, #18602). I relied on that record and did not separately read the contributing guide or browse upstream.\n- **Supported input:** G3 found the input to be ordinary documented use, with no stated sample-size or tie limit.\n- **Not already handled:** G4 found no existing upstream report for `logrank` and no fix on main. The latest release, 1.18.1, reproduces the bug.\n\n**My own check** ran on the packet's SciPy build (2.0.0.dev0 at 9542bb9) with simulated exponential follow-up, rounded up to whole months and censored at 60. I compared `logrank` with a float64 evaluation of the documented formula:\n\n| Subjects per group | Mean follow-up scale (months) | `logrank` statistic | Float64 formula |\n|---|---|---|---|\n| 20,000 to 100,000 | 60 | agrees | agrees |\n| 100,000 | 24 | -4.86 | -4.19 |\n| 200,000 | 60 | -9.52 | -4.31 |\n| 500,000 | 120 | -192.8 | -3.37 |\n\nThese sizes are plausible for registry, claims or large product-retention data. In these simulated cases both values were below p = 0.05, but the size of the evidence was badly wrong. The decision reversal at 0.05 is shown by the claimed reproducer. A report would be stronger if it included a month-rounded example alongside the all-tied one, and cited the related overflow fixes.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T09:55:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S1 (total 11/12); worth reporting: True.",
+  "verdict": "pass"
+}

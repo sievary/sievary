@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 4,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-6.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G1-6.json": "17c4ca035c54225a207e65eaa067c84399531ffaf1799e961fd90002b31ecf66"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G2-a-codex-20261205T091806Z",
+    "packet_sha256": "4df86da90271b36089b790540e9636fb4ea6c884aa436fc2a5c6ec1be9b8ca2a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "c8ec39fa923c7d1adfafae6b8a40cb08399dc4582a2ad1ae4c7640ca4d78d622",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied excerpt omits the shape parameter definitions. I used the standard scipy.stats.randint interpretation, uniform on the integers from low inclusive to high exclusive, with loc defaulting to 0.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nn = 2**32\nmean = Fraction(n - 1, 2)\nsecond_moment = Fraction((n - 1) * (2 * n - 1), 6)\nvariance = second_moment - mean**2\nprint(variance)\nprint(repr(float(variance)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "1.5372286728091292e+18",
+    "method": "Used exact rational arithmetic to subtract the squared mean from the second moment. The exact variance is 1537228672809129301.25. Converted it to the documented float return type and reported its repr().",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T09:18:33Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.5372286728091292e+18 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

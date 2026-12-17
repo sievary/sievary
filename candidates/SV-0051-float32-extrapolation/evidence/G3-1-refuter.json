@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0051",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0051-float32-extrapolation G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "38e92773bd878ed9377e9d9a241602fc13aeb4c8995c18291806fd62b85c4cdc",
+      "evidence/G1-1.json": "3c3b1aefb5224e1679daac8270c49e622e4a130e4f3fd6d014ead9cc7fc60a8a",
+      "reproduce.py": "fd01957f2a5bb8602765ec9ae82c942a05dcdd882ad61dbbfd8b69776bb3d210"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0051/G3-refuter-codex-20261205T100016Z",
+    "packet_sha256": "cc882b92603b832166834fbba41887320ed178bf792d23b200e3be001b64b574",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "refuter",
+  "record_sha256": "96d4bf1047b5e2115dbd8b8c424d472ef978e46cee69aa1df3473eb4efa5c913",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "span, dist = x_inner - x_edge, x_edge - new_x[outside]",
+        "source": "[Installed pandas extrapolation calculation](~/sc-review/sp/lib/python3.14/site-packages/pandas/core/missing.py:669)"
+      },
+      {
+        "quote": "Overwrite the entries of ``new_y`` that ``fill`` selects outside ``xvalid``'s\n    range with a linear extrapolation of the two outermost valid points on that\n    side.",
+        "source": "[Installed pandas extrapolation helper docstring](~/sc-review/sp/lib/python3.14/site-packages/pandas/core/missing.py:640)"
+      },
+      {
+        "quote": "# distances that overflow int64",
+        "source": "[Installed pandas test for overflowing index distances](~/sc-review/sp/lib/python3.14/site-packages/pandas/tests/series/methods/test_interpolate.py:986)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The strongest defense is that extrapolation could require coordinate differences to fit in the index dtype. Here the coordinates fit in float32, but the distance from the missing point to the nearest observation exceeds float32\u2019s finite range.",
+    "why": "The docstring promises linear extrapolation and gives no restriction on the size of coordinate differences. Pandas already tests for a finite result when an index distance overflows int64. I reproduced the subtraction warning and `-inf` with float32 coordinates. The same call with those exact coordinates stored as float64 returned `-4.0`. The overflow occurs before pandas casts the distance to float64."
+  },
+  "run_at": "2026-12-05T10:00:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

@@ -1,0 +1,82 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0040",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0040-logrank-tied-variance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "evidence/G1-2.json": "7d365d1166433b46d13f79261398137adcbf7ad88a90d656d4a623d178bd7f55",
+      "reproduce.py": "e610f3371a42c0a59ae3155c975f820d5a43f450ec00685ecf291aa5acd0d8c9"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0040/G3-a-claude-20261205T094030Z",
+    "packet_sha256": "d84cb67b242a5d8255869533de117670b1f4ae68a05f76c9adfa3a9487bc8216",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "0b3e88d4ef1b3a948ff5f6e23fcd0b29673ec9d72b03732506cbc67ec26f5256",
+  "result": {
+    "citations": [
+      {
+        "quote": "x, y : array_like or CensoredData\n        Samples to compare based on their empirical survival functions.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_survival.py:499-500"
+      },
+      {
+        "quote": "statistic : float ndarray\n            The computed statistic (defined below).",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_survival.py:524-525"
+      },
+      {
+        "quote": "Z_i = \\frac{\\sum_{j=1}^J(O_{i,j}-E_{i,j})}{\\sqrt{\\sum_{j=1}^J V_{i,j}}}\n        \\rightarrow \\mathcal{N}(0,1)",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_survival.py#L543-L544"
+      },
+      {
+        "quote": "E_{i,j} = O_j \\frac{N_{i,j}}{N_j},\n        \\qquad\n        V_{i,j} = E_{i,j} \\left(\\frac{N_j-O_j}{N_j}\\right)\n        \\left(\\frac{N_j-N_{i,j}}{N_j-1}\\right),",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_survival.py#L550-L553"
+      },
+      {
+        "quote": ":math:`N` is the number of subjects at risk just before an event occurred,\n    and :math:`O` is the observed number of events at that time.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_survival.py:558-559"
+      },
+      {
+        "quote": "Under the\n    null hypothesis, :math:`Z_x**2` is asymptotically distributed according to\n    the chi-squared distribution with one degree of freedom. Consequently,\n    :math:`Z_x` is asymptotically distributed according to the standard normal\n    distribution.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_survival.py:562-566"
+      },
+      {
+        "quote": "...     uncensored=[10, 10, 12, 13, 14, 15, 16, 17, 18, 20, 24, 24,",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_survival.py:604"
+      },
+      {
+        "quote": "num = at_risk_x * at_risk_y * deaths_xy * (at_risk_xy - deaths_xy)\n    den = at_risk_xy**2 * (at_risk_xy - 1)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_survival.py:668-669"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "The docstring defines the statistic mathematically and promises nothing about fixed-width arithmetic at any scale. The trigger is large and artificial: 160,000 subjects with 80,000 events tied at one time. Logrank is mostly used on much smaller clinical cohorts, so a maintainer could call this an undocumented practical size limit, or a hardening request, rather than a broken contract.",
+    "why": "Contract: the docstring says `statistic` is \"the computed statistic (defined below)\" and gives exact formulas for E and V, with O_j the number of events at a time, so tied events are covered. Algebraically, the code's num/den expression is that documented V.\n\nObserved: on the installed build (2.0.0.dev0+git20261201.9542bb9), reproduce.py returns 2.2216 (p = 0.026). The documented formula gives 0.7000. The exact numerator is 4.096e19, above the int64 maximum of about 9.22e18. The int64 product wraps, giving V of about 992.8 instead of 10000.06. No warning is raised for this input. The gap is not floating-point tolerance, and it moves the p-value across 0.05.\n\nInputs: finite, right-censored CensoredData is ordinary documented use. I found no sample-size or tie limit in the logrank docstring, and a search of _survival.py and _censored_data.py for overflow, int64 or sample-size notes returned nothing. The documented result is asymptotic, so large samples are within the intended use of the test.\n\nCounterargument: the documented definition and its large-sample framing answer the claim that the size is out of scope. The heavy ties are also not essential. In my own check with continuous exponential samples and no ties, 1,500,000 per group returned -9.73, while a float64 evaluation of the documented formula gave -1.53, with no warning. At 2,500,000 per group the result was nan. At 100,000 and 1,000,000 per group the two agreed.\n\nLimits: the size at which this occurs is large, which may affect how a maintainer prioritises it. I did not consult upstream trackers or online documentation beyond the packet and installed source."
+  },
+  "run_at": "2026-12-05T09:41:51Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

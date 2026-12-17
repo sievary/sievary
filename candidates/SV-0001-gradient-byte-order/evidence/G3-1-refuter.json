@@ -1,0 +1,43 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0001-gradient-byte-order G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "25e7309b49e2dcb4835bfc539d72da4ffa440b795e1183a531bbc7587b978798",
+      "reproduce.py": "5e4e388f5bbf9e88b244473c6177b9f0a13108a9e3fc44a8356d4c87c627c658"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G3-refuter-codex-20261205T065832Z",
+    "packet_sha256": "28b81db19b11d433f74b1c8f57464276af7dc21a831434b40ec2945a64826783",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "0b558a6fbf6a4332e92b1e680319b030b5e3d56af22bbcc193dbe7c22e412a90",
+  "result": {
+    "citations": null,
+    "contract_violated": null,
+    "error": "no valid JSON output (exit 1): [Errno 2] No such file or directory: '~/.local/share/sievary/runs/SV-0001/G3-refuter-codex-20261205T065832Z/out.json'",
+    "strongest_counterargument": null
+  },
+  "run_at": "2026-12-05T06:58:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Agent run failed: no valid JSON output (exit 1): [Errno 2] No such file or directory: '~/.local/share/sievary/runs/SV-0001/G3-refuter-codex-20261205T065832Z/out.json'",
+  "verdict": "inconclusive"
+}

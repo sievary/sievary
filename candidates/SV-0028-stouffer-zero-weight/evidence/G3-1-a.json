@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0028",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0028-stouffer-zero-weight G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f015ff38db178f9564e6d032cfdb77fb7010e75e0a43fdd171bf7f3d41e6dc8a",
+      "evidence/G1-1.json": "1bedcc8ea3c99ab80c9440c54b121baf34c54e1ac507d7b140c428f9b21330b4",
+      "reproduce.py": "d8fab6f40c16a840832d8fbe05abb189790afab77b8448d19a937c5d4ebdc292"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0028/G3-a-claude-20261205T090709Z",
+    "packet_sha256": "853cc72c531117e3f8208244f69ae5ba5b4f5184aa7743014dcc4f5ef115ca1b",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "a2575c2743800ec57da3c3115e27b1d02e0e9ea5e61f592d8f5ae0e2b56ec720",
+  "result": {
+    "citations": [
+      {
+        "quote": "weights : array_like, optional\n    Optional array of weights used only for Stouffer's Z-score method.\n    Ignored by other methods.",
+        "source": "docs.txt:27-29 (installed docstring at scipy/stats/_stats_py.py:8970-8972; the claimant's only cited promise)"
+      },
+      {
+        "quote": "* Stouffer's method [5]_ uses Z-scores and the statistic:\n  :math:`\\sum_i \\Phi^{-1} (p_i)`, where :math:`\\Phi` is the CDF of the\n  standard normal distribution.",
+        "source": "docs.txt:92-94 (Notes; the only formula given for Stouffer, with no weighted form and no zero-weight convention)"
+      },
+      {
+        "quote": "The advantage of this method is that it is\n  straightforward to introduce weights, which can make Stouffer's method\n  more powerful than Fisher's method when the p-values are from studies\n  of different size [6]_ [7]_.",
+        "source": "docs.txt:94-97 (documented purpose of weights)"
+      },
+      {
+        "quote": "Each method assumes that under the null hypothesis, the p-values are\nsampled independently and uniformly from the interval [0, 1].",
+        "source": "docs.txt:6-7 (p-value range)"
+      },
+      {
+        "quote": "These methods are intended only for combining p-values from hypothesis\ntests based upon continuous distributions.",
+        "source": "docs.txt:3-4 (intended inputs)"
+      },
+      {
+        "quote": "Zi = norm.isf(pvalues)\n        # Consider `vecdot` when data-apis/array-api#910 is resolved\n        statistic = (xp.sum(weights * Zi, axis=axis)\n                     / xp_vector_norm(weights, axis=axis))",
+        "source": "scipy/stats/_stats_py.py:9103-9106 (implementation, not a promise: literal weighted sum with no special case for zero weights)"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "SciPy never says that a zero weight removes a test from the calculation. A p-value of exactly 0 gives an infinite Z-score, and 0 times infinity is indeterminate. The code evaluates the weighted sum literally, emits \"RuntimeWarning: invalid value encountered in multiply\" and returns NaN, which is ordinary IEEE 754 behaviour. In the same install, np.average([inf, 2], weights=[0, 1]) and scipy.stats.gmean([0, 2], weights=[0, 1]) also return NaN. The claimed value 0.05 comes from fixing w=0 and then letting p approach 0. If w and p approach 0 together, the product has no unique limit, so treating 0 times infinity as 0 is a chosen convention. Exact zero is also a probability-zero outcome for a continuous test under the null (in practice it can come from underflow), and a caller who means to exclude a test can drop it before calling.",
+    "why": "The NaN reproduces on the pinned build (2.0.0.dev0+git20261201.9542bb9). With the zero-weighted p-value set to 0.5, 1e-300 or 5e-324 instead, the result is 0.05 to within rounding. At exactly 0 or 1 it is NaN, with a RuntimeWarning.\n\nNo documented promise covers the claimed behaviour. The cited sentence only says which method uses `weights`. The docstring does not define the weighted statistic, say that a zero weight excludes an entry, or describe endpoint p-values combined with weights. The `nan_policy` text concerns NaNs in the input, and neither input here is NaN. The claimant's 0.05 is a reasonable convention based on a limit argument, but it is not something SciPy states.\n\nThe inputs are not excluded: 0 lies within [0, 1], and no restriction on zero weights is documented. They are not explicitly endorsed either. I also found nothing saying NaN is the intended result. The Stouffer tests I read in TestCombinePvalues use only positive reference weights, and my search of scipy.stats found no zero-weight statement for `combine_pvalues`. Because the documentation is silent, the verdict is inconclusive rather than fail, and it cannot pass.\n\nI did not consult upstream pages or the agent-mail inbox, to keep this review independent and within the run directory."
+  },
+  "run_at": "2026-12-05T09:08:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

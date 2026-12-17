@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G1-1.json": "ad857fbfefc1dfacb713a15ca57d8460338b0009bee0050ef5053f46b834588c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G2-b-claude-20261205T082424Z",
+    "packet_sha256": "508f62bc00f4203cfbbbb08fc1cc08d598f0d73dfd6f3738032cce4769ae5b7b",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "97502f9bcc47e5fb639f15f61722afbd6942c2703788fc341a1754d7ee798f86",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documented definition x/abs(x) (NumPy 2.0 and later, Array API) is read as the mathematical value for any finite nonzero complex input. It is not read as a literal float64 evaluation, in which the intermediate abs(x), about 2.54e308, would overflow to inf and could give 0 or another artifact. The input has two finite, equal, nonzero components, so the zero and nan clauses do not apply. The docs make no explicit promise about accuracy or overflow at the edge of the float64 range, and give no exception that would allow a different result there. The output list is [real, imag]. Differences of about 1 ulp from the correctly rounded value should count as agreement.",
+    "called_code_under_test": false,
+    "code": "# Independent reference for sign(complex(M, M)), M = largest finite binary64.\n# Documented definition: sign(z) = z / |z| for complex z != 0. numpy is not imported.\nimport math, sys\nfrom fractions import Fraction\nfrom mpmath import mp, mpf, sqrt\n\nmp.dps = 60\n\n# Largest finite binary64, built exactly from integers\nM_exact = (2**53 - 1) * 2**971\nassert M_exact == Fraction(sys.float_info.max)\n\n# High-precision evaluation (mpmath has an unbounded exponent range)\nM = mpf(M_exact)\nmodulus = sqrt(M*M + M*M)\nre = M / modulus\nim = M / modulus\nprint(\"|z|      =\", mp.nstr(modulus, 30), \" exceeds M:\", modulus > M)\nprint(\"re, im   =\", mp.nstr(re, 40), mp.nstr(im, 40))\n\n# Exact check: component^2 = M^2 / (2 M^2) = 1/2\nsq = Fraction(M_exact**2, 2 * M_exact**2)\nassert sq == Fraction(1, 2)\n\n# Correctly rounded binary64 of sqrt(1/2), proven with exact rationals:\nc = float(re)\nlo = (Fraction(math.nextafter(c, 0.0)) + Fraction(c)) / 2\nhi = (Fraction(math.nextafter(c, 2.0)) + Fraction(c)) / 2\nassert lo**2 < sq < hi**2\nprint(\"expected =\", [c, float(im)])\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "[0.7071067811865476, 0.7071067811865476]",
+    "method": "Closed form from the documented complex definition sign(x) = x/abs(x). For x = M + iM, with M > 0 the largest finite float64, abs(x) = M*sqrt(2), so x/abs(x) = (1 + i)/sqrt(2). I checked this with exact integer and Fraction arithmetic (each component squared is exactly 1/2) and with 60-digit mpmath (0.70710678118654752440084436210484903928...). Exact midpoint comparisons confirm that 0.7071067811865476 is the correctly rounded float64. I did not run call.py. I also did not read the pending agent mail, to keep this review blind."
+  },
+  "run_at": "2026-12-05T08:24:51Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived [0.7071067811865476, 0.7071067811865476] without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

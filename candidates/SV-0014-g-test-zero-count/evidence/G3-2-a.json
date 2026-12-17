@@ -1,0 +1,82 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0014",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0014-g-test-zero-count G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-3.json"
+    ],
+    "files": {
+      "candidate.yaml": "ad20b1845156d17ed614675519c8722e3243d414c8cf6c7dbabec1a1339506e4",
+      "evidence/G1-3.json": "9396316a8c387930ae5347e7a54ce261b91b03b70fc5bed2f491c34579880c33",
+      "reproduce.py": "ecc1630882873847fe498994b6d31d46aa15d9876484f40987ab16e4d6f726d3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0014/G3-a-claude-20261205T090730Z",
+    "packet_sha256": "19d6b1ee5d34da536743f34cf1094da717928be065d1eeca21912a1c4ebffa24",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "4172d41c5b3a173ad2a98479e6d2d127a260ee88e19ffa1397b6cb9698efa25d",
+  "result": {
+    "citations": [
+      {
+        "quote": "This contains several goodness-of-fit tests as special cases, see the\n    description of lambd, the exponent of the power discrepancy. The pvalue\n    is based on the asymptotic chi-square distribution of the test statistic.",
+        "source": "statsmodels/stats/gof.py:37-39 (installed 0.15.0, docstring of powerdiscrepancy)"
+      },
+      {
+        "quote": "* float : exponent `a` for power discrepancy\n        * 'loglikeratio': a = 0",
+        "source": "statsmodels/stats/gof.py:51-52"
+      },
+      {
+        "quote": "'loglikeratio': a = 0",
+        "source": "https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/stats/gof.py (as quoted in packet.json)"
+      },
+      {
+        "quote": "observed : array_like\n        Observed values",
+        "source": "statsmodels/stats/gof.py:46-47"
+      },
+      {
+        "quote": "D_obs : float or ndarray\n        Discrepancy of observed values.",
+        "source": "statsmodels/stats/gof.py:64-65"
+      },
+      {
+        "quote": "elif not np.allclose(np.sum(e, axis=axis), n, rtol=1e-8, atol=0):\n        raise ValueError(\"observed and expected need to have the same \"\n                         \"number of observations, or e needs to add to 1\")",
+        "source": "statsmodels/stats/gof.py:164-166"
+      },
+      {
+        "quote": "# Note: taken from formulas, to simplify cancel n\n    if a == 0:   # log likelihood ratio\n        D_obs = 2*n * np.sum(o/(1.0*nt) * np.log(o/e), axis=axis)",
+        "source": "statsmodels/stats/gof.py:175-177"
+      },
+      {
+        "quote": "freeman_tukey:\n    :math:`D(x|\\theta) = \\sum_j (\\sqrt{x_j} - \\sqrt{e_j})^2`",
+        "source": "statsmodels/stats/gof.py:41-42"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The docstring promises nothing about empty cells. It gives no formula for a=0, states no 0*log(0)=0 convention and does not mention zero counts. The code evaluates the textbook expression literally (source comment: \"taken from formulas\"), and NumPy emits divide-by-zero and invalid-value RuntimeWarnings, so the NaN is not silent. The p-value is only asymptotic, and a maintainer could say that sparse tables with empty cells should be pooled first, or sent to scipy.stats.power_divergence. SciPy's own docstring (not statsmodels documentation) calls the test invalid when frequencies are too small, with a typical minimum of 5, although SciPy still returns the finite statistic for this input.",
+    "why": "The behavior reproduces on statsmodels 0.15.0: powerdiscrepancy([0,15,15],[10,10,10],lambd=0) returns (nan, nan).\n\nThe expected value is mathematically sound. An independent multinomial log-likelihood ratio gives G = 24.3279064865 and p = 5.2151e-06, matching 60*log(1.5) and exp(-G/2). SciPy 1.18.1 returns the same values. statsmodels itself approaches them as lambd goes to 0 from above (24.3279061 at 1e-8).\n\nThe docstring identifies lambd=0 as the log-likelihood-ratio member of the power-discrepancy family, and that statistic is finite for this table. The inputs are ordinary nonnegative counts with positive expectations and matching totals. The docstring excludes no zeros, and the input validation accepts them. I found no docstring text, source comment or test in the installed gof module or test_gof.py saying NaN is intended.\n\nThe project text I read is nevertheless silent on empty cells and never writes the a=0 formula. The rebuttal to the counterargument therefore rests on the standard limit or likelihood convention, not on a statsmodels citation that defines the zero-count term. The packet's quote ('loglikeratio': a = 0) only maps a name to an exponent. I did not read the Cressie-Read paper named in the docstring, and did not consult upstream pages.\n\nThe only explicit formula in the docstring (freeman_tukey) is finite at zero counts. That hints zeros are not meant to be excluded, but it concerns a different lambd, and the documented formula differs from the returned statistic by a factor of 4 on the doctest data. It does not settle the lambd=0 case.\n\nThis is a plausible real defect, but under the gate's strict citation requirement it is inconclusive. A project or cited-reference statement that zero observed counts contribute zero at lambda=0, or that they are supported, would turn it into a pass."
+  },
+  "run_at": "2026-12-05T09:09:50Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

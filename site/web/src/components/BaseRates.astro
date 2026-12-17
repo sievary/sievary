@@ -1,0 +1,77 @@
+---
+// Three published agent bug-finding efforts on one log axis: what was flagged, what was sent, what got fixed.
+// Figures and links come from docs/research/prior-art.md (checked 2026-12-05).
+import { Plot, render } from "../lib/plot";
+
+const efforts = [
+  { effort: "Anthropic property-based testing, 100 Python packages", short: "Anthropic PBT", url: "https://arxiv.org/html/2510.09907v1", stages: [["Flagged", 984], ["Sent", 5], ["Fixed", 3]] },
+  { effort: "GitHub and Microsoft MDASH pilot, 6 projects", short: "MDASH pilot", url: "https://github.blog/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/", stages: [["Flagged", 9791], ["Sent", 99], ["Fixed", 55]] },
+  { effort: "Anthropic coordinated disclosure, 680 projects", short: "Anthropic CVD", url: "https://red.anthropic.com/2026/cvd/", stages: [["Flagged", 37966], ["Sent", 5087], ["Fixed", 629]] },
+] as const;
+
+const rows = efforts.flatMap((e) => e.stages.map(([stage, n]: readonly [string, number]) => ({ effort: e.short, stage, n })));
+const pct = (e: (typeof efforts)[number]) => ((e.stages[2][1] / e.stages[0][1]) * 100).toFixed(e.stages[2][1] / e.stages[0][1] < 0.01 ? 1 : 1);
+
+function chart(width: number, narrow: boolean) {
+  return render({
+    width,
+    height: narrow ? 300 : 250,
+    marginLeft: narrow ? 8 : 150,
+    marginRight: narrow ? 14 : 110,
+    marginTop: narrow ? 26 : 30,
+    marginBottom: 36,
+    style: { fontFamily: "var(--text)", fontVariantNumeric: "tabular-nums", fontSize: narrow ? "13px" : "14px", background: "transparent", color: "currentColor", overflow: "visible" },
+    x: { type: "log", domain: [1, 60000], label: null, ticks: [1, 10, 100, 1000, 10000], tickFormat: (d: number) => d.toLocaleString("en-US") },
+    y: { domain: efforts.map((e) => e.short), label: null, axis: narrow ? null : "left", padding: 0.6, tickSize: 0 },
+    marks: [
+      Plot.gridX([1, 10, 100, 1000, 10000], { stroke: "currentColor", strokeOpacity: 0.14 }),
+      Plot.link(efforts, { x1: (e) => e.stages[2][1], x2: (e) => e.stages[0][1], y1: "short", y2: "short", stroke: "currentColor", strokeWidth: 1.5 }),
+      Plot.dot(rows, { x: "n", y: "effort", r: 5.5, fill: (d) => (d.stage === "Fixed" ? "var(--brass)" : d.stage === "Sent" ? "var(--paper)" : "currentColor"), stroke: "currentColor", strokeWidth: 1.5 }),
+      Plot.text(rows, { x: "n", y: "effort", text: (d) => `${d.n.toLocaleString("en-US")}`, dy: -14, fill: "currentColor", fontWeight: 600 }),
+      // Phones: the share goes into the name line under each row, since there is no room right of the largest dot.
+      ...(narrow
+        ? [Plot.text(efforts, { x: 1, y: "short", text: (e) => `${e.short}, ${pct(e)}% fixed`, dy: 18, textAnchor: "start", fill: "currentColor" })]
+        : [Plot.text(efforts, { x: (e) => e.stages[0][1], y: "short", text: (e) => `${pct(e)}% fixed`, dx: 14, textAnchor: "start", fill: "currentColor", fontWeight: 700 })]),
+    ],
+  });
+}
+---
+<figure class="rates">
+  <div class="rates-chart wide" aria-hidden="true">
+    <Fragment set:html={chart(860, false)} />
+  </div>
+  <div class="rates-chart narrow" aria-hidden="true">
+    <Fragment set:html={chart(380, true)} />
+  </div>
+  <div class="vh"><table>
+    <caption>Findings by study and outcome</caption>
+    <thead><tr><th scope="col">Study</th><th scope="col">Flagged</th><th scope="col">Sent</th><th scope="col">Fixed</th><th scope="col">Fixed share</th></tr></thead>
+    <tbody>{efforts.map((effort) => <tr>
+      <th scope="row">{effort.short}</th>
+      {effort.stages.map(([, count]: readonly [string, number]) => <td>{count.toLocaleString("en-US")}</td>)}
+      <td>{pct(effort)}%</td>
+    </tr>)}</tbody>
+  </table></div>
+  <figcaption>
+    <span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor" /></svg> flagged by agents</span>
+    <span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--paper)" stroke="currentColor" stroke-width="1.5" /></svg> sent to maintainers</span>
+    <span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--brass)" stroke="currentColor" stroke-width="1.5" /></svg> fixed upstream</span>
+    <span class="src">Percent: fixed as a share of flagged. Sources:{" "}
+      {efforts.map((e, i) => <>{i > 0 && ", "}<a href={e.url}>{e.short}</a></>)}.
+      Two of the three are security programs. The property-based testing study is the closest to Sievary’s scope, and its authors chose which five reports to send, so its rate shows selection rather than validity.</span>
+  </figcaption>
+</figure>
+
+<style>
+  .rates-chart :global(svg) { width: 100%; height: auto; }
+  .rates-chart.narrow { display: none; }
+  @container rates (max-width: 620px) {
+    .rates-chart.wide { display: none; }
+    .rates-chart.narrow { display: block; }
+  }
+  .rates { container: rates / inline-size; }
+  figcaption { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; font-size: var(--step--1); }
+  .key { display: inline-flex; align-items: center; gap: 8px; }
+  .src { flex-basis: 100%; color: var(--muted); }
+  .src a:focus-visible { outline-offset: 3px; }
+</style>

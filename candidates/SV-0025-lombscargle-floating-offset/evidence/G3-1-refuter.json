@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0025",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0025-lombscargle-floating-offset G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "90c3c78429ed648ce83dd86edb009f515a5a628ed5590ad7b27d47bf10a3bc16",
+      "evidence/G1-1.json": "493b8a5b1fa4a1ae2198311f87335daf48d0d95dd71449e6efb010d8cacf6bab",
+      "reproduce.py": "d96c6a494ddf41876479d610c4d9b85ce6b7320d88076afbf3405a40c6d6f374"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0025/G3-refuter-codex-20261205T090005Z",
+    "packet_sha256": "4deae2081b95d46661e950b9ebd8d936082125861135be3617fd8cda29eae45d",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "24a1e70cfe3f40814398424183d89a5d60df1f10c54bda904ee1310e2e71e39b",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "Input arrays should be 1-D of a real floating data type, which are converted into\n    float64 arrays before processing.",
+        "source": "scipy/signal/_spectral_py.py:52\u201353"
+      },
+      {
+        "quote": "The legacy concept of \"pre-centering\" entails removing the mean from parameter `y`\n    before processing, i.e., passing ``y - y.mean()`` instead of setting the parameter\n    `floating_mean` to ``True``.",
+        "source": "scipy/signal/_spectral_py.py:107\u2013109"
+      },
+      {
+        "quote": "        # return the normalized power (power at current frequency wrt the entire signal)\n        # range will be [0, 1]\n\n        YY = np.dot(weights_y.T, y)  # Eq. 10\n        if floating_mean:\n            YY -= Y * Y  # Eq. 10\n\n        pgram *= 0.5 / np.squeeze(YY)  # Eq. 20",
+        "source": "scipy/signal/_spectral_py.py:320\u2013328"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "SciPy documents float64 arithmetic and describes manual pre-centering as an alternative. The implementation follows the cited algorithm\u2019s raw-moment formula, so a maintainer could treat extreme baseline-to-signal ratios as a numerical limitation that callers can work around by centering the measurements.",
+    "why": "The docstring recommends floating_mean=True when an offset is possible, and the source expects normalized power in [0, 1]. The supplied reproducer returned inf with a divide-by-zero warning. For the same exactly representable measurements, subtracting the squared mean from the raw second moment yielded zero, while computing the weighted variance from centered measurements yielded 0.5. Passing those centered measurements with both flags still enabled returned 0.9999999999999998. The cited text describes a workaround but gives no offset limit or indication that infinite normalized power is accepted."
+  },
+  "run_at": "2026-12-05T09:00:49Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

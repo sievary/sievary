@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0012",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0012-wald-sample-support G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "7827b00b5c0757ec1399a63ee7b8e62ba795e6e3558be1643591859dae20f68e",
+      "reproduce.py": "cfce340c2a9624ee76b2cb4a1626babf998e72fb36b91b1f228acca97a082c06"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0012/G3-a-claude-20261205T074624Z",
+    "packet_sha256": "ad93874f53ec2c8c99cbee2f47ec04c3a58d404c68189bdbc25edbae2e333131",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "88e72f0b58ed3fd2f845a186f616967713c8e2e18a40f4757f7517cae2849ba6",
+  "result": {
+    "citations": [
+      {
+        "quote": "Draw samples from a Wald, or inverse Gaussian, distribution.",
+        "source": "https://numpy.org/doc/1.26/reference/random/generated/numpy.random.Generator.wald.html"
+      },
+      {
+        "quote": "mean : float or array_like of floats\n    Distribution mean, must be > 0.\nscale : float or array_like of floats\n    Scale parameter, must be > 0.",
+        "source": "docs.txt:16-19"
+      },
+      {
+        "quote": ".. math:: P(x;mean,scale) = \\sqrt{\\frac{scale}{2\\pi x^3}}e^\n                            \\frac{-scale(x-mean)^2}{2\\cdotp mean^2x}",
+        "source": "docs.txt:35-36"
+      },
+      {
+        "quote": "    def test_wald_nonnegative(self):\n        random = Generator(MT19937(self.seed))\n        samples = random.wald(mean=1e9, scale=2.25, size=1000)\n        assert_(np.all(samples >= 0.0))",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/random/tests/test_generator_mt19937.py:1882-1885"
+      },
+      {
+        "quote": "version = \"2.6.0.dev0+git20261129.61ae52f\"",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/version.py:5"
+      },
+      {
+        "quote": "SIEVARY_RESULT {\"bug_present\": false, \"observed\": \"0\", \"expected\": \"0\", \"detail\": \"Count of negative samples in a fixed sequence.\"}",
+        "source": "output of reproduce.py, run with ~/sc-review/sp/bin/python"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "There is nothing to fix in the supplied library. The exact call (MT19937(1234567890), mean=1e9, scale=2.25, size=1000) returns 0 negative samples on NumPy 2.6.0.dev0+git20261129.61ae52f, not the claimed 3, and NumPy already ships test_wald_nonnegative for these same parameters. A maintainer would close the report as already fixed or not reproducible. A weaker defense, that negatives are acceptable floating-point cancellation at mean/scale of about 4.4e8, is undercut by that same test, which requires samples >= 0.",
+    "why": "The contract and inputs support the expectation. The docs name the inverse Gaussian distribution and give a density containing sqrt(scale/(2*pi*x^3)), which is not real for x < 0. They do not state the support in words, but a negative draw cannot come from that distribution. mean=1e9 and scale=2.25 meet the only documented limits (both > 0), and no limit on their ratio is documented.\n\nThe claimed behavior does not occur in the supplied build. reproduce.py and my own probe both give 0 negatives from Generator.wald, with a minimum of about 0.187. A further sweep of 7 parameter pairs, each with 50 PCG64 seeds and 20,000 draws per seed, also found no negatives.\n\nThe claimed 3 probably comes from an older algorithm or build. My Python re-creation of the older subtractive formula on the same stream gives exactly 3 negatives. I wrote that formula from memory, not from installed source, so this is an inference. Legacy RandomState.wald on the same bit generator gives 1 negative and 525 zeros, but it is a different API from the one claimed.\n\nThe verdict cannot be pass because the strongest counterargument stands. The gate's stated grounds for fail (documented, intended, or unsupported input) do not apply either, so the verdict is inconclusive. This claim should not go to a maintainer as a live bug against this build.\n\nLimits: I did not open the 1.26 URL; its quoted sentence matches docs.txt line 3. The sweep also produced exact zeros at some far more extreme parameters (for example mean=1e16, scale=1). That is outside this claim, I did not assess it, and it does not support this claim. I did not read peer agent mail, to keep this review independent."
+  },
+  "run_at": "2026-12-05T07:47:56Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

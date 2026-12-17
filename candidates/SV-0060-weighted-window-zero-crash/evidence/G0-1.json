@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0060",
+  "command": "sievary --repo-root . gate ~/sievary/candidates/SV-0060-weighted-window-zero-crash G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "68edc789ad08994b1ac8388396c6b645eeeb49f66adc76e60cf334640e483f22",
+      "reproduce.py": "dd5f11be5b329b3aa32eda6f0f5f869319185ef8a41c1afe39afc354cf217ac7"
+    }
+  },
+  "record_sha256": "626a47667414d927a9b722cad25e86f94a4e3fa99d8448d7eab4a817b054527d",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T10:26:39Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

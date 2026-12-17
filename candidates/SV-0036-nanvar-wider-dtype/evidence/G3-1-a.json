@@ -1,0 +1,86 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0036",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0036-nanvar-wider-dtype G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4c16ab1bbff1a6c0f2bec0de05f2d16950fcdbd2c9044d6419863be3a991102b",
+      "evidence/G1-1.json": "529d2a85daaef2476c7b87a42699ffba325543e670c295743bcf0c31f13b31c0",
+      "reproduce.py": "f4e24f69a02a09fcc6624b0aca18e31828e90ed1307ec18f914257bf78f3c524"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0036/G3-a-claude-20261205T094709Z",
+    "packet_sha256": "079e3b8b22f0ec1e5d8699b25e1e41fb4b2d22960274eb28d2f4cfdda0ea14fb",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "a6dca6f13b9639918d5f7121757b43e9e0d98d00a13c7024e40ae9e692494fbb",
+  "result": {
+    "citations": [
+      {
+        "quote": "Type to use in computing the variance.  For arrays of integer type\n        the default is `float64`; for arrays of float types it is the same as\n        the array type.",
+        "source": "numpy/lib/_nanfunctions_impl.py:1715-1718 (nanvar docstring, dtype; packet URL https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/lib/_nanfunctions_impl.py#L1715-L1718)"
+      },
+      {
+        "quote": "For floating-point input, the variance is computed using the same\n    precision the input has.  Depending on the input data, this can cause\n    the results to be inaccurate, especially for `float32` (see example\n    below).  Specifying a higher-accuracy accumulator using the ``dtype``\n    keyword can alleviate this issue.",
+        "source": "numpy/lib/_nanfunctions_impl.py:1779-1783 (nanvar Notes)"
+      },
+      {
+        "quote": "Compute the variance along the specified axis, while ignoring NaNs.",
+        "source": "numpy/lib/_nanfunctions_impl.py:1698 (nanvar summary)"
+      },
+      {
+        "quote": "var : Variance while not ignoring NaNs",
+        "source": "numpy/lib/_nanfunctions_impl.py:1760 (nanvar See Also)"
+      },
+      {
+        "quote": "The variance is the average of the squared deviations from the mean,\n    i.e.,  ``var = mean(abs(x - x.mean())**2)``.",
+        "source": "numpy/lib/_nanfunctions_impl.py:1766-1767 (nanvar Notes)"
+      },
+      {
+        "quote": "Computing the variance in float64 is more accurate:\n\n    >>> np.var(a, dtype=np.float64)",
+        "source": "numpy/_core/fromnumeric.py:4455-4457 (var docstring example, same dtype wording as nanvar)"
+      },
+      {
+        "quote": "The type of the returned array and of the accumulator in which the\n        elements are summed.",
+        "source": "numpy/_core/fromnumeric.py:2480-2481 (sum docstring, basis of the 'accumulator' counterargument)"
+      },
+      {
+        "quote": "np.subtract(arr, avg, out=arr, casting='unsafe', where=where)",
+        "source": "numpy/lib/_nanfunctions_impl.py:1847 (implementation: deviations written back into the input-typed copy)"
+      },
+      {
+        "quote": "sqr = np.multiply(arr, arr, out=arr, where=where)\n\n    # Compute variance.\n    var = np.sum(sqr, axis=axis, dtype=dtype, out=out, keepdims=keepdims,\n                 where=where)",
+        "source": "numpy/lib/_nanfunctions_impl.py:1852-1856 (implementation: dtype reaches only the sum, not the squaring)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "The Notes say floating-point input is computed in the input's precision, and they describe `dtype` only as choosing a \"higher-accuracy accumulator\" that \"can alleviate\" inaccuracy. In NumPy's `sum` docs, \"accumulator\" means the type the elements are summed in. A maintainer could therefore say `dtype` governs the mean and the sum of squares, not the element-wise subtraction and squaring. Those stay in a float16 working copy as a memory trade-off. On that reading, 300**2 overflowing float16 is an expected low-precision limitation, and the remedy is `a.astype(np.float64)`.",
+    "why": "The `dtype` parameter is defined without qualification as the \"Type to use in computing the variance\", and squaring the deviations is part of that computation. The \"same precision the input has\" sentence matches the default `dtype` for float arrays, which this call explicitly overrides. The \"accumulator\" sentence offers `dtype` as a remedy and does not say that intermediates stay in the input type. The `var` docstring, which uses the same `dtype` wording, describes this usage as \"Computing the variance in float64\". `nanvar` also points to `var` as its counterpart that does not ignore NaNs.\n\nThe inputs are supported: float16 data with a NaN, the default `ddof`, and an inexact `dtype`, which the code requires for inexact input.\n\nI reproduced this on the installed build (2.6.0.dev0, 61ae52f):\n- `nanvar(..., dtype=float64)` returns `inf` with an overflow warning.\n- `np.var` on the two non-NaN values, or with `where=~isnan(a)`, returns 90000.0. Casting the input to float64 first also gives 90000.0.\n- `nanvar` returns `inf` even on the NaN-free float16 input.\n- Without any overflow, [1.0, 1.001, 1.003, nan] with `dtype=float64` gives 1.4702e-06, while `var` on the three values gives 1.4835e-06. The requested precision is therefore not applied to the deviations.\n- float32 [1e20, -1e20, nan] also gives `inf`, while `var` gives about 1e40.\n\nThis is not a tolerance matter, since a finite, representable result becomes `inf`. The weakest point is the loose \"accumulator\" wording. I found no text in the passages I read that limits `dtype` to the summation in `nanvar`. I did not check the upstream tracker for existing reports or maintainer statements. I also did not read the agent-mail inbox, to keep this review independent."
+  },
+  "run_at": "2026-12-05T09:48:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

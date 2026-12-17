@@ -1,0 +1,86 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0014",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0014-g-test-zero-count G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "4831bb953fed4aa9707bd4555315b9c83f982ad04a2e4ddcf88b5b0c984dd638",
+      "evidence/G1-2.json": "86b0f4fe46ab310a94bf89d9f296ea4193ef415c088252ac4a6cc017aadcc84a",
+      "reproduce.py": "fe94dc6e827820d54dc91e4638a343afee67fad63ec4c7b9078c12f17cf2f743"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0014/G3-a-claude-20261205T084251Z",
+    "packet_sha256": "0bf60972e262509ec2212e2eee95d1ac6ed2bdcb869141f6bbf9ed89443031a8",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "e4e6d5013384474f55f90255d9e5f6ff670a088a580fa7f3b4884e769a5a19f1",
+  "result": {
+    "citations": [
+      {
+        "quote": "Calculates power discrepancy, a class of goodness-of-fit tests\n    as a measure of discrepancy between observed and expected data.",
+        "source": "source_root/stats/gof.py:34-35 (powerdiscrepancy docstring)"
+      },
+      {
+        "quote": "This contains several goodness-of-fit tests as special cases, see the\n    description of lambd, the exponent of the power discrepancy.",
+        "source": "source_root/stats/gof.py:37-38"
+      },
+      {
+        "quote": "observed : array_like\n        Observed values",
+        "source": "source_root/stats/gof.py:46-47"
+      },
+      {
+        "quote": "* 'loglikeratio': a = 0",
+        "source": "source_root/stats/gof.py:52 (same text as the packet's cited URL https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/stats/gof.py)"
+      },
+      {
+        "quote": ":math:`D(x|\\theta) = \\sum_j (\\sqrt{x_j} - \\sqrt{e_j})^2`",
+        "source": "source_root/stats/gof.py:42 (the only statistic formula printed in the docstring, for freeman_tukey)"
+      },
+      {
+        "quote": "D_obs = 2*n * np.sum(o/(1.0*nt) * np.log(o/e), axis=axis)",
+        "source": "source_root/stats/gof.py:177 (implementation of the a == 0 branch)"
+      },
+      {
+        "quote": "Deviance is usually defined as twice the log-likelihood ratio.",
+        "source": "source_root/genmod/families/family.py:150 (a different API: Family.deviance docstring)"
+      },
+      {
+        "quote": "endog_mu = self._clean(endog / mu)",
+        "source": "source_root/genmod/families/family.py:444 (a different API: Poisson._resid_dev clips the zero ratio before taking the log)"
+      },
+      {
+        "quote": "Some statistics are not finite when zero counts are in the data.",
+        "source": "source_root/stats/meta_analysis.py:461 (a different API; supports the counterargument only by analogy)"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The docstring only maps 'loglikeratio' to exponent a = 0. It never prints the a = 0 formula, states the 0*log(0) = 0 convention, or says anything about zero cells or finite output. The code evaluates the log formula literally, and NumPy emits RuntimeWarnings, so the NaN is not silent. A maintainer could call zero-cell handling an unpromised enhancement, with users pooling cells, applying a correction, or using scipy.stats.power_divergence. Another statsmodels API likewise notes that some statistics are not finite with zero counts.",
+    "why": "The NaN reproduces on statsmodels 0.15.0. The inputs are ordinary supported use: nonnegative counts, positive expectations and matching totals, with no documented exclusion of zeros.\n\nThe evidence that this is a real defect is substantial:\n- The reference value is G = 60 log 1.5 = 24.3279065.\n- The same function returns 24.3279061 at lambd=1e-8.\n- scipy.stats.power_divergence returns the reference value.\n- statsmodels' own Poisson deviance returns it for these data.\n- Nothing found in the docstring or inspected source says the NaN is intended.\n\nThe meta_analysis note concerns other effect-size statistics, so it does not show that this NaN is intended.\n\nThe documented promise for this API is only implicit. The docstring names the a = 0 member of the family but is silent on zero cells and prints no a = 0 formula. The finite value rests on the standard continuity convention, which is sound mathematics but is not stated in any project text I found for powerdiscrepancy.\n\nThe closest project citations do not settle it. The Poisson deviance is a different API. The printed freeman_tukey formula is finite at a zero count (and lambd='freeman_tukey' also returns NaN here), but it concerns another lambd, and its scale differs by a factor of 4 from what the code computes.\n\ncontract_violated=false therefore means \"not explicitly promised\", not \"NaN is documented or intended\". A quotable zero-count or continuity definition from the Cressie-Read reference named in the docstring could change this to pass. I did not read that paper, because this gate does not permit web access. I also did not read shared agent mail, to keep the review independent."
+  },
+  "run_at": "2026-12-05T08:45:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,13 @@
+diff --git a/numpy/lib/_function_base_impl.py b/numpy/lib/_function_base_impl.py
+index 893728c..94c1cf4 100644
+--- a/numpy/lib/_function_base_impl.py
++++ b/numpy/lib/_function_base_impl.py
+@@ -1264,7 +1264,7 @@ def gradient(f, *varargs, axis=None, edge_order=1):
+                 # Differences of integers are exact modulo 2**64 in uint64,
+                 # take the sign from a comparison in the original dtype since
+                 # the true difference may need 65 bits.
+-                if distances.dtype.itemsize == 8:
++                if distances.dtype.itemsize == 8 and distances.dtype.isnative:
+                     u = distances.view(np.uint64)
+                 else:
+                     u = distances.astype(np.uint64)

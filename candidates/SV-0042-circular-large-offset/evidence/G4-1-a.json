@@ -1,0 +1,353 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0042",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0042-circular-large-offset G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "606ff75ff0a7cf585694f48be702f2116261cbd2abaeaa2ff66919f0c5ff49ae",
+      "evidence/G1-1.json": "4b3b08fc33116d6719457015d77a09a07394702a45f7524958e0a2227c422368"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0042/G4-a-codex-20261205T094629Z",
+    "packet_sha256": "42a52e8047dc4101f716ecb9d5008f6eb279e69541b6416d9a4a2f72ba777f06",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "cd35bb2266aeff38e71b0cebb35143bb896261e6dfb6644d4160d15dbe036f75",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "This merged PR introduced the uncentered scaling used by the reproducer. The diff removes `samples - low` from `_circfuncs_common` in `scipy/stats/_morestats.py` and passes the period from `circvar`. Its large-input test exercises `circmean` with an exact scale factor of one and guards against rounding during subtraction. This claim instead arises when the two uncentered sample values are each multiplied by a non-unit factor and their rounded products lose angular separation. That path now runs through `circvar` and `_circfuncs_common_calc` in `scipy/stats/_circstats.py`.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20766"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The issue proposes improving the ordering of conversions in `circmean` and led to #20766. Its discussion gives no case where scaling uncentered non-radian samples loses their angular separation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/20240"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The RFC discussion warns that converting large angles to a 2\u03c0 period using floating-point \u03c0 can lose precision. The warning concerns the design of circular probability distributions and gives no sample-dispersion failure from rounding the products of nearby observations with a large common offset. The associated #24105 diff implements distribution methods such as `CircularDistribution._moment_from_pxf` and `variance` in `scipy/stats/_distribution_infrastructure.py`.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/19798#issuecomment-2144182303"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The report shows that `circstd` varies with the chosen bounds for a perfectly symmetric sample. The discussion traces the sensitivity to a mean resultant length near zero, where the standard-deviation formula is singular. The candidate has two quarter-turn-separated observations and a resultant length near 0.707.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/13457"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "An older shared circular-statistics calculation overflowed on `uint8` inputs before conversion to floating point. The candidate loses phase separation in floating-point angle scaling.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/7255"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The `circmean` warning comes from a float16 reduction in the input NaN check. The candidate's phase error occurs later, in the trigonometric calculation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/18960"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The historical `circmean` regression returned an angle outside the requested principal interval. The candidate concerns the magnitude of the mean resultant vector.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/6420"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "This `circvar` report shows an infinite result under the older logarithmic variance formula when the resultant length is zero.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17231"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "This PR changed `circvar` in `scipy/stats/_morestats.py` to the standard `1 - R` definition. The candidate already uses that definition and gets an inaccurate `R`.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/5747"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The PR clarifies the role of `high` and `low` in the circular-statistics docstrings. It contains no decision about accuracy when the input coordinates have a large common offset.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20726"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the large-offset phase failure. It links SciPy #20240, #20766 and #19798 as prior work. Those upstream discussions are listed separately, and the registry links no upstream report of this failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-012-circular-large-offset/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "gh api repos/scipy/scipy \u2014 connection failed",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": 0,
+        "query": "gh api repos/scipy/scipy/contents/scipy/stats/_circstats.py \u2014 connection failed",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": 23,
+        "query": "circvar",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 22,
+        "query": "circvar",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 9,
+        "query": "\"circular statistics\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 27,
+        "query": "circmean",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"large angles\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"large angles\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 27,
+        "query": "circmean precision OR roundoff OR overflow OR offset",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 25,
+        "query": "circmean precision OR roundoff OR overflow OR offset",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"circvar\" \"large offset\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"circvar\" \"large offset\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"_circfuncs_common\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "\"_circfuncs_common\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"circvar\" \"2**52\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"circvar\" \"2**52\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "circvar precision",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 7,
+        "query": "circvar precision",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "circvar rounding",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "circvar rounding",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "circstd precision",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "circstd precision",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "\"phase error\" \"large\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"phase error\" \"large\"",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 5,
+        "query": "SciPy repo circvar/circstd precision; _circfuncs_common precision; circvar rounding, incorrect, large or offset; Licklider circvar or circular variance",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "Public web, combined results"
+      },
+      {
+        "hits": 9,
+        "query": "Licklider engineering and ulpaudit site searches for circmean, circvar, circular variance or circular statistics",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "Public web, combined results"
+      },
+      {
+        "hits": 5,
+        "query": "circvar path:doc/source/release",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub default-branch release-note code search"
+      },
+      {
+        "hits": 2,
+        "query": "1.14.0 for circvar and 1.15.0 for PR #20766",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "SciPy main release notes"
+      },
+      {
+        "hits": 0,
+        "query": "1.17.0 for circular statistics and 1.18.0 for circvar, circstd, phase offsets and the shared helper",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "SciPy main release notes"
+      },
+      {
+        "hits": 0,
+        "query": "Fetch 1.19.0-notes.rst from the release directory \u2014 file lookup returned 404",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "SciPy main release notes"
+      },
+      {
+        "hits": 2,
+        "query": "Read scipy/stats/_circstats.py on main and at 9542bb9269102777b3498661380d3b7dc3ab591c and verify circvar and _circfuncs_common_calc",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "GitHub contents and public main source"
+      },
+      {
+        "hits": 8,
+        "query": "Inspect #20240, #19798, #7255, #13457, #17231, #18960, #6420 and #20766, including the reviews and inline-thread lookup for #20766",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "SciPy issue and PR discussions"
+      },
+      {
+        "hits": 5,
+        "query": "Inspect #20766, #24105, #5662, #20726 and #5747",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "SciPy PR diffs"
+      },
+      {
+        "hits": 0,
+        "query": "Inspect the upstream report index for circvar, circular variance and angular failures",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "Licklider engineering report index"
+      },
+      {
+        "hits": 0,
+        "query": "Inspect the audit scope and listed reports for circvar and circular variance",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "ulpaudit README and upstream findings table"
+      },
+      {
+        "hits": 1,
+        "query": "Inspect the SciPy findings index for large-offset circular statistics",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "scientific-correctness public registry"
+      },
+      {
+        "hits": 2,
+        "query": "Inspect the upstream links for SCIPY-012 and its review issue #53",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "scientific-correctness public registry"
+      },
+      {
+        "hits": 1,
+        "query": "Check references to SciPy circvar and follow the link to SciPy #5747",
+        "run_at": "2026-12-05T09:51:30Z",
+        "where": "Astropy issue #13749"
+      }
+    ],
+    "why": "The upstream searches found no report of the large-offset sample failure, no fix for it and no maintainer decision accepting it. SciPy main and the pinned revision have the same source blob for the affected file. Evaluating main's scaling and variance formulas in the specified Python interpreter produced a phase separation of 1.5 radians instead of \u03c0/2 and reproduced 0.2683111311261791. The pre-#20766 expression produced approximately 0.2928932188134524. SciPy's 1.15.0 notes record #20766. Licklider and ulpaudit yielded no matching report, the external registry links only the related upstream work listed above, and the packet supplied no previous leads. The GitHub connector and public source supplied the checks after the local CLI connection failed. [SciPy main source](https://github.com/scipy/scipy/blob/main/scipy/stats/_circstats.py#L298-L313) \u00b7 [SciPy 1.15.0 release notes](https://github.com/scipy/scipy/blob/main/doc/source/release/1.15.0-notes.rst)"
+  },
+  "run_at": "2026-12-05T09:51:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 38 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

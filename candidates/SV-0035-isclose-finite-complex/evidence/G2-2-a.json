@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0035",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0035-isclose-finite-complex G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bf362cd7601517434faebcfeb02ac61f9d1c75d8f9707b64d097c84c8d8ae46",
+      "evidence/G1-2.json": "da0ef5763e8561d03b4380205322c8709e8e093ffc6297411d6100519506b1e5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0035/G2-a-codex-20261205T100351Z",
+    "packet_sha256": "d5c1fdf0570326b44810f99dcf24906e4aa6eed5430556e151a9379ecf717a65",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "f9a73d347e94f0415abb5dc82695ec6bf93c39da13dab3d87de3b0348475f0a3",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "I applied the documented finite-value inequality to complex inputs with finite components, using the mathematical complex modulus. The supplied excerpt omits the numerical defaults, so I bounded both tolerances using its examples with default settings.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\n# In both examples the default comparison is false.\nexample_a = Fraction(10_000_000_000)\nexample_b = Fraction(10_001_000_000)\nrtol_upper = (example_b - example_a) / example_b\natol_upper = Fraction(1e-7)  # The example compares 1e-7 to zero.\n\n# Each complex input has identical real and imaginary components.\na_component = Fraction(1.25e308)\nb_component = Fraction(1.4e308)\ndifference = abs(a_component - b_component)\n\n# Move the relative term to the left. Both magnitudes carry sqrt(2).\n# If the upper-bound tolerance fails, the actual default also fails.\nmargin = difference - rtol_upper * abs(b_component)\nclose = margin <= 0 or 2 * margin**2 <= atol_upper**2\nassert not close\nprint(repr(close))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "False",
+    "method": "Used exact rational arithmetic to compare the complex distance against an upper bound on the default tolerance. After collecting the common sqrt(2) factor, squaring both positive sides gave an exact comparison.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:04:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived False without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

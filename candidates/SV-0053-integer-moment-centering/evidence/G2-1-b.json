@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0053",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0053-integer-moment-centering G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c08cc9b4386541c45790a8777d89c761d30f5f1971a6e7eaa9fad4389a7cac9e",
+      "evidence/G1-1.json": "712581264e9a194049651cba2d1b62fcdf3074d6fd6e04b17dbc1f303b7d7265"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0053/G2-b-claude-20261205T100238Z",
+    "packet_sha256": "a1af0e4a392363727b2dee213642cb47b79c64e1a1ef1f9f399853cdc04619ae",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "b",
+  "record_sha256": "52fa3b8453603ad1efbfd9b8d1f566f4edc11f6598eb83a4291059a9168c1c52",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The Series holds the exact integers as int64, since all are below 2**63. The documented definition is the sample variance with divisor N-1 (ddof=1, skipna=True, no missing values) of those exact values. The docs say nothing about converting to float64 first or about precision limits for large integers. Near 2**62 float64 spacing is about 1024, so such a conversion would collapse all the values into one. After deriving the value, I ran call.py: it printed 0.0, a scalar float that differs from the exact value. I did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nx=[2**62+v for v in [1,1,2,6,10]]\nassert max(x) < 2**63\nn=len(x); m=Fraction(sum(x),n)\nv=sum((Fraction(a)-m)**2 for a in x)/(n-1)\nprint(v, repr(float(v)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "15.5",
+    "method": "Exact rational arithmetic with fractions.Fraction on the exact integer inputs: sum of squared deviations from the exact mean, divided by N-1 (ddof=1). The result is exactly 31/2.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:02:50Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 15.5 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

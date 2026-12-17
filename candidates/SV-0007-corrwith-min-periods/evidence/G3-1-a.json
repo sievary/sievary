@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0007",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0007-corrwith-min-periods G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "f3944a98f98d426cd19e0cd3338b841551d90b092dadee433c28aba129d99fd1",
+      "reproduce.py": "5275f760b558e4c7f4f15c8a7a9661ddaa17c53ff7e7dcf90a1ee14dad04e557"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0007/G3-a-claude-20261205T073323Z",
+    "packet_sha256": "6738b4ae550c1d93a6f7566c0033a4bdd4920f170f1587404818473b168f50c2",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "9bfd5a8fc1ed8c9cb9b01b706556930d0629c230e3efcb1bf346c7927df4e87c",
+  "result": {
+    "citations": [
+      {
+        "quote": "min_periods : int, optional\n            Minimum number of observations needed to have a valid result.",
+        "source": "pandas/core/frame.py:16898-16899 (DataFrame.corrwith docstring; packet URL https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/frame.py#L16898-L16899)"
+      },
+      {
+        "quote": "other : DataFrame, Series\n            Object with which to compute correlations.",
+        "source": "pandas/core/frame.py:16879-16880 (corrwith `other` parameter)"
+      },
+      {
+        "quote": "Pairwise correlation is computed between rows or columns of\n        DataFrame with rows or columns of Series or DataFrame.",
+        "source": "pandas/core/frame.py:16872-16873 (corrwith summary)"
+      },
+      {
+        "quote": "min_periods : int, optional\n            Minimum number of observations required per pair of columns\n            to have a valid result.",
+        "source": "pandas/core/frame.py:16624-16626 (DataFrame.corr, listed under corrwith's See Also)"
+      },
+      {
+        "quote": ">>> df = pd.DataFrame(\n        ...     [(1, 1), (2, np.nan), (np.nan, 3), (4, 4)], columns=[\"dogs\", \"cats\"]\n        ... )\n        >>> df.corr(min_periods=3)\n              dogs  cats\n        dogs   1.0   NaN\n        cats   NaN   1.0",
+        "source": "pandas/core/frame.py:16666-16672 (DataFrame.corr example: each column has 3 non-null values, only 2 complete pairs)"
+      },
+      {
+        "quote": "Pearson, Kendall and Spearman correlation are currently computed using pairwise complete observations.",
+        "source": "pandas/core/series.py:3112 (Series.corr Notes)"
+      },
+      {
+        "quote": "lambda x: other.corr(x, method=method, min_periods=min_periods),",
+        "source": "pandas/core/frame.py:16943 (the Series-`other` branch forwards min_periods)"
+      },
+      {
+        "quote": "return nanops.nancorr(x[0], x[1], method=method)",
+        "source": "pandas/core/frame.py:16982 (DataFrame-`other` kendall/spearman branch does not forward it; the pearson branch at 16961-16976 never reads it)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "min_periods only ever worked, and is only tested, for a Series `other`, where corrwith delegates to Series.corr. The corrwith tests that pass min_periods (GH#9490, tests/frame/methods/test_cov_corr.py:491-514) both use a Series. The DataFrame path is a separate vectorised implementation, so a maintainer could call this an unimplemented option or a docstring that should be narrowed. A weaker variant is that \\\"observations\\\" means non-null values in each input (3 on each side of column a) rather than complete pairs.",
+    "why": "The corrwith docstring accepts `other : DataFrame, Series` and documents min_periods as the minimum number of observations for a valid result, with no limit to Series input, method or axis. In the installed source (3.2.0.dev0+814.g2e82c4e), the DataFrame-`other` path never uses min_periods.\n\nI reproduced the claim: column a has 2 complete pairs and returns 0.9999999999999998 with min_periods=3. On the same data, min_periods=100 still returns finite values for pearson, spearman and kendall, although the frames have only 4 rows. No reading of \\\"observations\\\" allows that. The same call with a Series `other` returns NaN, as does Series.corr on column a.\n\nThe per-pair reading is supported by the DataFrame.corr docstring and its example, and by the Series.corr note on pairwise complete observations. corrwith's pearson path also masks missing values pairwise before computing.\n\nThe inputs are ordinary float columns with NaN, matching indices and columns, and a documented argument. I found nothing in the docstring saying the option is ignored for DataFrame input. The Series-only tests show a coverage gap, not a documented restriction. A maintainer might choose to fix the docs rather than the code, but the current documentation promises the expected behavior.\n\nLimits: I checked only the installed source, docstrings and tests, not the online user guide or the upstream tracker, so this does not establish whether the issue is already reported. I did not read agent mail, to keep this review isolated."
+  },
+  "run_at": "2026-12-05T07:34:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

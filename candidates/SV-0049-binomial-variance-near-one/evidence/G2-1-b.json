@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0049",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0049-binomial-variance-near-one G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f10a09f9007ffb0d5e2893b27153bf50d5e6a21bd9a546fa33e4bf29f8f10e1c",
+      "evidence/G1-1.json": "b25f817915cacc32ffc65a97feb00f46b3fc73ab77d8c252d2703a8f4cb58aa4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0049/G2-b-claude-20261205T095719Z",
+    "packet_sha256": "aae129dc0f32cb458018e3d1d97dbb0fc7e087b1b821af6b61500c89c3d569eb",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "43902456b74b2f36189e04c92e29f35714724697086daa98137b1e52d0ec1f00",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "docs.txt gives only the generic \"variance of the distribution\". I took binom(n, p) to be the standard binomial distribution with n=5, p equal to the exact binary64 value of np.nextafter(1.0, 0.0), and loc=0. The expected output is the exact variance rounded to the nearest double. I ran call.py only after the derivation; it printed a scalar, and I did not adjust the derived value.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nimport math\nfrom math import comb\np = Fraction(math.nextafter(1.0, 0.0))\nassert p == 1 - Fraction(1, 2**53)\nn = 5\nv = n*p*(1-p)\n# cross-check from the pmf definition\npmf = [comb(n,k)*p**k*(1-p)**(n-k) for k in range(n+1)]\nm = sum(k*w for k,w in enumerate(pmf))\nv2 = sum((k-m)**2*w for k,w in enumerate(pmf))\nassert sum(pmf) == 1 and v == v2\nprint(v)\nprint(repr(float(v)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "5.551115123125782e-16",
+    "method": "Exact rational arithmetic. p = nextafter(1.0, 0.0) = 1 - 2^-53 exactly, and Var = n*p*(1-p) with n=5. This was cross-checked by summing the exact binomial pmf to get the second central moment. The exact value is 45035996273704955/81129638414606681695789005144064.",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T09:57:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 5.551115123125782e-16 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

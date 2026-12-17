@@ -1,0 +1,502 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0065",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0065-xarray-cov-negative-variance G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d23988cb3d37fef3b38e76f39b36cfc14684e331ffe10f9c7c988cc0a022a0b0",
+      "evidence/G1-1.json": "0134f6c507d780ecc47c99778282fc21d213fa969e1a4350ee43ee8d229f1e31"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0065/G4-a-codex-20261205T115030Z",
+    "packet_sha256": "dba75079528048edd81b6efdb849d759375760c11458e34e5008f75037001da6",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "a",
+  "record_sha256": "45ed5e650fb9fd7de2c35ff3c7fba54ce74059372b2d4193aa9c76373e9e4d76",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry reproduces the same -0.5 result and includes a draft fix. Its upstream links lead to implementation, missing-data, and performance discussions. It links no upstream report of the nonpositive-divisor failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/xarray/xarray-002-covariance-degrees-of-freedom/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The open PR changes _cov_corr in xarray/computation/computation.py to compute the numerator in one pass and reduce Dask memory use. The patch keeps valid_count / (valid_count - ddof), which still gives -0.5 for the packet input. Its statement that ddof works as before describes the scope of the optimization.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/11682"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "An earlier one-pass proposal for _cov_corr in xarray/core/computation.py addresses Dask memory use and retains division by the adjusted count.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/5390"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports repeated reads and eager work on large Dask arrays. The discussion quotes the ddof calculation while exploring faster implementations.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/4804"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports that a missing input causes covariance to return NaN despite usable pairs. Its example uses the default ddof and pools three valid observations.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/4349"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The fix for #4349 changes the sum in xarray/core/computation.py::_cov_corr to skip missing products with min_count=1. The divisor still uses the valid count minus ddof.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/4351"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduced cov and _cov_corr in xarray/core/computation.py with an unguarded N - ddof divisor. The review discusses documenting ddof and testing 0 and 1. It does not discuss a nonpositive divisor.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/4089"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The early covariance implementation and review discuss the default normalization and following NumPy or pandas conventions. The review gives no decision about ddof reaching or exceeding the valid count.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/3550"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The original DataArray covariance proposal discusses the valid count and ddof while designing the API. It does not report division by a nonpositive adjusted count.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/2652"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Makes missing-value checks lazy for Dask inputs to covariance and correlation.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/5284"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Optimizes the covariance and correlation computation.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/6638"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds complex-input support by conjugating the first centered operand. The adjusted count remains unguarded.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/7392"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds weighted covariance and rewrites the correction as N / (N - ddof) in _cov_corr. The patch concerns weighted support and contains no check for a nonpositive divisor.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/8527"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Requests weighted correlation. The discussion notes that weighted covariance also needs ddof handling.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/4768"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the default ddof for var and std and the Array API correction keyword.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/8566"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes object-array variance by keeping the dimensions of the valid count in xarray/computation/nanops.py::_nanmean_ddof_object. The reported denominator error is a broadcasting error.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/11987"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray \"ddof\" \"cov\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search, initial request rejected with HTTP 422"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"xarray.cov\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pull-request \"xarray.cov\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:pydata/xarray is:issue \"xr.cov\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 9,
+        "query": "repo:pydata/xarray is:pull-request \"xr.cov\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:issue \"cov\" \"ddof\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 7,
+        "query": "repo:pydata/xarray is:pull-request \"cov\" \"ddof\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:issue \"covariance\" \"ddof\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pydata/xarray is:pull-request \"covariance\" \"ddof\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 6,
+        "query": "repo:pydata/xarray is:issue \"degrees of freedom\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:pull-request \"degrees of freedom\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"negative variance\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:pull-request \"negative variance\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 13,
+        "query": "repo:pydata/xarray is:issue \"covariance\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 12,
+        "query": "repo:pydata/xarray is:pull-request \"covariance\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 22,
+        "query": "repo:pydata/xarray is:issue \"ddof\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 17,
+        "query": "repo:pydata/xarray is:pull-request \"ddof\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:issue cov ddof in:comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:pydata/xarray is:pull-request cov ddof in:comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pydata/xarray is:issue \"degrees of freedom\" in:comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:pull-request \"degrees of freedom\" in:comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:issue \"N - ddof\" in:title,body,comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pull-request \"N - ddof\" in:title,body,comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 6,
+        "query": "repo:pydata/xarray is:issue \"valid_count\" \"ddof\" in:title,body,comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:pull-request \"valid_count\" \"ddof\" in:title,body,comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"negative variance\" in:comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:pull-request \"negative variance\" in:comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"nonpositive\" \"ddof\" in:title,body,comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:pull-request \"nonpositive\" \"ddof\" in:title,body,comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pydata/xarray is:issue \"ddof=3\" in:title,body,comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:pull-request \"ddof=3\" in:title,body,comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"non-positive\" \"ddof\" in:title,body,comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:pull-request \"non-positive\" \"ddof\" in:title,body,comments",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pydata/xarray covariance",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub commit search, results returned"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray ddof",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub commit search, results returned"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray \"degrees of freedom\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub commit search, results returned"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray \"negative variance\"",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub commit search, results returned"
+      },
+      {
+        "hits": 11,
+        "query": "doc/whats-new.rst: cov, covariance, ddof, degrees of freedom, negative variance",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "Default-branch changelog, matching lines"
+      },
+      {
+        "hits": 1,
+        "query": "pydata/xarray default branch and xarray/computation/computation.py, compared with pinned commit 3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub repository and contents API"
+      },
+      {
+        "hits": 3,
+        "query": "repo:1337isnot1337/scientific-correctness is:issue xarray",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub issue search, external registry"
+      },
+      {
+        "hits": 0,
+        "query": "repo:1337isnot1337/scientific-correctness is:pull-request xarray",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "GitHub PR search, external registry"
+      },
+      {
+        "hits": 1,
+        "query": "xarray",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "External registry README, pages with a text match"
+      },
+      {
+        "hits": 1,
+        "query": "covariance",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "External registry README, pages with a text match"
+      },
+      {
+        "hits": 0,
+        "query": "ddof",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "External registry README, pages with a text match"
+      },
+      {
+        "hits": 0,
+        "query": "xarray",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "Licklider engineering index, pages with a text match"
+      },
+      {
+        "hits": 0,
+        "query": "covariance",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "Licklider engineering index, pages with a text match"
+      },
+      {
+        "hits": 0,
+        "query": "ddof",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "Licklider engineering index, pages with a text match"
+      },
+      {
+        "hits": 0,
+        "query": "xarray",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "ULP Audit README, pages with a text match"
+      },
+      {
+        "hits": 0,
+        "query": "covariance",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "ULP Audit README, pages with a text match"
+      },
+      {
+        "hits": 0,
+        "query": "ddof",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "ULP Audit README, pages with a text match"
+      },
+      {
+        "hits": 0,
+        "query": "xarray, covariance, ddof, degrees of freedom",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "ULP Audit ATLAS.md and STATUS.md, matching lines"
+      },
+      {
+        "hits": 5,
+        "query": "site:licklider.ai/engineering xarray covariance ddof",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "Web search, batched results within requested site scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit xarray covariance ddof",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "Web search, batched results within requested repository scope"
+      },
+      {
+        "hits": 4,
+        "query": "site:licklider.ai/engineering xarray covariance ddof",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "Web search, individual results within requested site scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit xarray covariance ddof",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "Web search, individual results within requested repository scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:www.licklider.ai/engineering \"xarray\" \"ddof\" covariance",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "Web search, results within requested site scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit \"xarray\" \"ddof\" covariance",
+        "run_at": "2026-12-05T11:55:10Z",
+        "where": "Web search, results within requested repository scope"
+      }
+    ],
+    "why": "Searches covered open and closed issues and PRs, including comments. I found no upstream report of the same failure or root cause and no maintainer decision on nonpositive N - ddof in cov. The default branch still pointed to the pinned commit 3539ba4f1. In xarray/computation/computation.py, cov calls _cov_corr, which multiplies the mean centered product by 2 / (2 - 3) for the packet input. The packet interpreter reproduced cov = -0.5 and var = NaN at that revision. The default-branch changelog records API introduction, missing-value handling, Dask changes, complex support, and weights. Licklider Engineering and ULP Audit yielded no matching report. The external registry is the only source found that describes this failure. The packet had no previous leads. [Default-branch source](https://github.com/pydata/xarray/blob/3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/xarray/computation/computation.py#L277-L293) \u00b7 [Changelog](https://github.com/pydata/xarray/blob/main/doc/whats-new.rst)"
+  },
+  "run_at": "2026-12-05T11:55:10Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 57 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

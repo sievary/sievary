@@ -1,0 +1,45 @@
+schema: sievary.candidate/v0
+id: SV-0032
+title: A one-nanosecond gap receives no decay in a time-weighted mean
+target:
+  project: pandas
+  repo: https://github.com/pandas-dev/pandas
+  pinned_commit: 2e82c4ed4bdeec5ed13253a20421e25b8571955d
+  api: pandas.Series.ewm
+  source_paths:
+  - pandas/core/window/ewm.py
+claim:
+  summary: Two samples spaced one nanosecond apart in 2026 are weighted equally when the exponential half-life
+    is one nanosecond.
+  observed: '0.5'
+  expected: '0.6666666666666666'
+  derivation: After one half-life the older value has weight 1/2 and the new one has weight 1. With observations
+    0 and 1 the normalized weighted mean is 1/(1 + 1/2) = 2/3.
+  contract:
+  - url: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/window/ewm.py#L149-L158
+    quote: a timedelta convertible unit over which an observation decays to half its value.
+  supported_input: The time index is strictly increasing with datetime64[ns] resolution. Its two timestamps
+    match the two observations; halflife is positive.
+  call: |
+    import pandas as pd
+
+    times = pd.date_range("2026-01-01", periods=2, freq="ns", unit="ns")
+    values = pd.Series([0.0, 1.0])
+    print(values.ewm(times=times, halflife="1ns").mean().iloc[-1])
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: ewma_with_sub_microsecond_halflife
+  neighbor_selector: pandas/tests/window/test_ewm.py
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry. Codex adapted the public-API
+    example and replayed it on the pinned development wheel.
+  origin: PANDAS-001 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/pandas/pandas-001-ewm-time-precision
+security: false

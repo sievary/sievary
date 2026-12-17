@@ -1,0 +1,399 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0059",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0059-dlaplace-variance G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ab705d5abb3199237e6387adc999bf4ff16cb17cb3f8def949dbe08dfac5ff57",
+      "evidence/G1-1.json": "0b70a78cd9f337b240ae1f5b0df8602ebfbb63278994d821cc44b0ba8b713eae"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0059/G4-a-codex-20261205T110127Z",
+    "packet_sha256": "6768d9c490824294c85c23e9489bc734023d9d5833886455c1592a7f99bb3cac",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/pull/11069",
+  "record_sha256": "fd6376f487ff2238747b7e935664787a8f662f3abede997f106483a46eeca399",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Review identified loss of precision in 1 - exp(-a) for small a. The merged diff adds dlaplace_gen._rvs in scipy/stats/_discrete_distns.py and computes that difference with -expm1(-a). The reproducer calls dlaplace.var, which dispatches through scipy/stats/_distn_infrastructure.py to dlaplace_gen._stats in scipy/stats/_discrete_distns.py. That method still subtracts 1 from exp(a). The review concerns sampling and does not discuss var or _stats.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/11069"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Restored a missing PMF normalization factor in dlaplace_gen._stats in the historical scipy/stats/distributions.py. Its tests used a=1 and a=log(2). The replacement formula remains in scipy/stats/_discrete_distns.py and produces both reported extreme-shape failures.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/2562"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Historical distribution audit that recorded incorrect discrete Laplace variance and disabled the old formula. PR #2562 later restored the formula with the missing normalization factor. The audit did not identify either extreme-shape failure.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/1272"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Avoided evaluating the unused discrete Laplace CDF branch, which could raise floating-point warnings. The variance formula was unchanged.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/3180"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discussion records a divide-by-zero warning from dlaplace.logcdf at negative infinity when taking log of zero. It concerns a separate calculation and result.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/5202"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Skipped an endpoint log-CDF assertion for dlaplace and skellam to avoid a spurious warning. The change was confined to the test.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/5412"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports underflow and overflow when squaring sample deviations before forming the t-test standard error. The proposed patch in #26114 rescales sample deviations in ttest_1samp. Discrete Laplace variance instead overflows while squaring an exponential expression in its closed-form denominator.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26113"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry records the same extreme-shape variance mechanism, including infinity at a=1e-17 and zero at a=400, and supplies a draft patch. It links SciPy #1272, #2562 and #11069. Those upstream records were checked separately. The registry links no upstream report of the extreme-shape variance failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-015-discrete-laplace-moments/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 13,
+        "query": "dlaplace",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 9,
+        "query": "dlaplace",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"discrete Laplace\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"discrete Laplace\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace variance",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace variance",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "dlaplace overflow",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "dlaplace overflow",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace expm1",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "dlaplace expm1",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "dlaplace cancellation",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace cancellation",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace \"small a\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "dlaplace \"small a\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "variance \"intermediate overflow\" label:scipy.stats",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "variance \"intermediate overflow\" label:scipy.stats",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "variance expm1 label:scipy.stats",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "variance expm1 label:scipy.stats",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 10,
+        "query": "dlaplace in:comments",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 7,
+        "query": "dlaplace in:comments",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace kurtosis",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace kurtosis",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace underflow",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace underflow",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "dlaplace \"divide by zero\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace \"divide by zero\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace \"large shape\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace \"large shape\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "dlaplace",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"discrete Laplace\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "GitHub issue search, which returned issue results despite the PR qualifier"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr dlaplace variance",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "GitHub issue search, which returned issue results despite the PR qualifier"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr dlaplace overflow",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "GitHub issue search, which returned issue results despite the PR qualifier"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr dlaplace expm1",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "GitHub issue search, which returned issue results despite the PR qualifier"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr dlaplace cancellation",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "GitHub issue search, which returned issue results despite the PR qualifier"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr dlaplace \"small a\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "GitHub issue search, which returned issue results despite the PR qualifier"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr variance \"intermediate overflow\" label:scipy.stats",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "GitHub issue search, which returned issue results despite the PR qualifier"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr variance expm1 label:scipy.stats",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "GitHub issue search, which returned issue results despite the PR qualifier"
+      },
+      {
+        "hits": 1,
+        "query": "dlaplace, discrete Laplace, #2562, #11069, or variance overflow in 2.0.0, 1.18.1, 1.18.0, 1.17.1, 1.17.0, 1.5.0, 0.14.0 and 0.13.0 notes. Count distinct changes.",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "SciPy default-branch release notes"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/stats/_discrete_distns.py on main and at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "GitHub contents API via connector"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_distn_infrastructure.py on main",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "GitHub contents API via connector"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_discrete_distns.py",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "gh api"
+      },
+      {
+        "hits": 0,
+        "query": "Laplace",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "discrete Laplace",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering \"dlaplace\" OR \"discrete Laplace\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace or discrete Laplace",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "ulpaudit README, STATUS.md and ATLAS.md"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit \"dlaplace\" OR \"discrete Laplace\"",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:1337isnot1337/scientific-correctness is:issue dlaplace",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "scientific-correctness GitHub issues"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "scientific-correctness README"
+      },
+      {
+        "hits": 1,
+        "query": "Laplace",
+        "run_at": "2026-12-05T11:05:26Z",
+        "where": "scientific-correctness README"
+      }
+    ],
+    "why": "SciPy PR #11069 addressed the same small-shape cancellation in sampling. Its fix leaves the variance path unchanged, which triggers the gate's same-mechanism rule. The main and pinned source have the same dlaplace_gen._stats implementation. Evaluating the main implementation reproduced 0.0 at 355.0 from overflow in the squared denominator and infinity at 1e-17 when exp(a) rounded to 1. No exact upstream variance report or maintainer statement accepting these results surfaced. The direct gh request could not connect, so the source was verified through the GitHub contents connector. The release-note match was for sampling. Licklider and ulpaudit yielded no report for this API. The packet listed no previous leads."
+  },
+  "run_at": "2026-12-05T11:05:26Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 49 queries, 0 blocking upstream matches, 1 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

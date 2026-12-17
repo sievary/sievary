@@ -1,0 +1,25 @@
+diff --git a/xarray/computation/computation.py b/xarray/computation/computation.py
+index 04b42b2..fce1da0 100644
+--- a/xarray/computation/computation.py
++++ b/xarray/computation/computation.py
+@@ -55,8 +55,8 @@ def cov(
+     dim : str, iterable of hashable, "..." or None, optional
+         The dimension along which the covariance will be computed
+     ddof : int, default: 1
+-        If ddof=1, covariance is normalized by N-1, giving an unbiased estimate,
+-        else normalization is by N.
++        Covariance is normalized by ``N - ddof``, where ``N`` is the number of
++        pairwise valid observations. Returns NaN where ``N <= ddof``.
+     weights : DataArray, optional
+         Array of weights.
+ 
+@@ -289,7 +289,8 @@ def _cov_corr(
+     if method == "cov":
+         # Adjust covariance for degrees of freedom
+         valid_count = valid_values.sum(dim)
+-        adjust = valid_count / (valid_count - ddof)
++        dof = valid_count - ddof
++        adjust = valid_count / dof.where(dof > 0)
+         return cov * adjust
+ 
+     else:

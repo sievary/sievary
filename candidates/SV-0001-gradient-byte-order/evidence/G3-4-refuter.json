@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 4,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G1-2.json": "8c3fe63ec20cc88cbb02e47819fb5fc997f874d4333ecd66b86133d6288b91ae",
+      "reproduce.py": "5e4e388f5bbf9e88b244473c6177b9f0a13108a9e3fc44a8356d4c87c627c658"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G3-refuter-codex-20261205T095917Z",
+    "packet_sha256": "9b3ba27e2c15ba1edbf8b7c4037fda2b65ffcf11d8186b73761f0e9e4aed6e6a",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "0b3cb9228eb288ebd8547701c4d74d76b02f1317d07c5e2a3377c6dcc3dcb167",
+  "result": {
+    "argument_type": "none_found",
+    "citations": [
+      {
+        "quote": "Differences of integers are exact modulo 2**64 in uint64,",
+        "source": "numpy/lib/_function_base_impl.py:1263"
+      },
+      {
+        "quote": "u = distances.view(np.uint64)",
+        "source": "numpy/lib/_function_base_impl.py:1267"
+      },
+      {
+        "quote": "3. N arrays to specify the coordinates of the values along each\n           dimension of F. The length of the array must match the size of\n           the corresponding dimension",
+        "source": "numpy/lib/_function_base_impl.py:1035\u20131037"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The strongest defense is that the native uint64 view avoids copying 64-bit coordinates while supporting exact modular subtraction. That explains the implementation choice, but a uint64 view with the input's byte order also shares memory and preserves the unit spacings in this case.",
+    "why": "The coordinate contract states no byte-order restriction. In the installed build, both arrays represent [0, 1, 2, 3], and np.diff returns [1, 1, 1] for both. Inside gradient, the native uint64 view reads the swapped bytes as values spaced by 2**56, so the function returns 2**-56 at every point. The native-order control returns 1.0 at every point. The discrepancy comes from computing with the wrong coordinate values."
+  },
+  "run_at": "2026-12-05T09:59:50Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (none_found) is weak.",
+  "verdict": "pass"
+}

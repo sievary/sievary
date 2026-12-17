@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0049",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0049-binomial-variance-near-one G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f10a09f9007ffb0d5e2893b27153bf50d5e6a21bd9a546fa33e4bf29f8f10e1c",
+      "evidence/G1-1.json": "b25f817915cacc32ffc65a97feb00f46b3fc73ab77d8c252d2703a8f4cb58aa4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0049/G2-a-codex-20261205T095656Z",
+    "packet_sha256": "c21bcc5c5a432a0d567125523329a1e9c67b20c24d5d1f2543fae1af63f1c593",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "e7df4e8213105dbbd8e205f776a721f449d0e9dbb22972d06ac5b2362aae21b6",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom math import nextafter\n\nn = 5\np = Fraction.from_float(nextafter(1.0, 0.0))\nvariance = n * p * (1 - p)\nprint(repr(float(variance)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "5.551115123125782e-16",
+    "method": "Computed the binomial variance n * p * (1 - p) with exact rational arithmetic, using the binary64 value immediately below 1 for p. Converted the exact variance to the documented float return type and took its repr().",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T09:57:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 5.551115123125782e-16 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

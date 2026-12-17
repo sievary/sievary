@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0045",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0045-distance-integer-coordinates G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ea8b34ca980bdbf4e3da794cddb6c56ccb8f42f89e8700b88980379b0d820733",
+      "evidence/G1-1.json": "8a7c31a2165a0eb012b1d4932007e58579fbdf9ea109d0a64d97edd00f29557d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0045/G2-b-claude-20261205T095147Z",
+    "packet_sha256": "9117aa505e6c788c11d07e74e5bb74e285e85ecf722b4559fb887f25405108a2",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "065042971011cff2d2ea0c309a646d9b4a0f78a961c03e5314f4bee06543e35f",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The integer inputs are taken as exact support points. The docs do not say that values are converted to float64 and set no precision limit for large integers. Near 1.7e18 the float64 spacing is 256, so epoch and epoch+1 become the same number if cast to float64 before differencing, which would give 0.0. The mathematical definition gives exactly 1, returned as a float. After completing the derivation I ran call.py, and it printed 0.0, which differs from the derived value. I did not adjust the derivation. Whether float64 casting is accepted or expected library behaviour is a separate question that the docs do not address.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\ndef w1(u,v):\n    pts=sorted(set(u)|set(v))\n    cdf=lambda s,x:F(sum(1 for a in s if a<=x),len(s))\n    return sum((abs(cdf(u,a)-cdf(v,a))*(b-a) for a,b in zip(pts,pts[1:])),F(0))\nepoch = 1_700_000_000_000_000_000\nr=w1([epoch],[epoch+1])\nprint(r, repr(float(r)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "Exact rational arithmetic with Python integers and fractions.Fraction, using the documented identity W1 = integral of |U - V| over the empirical step CDFs. In closed form, two unit point masses at a and b are |a - b| apart.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:52:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

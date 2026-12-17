@@ -1,0 +1,95 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G7 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G7",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-2-a.json",
+      "evidence/G2-2-b.json",
+      "evidence/G3-2-a.json",
+      "evidence/G3-2-refuter.json",
+      "evidence/G4-3-a.json",
+      "evidence/G5-2-a.json",
+      "evidence/G6-2-review.json",
+      "evidence/G6-4-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G1-1.json": "ad857fbfefc1dfacb713a15ca57d8460338b0009bee0050ef5053f46b834588c",
+      "evidence/G2-2-a.json": "f7d4fe4ae1adab92f3589033cfa728c1dc61782a0e22ce78b4030722971ef8f0",
+      "evidence/G2-2-b.json": "11c56b7faf67b20115e5599f629c3fa6c50b5e882ccf1f6ce73531f9fb4face5",
+      "evidence/G3-2-a.json": "896b6600b1c7d4a254d2789c384c171307cc6645a9a8972ba51ede9241cc895a",
+      "evidence/G3-2-refuter.json": "f187f23ca01e9dbe47f8d9f31ac6f7fa94123292bf52465e8dcc439bf3b95cb7",
+      "evidence/G4-3-a.json": "204c66c9fc4060ce626ac3a946e8cc8fb5547f03470fbe9f77773673ae336618",
+      "evidence/G5-2-a.json": "bfcda9549da7fe25d48dc5b31a4c6da8ed043ad5adf30fee0bee792225bcb23f",
+      "evidence/G6-2-review.json": "b13be8a1a1462e088b4219ab90790fc3aa358f40dafdd47a49fb773a778dfb67",
+      "evidence/G6-4-script.json": "0b695a0fdd3ff2486e6a6d731c5113542267ded0f96a578a910b332ef2f25eb5",
+      "patch/fix.patch": "2e092051a690705d0a2a736187f03dd1b579243264d0de0c4a8eb28c1681b8ce",
+      "patch/test.patch": "ccad73313c3f8b2f424e303653a8d259a6a333b316622643041a7d5489d8ce81",
+      "report.md": "3123fb92b2034d47c5a1ed517d8c2cfc0e3b117a3200d4f8f9baf2385210f04b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G7-a-codex-20261205T101950Z",
+    "packet_sha256": "21a6d80890f2da865683995ef3e05f4005a3fac2f85ecd25eb68e85a443eb94e",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "Draft 2, revised after lint feedback on the previous one.",
+  "record_sha256": "0baa100fb7314dabc8dbfc50855956b702a44c30648fccea5aeb85d8efe56dde",
+  "result": {
+    "lint": [
+      {
+        "detail": "239 prose words (limit 250)",
+        "ok": true,
+        "rule": "budget"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "sections"
+      },
+      {
+        "detail": "6 non-empty lines",
+        "ok": true,
+        "rule": "reproducer_lines"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_hype"
+      },
+      {
+        "detail": "ok",
+        "ok": true,
+        "rule": "no_first_person_ai"
+      },
+      {
+        "detail": "disclosure line present",
+        "ok": true,
+        "rule": "disclosure"
+      }
+    ],
+    "report_sha256": "3123fb92b2034d47c5a1ed517d8c2cfc0e3b117a3200d4f8f9baf2385210f04b",
+    "word_count": 239
+  },
+  "run_at": "2026-12-05T10:24:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Report written (239 prose words); lint clean.",
+  "verdict": "pass"
+}

@@ -1,0 +1,70 @@
+{
+  "numpy": {
+    "repo": "https://github.com/numpy/numpy",
+    "policy_url": "https://numpy.org/devdocs/dev/ai_policy.html",
+    "opt_out": false
+  },
+  "scipy": {
+    "repo": "https://github.com/scipy/scipy",
+    "policy_url": "https://docs.scipy.org/doc/scipy/dev/conduct/ai_policy.html",
+    "opt_out": false
+  },
+  "pandas": {
+    "repo": "https://github.com/pandas-dev/pandas",
+    "policy_url": "https://pandas.pydata.org/docs/development/contributing.html#automated-contributions-policy",
+    "opt_out": false
+  },
+  "statsmodels": {
+    "repo": "https://github.com/statsmodels/statsmodels",
+    "opt_out": false,
+    "policy_url": "https://github.com/statsmodels/statsmodels/blob/main/docs/source/dev/ai-policy.rst"
+  },
+  "scikit-learn": {
+    "repo": "https://github.com/scikit-learn/scikit-learn",
+    "opt_out": false,
+    "policy_url": "https://scikit-learn.org/stable/developers/contributing.html#automated-contributions-policy"
+  },
+  "networkx": {
+    "repo": "https://github.com/networkx/networkx",
+    "opt_out": false,
+    "policy_url": "https://github.com/networkx/networkx/blob/main/CONTRIBUTING.rst#automated-contributions-policy"
+  },
+  "matplotlib": {
+    "repo": "https://github.com/matplotlib/matplotlib",
+    "opt_out": false,
+    "policy_url": "https://github.com/matplotlib/matplotlib/blob/9d3e06e1133bbaff19fd67d422a4011df6464c95/doc/devel/contribute.rst#L189-L227"
+  },
+  "xarray": {
+    "repo": "https://github.com/pydata/xarray",
+    "opt_out": false,
+    "policy_url": "https://github.com/pydata/xarray/blob/main/doc/contribute/ai-policy.md"
+  },
+  "dask": {
+    "repo": "https://github.com/dask/dask",
+    "opt_out": false,
+    "policy_url": "https://docs.dask.org/en/latest/develop.html#automated-contributions-and-ai-policy"
+  },
+  "jax": {
+    "repo": "https://github.com/jax-ml/jax",
+    "opt_out": false,
+    "runner_env": "jax",
+    "policy_url": "https://github.com/jax-ml/jax/blob/main/docs/contributing.md#can-i-contribute-ai-generated-code"
+  },
+  "pytorch": {
+    "repo": "https://github.com/pytorch/pytorch",
+    "opt_out": false,
+    "runner_env": "torch",
+    "policy_url": "https://github.com/pytorch/pytorch/blob/main/AI_POLICY.md"
+  },
+  "astropy": {
+    "repo": "https://github.com/astropy/astropy",
+    "opt_out": false,
+    "policy_url": "https://github.com/astropy/astropy-project/blob/main/policies/ai-policy.md"
+  },
+  "matrixstats": {
+    "repo": "https://github.com/HenrikBengtsson/matrixStats",
+    "opt_out": false,
+    "runner_env": "r",
+    "policy_url": "https://github.com/HenrikBengtsson/matrixStats/blob/develop/CONTRIBUTING.md"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G6-4-script.json": "4121dff2d5f1bd6e28e5dcb601f3e10f89993f085bce1c6db313f7d3adf3e441",
+      "patch/fix.patch": "557e9b13bed2c2bbbeccbde951f1f0ce7702957d817ef2b9c6e74ed3e17e4214",
+      "patch/test.patch": "12c9f1d732329a4f8927f81f8e54ae2f0182c20831152073ca9f946b579340bf"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G6-review-claude-20261205T104447Z",
+    "packet_sha256": "741444f31a23308a723539ad79b1fb0c8db4292486928bbfdaa4e31ee3489768",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "bf3fb22384b6d3e2c89868e744eb902d969a8fe65069f8130dc70bacf03553d9",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In dlaplace_gen._stats, replaces mu4/mu2**2 - 3 (and the mu4 line used only for it) with the equivalent 2 + cosh(a). The shape is evaluated in at least float64, cosh overflow warnings are silenced with np.errstate, and a two-line comment is added. mean, variance and skew are unchanged.",
+        "why": "The ratio causes the claimed -3.0 at a=180, and the identity is correct (mu4/mu2**2 = cosh(a)+5). The same expression gave nan for larger a, very small a and narrow dtypes. The dtype promotion is needed because without it float32 or uint16 shapes would evaluate cosh in float32 and overflow; the test covers both. The errstate is optional: it only stops the new cosh call from adding a warning when the correct result is inf (a above about 710.48, which the test does not exercise). It hides no warning that upstream emitted and is too small to count as a separate change."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.errstate, np.result_type, np.asarray and the already imported numpy cosh, all available under requires-python >=3.12 and numpy>=2.0.0, and no newer feature was found.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The single fix hunk touches only the excess-kurtosis computation. I applied it to a scratch copy of upstream/ and swapped the original and patched _stats into the installed scipy. The patched kurtosis was correct, or inf beyond float64 range, for tiny a (1e-300 to 1e-4), moderate a, a=180 to 800, inf, arrays, and float16, float32, int8, uint8, int64, uint16 and bool shapes. Invalid shapes (-1, 0, nan) still return nan. A longdouble shape raises the same TypeError before and after the patch, so the fix does not cause it. The test checks only kurtosis, at large shapes covering float, float32 and uint16 input; it does not cover the small-a improvement.\n\nSeparately, the variance in the same method is still wrong: it returns 0 from about a=355, and nan above about a=709.8 (or about 88.7 for float32 shapes, and lower for narrower types). It comes from the (ea-1)**2 expression for a different statistic that the claim does not mention. It belongs in a separate report, as the test comment says, so it is not listed as left unfixed for this root cause."
+  },
+  "run_at": "2026-12-05T10:45:25Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

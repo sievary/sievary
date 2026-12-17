@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 5,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-6.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G1-6.json": "17c4ca035c54225a207e65eaa067c84399531ffaf1799e961fd90002b31ecf66",
+      "reproduce.py": "dd008d84fd769164f35ded96e99193059a602da725b59da7de0402a6410126e4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G3-a-claude-20261205T100026Z",
+    "packet_sha256": "1afea45d8036dab38a954d1b34b423f00253dea47d3c2f67b1e7cf4a07741e9a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "3306b4fb853e4fab3467ada8cd49f803082f542385c123282fbd9e4e1292dcdc",
+  "result": {
+    "citations": [
+      {
+        "quote": "f(k) = \\frac{1}{\\texttt{high} - \\texttt{low}}\n\n    for :math:`k \\in \\{\\texttt{low}, \\dots, \\texttt{high} - 1\\}`.",
+        "source": "stats/_discrete_distns.py:1192-1196 (under source_root)"
+      },
+      {
+        "quote": "Returns\n        -------\n        var : float\n            the variance of the distribution",
+        "source": "stats/_distn_infrastructure.py:1438-1441 (under source_root)"
+      },
+      {
+        "quote": "return [_ShapeInfo(\"low\", True, (-np.inf, np.inf), (False, False)),\n                _ShapeInfo(\"high\", True, (-np.inf, np.inf), (False, False))]\n\n    def _argcheck(self, low, high):\n        return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "stats/_discrete_distns.py:1247-1252 (under source_root)"
+      },
+      {
+        "quote": "m2, m1 = np.asarray(high), np.asarray(low)\n        mu = (m2 + m1 - 1.0) / 2\n        d = m2 - m1\n        var = (d*d - 1) / 12.0",
+        "source": "stats/_discrete_distns.py:1273-1276 (under source_root)"
+      },
+      {
+        "quote": "p = np.ones_like(k) / (np.asarray(high, dtype=np.int64) - low)",
+        "source": "stats/_discrete_distns.py:1259 (under source_root)"
+      },
+      {
+        "quote": "def test_gh19759(self):\n        # test zero PMF values within the support reported by gh-19759\n        a = -354\n        max_range = abs(a)\n        all_b_1 = [a + 2 ** 31 + i for i in range(max_range)]\n        res = randint.pmf(325, a, all_b_1)\n        assert (res > 0).all()",
+        "source": "stats/tests/test_discrete_distns.py:739-747 (under source_root)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary NumPy fixed-width integer behaviour. With integer arguments, `d*d` in `randint_gen._stats` is computed in int64 and wraps once high - low reaches about 3.04e9. scipy.stats does not promise arbitrary-precision integer arithmetic, no document guarantees support for ranges that wide, and a user can get the right answer by passing floats.",
+    "why": "The `var` docstring promises the variance of the distribution as a float. The `randint` docstring defines that distribution as uniform on low..high-1 and states no limit on the size of the range. `_argcheck` requires only high > low with integral values, and 2**32 fits easily in int64.\n\nLocal runs show `randint.var(0, 2**32)` returns -0.0833, which cannot be a variance. `randint.var(0, 3037000500)` returns about -7.7e17, and `std` returns nan with a RuntimeWarning. Passing `2.0**32` gives the correct 1.537e18. For the same integer inputs, mean, support, pmf, cdf and rvs gave plausible results. Kurtosis came out as +1.2, although the formula should give about -1.2, apparently from the same wrapped `d*d`.\n\nOn the int64-overflow counterargument: the wraparound is in an internal intermediate, while both the inputs and the true result are representable (the result as the documented float). The documentation does not tell users to pass floats or to limit the range. The project's own handling of wide ranges (the int64 cast in `_pmf` and the gh-19759 test with ranges near 2**31) indicates such ranges are meant to work. That test covers pmf only, so it supports this by inference rather than as an explicit promise about `var`. I did not search the upstream tracker for existing reports."
+  },
+  "run_at": "2026-12-05T10:00:59Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

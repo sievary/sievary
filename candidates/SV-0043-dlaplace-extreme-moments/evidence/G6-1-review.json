@@ -1,0 +1,86 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G6-1-script.json": "13d066741a7f72427510e1d227a074facf10fdfaee4bfbf6c2e883cbd154eea4",
+      "patch/fix.patch": "0059c7a7c0e9d9b1700dc5387945240faf7b0ea38f2a39d8d0bfbd43245ea8b4",
+      "patch/test.patch": "660d6334360484bea06dd3ea8032947b31725b68a5e9663299aa213c51a9aadd"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G6-review-claude-20261205T101023Z",
+    "packet_sha256": "2038ed5dfff4a486386165aa3134e1fae0bf157e50232d75e8a6c64cf1709fef",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "e67f3e4d03e67f9ff71ef2400d0f5f9a5a1c850324ed68e4a1fe0cba0a6ae092",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "dlaplace_gen._stats: replaces the excess kurtosis mu4/mu2**2 - 3 with the closed form 2 + cosh(a) and drops mu4.",
+        "why": "This is the claimed fix. Unpatched code returns -3.0 at a=178 and 180 and nan for larger or very small a. The closed form is algebraically identical and matched 60-digit mpmath values to 1e-12 on the finite float inputs probed, with inf past overflow."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "Promotes a to at least float64 with np.asarray(a, dtype=np.result_type(a, np.float64)).",
+        "why": "The kurtosis needs it: without promotion, 2+cosh(a) gives inf for np.float32(180), np.int8(100), np.uint8(200) and np.uint16(400), and loses precision for float16 and float32(80). It only needs to apply to the cosh argument; as written it also changes the variance computation."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": false,
+        "summary": "Rewrites the variance as 2*t*t with t = exp(-a/2)/-expm1(-a), with a comment about keeping subnormal results.",
+        "why": "The claim concerns only kurtosis, and the variance at a=180.0 is already correct (1.3428368576423187e-78). The rewrite does fix real variance errors (inf for tiny a, 0 or nan for a>=355 or narrow dtypes), but those are another statistic with their own overflow and cancellation, and the new kurtosis does not depend on mu2."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "Wraps the computation in np.errstate(over='ignore').",
+        "why": "cosh(a) overflows to the correct limit inf for a above about 710.47, and suppressing that warning belongs to the new kurtosis formula. It need only cover the cosh line."
+      },
+      {
+        "file": "scipy/stats/tests/test_distributions.py",
+        "needed": false,
+        "summary": "Adds test_stats_extreme_shape, checking both variance and kurtosis for tiny a, float32, uint16, 710 and 745.5.",
+        "why": "The kurtosis assertions serve the claim, but half the test checks variance, and the 1e-17 and 745.5 rows (kurtosis 3.0 and inf, variance at extremes down to the smallest subnormal) are largely there for variance behaviour. The claim's own input, float 180.0, appears only as float32."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "With requires-python >=3.12 and numpy>=2.0.0, the patch and test use only long-standing features (np.asarray, np.result_type, np.errstate, cosh, expm1, np.nextafter, pytest parametrize).",
+    "minimal_alternative": "Leave the variance line as it is, delete mu4, and change only the kurtosis: `ea = exp(a); mu2 = 2.*ea/(ea-1.)**2; with np.errstate(over='ignore'): kurt = 2 + cosh(np.asarray(a, dtype=np.result_type(a, np.float64))); return 0., mu2, 0., kurt`. The test should assert only kurtosis, include float 180.0, and keep the narrow-dtype and large-a rows. Report the variance overflow and cancellation (inf at a=1e-17, 0.0 at a=400, nan at a=710) separately, or offer it as a separate commit.",
+    "scope_ok": false,
+    "unrelated_changes": [
+      "Variance reformulation (t = exp(-0.5*a) / -expm1(-a); var = (2*t)*t) and its subnormal-retention comment: changes a statistic the claim does not mention.",
+      "Variance assertions in test_stats_extreme_shape, including the subnormal and smallest-positive-float expectations."
+    ],
+    "why": "The kurtosis fix is correct and complete for the ordinary inputs probed (float, int, float16/32, narrow integers, arrays, a from 1e-300 to inf). The patch also rewrites the variance, which the claim does not mention and which is already correct at the claimed input, and the test asserts that extra behaviour. Those variance defects look real, but under this gate's scope rule they should be split out. np.longdouble input raises a casting TypeError in the generic stats infrastructure on unpatched code too; it is a separate issue and is not counted as left unfixed."
+  },
+  "run_at": "2026-12-05T10:11:09Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 3 of 5 hunks needed; 2 unrelated changes; 0 inputs left wrong.",
+  "verdict": "fail"
+}

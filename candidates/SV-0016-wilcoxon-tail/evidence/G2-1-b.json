@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0016",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0016-wilcoxon-tail G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/scipy-1.17.1/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b4a6dadbb2a7e242138e2b31d6188557d7d7f6881398bd9eb17e27215c49d38c",
+      "evidence/G1-1.json": "37e151599c530766e2c4415fdf4034d7f1d27b222b048a2b89835a4030c970aa"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0016/G2-b-claude-20261205T084602Z",
+    "packet_sha256": "c9d82e9ea83faf577bfab3f76454324991dadbfe0f0d97a4004356d0e18cb53e",
+    "upstream_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae"
+  },
+  "lane": "b",
+  "record_sha256": "6930dc8f439e332a6cca5d975ccb018e94f23554e55ac851e0935c91c77ce3d6",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The defaults apply: y=None (so d = x), zero_method='wilcox' (no zeros present), correction=False (irrelevant to the exact method) and alternative='two-sided'. 'Exact' means the p-value from the full null distribution, with independent, equally likely signs on ranks 1..100. The docs do not spell out the two-sided formula. I used the standard min(1, 2*min(P(T+<=t), P(T+>=t))), which equals P(|T+ - mu| >= |t - mu|) here by symmetry. The explicit method='exact' applies even though len(d) > 50, since that threshold only governs 'auto'. call.py was not run; its expected output is a single scalar float. I did not read the shared agent-mail inbox, to keep this derivation blind.",
+    "called_code_under_test": false,
+    "code": "\"\"\"Exact two-sided Wilcoxon signed-rank p-value, integer arithmetic only (no SciPy/NumPy).\"\"\"\nfrom fractions import Fraction\nfrom itertools import product\nfrom decimal import Decimal, getcontext\n\ndef counts_dp(n):\n    \"\"\"c[s] = number of subsets of {1..n} with sum s (0/1 knapsack, exact ints).\"\"\"\n    c = [1] + [0] * (n * (n + 1) // 2)\n    top = 0\n    for r in range(1, n + 1):\n        top += r\n        for s in range(top, r - 1, -1):\n            c[s] += c[s - r]\n    return c\n\ndef p_two_sided(d):\n    assert all(v != 0 for v in d) and len({abs(v) for v in d}) == len(d)\n    order = sorted(d, key=abs)\n    tplus = sum(i for i, v in enumerate(order, 1) if v > 0)\n    n = len(d)\n    c = counts_dp(n)\n    assert sum(c) == 2 ** n and c == c[::-1]          # total mass and symmetry\n    lower = sum(c[: tplus + 1])                       # #{T+ <= t}\n    upper = sum(c[tplus:])                            # #{T+ >= t}\n    p = min(Fraction(1), Fraction(2 * min(lower, upper), 2 ** n))\n    # alternative formulation: P(|T+ - mu| >= |t - mu|)\n    mu2 = n * (n + 1) // 2                            # 2*mu\n    p_abs = Fraction(sum(k for s, k in enumerate(c) if abs(2*s - mu2) >= abs(2*tplus - mu2)), 2 ** n)\n    assert p == p_abs\n    return p, tplus, n * (n + 1) // 2 - tplus, min(lower, upper)\n\n# check the DP against brute-force enumeration of all sign patterns for small n\nfor d in ([1, -2, 3, 4, -5, 6, 7], [-1, -2, -3, 4, 5], [1, 2, 3, -4, 5, 6, 7, 8, -9, 10, 11, 12]):\n    n = len(d)\n    ranks = sorted(abs(v) for v in d)\n    t = sum(ranks.index(abs(v)) + 1 for v in d if v > 0)\n    sums = [sum(i * b for i, b in zip(range(1, n + 1), bits)) for bits in product((0, 1), repeat=n)]\n    brute = min(Fraction(1), Fraction(2 * min(sum(s <= t for s in sums), sum(s >= t for s in sums)), 2 ** n))\n    assert brute == p_two_sided(d)[0]\nprint(\"small-n brute-force checks passed\")\n\nnegative = [2, 9, 34, 39, 56, 60, 68, 98]\nx = [-k if k in negative else k for k in range(1, 101)]\np, tplus, tminus, tail = p_two_sided(x)\n\n# second, independent count of the tail: subsets with distinct parts <= 100 and sum <= tminus,\n# via memo-free DP over number of parts (rows = part count)\ndef tail_count(n, limit):\n    table = {(0, 0): 1}\n    for r in range(1, n + 1):\n        new = dict(table)\n        for (k, s), v in table.items():\n            if s + r <= limit:\n                new[(k + 1, s + r)] = new.get((k + 1, s + r), 0) + v\n        table = new\n    return sum(table.values())\n\nassert tail_count(100, min(tplus, tminus)) == tail\ngetcontext().prec = 50\nprint(\"T+ =\", tplus, \"T- =\", tminus)\nprint(\"tail count =\", tail)\nprint(\"p exact =\", p.numerator, \"/\", p.denominator)\nprint(\"p =\", format(Decimal(p.numerator) / Decimal(p.denominator), \".25e\"))\nprint(\"float(p) =\", repr(float(p)))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "8.125119170992550e-17",
+    "method": "Exact rational arithmetic from the definition. The 100 |d| values are 1..100, with no ties or zeros, so each rank equals |d|. This gives T+ = 4684 and T- = 366. Under H0 each of the 2^100 sign patterns is equally likely. A 0/1-knapsack integer DP counts the subsets of {1..100} with rank sum <= 366: 51499060970173. The two-sided p = 2*count/2^100 = 51499060970173/2^99 \u2248 8.1251191709925502457e-17.\n\nChecks:\n- The total mass is 2^100 and the null distribution is symmetric.\n- 2*min(lower, upper) agrees with P(|T+ - mu| >= |t - mu|).\n- A second DP, split by number of parts, gives the same tail count.\n- The main routine matches brute-force enumeration of all sign patterns on three small inputs."
+  },
+  "run_at": "2026-12-05T08:46:41Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 8.125119170992550e-17 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

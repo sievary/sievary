@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0064",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0064-xarray-weighted-quantile-overflow G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4d22dd200f33eec6e7d28af19ba6d4153f8d01da49e286daa0208ded59de7d2c",
+      "evidence/G1-1.json": "6159123e7c11c16a556477195e1f828f344a8afe7f9f62d1f82fef475fda7024",
+      "reproduce.py": "873f379c714d95dd43c3cf48c1bca55cd5d3bd4051e10e027d2cf63121f04bca"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0064/G3-a-claude-20261205T114651Z",
+    "packet_sha256": "6a25efd3ac7a2d8b5e6f85588b17c517b3320b65e77224fa10a08da96dbdf7f7",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "a",
+  "record_sha256": "39ee71ab781a466165b4770f1a1b3df0c0c95e1d89df134f3b87d81da8d56ee6",
+  "result": {
+    "citations": [
+      {
+        "quote": "For compatibility with NumPy's non-weighted ``quantile`` (which is used by\n    ``DataArray.quantile`` and ``Dataset.quantile``), the only interpolation\n    method supported by this weighted version corresponds to the default \"linear\"\n    option of ``numpy.quantile``. This is \"Type 7\" option, described in Hyndman\n    and Fan (1996) [2]_.",
+        "source": "xarray/computation/weighted.py:82-87 (https://github.com/pydata/xarray/blob/3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/xarray/computation/weighted.py#L82-L87)"
+      },
+      {
+        "quote": "Returns NaN if the ``weights`` sum to 0.0 along the reduced\n    dimension(s).",
+        "source": "xarray/computation/weighted.py:112-115"
+      },
+      {
+        "quote": "weights : DataArray\n            An array of weights associated with the values in the obj.\n            Each value in the obj contributes to the reduction operation\n            according to its associated weight.\n\n        Notes\n        -----\n        ``weights`` must be a ``DataArray`` and cannot contain missing values.",
+        "source": "xarray/computation/weighted.py:159-167"
+      },
+      {
+        "quote": "# `dot` accumulates in the input dtype, so promote bool and small\n        # integers like `sum` does; else e.g. uint8 weights overflow (GH11867)",
+        "source": "xarray/computation/weighted.py:226-227"
+      },
+      {
+        "quote": "@pytest.mark.parametrize(\"dtype\", [\"uint8\", \"int8\", \"bool\"])\n@pytest.mark.parametrize(\"n\", [255, 256, 300])\ndef test_weighted_small_int_weights_no_overflow(\n    dtype: str, n: int, use_dask: bool\n) -> None:\n    # https://github.com/pydata/xarray/issues/11867",
+        "source": "xarray/tests/test_weighted.py:433-439"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "Fixed-width integer wraparound is ordinary NumPy behaviour. The docstring never promises overflow-safe arithmetic for narrow weight dtypes, and uint8 sampling weights are unusual, so callers can cast to int64 or float64. The extreme float cases (1e308, 1e-200) could reasonably be called accepted floating-point range limits.",
+    "why": "I reproduced the result at the pinned source. Data [1, 3] with uint8 or int8 weights [16, 16] gives quantile(0.5) = NaN. int64 and float64 weights give 2.0, which matches numpy.quantile. With the same uint8 weights, mean() returns 2.0 and sum_of_weights() returns 32.\n\nThe cause is `(weights**2).sum()` at weighted.py:381. The squares wrap to 0 in the 8-bit dtype, so the effective sample size becomes infinite and the result becomes NaN.\n\nContract: the docstring ties the method to NumPy's \"linear\" (Type 7) quantile, and the only documented NaN condition in its Notes is a zero weight sum. The sum here is 32. Reading equal weights as reducing to the unweighted Type 7 quantile is an inference from the sampling-weight and compatibility text, not a literal sentence. It is also what the library itself returns for the same values with other dtypes.\n\nInputs: the documented restrictions on weights are that they are a DataArray with no missing values. No dtype is excluded.\n\nCounterargument: for 8-bit integer weights, the project's own source comment and regression tests (GH11867) treat uint8 and int8 weight overflow as a defect to prevent. That fix covers `_reduce` only, not the quantile path.\n\nScope: this pass covers the narrow-integer weight case. It does not cover the 1e308 or 1e-200 float cases, where the floating-point range argument is not defeated by these citations. I did not separately verify the unequal-weight value 42/17."
+  },
+  "run_at": "2026-12-05T11:47:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

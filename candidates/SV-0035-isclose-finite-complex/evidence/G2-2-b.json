@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0035",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0035-isclose-finite-complex G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bf362cd7601517434faebcfeb02ac61f9d1c75d8f9707b64d097c84c8d8ae46",
+      "evidence/G1-2.json": "da0ef5763e8561d03b4380205322c8709e8e093ffc6297411d6100519506b1e5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0035/G2-b-claude-20261205T100351Z",
+    "packet_sha256": "63e3b08fb7e5095e276ab880b1e4a0e0544da124cdc13f5732719e3fa9ca8714",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "2626590dea69d9ec01c632bd604d26624eac5841c176aeb2c9ed4925d2dfd9a3",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The defaults rtol=1e-05, atol=1e-08 and equal_nan=False are not stated numerically in docs.txt; I confirmed them from the function signature. For complex inputs, absolute() is taken to be the complex modulus. Both inputs have finite components, so the documented finite-value inequality applies and is read as a mathematical statement, not as a description of double-precision evaluation in which |b| overflows to inf. After finishing the derivation I ran call.py (numpy 2.6.0.dev0+git20261129.61ae52f). It printed True, which disagrees with the derived value, and I did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nimport mpmath as mp, sys\nmp.mp.dps = 60\n# exact binary values of the double inputs\nar = ai = F(1.25e308); br = bi = F(1.4e308)\nrtol, atol = F(1e-05), F(1e-08)   # documented numpy signature defaults\nd2 = (ar-br)**2 + (ai-bi)**2      # |a-b|^2\nb2 = br**2 + bi**2                # |b|^2\nm = lambda q: mp.mpf(q.numerator)/q.denominator\nlhs = mp.sqrt(m(d2)); rhs = m(atol) + m(rtol)*mp.sqrt(m(b2))\nprint(lhs, rhs, mp.sqrt(m(b2)), sys.float_info.max)\n# exact test of lhs <= atol + rtol*|b| without square roots\nt = d2 + atol**2 - rtol**2*b2\nres = d2 <= atol**2 or t <= 0 or t**2 <= 4*atol**2*d2\nprint(res, lhs <= rhs)\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "False",
+    "method": "I evaluated the documented inequality |a-b| <= atol + rtol*|b| on the exact binary values of the double inputs, using complex modulus. I checked it two ways: with 60-digit mpmath, and with an exact Fraction test that avoids square roots. |a-b| is about 2.1213e307 and atol + rtol*|b| is about 1.9799e303, so the inequality fails by a factor of about 1e4. |b| is about 1.97990e308, which exceeds the largest double (about 1.79769e308), although both components of b are finite.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:04:09Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived False without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

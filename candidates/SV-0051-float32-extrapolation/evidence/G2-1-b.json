@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0051",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0051-float32-extrapolation G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "38e92773bd878ed9377e9d9a241602fc13aeb4c8995c18291806fd62b85c4cdc",
+      "evidence/G1-1.json": "3c3b1aefb5224e1679daac8270c49e622e4a130e4f3fd6d014ead9cc7fc60a8a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0051/G2-b-claude-20261205T100002Z",
+    "packet_sha256": "622b9a177fa9193297aaccef44b52ebaa6604ee9fdd296a5f3ad5a79aabb5265",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "b",
+  "record_sha256": "b72007c91992f2656b88491fbf421c1cfd23e60c89b2c5dbc9a67e78f8953eb6",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "\"Extrapolate\" is read as linear extrapolation along the line through the two valid points nearest the leading NaN. The docs say fill_value=\"extrapolate\" extrapolates but do not spell out the formula. The float32 index values (-3*2**126, 2*2**126, 3*2**126) are all finite and exactly representable. The index differences, such as 5*2**126, exceed the float32 maximum, but the documented definition concerns the numerical index values and does not call for float32 intermediate arithmetic. The result is a float64 Series value. After writing the derivation I ran call.py once: it printed -inf with an overflow RuntimeWarning in pandas/core/missing.py. I did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nh = F(2)**126\nx = [-3*h, 2*h, 3*h]\ny = [None, F(1), F(2)]\nv = [(a,b) for a,b in zip(x,y) if b is not None]\n(x0,y0),(x1,y1) = v[0], v[1]\nr = y0 + (y1-y0)/(x1-x0)*(x[0]-x0)\nprint(r, repr(float(r)))\nimport struct\nfor a in x:  # index values are exact in float32\n    assert F(struct.unpack('f', struct.pack('f', float(a)))[0]) == a\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "-4.0",
+    "method": "Exact rational arithmetic with fractions.Fraction. method='index' is linear interpolation on the numerical index values, and fill_value=\"extrapolate\" extends the line through the two nearest valid points, (2h, 1) and (3h, 2) with h = 2**126, to x = -3h. This gives 1 + (-5h)/h = -4.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:00:15Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived -4.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

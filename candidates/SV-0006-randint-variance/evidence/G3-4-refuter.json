@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 4,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-6.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G1-6.json": "17c4ca035c54225a207e65eaa067c84399531ffaf1799e961fd90002b31ecf66",
+      "reproduce.py": "dd008d84fd769164f35ded96e99193059a602da725b59da7de0402a6410126e4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G3-refuter-codex-20261205T091849Z",
+    "packet_sha256": "7fb02c74837271c719216e3ef139e85f67cb2ba3ab3cbc4320628c5867a24a49",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "a38991541fb591ecd0cf6a5e3fbb3264ac1d621fd4e58217dff0a9ddd0abdad0",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "m2, m1 = np.asarray(high), np.asarray(low)\n        mu = (m2 + m1 - 1.0) / 2\n        d = m2 - m1\n        var = (d*d - 1) / 12.0",
+        "source": "Installed scipy/stats/_discrete_distns.py:1273\u20131276"
+      },
+      {
+        "quote": "return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "Installed scipy/stats/_discrete_distns.py:1251\u20131252"
+      },
+      {
+        "quote": "var : float\n            the variance of the distribution",
+        "source": "Installed scipy/stats/_distn_infrastructure.py:1440\u20131441"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The strongest defense is an implicit range restriction on integer inputs: the variance formula squares the support width in the inferred NumPy integer dtype, so it requires the squared width to fit that dtype.",
+    "why": "The proposed range restriction comes solely from the arithmetic in the implementation. SciPy's validator accepts both endpoints, and the public docstring promises the distribution's variance. I reproduced the reported result with the packet's interpreter and verified that squaring the int64 width of 2**32 wraps to zero before floating-point division. Passing the same exactly representable endpoints as floats returns 1.5372286728091292e+18, matching the rounded exact variance. The negative integer-input result is an overflow bug on accepted inputs."
+  },
+  "run_at": "2026-12-05T09:19:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

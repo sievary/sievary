@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0013",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0013-standard-deviation-default G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "a969ed03f0f3126527bf15d5d9cf5586fb88a86e3e21add176df13e8ef9bef55"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0013/G2-b-claude-20261205T074352Z",
+    "packet_sha256": "de181455ca41049353c0deff8b8795e9c6a2d97ee1e1c47359490fca7b7040b7",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "b",
+  "record_sha256": "b2e1db2acd85a42aee01930a60085bd81993d664145c9d87ec799ab66299775f",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom math import isqrt, sqrt\nfrom mpmath import mp, mpf, sqrt as msqrt, nstr\n\nmp.dps = 50\n\n# Input from call.py: [0., 2.]; both are exactly representable, no missing values.\ndata = [Fraction(0), Fraction(2)]\nddof = 1  # documented default\nN = len(data)\nmean = sum(data) / N\nss = sum((x - mean) ** 2 for x in data)\nvar = ss / (N - ddof)\nstd = msqrt(mpf(var.numerator) / var.denominator)\nprint(\"mean\", mean, \"ss\", ss, \"var\", var)\nprint(\"std\", nstr(std, 30))\nprint(\"nearest double\", repr(float(std)))\n\n# independent integer check of the first 30 digits of sqrt(var)\nassert var.denominator == 1\nprint(\"isqrt\", isqrt(var.numerator * 10**60))\n\n# sanity check of the interpretation against the documented examples\ndef s(xs, d):\n    xs = [Fraction(x) for x in xs]\n    m = sum(xs) / len(xs)\n    v = sum((x - m) ** 2 for x in xs) / (len(xs) - d)\n    return nstr(msqrt(mpf(v.numerator) / v.denominator), 15)\nprint(s([1, 2, 3], 1), s([1, 2, 3], 0))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "1.4142135623730951",
+    "method": "Exact rational arithmetic from the documented definition (sample standard deviation, divisor N - ddof, default ddof=1). For [0, 2]: mean = 1, sum of squared deviations = 2, divisor = 1, variance = 2, so std = sqrt(2) = 1.41421356237309504880168872421. The square root was evaluated with mpmath at 50 digits and cross-checked with integer isqrt. call.py was run only after the derivation, with its value suppressed, to confirm that it prints one line that parses as a single scalar. I did not read the agent mail inbox, to keep the review blind."
+  },
+  "run_at": "2026-12-05T07:44:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

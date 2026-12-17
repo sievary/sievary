@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G1-1.json": "73686bc330bcbb56b4dbe8b59fc10b3b18c87dabacc23f4a4a721569e8777cad",
+      "reproduce.py": "bdf80be5d53b3b2d14b91da391aafb57d1f517f7b52a8192bfba89fa597b80e6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G3-a-claude-20261205T100832Z",
+    "packet_sha256": "190202878c405365aa980b198b622c367fd1a9446a863c15b34ed63c85d2675b",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "7a9d594dc0c031273b44b7a1754161fe09df00205b5f3851596b46943f166511",
+  "result": {
+    "citations": [
+      {
+        "quote": "If ``times`` is specified, a timedelta convertible unit over which an\n        observation decays to half its value.",
+        "source": "pandas/core/window/ewm.py:155-156 (same text as https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/window/ewm.py#L149-L158)"
+      },
+      {
+        "quote": "Times corresponding to the observations. Must be monotonically increasing and\n        ``datetime64[ns]`` dtype.",
+        "source": "pandas/core/window/ewm.py:207-208"
+      },
+      {
+        "quote": "Exponentially weighted mean with weights calculated with a timedelta ``halflife``\n    relative to ``times``.",
+        "source": "pandas/core/window/ewm.py:299-300"
+      },
+      {
+        "quote": "Return the diff of the times divided by the half-life. These values are used in\n    the calculation of the ewm mean.",
+        "source": "pandas/core/window/ewm.py:101-102"
+      },
+      {
+        "quote": "_times = np.asarray(times.view(np.int64), dtype=np.float64)\n    _halflife = float(Timedelta(halflife).as_unit(unit)._value)\n    return np.diff(_times) / _halflife",
+        "source": "pandas/core/window/ewm.py:121-123"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary float64 rounding. Epoch-nanosecond values near 2026 (about 1.77e18) can only be represented in steps of 256 ns, and pandas EWM is a float64 computation with no promise of exact time resolution. A half-life of 1 ns on present-day timestamps is also far from typical use, and the error is small when the spacing is much coarser than 256 ns.",
+    "why": "The docstring requires `times` to be datetime64[ns] and defines `halflife` as the time over which an observation decays to half its value. The inputs meet both: two strictly increasing ns timestamps and a positive string half-life. I found no precision or resolution limit in the `times` or `halflife` documentation in ewm.py.\n\nI reproduced the result with the packet's interpreter: observed 0.5, where the documented half-life gives 2/3.\n\nThe float-tolerance defence does not hold against the documented ns dtype. The int64 timestamps differ by exactly 1. The code at ewm.py:121-123 converts the absolute epoch values to float64 before taking the difference, so the difference becomes 0. This is a total loss of the elapsed time, not last-digit rounding. The output itself (1 versus 2/3 weighting) is float64-representable and well conditioned.\n\nControl runs support this:\n- The same spacing starting at 1970-01-01 gives 0.6666666666666666.\n- In 2026, 1 ns and 100 ns spacings both give 0.5.\n- A 1 us spacing gives 0.67035, because the difference is read as 1024 ns instead of 1000 ns.\n- A 1 ms spacing gives 0.6666568, because the difference is read as 999936 ns.\n\nFor a maintainer, the practical impact is mainly at microsecond or finer spacing. At 1 ms the error is about 1e-5. The conclusion that the cast order is unintended is my inference from the documentation and code; no source states it either way. I did not check upstream for existing reports, and I read only the installed docstrings and source, not the online user guide."
+  },
+  "run_at": "2026-12-05T10:09:01Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

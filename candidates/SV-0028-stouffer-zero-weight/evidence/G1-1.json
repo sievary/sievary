@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0028",
+  "command": "sievary reproduce candidates/SV-0028-stouffer-zero-weight --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "f015ff38db178f9564e6d032cfdb77fb7010e75e0a43fdd171bf7f3d41e6dc8a",
+      "reproduce.py": "d8fab6f40c16a840832d8fbe05abb189790afab77b8448d19a937c5d4ebdc292"
+    }
+  },
+  "record_sha256": "3e769db03eb5d5730dccec855d5a22f1815a530ecffa627b7a4831fac675933a",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "For positive interior p-values in the zero-weight position, its term is always zero. Taking the endpoint limit leaves just the second test with unit weight. Applying the normal CDF to its inverse returns its original p-value.",
+      "expected": "0.05",
+      "head_checked_at": "2026-12-05T08:28:34Z",
+      "observed": "nan",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/scipy/stats/_stats_py.py:9105: RuntimeWarning: invalid value encountered in multiply\n  statistic = (xp.sum(weights * Zi, axis=axis)\n",
+      "stderr_sha256": "8d1ac7172f8dfc79a2606f319589469937f72f6e7d1832a6af5ea8128941b7df",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"nan\", \"expected\": \"0.05\", \"detail\": \"For positive interior p-values in the zero-weight position, its term is always zero. Taking the endpoint limit leaves just the second test with unit weight. Applying the normal CDF to its inverse returns its original p-value.\"}\n",
+      "stdout_sha256": "9d6e39883aadc3121318a3074b78b8cb65ec1bf3b49447603ca3772d7ca58561",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "For positive interior p-values in the zero-weight position, its term is always zero. Taking the endpoint limit leaves just the second test with unit weight. Applying the normal CDF to its inverse returns its original p-value.",
+      "expected": "0.05",
+      "observed": "nan",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/scipy/stats/_stats_py.py:9105: RuntimeWarning: invalid value encountered in multiply\n  statistic = (xp.sum(weights * Zi, axis=axis)\n",
+      "stderr_sha256": "8d1ac7172f8dfc79a2606f319589469937f72f6e7d1832a6af5ea8128941b7df",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"nan\", \"expected\": \"0.05\", \"detail\": \"For positive interior p-values in the zero-weight position, its term is always zero. Taking the endpoint limit leaves just the second test with unit weight. Applying the normal CDF to its inverse returns its original p-value.\"}\n",
+      "stdout_sha256": "9d6e39883aadc3121318a3074b78b8cb65ec1bf3b49447603ca3772d7ca58561",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:28:36Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

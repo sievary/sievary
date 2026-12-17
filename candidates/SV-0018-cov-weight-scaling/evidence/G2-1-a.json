@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0018",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0018-cov-weight-scaling G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "abca082e7961882a72ff386d483e3910029e8d333cf142cdb41b616af756071a",
+      "evidence/G1-1.json": "147f1ab6e689c1bf471c07f9afdf016da93454befbeb0ff68ffa35f4a3be8c2f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0018/G2-a-codex-20261205T081413Z",
+    "packet_sha256": "6fb639dbf565fe809044eec7bbaf061cb8fdafc90cbfaf3e60f4e5925189e97c",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "b7305ee46a50804f817727a076c817188f6216eabace595b117c539401bc5e94",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nobservations = [Fraction(value) for value in (1.0, 3.0)]\naweights = [Fraction(value) for value in (1e-200, 1e-200)]\nfweights = [1, 1]\nddof = 1\n\nweights = [f * a for f, a in zip(fweights, aweights)]\nv1 = sum(weights)\nv2 = sum(w * a for w, a in zip(weights, aweights))\nmean = sum(w * x for w, x in zip(weights, observations)) / v1\ncentered_sum = sum(w * (x - mean) ** 2 for w, x in zip(weights, observations))\ncovariance = centered_sum * v1 / (v1**2 - ddof * v2)\nassert covariance == 2\nprint(repr(float(covariance)))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "2.0",
+    "method": "Exact rational arithmetic applied to the documented weighted covariance formula with the default ddof of 1 and unit frequency weights. The weighted mean is 2, and the common observation weight cancels from the normalized variance."
+  },
+  "run_at": "2026-12-05T08:14:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 2.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0033",
+  "command": "sievary --repo-root . gate candidates/SV-0033-weighted-quantile-endpoints G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c7020a47e957582aa4c926fec1700393b6a3c4f24432a8ce661bd63a29450179",
+      "reproduce.py": "bf339473d28cc4e61a1c5e8593394f658cbcd1997fbef5be45cfee9e7d0a49bf"
+    }
+  },
+  "record_sha256": "6a56279a75dc0dfd01e985ad91077c6789ca9f1b4e4aa055258328cf89ed428e",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:29:59Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

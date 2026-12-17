@@ -1,0 +1,49 @@
+schema: sievary.candidate/v0
+id: SV-0041
+title: geometric_slerp returns a radius-2 path instead of raising when both endpoints are (2, 0)
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.spatial.geometric_slerp
+  source_paths:
+  - scipy/spatial/_geometric_slerp.py
+claim:
+  summary: With start and end both equal to (2, 0), geometric_slerp returns three copies of (2, 0), points
+    at radius 2. It should raise the documented ValueError for endpoints off the unit n-sphere, as it
+    already does for start (2, 0) and end (1, 0).
+  observed: '[[2.0, 0.0], [2.0, 0.0], [2.0, 0.0]]'
+  expected: ValueError('start and end are not on a unit n-sphere')
+  derivation: The point (2, 0) has Euclidean norm sqrt(2**2 + 0**2) = 2, not 1, so it is not on the unit
+    circle. The docstring says the function raises ValueError if start or end is not on the unit n-sphere;
+    the result must be that exception, not a path.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/spatial/_geometric_slerp.py#L78-L82
+    quote: ValueError If ``start`` or ``end`` are not on the unit n-sphere, or for a variety of degenerate
+      conditions.
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/spatial/_geometric_slerp.py#L44-L45
+    quote: The interpolation occurs along a unit-radius great circle arc in arbitrary dimensional space.
+  supported_input: Both endpoints are finite one-dimensional arrays of length 2, matching in size, as
+    the parameters require; t is a 1-D array in [0, 1]. The input is of the kind the documented ValueError
+    exists to reject.
+  call: |
+    from scipy.spatial import geometric_slerp
+
+    print(geometric_slerp([2.0, 0.0], [2.0, 0.0], [0.0, 0.5, 1.0]))
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: coincident_points_off_sphere
+  neighbor_selector: scipy/spatial/tests/test_slerp.py::TestGeometricSlerp
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: SCIPY-010 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-010-slerp-unit-sphere
+security: false

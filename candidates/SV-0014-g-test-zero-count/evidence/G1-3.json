@@ -1,0 +1,145 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 3,
+  "candidate": "SV-0014",
+  "command": "sievary reproduce candidates/SV-0014-g-test-zero-count --review-root ~/.cache/sievary-w5-20261205/verified/statsmodels-pinned --main-review-root ~/.cache/sievary-w5-20261205/snapshots/statsmodels-9ff95549a1cf97c7eb9fd322836230d0f2d06e32 --pinned-build-receipt ~/.cache/sievary-w5-20261205/receipts/statsmodels-pinned.json --main-build-receipt ~/.cache/sievary-w5-20261205/snapshots/statsmodels-9ff95549a1cf97c7eb9fd322836230d0f2d06e32/receipt.json",
+  "env": {
+    "build_receipt": {
+      "build_command": "SOURCE_DATE_EPOCH=1787812223 ~/.cache/sievary-w5-20261205/build-env/bin/python -m pip wheel --disable-pip-version-check --no-deps --no-cache-dir --wheel-dir ~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/wheel ~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/source",
+      "built_at": "2026-12-05T07:13:35.913512+00:00",
+      "commit": "278ff9950636cdd4939b4055e339a8e681d79cab",
+      "installed_record_sha256": "7b5652d0df5fa1518c69a4ef267d4eba45528ee8d3b3913390b60213e35a761d",
+      "project": "statsmodels",
+      "receipt_sha256": "b3cda36ec4ef196521f1f897c77b5b9e329a7433a2ca5c432b8e4afa9ada786c",
+      "repo": "https://github.com/statsmodels/statsmodels",
+      "schema": "sievary.wheel-build/v0",
+      "source_tree_clean": true,
+      "wheel_sha256": "d79e3100a1d9f2de411ea741a6406d6da5ddd98669fb81dcbe4161211bb5a8bb"
+    },
+    "packages": {
+      "statsmodels": "0.15.0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "review_installations",
+      "main": {
+        "build_receipt": {
+          "build_command": "SOURCE_DATE_EPOCH=1796458908 ~/.cache/sievary-w5-20261205/snapshots/statsmodels-9ff95549a1cf97c7eb9fd322836230d0f2d06e32/sp/bin/python -m pip wheel --disable-pip-version-check --no-cache-dir --no-deps --wheel-dir ~/.cache/sievary-w5-20261205/snapshots/statsmodels-9ff95549a1cf97c7eb9fd322836230d0f2d06e32/wheels -Ccompile-args=-j2 ~/.cache/sievary-w5-20261205/snapshots/statsmodels-9ff95549a1cf97c7eb9fd322836230d0f2d06e32/source",
+          "built_at": "2026-12-05T08:44:23.050655+00:00",
+          "commit": "9ff95549a1cf97c7eb9fd322836230d0f2d06e32",
+          "installed_record_sha256": "fe605f6ae3ff504e48d1a308caddd9c81327deab9d181cff7a29396038fa7edb",
+          "project": "statsmodels",
+          "receipt_sha256": "288e56297eaeb071b491f1e6058c76f53d4710dfa848bae467a570e1fb539230",
+          "repo": "https://github.com/statsmodels/statsmodels",
+          "schema": "sievary.wheel-build/v0",
+          "source_tree_clean": true,
+          "wheel_sha256": "51a666bb5679f175d4963ee72982b7b037f3827eb84dbd451c4acb68acdf3d0e"
+        },
+        "packages": {
+          "statsmodels": "0.16.0.dev3568+g9ff95549a"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": null,
+          "in_review_environment": true,
+          "installed_files_verified": true,
+          "installed_record_sha256": "fe605f6ae3ff504e48d1a308caddd9c81327deab9d181cff7a29396038fa7edb",
+          "origin": "/opt/env/lib/python3.14/site-packages/statsmodels/__init__.py",
+          "version": "0.16.0.dev3568+g9ff95549a",
+          "wheel_sha256": "51a666bb5679f175d4963ee72982b7b037f3827eb84dbd451c4acb68acdf3d0e"
+        }
+      },
+      "pinned": {
+        "build_receipt": {
+          "build_command": "SOURCE_DATE_EPOCH=1787812223 ~/.cache/sievary-w5-20261205/build-env/bin/python -m pip wheel --disable-pip-version-check --no-deps --no-cache-dir --wheel-dir ~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/wheel ~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/source",
+          "built_at": "2026-12-05T07:13:35.913512+00:00",
+          "commit": "278ff9950636cdd4939b4055e339a8e681d79cab",
+          "installed_record_sha256": "7b5652d0df5fa1518c69a4ef267d4eba45528ee8d3b3913390b60213e35a761d",
+          "project": "statsmodels",
+          "receipt_sha256": "b3cda36ec4ef196521f1f897c77b5b9e329a7433a2ca5c432b8e4afa9ada786c",
+          "repo": "https://github.com/statsmodels/statsmodels",
+          "schema": "sievary.wheel-build/v0",
+          "source_tree_clean": true,
+          "wheel_sha256": "d79e3100a1d9f2de411ea741a6406d6da5ddd98669fb81dcbe4161211bb5a8bb"
+        },
+        "packages": {
+          "statsmodels": "0.15.0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": null,
+          "in_review_environment": true,
+          "installed_files_verified": true,
+          "installed_record_sha256": "7b5652d0df5fa1518c69a4ef267d4eba45528ee8d3b3913390b60213e35a761d",
+          "origin": "/opt/env/lib/python3.14/site-packages/statsmodels/__init__.py",
+          "version": "0.15.0",
+          "wheel_sha256": "d79e3100a1d9f2de411ea741a6406d6da5ddd98669fb81dcbe4161211bb5a8bb"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": null,
+      "in_review_environment": true,
+      "installed_files_verified": true,
+      "installed_record_sha256": "7b5652d0df5fa1518c69a4ef267d4eba45528ee8d3b3913390b60213e35a761d",
+      "origin": "/opt/env/lib/python3.14/site-packages/statsmodels/__init__.py",
+      "version": "0.15.0",
+      "wheel_sha256": "d79e3100a1d9f2de411ea741a6406d6da5ddd98669fb81dcbe4161211bb5a8bb"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "ad20b1845156d17ed614675519c8722e3243d414c8cf6c7dbabec1a1339506e4",
+      "reproduce.py": "ecc1630882873847fe498994b6d31d46aa15d9876484f40987ab16e4d6f726d3"
+    }
+  },
+  "record_sha256": "ef2e78a388dd47c46296a1f388bb696affae5b60503761b994ae46a584c0f17b",
+  "result": {
+    "main": {
+      "already_fixed": true,
+      "bug_present": false,
+      "commit": "9ff95549a1cf97c7eb9fd322836230d0f2d06e32",
+      "detail": "Observed G=24.327906486489862, p=5.215095050846569e-06; reference G=24.327906486489862, p=5.215095050846565e-06",
+      "expected": "(24.327906486489862, 5.215095050846569e-06)",
+      "head_checked_at": "2026-12-05T08:57:22Z",
+      "observed": "(24.327906486489862, 5.215095050846569e-06)",
+      "protocol_valid": true,
+      "requested_commit": "9ff95549a1cf97c7eb9fd322836230d0f2d06e32",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": false, \"observed\": \"(24.327906486489862, 5.215095050846569e-06)\", \"expected\": \"(24.327906486489862, 5.215095050846569e-06)\", \"detail\": \"Observed G=24.327906486489862, p=5.215095050846569e-06; reference G=24.327906486489862, p=5.215095050846565e-06\"}\n",
+      "stdout_sha256": "81db07fba00eb0aa11422126cc7417fb7c598cd0e56adfd56fd50174a9261123",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "278ff9950636cdd4939b4055e339a8e681d79cab",
+      "detail": "Observed G=nan, p=nan; reference G=24.327906486489862, p=5.215095050846565e-06",
+      "expected": "(24.327906486489862, 5.215095050846569e-06)",
+      "observed": "(nan, nan)",
+      "protocol_valid": true,
+      "requested_commit": "278ff9950636cdd4939b4055e339a8e681d79cab",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/statsmodels/stats/gof.py:177: RuntimeWarning: divide by zero encountered in log\n  D_obs = 2*n * np.sum(o/(1.0*nt) * np.log(o/e), axis=axis)\n/opt/env/lib/python3.14/site-packages/statsmodels/stats/gof.py:177: RuntimeWarning: invalid value encountered in multiply\n  D_obs = 2*n * np.sum(o/(1.0*nt) * np.log(o/e), axis=axis)\n",
+      "stderr_sha256": "cd51ad73ffbfecb9e1ba1274ca89cd4b88450c726be0b96b41c09d427247bdab",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"(nan, nan)\", \"expected\": \"(24.327906486489862, 5.215095050846569e-06)\", \"detail\": \"Observed G=nan, p=nan; reference G=24.327906486489862, p=5.215095050846565e-06\"}\n",
+      "stdout_sha256": "b52d043262dc7b01faf91075a6a5de0e4ffc0afb9e9115ba87399601593ef6e7",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:57:25Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "The discrepancy reproduced at the pinned revision and was absent at checked main.",
+  "verdict": "fail"
+}

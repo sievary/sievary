@@ -1,0 +1,65 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 5,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-9-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G6-9-script.json": "9a2ce584d035aa04475c3fc00b9c7bd7240e0f54d4f4359d8070ecd2ba63bd45",
+      "patch/fix.patch": "c595e6db4cb735eece986e209f50c135dd2a0db9a1c0318656e81144e206eb02",
+      "patch/test.patch": "53a1b59141541ecfe984a2c15631273829949f228c27725fe6a96f09c7b46f16"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G6-review-claude-20261205T104417Z",
+    "packet_sha256": "a61ba2a4505511f97adb608a78932de7297f01fafc51551a4e5d259156c8d9e9",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "8c9f6ea3d264e3049b6f906f5f5b7d6e6d6c5b5b9f79074b2914eb4e6c9d5533",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In randint_gen._stats, replaces `d = m2 - m1` (subtraction in the endpoints' dtype) with an exact subtraction on object (Python number) values converted to float64, and adds a two-line comment. The same `d` feeds both the variance and the excess kurtosis.",
+        "why": "Without it randint.var(0, 2**32) stays at -0.0833 because d*d overflows int64. The change also covers overflow or rounding of the width and its square for other dtypes; kurtosis changes only because it shares `d` (for (0, 2**32) it goes from 1.2 to -1.2), which is the same faulty operation."
+      },
+      {
+        "file": "scipy/stats/tests/test_discrete_distns.py",
+        "needed": true,
+        "summary": "Adds TestRandInt.test_integer_endpoint_variance with five variance assertions: width 2**32, the full int64 span, endpoints near 2**63, int32 endpoints and int8 endpoints.",
+        "why": "It checks the claimed variance and other inputs that hit the same width/square operation, and asserts nothing about other statistics."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only ndarray.astype(object), np.asarray with dtype and np.float64, all long available under the declared requires-python >=3.12 and numpy>=2.0.0; no newer feature was found.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The fix is one hunk at the faulty operation, with no refactor, signature, warning or message changes.\n\nI applied the new _stats body as a monkeypatch on the installed build and compared randint.var with exact rational values, using scalar, frozen, array and loc calls. Inputs included int8, uint8, int16, mixed int64/uint64, float16, float32, float64, and endpoints near 2**63 and 2**64. Several of these were wrong before the patch, and every case that ran was correct after it to a relative tolerance of 1e-12.\n\nPython-int endpoints of 2**64 or larger raise TypeError (rint on object dtype) both with and without the patch. This is not the claimed overflow; the error text points to the argument integrality check rather than the changed line (inferred).\n\nSeparate from this claim, the mean line `m2 + m1 - 1.0` still adds in the endpoint dtype. For example, randint.stats(2**62, 2**62 + 10) returns a mean of about -4.6e18. It is a different operation and statistic, so it belongs in its own report and is not counted as left unfixed. I did not assess overflow in other randint methods.\n\nThe kurtosis change follows from the shared width variable and is not covered by the new test; the PR description could mention it."
+  },
+  "run_at": "2026-12-05T10:44:58Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-review.json",
+      "evidence/G6-3-script.json",
+      "evidence/G7-4-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G6-3-review.json": "6e8d5a15e66a68ed760cb85c672d67b186a6b9da5b7506f7681f7643e95428f8",
+      "evidence/G6-3-script.json": "9980266e1e4c5795468672a5466346a5c69ece65c37fe36ab9c1f3fbd9a527f0",
+      "evidence/G7-4-a.json": "18f0e01799fe564a7ddfc590bc244af2a1cf6ccb7984fb2abfbae552262048f7",
+      "patch/fix.patch": "5362d59dcd105972789f91139c9334ff9af249e16f2b0450b114eea7a11448b4",
+      "patch/test.patch": "50c49ec963695333f608103bd600bd6b7230fb82412c776e611688465c54db93",
+      "report.md": "72322257215a1231b34daae3bf01eeaf3f6854514e35c7507e84764ff37f8b4a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G8-a-claude-20261205T110507Z",
+    "packet_sha256": "24ac1f237c374723b0e9073d5df5914adee983126dfe64f34a9fbebf2a820948",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "c112da664a47762374e4ee8987f0039c72aa38b5b6f0173c9e08f4a9bf2a6768",
+  "result": {
+    "confusions": [
+      "Impact: the 'variance of about 1.67' versus 'about 8.58' example gives no input vector, so a maintainer cannot check it. It adds nothing to the 0.0 versus 1 reproducer; either include the input or delete it.",
+      "'The bug is present in NumPy 2.5.5' has no supporting output, and I could not check it from the materials provided. The same applies to the patch applying to main at c8fa8d8.",
+      "Related #15601 is described as mismatched observation sets on real data. The report does not say how it connects to the complex cast, so it reads as padding.",
+      "The regression test exercises only the y-omitted path, so the second changed line (the y cast) has no test. The report admits this and mentions 'separate probes', but adding a complex-y case to the test would be better. It also does not cover complex lists or masked complex data.",
+      "Minor side effect not mentioned: np.iscomplexobj(x or y) converts list input first, so a list containing np.ma.masked now emits the 'converting a masked element to nan' UserWarning twice instead of once (observed with np.ma.cov([1,2,3], [1, np.ma.masked, 3]); the result is unchanged).",
+      "Object-dtype arrays holding complex values still raise TypeError after the patch. This is not a regression, and the report does not mention it.",
+      "The Fix section is terse: 'Use a complex dtype for complex x and y' is clear only together with the diff. The collapsed diff does supply it."
+    ],
+    "observed_output": "actual: 0.0\nComplexWarning\nexpected: (1+0j)\n(NumPy 2.6.0.dev0+git20261129.61ae52f, Python 3.14.10; matches the report exactly)",
+    "patch_check": "I copied the installed numpy and numpy.libs into scratch/t/pristine and scratch/t/patched. The installed ma/extras.py is byte-identical to upstream/numpy/ma/extras.py. I applied fix.patch and test.patch with patch -p1 to the patched copy; both applied. upstream/ has no test file, so I used the installed test_extras.py, with test.patch applied, for both builds. I ran with -I and sys.path insertion and printed numpy.__file__ to confirm which copy loaded.\n\nReproducer: pristine gives 0.0 with ComplexWarning; patched gives (1+0j) with no warning.\n\ntest_extras.py: pristine gives 4 failed (the 4 new cases) and 146 passed; patched gives 150 passed.\n\nExtra probes on the patched copy: complex x with real y and real x with complex y match np.cov to zero difference. corrcoef with complex x and y matches np.corrcoef to about 1e-16. A plain complex list raised TypeError before and now works. Masked 1-D complex data gives (2+0j), which matches np.cov on the unmasked values. Object-dtype complex input still raises TypeError, both before and after. I did not check applicability to main at c8fa8d8 or the behaviour on NumPy 2.5.5.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported wrong output. The patch fixes it: the 4 new tests fail before and pass after, and the 146 existing tests in test_extras.py pass. The report explains the problem, the docstring contract that makes it a bug, the cause (the float casts, confirmed in the source) and the fix without outside material. The remaining issues are minor: an impact example without its input, some unverified side claims and a Related link of unclear relevance."
+  },
+  "run_at": "2026-12-05T11:05:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

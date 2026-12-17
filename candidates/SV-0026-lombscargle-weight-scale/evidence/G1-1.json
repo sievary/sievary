@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0026",
+  "command": "sievary reproduce candidates/SV-0026-lombscargle-weight-scale --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4ad9cc00e85172e3b0f9771e5b80323d15458ff430c8c499455da1127f8162ce",
+      "reproduce.py": "816730658b133890a939f0ddd641a56b14e22f84996c3c3b3986ac0fb4f0e608"
+    }
+  },
+  "record_sha256": "7e4226b2055e56787d58454a5af6b9e27cb84ff0baf64237c5ff3b6298c3d62a",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "Equal positive weights cancel in the ratio of residual sums of squares. The cosine matches all four samples at this frequency. The constant fit leaves positive residual, so the normalized power is one.",
+      "expected": "1.0",
+      "head_checked_at": "2026-12-05T08:28:30Z",
+      "observed": "nan",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "/usr/lib/python3.14/site-packages/numpy/_core/fromnumeric.py:83: RuntimeWarning: overflow encountered in reduce\n  return ufunc.reduce(obj, axis, dtype, out, **passkwargs)\n/usr/lib/python3.14/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: overflow encountered in reduce\n  return umr_sum(a, axis, dtype, out, keepdims, initial, where)\n/opt/env/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:328: RuntimeWarning: divide by zero encountered in divide\n  pgram *= 0.5 / np.squeeze(YY)  # Eq. 20\n/opt/env/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:328: RuntimeWarning: invalid value encountered in multiply\n  pgram *= 0.5 / np.squeeze(YY)  # Eq. 20\n",
+      "stderr_sha256": "028f494c7b881b4f2f14b2718f02f6912c54632b0ec19b5d746a9e7ca22d3731",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"nan\", \"expected\": \"1.0\", \"detail\": \"Equal positive weights cancel in the ratio of residual sums of squares. The cosine matches all four samples at this frequency. The constant fit leaves positive residual, so the normalized power is one.\"}\n",
+      "stdout_sha256": "f9220f52f0c4bd98af654f6c80301424ed628323000ea2ac4966d4302f13e171",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "Equal positive weights cancel in the ratio of residual sums of squares. The cosine matches all four samples at this frequency. The constant fit leaves positive residual, so the normalized power is one.",
+      "expected": "1.0",
+      "observed": "nan",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "/opt/env/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:231: RuntimeWarning: overflow encountered in reduce\n  if not (np.all(weights >= 0) and np.sum(weights) > 0):\n/opt/env/lib/python3.14/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: overflow encountered in reduce\n  return umr_sum(a, axis, dtype, out, keepdims, initial, where)\n/opt/env/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:328: RuntimeWarning: divide by zero encountered in divide\n  pgram *= 0.5 / np.squeeze(YY)  # Eq. 20\n/opt/env/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:328: RuntimeWarning: invalid value encountered in multiply\n  pgram *= 0.5 / np.squeeze(YY)  # Eq. 20\n",
+      "stderr_sha256": "357de9ccd53efc0bcf5a8c668b48871c6993a621dd137583fa4020efe76b546b",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"nan\", \"expected\": \"1.0\", \"detail\": \"Equal positive weights cancel in the ratio of residual sums of squares. The cosine matches all four samples at this frequency. The constant fit leaves positive residual, so the normalized power is one.\"}\n",
+      "stdout_sha256": "f9220f52f0c4bd98af654f6c80301424ed628323000ea2ac4966d4302f13e171",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:28:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

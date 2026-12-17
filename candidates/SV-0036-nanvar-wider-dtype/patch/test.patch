@@ -1,0 +1,36 @@
+diff --git a/numpy/lib/tests/test_nanfunctions.py b/numpy/lib/tests/test_nanfunctions.py
+index ee9091f..7f5c4ab 100644
+--- a/numpy/lib/tests/test_nanfunctions.py
++++ b/numpy/lib/tests/test_nanfunctions.py
+@@ -11,6 +11,7 @@ from numpy.lib._function_base_impl import _QuantileMethods
+ from numpy.lib._nanfunctions_impl import _divide_by_count, _nan_mask, _replace_nan
+ from numpy.testing import (
+     assert_,
++    assert_allclose,
+     assert_almost_equal,
+     assert_array_equal,
+     assert_equal,
+@@ -856,6 +857,23 @@ class TestNanFunctions_MeanVarStd(SharedNanFunctionsTestsMixin):
+         tgt = np.mean(ar, axis=1, dtype=np.timedelta64, where=~np.isnat(ar))
+         assert_equal(ret, tgt)
+ 
++    @pytest.mark.parametrize("func", [np.nanvar, np.nanstd])
++    @pytest.mark.parametrize("input_dtype, dtype, value", [
++        (np.float16, np.float64, 300),
++        (np.float32, np.float64, 2.**70),
++        (np.float32, np.float64, 2.**-90),
++        (np.complex64, np.complex128, complex(2.**70, 2.**70)),
++    ])
++    def test_wider_dtype_used_for_squared_deviations(self, func, input_dtype,
++                                                     dtype, value):
++        a = np.array([-value, value, np.nan], dtype=input_dtype)
++        expected = value.real**2 + value.imag**2
++        if func is np.nanstd:
++            expected = np.sqrt(expected)
++        result = func(a, dtype=dtype)
++        assert result.dtype == np.dtype(dtype)
++        assert_allclose(result, expected, atol=0, rtol=1e-15)
++
+     def test_nanstd_with_mean_keyword(self):
+         # Setting the seed to make the test reproducible
+         rng = np.random.RandomState(1234)

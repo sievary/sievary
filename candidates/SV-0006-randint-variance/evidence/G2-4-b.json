@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-6.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G1-6.json": "17c4ca035c54225a207e65eaa067c84399531ffaf1799e961fd90002b31ecf66"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G2-b-claude-20261205T091806Z",
+    "packet_sha256": "35a0a2d42927aa9afb283af5673e3f84807bac0201cc4ad7463a9ea14ee1d025",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "e891572f8972331a831703a3c08eae8235302773b3f3fc47b2691bb6d590f91d",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "docs.txt is only the generic `var` text and points to the instance docstring for the shape parameters. I printed `randint.__doc__` (SciPy 2.0.0.dev0+git20261201.9542bb9), which reads documentation and computes nothing. It defines arg1 = low and arg2 = high, with pmf 1/(high-low) on {low, ..., high-1}, so high is exclusive. loc defaults to 0. \"Variance\" means the population variance of the distribution. The documented return type is float, so a correct float64 result is the exact value rounded to 1.5372286728091292e+18. A difference of a few ulps (ulp = 256) would be ordinary floating-point error. I did not run call.py. I also skipped the session's agent-mail inbox check to keep this review blind.",
+    "called_code_under_test": false,
+    "code": "# Blind reference: variance of discrete uniform on {low, ..., high-1}, low=0, high=2**32, loc=0.\n# No SciPy / NumPy used.\nfrom fractions import Fraction\nfrom decimal import Decimal, getcontext\nimport math\nimport mpmath\n\ndef var_power_sums(low, high):\n    \"\"\"Var from exact E[Y], E[Y^2] of Y = X - low, uniform on {0..n-1} (shift does not change var).\"\"\"\n    n = high - low\n    s1 = Fraction((n - 1) * n, 2)                 # sum_{k<n} k\n    s2 = Fraction((n - 1) * n * (2 * n - 1), 6)   # sum_{k<n} k^2\n    return s2 / n - (s1 / n) ** 2\n\ndef var_enumerate(low, high):\n    \"\"\"Literal definition: sum over the support of pmf * (k - mean)^2.\"\"\"\n    n = high - low\n    p = Fraction(1, n)\n    mean = sum(p * k for k in range(low, high))\n    return sum(p * (k - mean) ** 2 for k in range(low, high))\n\n# check the power-sum route against literal enumeration on small supports\nfor lo in (-5, 0, 7):\n    for n in list(range(1, 60)) + [256, 1024]:\n        assert var_power_sums(lo, lo + n) == var_enumerate(lo, lo + n) == Fraction(n * n - 1, 12)\n\nlow, high = 0, 2**32\nn = high - low\nv = var_power_sums(low, high)\nassert v == Fraction(n * n - 1, 12)\n\n# independent check: split k = a*2**16 + b with a, b independent uniforms on {0..2**16-1}\nm = 2**16\nvm = var_enumerate(0, m)\nassert vm * m * m + vm == v\n\ngetcontext().prec = 50\nmpmath.mp.dps = 50\nprint(\"exact fraction :\", v)\nprint(\"exact decimal  :\", Decimal(v.numerator) / Decimal(v.denominator))\nprint(\"mpmath         :\", mpmath.mpf(v.numerator) / v.denominator)\nf = float(v)\nprint(\"nearest double :\", repr(f), \"=\", int(f))\nprint(\"ulp            :\", math.ulp(f))\nprint(\"abs rounding   :\", Fraction(f) - v)\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1537228672809129301.25",
+    "method": "Exact rational arithmetic with fractions.Fraction. The variance is computed from the exact power sums for a uniform distribution on {0, ..., 2**32-1} and matches the closed form (n**2-1)/12 with n = 2**32, which gives 6148914691236517205/4. The power-sum route was checked against literal pmf enumeration on small supports. A second check split k into two independent 16-bit uniforms. The exact value is 1537228672809129301.25. The nearest IEEE double is 1.5372286728091292e+18 (integer value 1537228672809129216; the spacing between doubles there is 256).",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T09:18:48Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1537228672809129301.25 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

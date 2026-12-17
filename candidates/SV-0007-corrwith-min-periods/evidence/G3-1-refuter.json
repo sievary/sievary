@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0007",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0007-corrwith-min-periods G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "f3944a98f98d426cd19e0cd3338b841551d90b092dadee433c28aba129d99fd1",
+      "reproduce.py": "5275f760b558e4c7f4f15c8a7a9661ddaa17c53ff7e7dcf90a1ee14dad04e557"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0007/G3-refuter-codex-20261205T073342Z",
+    "packet_sha256": "fe1dbcd03ebb08e8c3409a4f50af2945cb8c64591b12e5136d9641d59e6e7e82",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "refuter",
+  "record_sha256": "a0814c04c0ec93499951eca760dd10696a5e7ad166195a107c267b3a4ba05520",
+  "result": {
+    "argument_type": "none_found",
+    "citations": [
+      {
+        "quote": "min_periods : int, optional\n    Minimum number of observations needed to have a valid result.",
+        "source": "Installed pandas/core/frame.py:16898\u201316899"
+      },
+      {
+        "quote": "if isinstance(other, Series):\n            result = this.apply(\n                lambda x: other.corr(x, method=method, min_periods=min_periods),",
+        "source": "Installed pandas/core/frame.py:16941\u201316943"
+      },
+      {
+        "quote": "result = (df1 + 1).corrwith(df2.B, method=\"spearman\", min_periods=2)\nresult = df_bool.corrwith(ser_bool, min_periods=3)",
+        "source": "Installed pandas/tests/frame/methods/test_cov_corr.py:502,512"
+      },
+      {
+        "quote": "valid = notna(a) & notna(b)\n    if not valid.all():\n        a = a[valid]\n        b = b[valid]\n\n    if len(a) < min_periods:\n        return np.nan",
+        "source": "Installed pandas/core/nanops.py:2093\u20132099"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The installed implementation and its two min_periods tests suggest that the parameter may originally have been intended for Series operands only. The Series branch forwards the threshold, while the separate DataFrame Pearson branch computes the coefficient directly. That is circumstantial evidence for a narrower intended scope.",
+    "why": "The docstring accepts both DataFrame and Series operands and gives the minimum without an operand restriction. I reproduced the finite result of 0.9999999999999998 for column a with two complete pairs, while the three-pair control returned 1.0. Both DataFrame results stayed finite even with min_periods=5, above the number of rows. Passing the same columns as Series operands produced NaN for the two-pair column and 1.0 for the three-pair column at min_periods=3. The evidence points to a missing threshold check in the DataFrame Pearson branch."
+  },
+  "run_at": "2026-12-05T07:34:26Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (none_found) is weak.",
+  "verdict": "pass"
+}

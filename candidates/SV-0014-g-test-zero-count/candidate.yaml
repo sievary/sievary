@@ -1,0 +1,36 @@
+schema: sievary.candidate/v0
+id: SV-0014
+title: A zero observed count makes the G-test statistic and p-value undefined
+target:
+  project: statsmodels
+  repo: https://github.com/statsmodels/statsmodels
+  pinned_commit: 278ff9950636cdd4939b4055e339a8e681d79cab
+  api: statsmodels.stats.gof.powerdiscrepancy
+claim:
+  summary: With three positive expected counts and one zero observed count, the likelihood-ratio statistic
+    and p-value are NaN.
+  call: |
+    from statsmodels.stats.gof import powerdiscrepancy
+    print(powerdiscrepancy([0, 15, 15], [10, 10, 10], lambd=0))
+  tolerance: rtol=1e-12, atol=0
+  observed: (nan, nan)
+  expected: '(24.327906486489862, 5.215095050846569e-06)'
+  derivation: The zero-count term has limit zero. The remaining terms give G = 60 log(1.5). The chi-square
+    survival function with two degrees of freedom is exp(-G/2).
+  contract:
+  - url: https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/stats/gof.py
+    quote: '''loglikeratio'': a = 0'
+  supported_input: Counts are nonnegative, expectations are positive, and both totals equal 30.
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Codex reconstructed a published report and measured this input on the named build. The expected
+    result records the original claim for blind review.
+  origin: https://github.com/statsmodels/statsmodels/issues/10703
+security: false
+calibration:
+  known_outcome: real_bug
+  source: https://github.com/statsmodels/statsmodels/pull/10704

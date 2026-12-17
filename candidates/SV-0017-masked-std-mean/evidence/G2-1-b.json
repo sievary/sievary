@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0017",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0017-masked-std-mean G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "67b7029ef41f50c2fe56f64334dd26eb80df9e2aa5f3c870090da75f2ac3c74a",
+      "evidence/G1-1.json": "fcb093c1f97e929dae4af03a79d802075cb3f6e3a33f52b94391456fc0f23155"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0017/G2-b-claude-20261205T081254Z",
+    "packet_sha256": "883a033973aea7ff3e4bede27f5ab11a56c70aaa1b2da071f04ca12627e6facb",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "5b30ccf4ff2c7d812fa781e70478a25cd1b094c3f9ffd38f165e74303fc28e36",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "1. The masked element (0) is excluded from both the sum and N, so N=2. This follows standard masked-array semantics; docs.txt does not describe masked arrays. 2. ddof=0 (the default), axis=None, and the result is a scalar, which the snippet converts with float(). 3. The supplied mean is used at its float64 value, 100000004, in a - mean, as in the documented formula d2 = abs(a - mean)**2. 4. docs.txt also says that floating-point input is computed 'using the same precision the input has', and that the default dtype for float arrays is the input type. 4.0 is exact in float32, so the output dtype does not change the answer. However, if that note were read as allowing the supplied mean to be rounded to float32 before subtraction, the mean would tie-round to 100000000 and the result would be sqrt(32) = 5.656854249492380. I treat that as a precision artifact, not the correct value of the defined quantity. Whether the docs promise to keep the higher precision of a user-supplied mean is not stated explicitly.",
+    "called_code_under_test": false,
+    "code": "# Independent reference for call.py: standard library + mpmath only (no numpy).\nfrom fractions import Fraction\nimport struct\nfrom mpmath import mp, mpf, sqrt, nstr\n\nmp.dps = 50\n\ndef to_f32(x):\n    \"\"\"Exact rational value of x after IEEE-754 binary32 round-to-nearest-even.\"\"\"\n    return Fraction(struct.unpack('<f', struct.pack('<f', float(x)))[0])\n\ndef msqrt(q):\n    return sqrt(mpf(q.numerator) / q.denominator)\n\nraw = [100000000, 100000008, 0]\nmask = [False, False, True]\n\n# Masked entries are excluded from both the sum and N.\nvals = [to_f32(v) for v, m in zip(raw, mask) if not m]\nN = len(vals)\n\n# Supplied mean: float64 mean of the unmasked values.\nmean = sum(vals) / N\nassert Fraction(float(mean)) == mean          # exactly representable in binary64\n\n# Documented definition: d2 = |a - mean|**2 ; var = sum(d2)/(N - ddof), ddof = 0\nddof = 0\nd2 = [abs(v - mean) ** 2 for v in vals]\nvar = sum(d2) / (N - ddof)\nstd = msqrt(var)\nprint(\"values\", [str(v) for v in vals], \"N\", N)\nprint(\"mean\", mean, \"d2\", [str(x) for x in d2], \"var\", var)\nprint(\"std\", nstr(std, 20))\n\n# Sensitivity only (not the answer): supplied mean rounded to binary32 first.\nm32 = to_f32(mean)\nvar32 = sum((v - m32) ** 2 for v in vals) / N\nprint(\"sensitivity: mean32\", m32, \"var\", var32, \"std\", nstr(msqrt(var32), 20))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "4.0",
+    "method": "Exact rational arithmetic with fractions.Fraction, using struct for the binary32 representation and mpmath (50 digits) for the square root. Both unmasked inputs, 100000000 and 100000008, are exact in float32. The supplied float64 mean is exactly 100000004. The deviations are -4 and +4, so with N=2 and ddof=0 the variance is 16 and the standard deviation is exactly 4. NumPy was not used in the derivation, and call.py was not run. I did not read the session's inbox mail, to keep the review blind."
+  },
+  "run_at": "2026-12-05T08:13:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 4.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

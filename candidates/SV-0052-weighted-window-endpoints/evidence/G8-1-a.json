@@ -1,0 +1,66 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-review.json",
+      "evidence/G6-3-script.json",
+      "evidence/G7-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G6-3-review.json": "2fc73485f19cbe40b1885db571e4b274be7c2b33d41e6d5b2ece99974bdb06c6",
+      "evidence/G6-3-script.json": "07cb01b2e7e91d38953b1a9d265faed96be56355b2c51de4166077678d00414a",
+      "evidence/G7-2-a.json": "7f4774c5427ac29c00024ad3ed30ee9ca8aad243509dea22fa31ce2bdfcea54d",
+      "patch/fix.patch": "b3e6816c4928ca68563081b34fd4d2e125a21c1da6506d6ac33caf7c1ac61990",
+      "patch/test.patch": "4c88291cdd7c33c6a91bbf9f76466d382d16c55a95c43312afd7b2c7cbf3c65c",
+      "report.md": "b8424397693a9eee1898c8420da8c26d4dc53768834108c4b9cae6759e8ae0b4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G8-a-claude-20261205T110038Z",
+    "packet_sha256": "9118a8e4bae91e996e160bfa4434c8e1729d3d0c0507d8e4b5fe0d0a2b40694a",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "f4f8b0b72d9132d619f544c56846900f44d3615798313eef9dc899797c559599",
+  "result": {
+    "confusions": [
+      "The diff embedded in the report is corrupt. The test hunk header says -666,3 +666,16, but the blank context line between `expected = pd.Series(np.nan)` and `tm.assert_series_equal(...)` is missing. `git apply` fails with 'corrupt patch at line 82', and the embedded text differs from patch/test.patch by exactly that line.",
+      "The patch introduces a new interpreter crash: `pd.Series([1.,2,100,4,8]).rolling(0, win_type='boxcar', center=True).var()` raised ValueError before and now dies with SIGFPE. The new empty-window guard is conditioned on `self.window > 0`, so zero-length weights reach the weighted var kernel. The center=False var crash at window=0 already existed.",
+      "The title, reproducer and summary mention only closed='left'. On the original code, closed='both' is also wrong (window=2 sum gives 102 at index 2 instead of 103), and the patch changes 'neither' too. The report never says plainly that these modes are affected.",
+      "The patch changes the default min_periods from len(window) to self.window, and adds window=0 and empty-window (closed='neither', window=1) handling. The Fix paragraph explains none of this.",
+      "With window=0, closed='both', the patched boxcar sum returns the previous value instead of all NaN. The report does not mention window=0 behaviour changes.",
+      "The regression test uses only window=2 and passes ddof=0 for var/std without saying why. With the default ddof=1, boxcar and unweighted var still differ after the patch on some partial windows (window=2, closed='both', index 1: 0.375 vs 0.5). With min_periods=0, boxcar sum also still differs from unweighted (NaN vs 0.0 on an empty window). Neither limitation is disclosed.",
+      "The Cause paragraph says the offset comes from `center` and leaves the sum right-aligned, but does not say that the weight count also ignores `closed` (which matters for 'both' and 'neither'). The Fix sentence only implies it.",
+      "The 'Related' line about #51449 and 'the min_periods expression' does not say how it relates to this bug or to the patch's min_periods change, so it reads as padding.",
+      "The claims that the bug is present in pandas 3.1.2 and that the patch applies to main 6a5ad6da come with no evidence and could not be checked from the packet.",
+      "The footer says the report 'was reviewed by a person before posting'. This replay cannot confirm that, and the statement should only stay if it is true at posting time."
+    ],
+    "observed_output": "Actual: 102.0 / Expected: 3.0 on the installed pandas 3.2.0.dev0+814.g2e82c4e (its rolling.py is byte-identical to upstream/). The patched copy prints Actual: 3.0.",
+    "patch_check": "I copied the installed pandas package into scratch/pristine and scratch/patched, put the upstream/ rolling.py into the patched copy, applied patch/fix.patch and patch/test.patch with git apply, and ran each copy via PYTHONPATH, printing __file__.\n- Reproducer: pristine gives 102.0, patched gives 3.0.\n- test_win_type.py with the new test: pristine 24 failed and 294 passed (new tests: 24 failed, 8 passed); patched 318 passed (all 32 new tests pass).\n- pandas/tests/window on patched: 9080 passed, 53 skipped, 1 xfailed.\n- Boxcar vs unweighted sweep (windows 1-12, all closed modes, center, several min_periods and step values, finite and NaN data, ddof=0): 6016 cases, 3874 mismatches pristine, 114 patched, no pass-to-fail regressions. With min_periods=0 excluded there were no mismatches among the remaining patched cases.\n- Window=0 edge case: the patch makes s.rolling(0, win_type=\"boxcar\", center=True).var() kill the interpreter with SIGFPE (rc=136). Pristine raises a catchable ValueError (\"negative dimensions are not allowed\"). With center=False, var already crashes on pristine.\n- The diff embedded in report.md does not apply with git apply (\"corrupt patch at line 82\"). `patch -p1` accepts it only with fuzz 2 on the test hunk. The patch/ files apply cleanly.\n- Not checked: applicability to main commit 6a5ad6da and presence of the bug in pandas 3.1.2, since neither is provided.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The bug is real: the reproducer shows 102.0, the patched code gives 3.0, and the stated test counts (24 failing before, 32 passing after, 286 existing passing) check out. The report is understandable on its own. It is not ready to send, though. Its embedded diff is rejected by git apply, and the patch turns a ValueError into a process-killing SIGFPE for window=0, center=True weighted var. Both look straightforward to fix before a re-run: restore the blank context line, and guard zero-length weights for window=0 (or keep the old error). The report should also say that closed='both' and 'neither' are affected."
+  },
+  "run_at": "2026-12-05T11:05:05Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "inconclusive"
+}

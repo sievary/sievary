@@ -1,0 +1,47 @@
+schema: sievary.candidate/v0
+id: SV-0058
+title: boltzmann reports variance above 5e19 and incorrect skew and kurtosis on four points
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.boltzmann
+  source_paths:
+  - scipy/stats/_discrete_distns.py
+claim:
+  summary: At rate 1e-12 and N=4, boltzmann.stats returns a variance above 5e19, skewness above 402 and excess
+    kurtosis above 216170. Direct summation of its documented PMF gives 1.25, approximately 1.52e-12 and -1.36.
+  call: |
+    from scipy.stats import boltzmann
+
+    print(tuple(map(float, boltzmann.stats(1e-12, 4, moments="vsk"))))
+  observed: (5.5512527165838066e+19, 402.65151342116303, 216170.98836011896)
+  expected: (1.25, 1.520526224699857e-12, -1.36)
+  derivation: For k=0,1,2,3 weight each support point by exp(-k*rate), normalize, and center at the resulting
+    weighted mean. With central moments C2, C3, C4 the requested tuple is (C2, C3/C2**1.5, C4/C2**2-3). Evaluating
+    the four-term sums at the exact binary64 input with 100 decimal digits gives the stated reference.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_discrete_distns.py#L1123-L1131
+    quote: f(k) = (1-\exp(-\lambda)) \exp(-\lambda k) / (1-\exp(-\lambda N)) for :math:`k = 0,..., N-1`. `boltzmann`
+      takes :math:`\lambda > 0` and :math:`N > 0` as shape parameters.
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_distn_infrastructure.py#L1159-L1170
+    quote: '''v'' = variance, ''s'' = (Fisher''s) skew, ''k'' = (Fisher''s) kurtosis.'
+  supported_input: The finite shape 1e-12 is positive, N=4 is a positive integer, and moments="vsk" selects
+    the documented variance, skewness and excess kurtosis.
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: boltzmann_near_uniform_higher_moments
+  neighbor_selector: scipy/stats/tests/test_discrete_distns.py
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Codex separated the higher-moment observations in SCIPY-016 from the mean-only SV-0044. A 100-digit
+    finite-support PMF sum and a separate geometric-cumulant sweep were used to check the values.
+  origin: SCIPY-016 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-016-boltzmann-near-uniform
+security: false

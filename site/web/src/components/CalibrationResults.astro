@@ -1,0 +1,57 @@
+---
+import { calibration, STATUS_LABEL } from "../lib/data";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const cases = Object.entries(calibration?.cases ?? {});
+const labels: Record<string, string> = {
+  real_bug: "Historical bug", not_a_bug: "Refuted claim", duplicate: "Duplicate", already_fixed: "Already fixed",
+};
+const verdict: Record<string, string> = { pending: "Not run", pass: "Pass", fail: "Fail", inconclusive: "Inconclusive" };
+const discrepancy = (value: boolean | null) => value === null ? "Unverified" : value ? "Yes" : "No";
+const historical = calibration?.summary.historical_bugs;
+const refuted = calibration?.summary.known_false;
+---
+<section id="calibration-results" aria-labelledby="calibration-title">
+  <h2 id="calibration-title">Calibration results</h2>
+  {!cases.length || !historical || !refuted ? <p>No sourced calibration cases in this build.</p> : <>
+    <p>These controls have published outcomes. The pilot selected both confirmed bugs and refuted claims, so these results cannot estimate the rate for new submissions.</p>
+    <ul class="totals">
+      <li>G1 verified both revisions for {historical.both_revisions_verified} of {historical.total} historical bugs. {historical.fixed_on_main} differed at the pin and agreed with the reference on the checked main revisions.</li>
+      {(["G2", "G3"] as const).map((gate) => <li>{refuted[gate].decided
+        ? `${gate} rejected ${refuted[gate].rejected} of ${refuted[gate].decided} refuted claims with a decision. ${refuted[gate].undecided} had no decision.`
+        : `${gate} has no decisive result for the ${refuted.total} refuted claims.`}</li>)}
+    </ul>
+    <div class="results-scroll" role="region" aria-label="Calibration case results" tabindex="0">
+      <table>
+        <caption>Discrepancies are measured against the submitter’s proposed answer.</caption>
+        <thead><tr>
+          <th scope="col">Case</th><th scope="col">Published outcome</th>
+          <th scope="col">Pin differs</th><th scope="col">Main differs</th>
+          <th scope="col">G1</th><th scope="col">G2</th><th scope="col">G3</th><th scope="col">Pipeline</th>
+        </tr></thead>
+        <tbody>
+          {cases.map(([id, row]) => <tr>
+            <th scope="row"><a href={`${base}/candidates/${id.toLowerCase()}/`}>{id}</a></th>
+            <td>{/^https?:\/\//i.test(row.source)
+              ? <a href={row.source}>{labels[row.known_outcome] ?? row.known_outcome}</a>
+              : labels[row.known_outcome] ?? row.known_outcome}</td>
+            <td>{discrepancy(row.pinned_differs)}</td><td>{discrepancy(row.main_differs)}</td>
+            {(["G1", "G2", "G3"] as const).map((gate) => <td>{verdict[row.gates[gate]] ?? row.gates[gate]}</td>)}
+            <td>{STATUS_LABEL[row.status] ?? row.status}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  </>}
+</section>
+
+<style>
+  h2 { margin-bottom: 8px; }
+  .totals { padding-inline-start: 1.35em; margin-block: 16px; }
+  .totals li + li { margin-top: 4px; }
+  .results-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 43rem; }
+  caption { text-align: left; color: var(--muted); padding-bottom: 8px; }
+  th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th { border-bottom: 2px solid var(--ink); }
+</style>

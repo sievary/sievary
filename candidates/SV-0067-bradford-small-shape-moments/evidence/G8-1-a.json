@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-review.json",
+      "evidence/G6-1-script.json",
+      "evidence/G7-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G6-1-review.json": "f36a6afbd62ff1a98f1ecf88957085ec12896ca699e4dd7a7cc6ba946664501c",
+      "evidence/G6-1-script.json": "e7d0622b863baa9ba1734c384244f3505ee1b0d9bab712e420e85af6afe60fc9",
+      "evidence/G7-1-a.json": "3a88794498053662de8fe54c0aa9a26f5c159da3796d58fc07e7e04764915bbc",
+      "patch/fix.patch": "be78ca232ac7dd3f83400db9f1429a21377981dc0f94ff4c499c761df34efb3d",
+      "patch/test.patch": "3f45ea7b2e025d742e8d66a7a296af3adb0c2819929fb07529fe388e67c5ba4a",
+      "report.md": "a07f10e583b2ad8cb146fa374dfd545c5f5f07a2618bf781aca1db7aeff649d6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G8-a-claude-20261205T120920Z",
+    "packet_sha256": "4779bd19fb1ec816dbb4711a65c39180243b9bfe44c7209b021dba0cacdcfee3",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "d2e0a2a793edff142f3666c7a7db32a7b561f977256dd335c417a396f975011a",
+  "result": {
+    "confusions": [
+      "The report understates the bug. The title and reproducer show only kurtosis, but at c=0.001 skewness is about 14 times too large (0.0049369 vs 0.00034624). At c=1e-10 the mean is -826.9 (support is [0, 1]) and the variance is 8.3e12; at c=1e-18 the mean is inf and the variance -inf. One extra line with moments='mvsk' at c=1e-10 would make the severity obvious. The patch changes all four moments, but the report never says outright that mean, variance and skewness are wrong.",
+      "The series method is barely explained. The report says only 'power series in h = c/(2+c)'. It does not give the identity log(1+c) = 2 atanh(h) or show how e1..e4 (raw moments of x - 1/2) reduce to the s3 and s5 sums. A maintainer has to derive this to review the formulas; two or three lines in the report or code comment would be enough.",
+      "The c < 3 switch point and the 40-term truncation get only a code comment (h**80 < 2e-18). The report does not say why 3 was chosen or how accurate the retained closed form is for c >= 3. My check found about 3e-14 or better.",
+      "The expected value is credited to 'independent high-precision quadrature' with no code, while the test comment says the references came from a raw-moment recurrence in 80-digit arithmetic. Two methods are mentioned and neither is runnable from the report. My own quadrature agrees with the values.",
+      "'for scalar Python floats (binary64)' is awkward and leaves open whether arrays or other dtypes are handled. Arrays worked in my check.",
+      "The footer says the report 'was reviewed by a person before posting'. This cannot be confirmed from the packet and should only stay if it is true at posting time.",
+      "The claims about SciPy 1.18.1 and main at 8eb5fdd cannot be checked from the material provided."
+    ],
+    "observed_output": "With ~/sc-review/sp/bin/python (Python 3.14.10, SciPy 2.0.0.dev0+git20261201.9542bb9), the reproducer printed \"Actual: -17.4652776706976\" and \"Expected: -1.1999998687027384\", matching the report exactly. At c=0.001 the pristine skewness is also wrong (0.0049369 vs 0.00034624). At c=1e-10 the pristine mean is -826.9 and the variance 8.3e12.",
+    "patch_check": "I copied the installed SciPy into scratch/shadow, with a symlink to scipy.libs. The installed _continuous_distns.py is byte-identical to upstream/. fix.patch and test.patch applied cleanly with patch -p1 to a copy of upstream/ plus the installed test_distributions.py (upstream/ does not include the test file). I then copied both patched files into the shadow package and printed the module __file__ to confirm which code ran.\n\n- **Reproducer, patched:** -1.1999998687027384, exactly the expected value.\n- **Bradford tests:** with -k 'Bradford or bradford', 6 passed on patched code. With the pristine source and the new tests (-k Bradford), the 1e-10 and 0.001 cases failed and 4 passed, as the report says.\n- **Broader tests:** test_distributions.py and test_continuous_basic.py on patched code gave 4506 passed, 237 skipped, 33 xfailed, 10 xpassed, with no failures.\n- **Independent reference:** mpmath quadrature of the density for c from 1e-18 to 1e6, including both sides of the c=3 switch. Patched mean, variance, skewness and kurtosis agree to a relative error of about 3e-14 or better. At c=1e-300 I compared against the limiting values, and they agree.\n- **Other inputs:** array input mixing both branches and invalid shapes behaved correctly. The RuntimeWarnings I saw came from my array call with invalid or infinite c, and the pristine code emits the same kind.\n- **Report diff:** the diff embedded in report.md is identical to the two patch files concatenated.\n- **Not checked:** that the patch applies to main at 8eb5fdd, that the bug is present in 1.18.1, and the related-issue search. None of these could be checked from the packet.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer gives exactly the reported impossible kurtosis of -17.47. The kurtosis >= -2 bound makes it clearly a bug. The patched code returns the expected value and matches independent mpmath quadrature across the shape range. The new tests fail on the pristine code and pass on the patched code, and the two broader distribution test files show no failures. The report explains the problem, cause and fix well enough on its own; the remaining points are improvements, mainly that it understates the severity and explains the series only briefly."
+  },
+  "run_at": "2026-12-05T12:12:16Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0021",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0021-histogram-density-range G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2a07f3cdfec73db01f8722dd639aee7ca6346f449234c58f3450f1345332130d",
+      "evidence/G1-1.json": "e0e26972a91bdd24fd789e7a570912d95faaba0f6d6679495877c810046c4d06",
+      "reproduce.py": "de7db23a2830a71baa2a5493b21d76134a2b8b02e5a44fd924cc8ed62f606129"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0021/G3-refuter-codex-20261205T082259Z",
+    "packet_sha256": "36b555dcf1d9ba617e67b73d1a9d4e3ff41cb6f728fa4326ca064aced26ebfc0",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "67e9afe2e943e1fbbd8d3612e84c7e17a086a087c9d2dd08e2100ee82e059841",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "hist = hist / dedges[i].reshape(shape)",
+        "source": "numpy/lib/_histograms_impl.py:1089"
+      },
+      {
+        "quote": "- Overflow: result too large to be expressed.",
+        "source": "numpy/_core/_ufunc_config.py:66"
+      },
+      {
+        "quote": "If True, returns the probability *density* function at the bin,\n    ``bin_count / sample_count / bin_volume``.",
+        "source": "docs.txt, density parameter"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "NumPy applies ordinary floating-point division one axis at a time. The first two divisions in the reported order would produce an intermediate value of 2^1400, beyond float64 range. The resulting infinity follows NumPy\u2019s documented overflow semantics, so a maintainer could reasonably treat this extreme dynamic range as a numerical limitation.",
+    "why": "NumPy documents overflow for individual operations. The histogramdd docstring permits these edges and specifies a density of 1.0 for this unit-volume bin, with no intermediate-range restriction. On the supplied build, the same bin returned inf with the narrow axes first, 1.0 with alternating widths, and 0.0 with the wide axes first. The count was 1.0 in every case. The axis-order dependence makes this a numerical correctness bug."
+  },
+  "run_at": "2026-12-05T08:23:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

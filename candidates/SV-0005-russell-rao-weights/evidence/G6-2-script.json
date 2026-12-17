@@ -1,0 +1,472 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 2,
+  "candidate": "SV-0005",
+  "command": "pipeline/agents/g6.py candidates/SV-0005-russell-rao-weights",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "4110d6582aeec140cc11c108ae630aed87c586adbae5c53c35aafa697c5bc71a",
+      "evidence/G1-2.json": "c9e02dace2c1de6f183205a8f82482ed2744bc6ed8233a1d7fca08ffc8505ef2",
+      "patch/fix.patch": "0782616238fc33347e146ec51c3ecf3bfad858d0b30b66dc6fb88ce0eac5aafa",
+      "patch/test.patch": "f1972dea3dd1713bafa3829d16cf425bf549dcce4ae9ff703cc0e2087c5e3c89"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0005/G6-script-20261205T090843943324Z",
+    "packet_sha256": "43be0239ca6b24f308c4366e2b0c1005341c04b70e002945387f541fbbe43b13",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "script",
+  "record_sha256": "38bcaa6ab89dadab6a9166819ef84352e35fd90ef3b52989946cdb834c3f30ff",
+  "result": {
+    "build_receipt": {
+      "commands": {
+        "after": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import sys; sys.path.insert(0,'/site'); import pytest; sys.exit(pytest.main(sys.argv[1:]))",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml=/out/results.xml",
+          "--confcutdir=/site/scipy",
+          "-q",
+          "-rf",
+          "-o",
+          "addopts=",
+          "/site/scipy/spatial/distance/tests/test_distance.py::TestRussellrao",
+          "-k",
+          "unit_weights_float16 or small_positive_weight"
+        ],
+        "apply-fix": [
+          "git",
+          "-C",
+          "/job/source",
+          "apply",
+          "-p1",
+          "/inputs/fix.patch"
+        ],
+        "apply-test": [
+          "git",
+          "-C",
+          "/job/source",
+          "apply",
+          "-p1",
+          "/inputs/test.patch"
+        ],
+        "before": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import sys; sys.path.insert(0,'/site'); import pytest; sys.exit(pytest.main(sys.argv[1:]))",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml=/out/results.xml",
+          "--confcutdir=/site/scipy",
+          "-q",
+          "-rf",
+          "-o",
+          "addopts=",
+          "/site/scipy/spatial/distance/tests/test_distance.py::TestRussellrao",
+          "-k",
+          "unit_weights_float16 or small_positive_weight"
+        ],
+        "build-base": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "wheel",
+          "--no-build-isolation",
+          "--no-deps",
+          "--wheel-dir=/out",
+          "-Cbuild-dir=/job/build",
+          "-Ccompile-args=-j2",
+          "-Csetup-args=-Dblas=blas",
+          "-Csetup-args=-Dlapack=lapack",
+          "/job/source"
+        ],
+        "build-full": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "wheel",
+          "--no-build-isolation",
+          "--no-deps",
+          "--wheel-dir=/out",
+          "-Cbuild-dir=/job/build",
+          "-Ccompile-args=-j2",
+          "-Csetup-args=-Dblas=blas",
+          "-Csetup-args=-Dlapack=lapack",
+          "/job/source"
+        ],
+        "build-tests": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "wheel",
+          "--no-build-isolation",
+          "--no-deps",
+          "--wheel-dir=/out",
+          "-Cbuild-dir=/job/build",
+          "-Ccompile-args=-j2",
+          "-Csetup-args=-Dblas=blas",
+          "-Csetup-args=-Dlapack=lapack",
+          "/job/source"
+        ],
+        "check-fix": [
+          "git",
+          "-C",
+          "/job/source",
+          "apply",
+          "-p1",
+          "--check",
+          "/inputs/fix.patch"
+        ],
+        "check-test": [
+          "git",
+          "-C",
+          "/job/source",
+          "apply",
+          "-p1",
+          "--check",
+          "/inputs/test.patch"
+        ],
+        "copy": [
+          "cp",
+          "-a",
+          "/upstream",
+          "/job/source"
+        ],
+        "environment": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "freeze",
+          "--all"
+        ],
+        "import-base": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import importlib,json,sys; from pathlib import Path; sys.path.insert(0,'/site'); p=importlib.import_module(sys.argv[1]); v=importlib.import_module(sys.argv[1]+'.version'); print(json.dumps(dict(version=p.__version__,revision=v.git_revision,origin=p.__file__,python=sys.version)))",
+          "scipy"
+        ],
+        "import-full": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import importlib,json,sys; from pathlib import Path; sys.path.insert(0,'/site'); p=importlib.import_module(sys.argv[1]); v=importlib.import_module(sys.argv[1]+'.version'); print(json.dumps(dict(version=p.__version__,revision=v.git_revision,origin=p.__file__,python=sys.version)))",
+          "scipy"
+        ],
+        "import-tests": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import importlib,json,sys; from pathlib import Path; sys.path.insert(0,'/site'); p=importlib.import_module(sys.argv[1]); v=importlib.import_module(sys.argv[1]+'.version'); print(json.dumps(dict(version=p.__version__,revision=v.git_revision,origin=p.__file__,python=sys.version)))",
+          "scipy"
+        ],
+        "install-base": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "install",
+          "--no-index",
+          "--no-deps",
+          "--target=/site",
+          "/wheels/scipy-2.0.0.dev0-cp314-cp314-linux_x86_64.whl"
+        ],
+        "install-full": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "install",
+          "--no-index",
+          "--no-deps",
+          "--target=/site",
+          "/wheels/scipy-2.0.0.dev0-cp314-cp314-linux_x86_64.whl"
+        ],
+        "install-tests": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "install",
+          "--no-index",
+          "--no-deps",
+          "--target=/site",
+          "/wheels/scipy-2.0.0.dev0-cp314-cp314-linux_x86_64.whl"
+        ],
+        "neighbors-base": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import sys; sys.path.insert(0,'/site'); import pytest; sys.exit(pytest.main(sys.argv[1:]))",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml=/out/results.xml",
+          "--confcutdir=/site/scipy",
+          "-q",
+          "-rf",
+          "-o",
+          "addopts=",
+          "/site/scipy/spatial/distance/tests/test_distance.py::TestRussellrao"
+        ],
+        "neighbors-full": [
+          "/job/env/bin/python",
+          "-I",
+          "-B",
+          "-c",
+          "import sys; sys.path.insert(0,'/site'); import pytest; sys.exit(pytest.main(sys.argv[1:]))",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml=/out/results.xml",
+          "--confcutdir=/site/scipy",
+          "-q",
+          "-rf",
+          "-o",
+          "addopts=",
+          "/site/scipy/spatial/distance/tests/test_distance.py::TestRussellrao"
+        ],
+        "requirements": [
+          "/job/env/bin/python",
+          "-m",
+          "pip",
+          "install",
+          "--only-binary=:all:",
+          "meson-python>=0.15.0",
+          "Cython>=3.2.0",
+          "pybind11>=2.13.2",
+          "pythran>=0.18.1",
+          "numpy>=2.0.0",
+          "ninja",
+          "patchelf",
+          "pytest",
+          "hypothesis",
+          "mpmath",
+          "pytest-timeout"
+        ],
+        "venv": [
+          "/usr/bin/python3",
+          "-m",
+          "venv",
+          "/job/env"
+        ]
+      },
+      "junit_sha256": {
+        "after.xml": "07b5b50e3d5efa372a4083c587b3e6de70496d7f7ab8a9bec0a75d663e0900a9",
+        "before.xml": "27141c4a22c8de50b4d4711990b51df76e49d96f03f312ae9ab6441b9e192717",
+        "neighbors-base.xml": "de1a82caba3924d705f0138f693669ce17f00b0a8602d8deb9b21d36ce11ce81",
+        "neighbors-full.xml": "53ee110e43f3b5b1f96b60c1f50393c91b04a72d18d12c4a8ee3ed932c6a752f"
+      },
+      "log_sha256": {
+        "after.log": "810881f8fcb1775491ea3f1592fce2879488fdf52e06447d52a05b513681ade8",
+        "apply-fix.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "apply-test.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "before.log": "4cbda1525e0bb0b189d0ed7fb1d7693e5ef804dd650f8c0363d6a64b196cbcb3",
+        "build-base.log": "1836ed17530ca9128880ead5db3bd78d7c6f0f431fa2193b87a2358b1dd7da33",
+        "build-full.log": "b52d88b3ced7903e1e7d3e28cef40255e1a46910603913be5806e4045c014919",
+        "build-tests.log": "28916e699401d8ab12e230b65e875fc8d52a594a569cfac77f228e89012f2377",
+        "check-fix.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "check-test.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "copy.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "environment.log": "8ca0055a06ed8dbeb9da4be6d094423eaf5148a5a8d0749671cfb490151c5cdd",
+        "import-base.log": "a494df8256cd3b1ba74b6f31c01e75cdd55027954779ea70dec9330bf0fb34ad",
+        "import-full.log": "a494df8256cd3b1ba74b6f31c01e75cdd55027954779ea70dec9330bf0fb34ad",
+        "import-tests.log": "a494df8256cd3b1ba74b6f31c01e75cdd55027954779ea70dec9330bf0fb34ad",
+        "install-base.log": "d86a75ec1ca75de900f030818caa7a81d4f6c3f758386a80fdb98b4accb47883",
+        "install-full.log": "d86a75ec1ca75de900f030818caa7a81d4f6c3f758386a80fdb98b4accb47883",
+        "install-tests.log": "d86a75ec1ca75de900f030818caa7a81d4f6c3f758386a80fdb98b4accb47883",
+        "neighbors-base.log": "8df6ed5dd357218791ac280bc9079b190569b7850aaf83baf0fee2d6b9db2aee",
+        "neighbors-full.log": "d0067bc7cc7b5f639ef5eb11aabf199b2d30b3cf2314d56640c5e545369db856",
+        "requirements.log": "44157381742eecdfdc1ee9d934e6ef57054db8403c92ed99438f977a315e600a",
+        "venv.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "patches": {
+        "fix": "0782616238fc33347e146ec51c3ecf3bfad858d0b30b66dc6fb88ce0eac5aafa",
+        "test": "f1972dea3dd1713bafa3829d16cf425bf549dcce4ae9ff703cc0e2087c5e3c89"
+      },
+      "phases": {
+        "base": {
+          "changed_native_members": [],
+          "native_member_count": 105,
+          "native_members_sha256": "84e58373cedebebbe7cd90b0737159eabddb7b867a23395cd1ada7f7986f78cd",
+          "runtime": {
+            "origin": "/site/scipy/__init__.py",
+            "python": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810]",
+            "revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+            "version": "2.0.0.dev0+git20261201.9542bb9"
+          },
+          "wheel": "scipy-2.0.0.dev0-cp314-cp314-linux_x86_64.whl",
+          "wheel_sha256": "465d75b63e77c1fd0a5611017004c49a039a0d07946cd768eb7cb2bb5477dd80"
+        },
+        "full": {
+          "changed_native_members": [
+            "scipy/spatial/distance/_distance_pybind.cpython-314-x86_64-linux-gnu.so"
+          ],
+          "native_member_count": 105,
+          "native_members_sha256": "ecd6fd94f918210ee996d2a778de795a523559489e24f1402a4d0d31e288e662",
+          "runtime": {
+            "origin": "/site/scipy/__init__.py",
+            "python": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810]",
+            "revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+            "version": "2.0.0.dev0+git20261201.9542bb9"
+          },
+          "wheel": "scipy-2.0.0.dev0-cp314-cp314-linux_x86_64.whl",
+          "wheel_sha256": "bf57d021aad2883cf4f43674098beedd8138ddd3889e747bc66477a581975a33"
+        },
+        "tests": {
+          "changed_native_members": [],
+          "native_member_count": 105,
+          "native_members_sha256": "84e58373cedebebbe7cd90b0737159eabddb7b867a23395cd1ada7f7986f78cd",
+          "runtime": {
+            "origin": "/site/scipy/__init__.py",
+            "python": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810]",
+            "revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+            "version": "2.0.0.dev0+git20261201.9542bb9"
+          },
+          "wheel": "scipy-2.0.0.dev0-cp314-cp314-linux_x86_64.whl",
+          "wheel_sha256": "ed790e77ed990bb4baffabdaa650e9f1dede15c73fdd68e7d83b3b8d1492b3cb"
+        }
+      },
+      "pin": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "project": "scipy",
+      "remote": "https://github.com/scipy/scipy",
+      "runner_sha256": {
+        "g6.py": "cdf136cf03ed42cd80a0844673fed17ca6ad5000b345d7cf1af6407e1e30376e",
+        "native_g6.py": "175d9c39206dc157d8187082d77eeb9fd07992100a06aed78dccb21e60d14f1a"
+      },
+      "source_date_epoch": "1796167641",
+      "submodules": {
+        "doc/source/_static/scipy-mathjax": "3d21c58225c09243d5a088b1557654d280925e02",
+        "subprojects/array_api_compat": "3c5ac6a458ea1b84e04d7053820b3be725d9032a",
+        "subprojects/array_api_extra": "1c9100b354b5874956624759d81e1d98f1bed521",
+        "subprojects/boost_math/math": "7ff2d2b4dec5a01243c215ba875bae3ba6d9aece",
+        "subprojects/highs": "4f96ee8f40b2d3a46e00d6137d5eb31044680776",
+        "subprojects/unuran": "7e2344e93eb688acc430393c12228419fa130b9b",
+        "subprojects/xsf": "6e8c1bbd40e574eac2c0679a66c55c8912ac0bbc"
+      },
+      "wheelhouse": {
+        "beniget-0.5.1-py3-none-any.whl": "c57375e04fa8c812d2f3650900bbb393615810e49673e9a62de329e1b3696938",
+        "cython-3.3.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": "0b2b865e94b0464bc3e1b4aeee4b9224b19727e26ba2b53c535eb6c9729c1822",
+        "gast-0.7.0-py3-none-any.whl": "99cbf1365633a74099f69c59bd650476b96baa5ef196fec88032b00b31ba36f7",
+        "hypothesis-6.170.28-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "e07ee2747be6b7eba652cf771b7bf38f9374e571a3f56b9459538b7ba55a5a82",
+        "iniconfig-2.3.1-py3-none-any.whl": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+        "meson-1.12.1-py3-none-any.whl": "930bc7542cbd9f57009e182fd014eba48cf1a0180a7b9006d2d32d8f168d8b02",
+        "meson_python-0.22.1-py3-none-any.whl": "258fde948cf45aab5df23fcc9e17a9050ee73d4e1002fe6cf86519f61c414778",
+        "mpmath-1.4.1-py3-none-any.whl": "dc4f0ea2304480d4a9a48a94c1020571558ade522b44a6912efac63a586e140f",
+        "ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "65a24341b5ac09fcadcc37082660be40a94174e51a937fabf6e2cae26225fa2c",
+        "numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "c48960d420e90cf305cb1fde0d4e6082cc90512cda87a9acf0b6e04e91cf4abe",
+        "packaging-26.4-py3-none-any.whl": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+        "patchelf-0.19.3.0-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.musllinux_1_1_x86_64.whl": "1668a30fcc414debbb1604cd0a361b2f28a33a0ff6e74a74bc71766ee746e21f",
+        "pluggy-1.7.0-py3-none-any.whl": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+        "ply-3.11-py2.py3-none-any.whl": "096f9b8350b65ebd2fd1346b12452efe5b9607f7482813ffca50c22722a807ce",
+        "pybind11-3.1.0-py3-none-any.whl": "b8488090f8acffbcb6b5d6a85571a6827a0a2981ffb75e5a0b27b87c4a6b7dd0",
+        "pygments-2.21.0-py3-none-any.whl": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+        "pyproject_metadata-0.12.1-py3-none-any.whl": "f7162d580a96386a8eb096da06215f981f547d1490f03055ef99e323bc2da427",
+        "pytest-9.2.0-py3-none-any.whl": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+        "pytest_timeout-2.4.0-py3-none-any.whl": "c42667e5cdadb151aeb5b26d114aff6bdf5a907f176a007a30b940d3d865b5c2",
+        "pythran-0.19.0-py3-none-any.whl": "42ab2039b4eaec01084e92a2721a474e893047ba5ec87b14d45ee077ac883d08",
+        "setuptools-84.2.1-py3-none-any.whl": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+        "sortedcontainers-2.4.0-py2.py3-none-any.whl": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0"
+      }
+    },
+    "build_receipt_sha256": "aced1ec59e242bce64db78a077f100e914df9d824648aff0eeb3e1936213b16b",
+    "compiled_sources": [
+      "scipy/spatial/distance/src/distance_metrics.h"
+    ],
+    "diff_stats": {
+      "fix": {
+        "added": 11,
+        "files": [
+          "scipy/spatial/distance/_distance.py",
+          "scipy/spatial/distance/src/distance_metrics.h"
+        ],
+        "removed": 10
+      },
+      "test": {
+        "added": 27,
+        "files": [
+          "scipy/spatial/distance/tests/test_distance.py"
+        ],
+        "removed": 0
+      }
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 20
+      },
+      "baseline_failures": [],
+      "command": "/job/env/bin/python -I -B -c 'import sys; sys.path.insert(0,'\"'\"'/site'\"'\"'); import pytest; sys.exit(pytest.main(sys.argv[1:]))' -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/site/scipy -q -rf -o addopts= /site/scipy/spatial/distance/tests/test_distance.py::TestRussellrao",
+      "lost_tests": [],
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 24
+      },
+      "patched_failures": []
+    },
+    "regression_test": {
+      "after": {
+        "command": "/job/env/bin/python -I -B -c 'import sys; sys.path.insert(0,'\"'\"'/site'\"'\"'); import pytest; sys.exit(pytest.main(sys.argv[1:]))' -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/site/scipy -q -rf -o addopts= /site/scipy/spatial/distance/tests/test_distance.py::TestRussellrao -k 'unit_weights_float16 or small_positive_weight'",
+        "counts": {
+          "passed": 4
+        },
+        "exit": 0,
+        "failed": []
+      },
+      "before": {
+        "command": "/job/env/bin/python -I -B -c 'import sys; sys.path.insert(0,'\"'\"'/site'\"'\"'); import pytest; sys.exit(pytest.main(sys.argv[1:]))' -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/site/scipy -q -rf -o addopts= /site/scipy/spatial/distance/tests/test_distance.py::TestRussellrao -k 'unit_weights_float16 or small_positive_weight'",
+        "counts": {
+          "failed": 4
+        },
+        "exit": 1,
+        "failed": [
+          "test_distance.TestRussellrao::test_small_positive_weight[numpy-float32-2.9802322387695312e-08]",
+          "test_distance.TestRussellrao::test_small_positive_weight[numpy-float64-5.551115123125783e-17]",
+          "test_distance.TestRussellrao::test_small_positive_weight_pairwise",
+          "test_distance.TestRussellrao::test_unit_weights_float16"
+        ]
+      }
+    },
+    "runtime": {
+      "env": "sp",
+      "package": "scipy",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        21,
+        60
+      ],
+      "test_lines": [
+        27,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0005/G6-script-20261205T090843943324Z/upstream"
+  },
+  "run_at": "2026-12-05T09:43:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "4 selected native regression cases failed before and passed after. All 20 passing baseline neighbors still pass.",
+  "verdict": "pass"
+}

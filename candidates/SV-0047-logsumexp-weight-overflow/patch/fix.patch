@@ -1,0 +1,26 @@
+diff --git a/scipy/special/_logsumexp.py b/scipy/special/_logsumexp.py
+index fdfdcde..6d34d98 100644
+--- a/scipy/special/_logsumexp.py
++++ b/scipy/special/_logsumexp.py
+@@ -220,6 +220,12 @@ def _logsumexp(a, b, *, axis, return_sign, xp):
+     # Shift, exponentiate, scale, and sum
+     exp = b * xp.exp(a - a_max) if b is not None else xp.exp(a - a_max)
+     s = xp.sum(exp, axis=axis, keepdims=True, dtype=exp.dtype)
++    real = xp.isdtype(s.dtype, "real floating")
++    if b is not None and real:
++        # A small weight on the largest exponent can make s / m overflow.
++        # Factor out the larger contribution to keep the quotient bounded.
++        swap = (m != 0) & xp.isfinite(s) & (xp.abs(s) > xp.abs(m))
++        m, s = xp.where(swap, s, m), xp.where(swap, m, s)
+     s = xp.where(s == 0, s, s/m)
+ 
+     # Separate sign/magnitude information
+@@ -229,7 +235,7 @@ def _logsumexp(a, b, *, axis, return_sign, xp):
+ 
+     sgn = xp.sign(s + 1) * xp.sign(m)
+ 
+-    if xp.isdtype(s.dtype, "real floating"):
++    if real:
+         # The log functions need positive arguments
+         s = xp.where(s < -1, -s - 2, s)
+         m = xp.abs(m)

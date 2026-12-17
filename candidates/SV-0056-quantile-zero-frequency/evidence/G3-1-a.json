@@ -1,0 +1,66 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0056",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0056-quantile-zero-frequency G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "8d3b6de36576a550e7c22903f19ba9d7efbb80a349b7e2d6fe8a468281ee01d9",
+      "evidence/G1-1.json": "052ca1d4a8806aade19572284298ddec3d8639bb7db934c8406ff7a353fc03f1",
+      "reproduce.py": "c41ee7c68eb1e16a2221841bc865a0d98696872c47225140d32e0121b0b0034a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0056/G3-a-claude-20261205T100705Z",
+    "packet_sha256": "ed7ec1e08f7be0da0eec845717331fe0584377e9d44c26457d19932d8058fd1d",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "ea59d2ef98b4e2f01d4c494b4b4992a1491594ec54804746160f1543d2222ea7",
+  "result": {
+    "citations": [
+      {
+        "quote": "This is essentially the same as replicating each observations by its\n    weight, if the weights are integers, often called case or frequency weights.",
+        "source": "statsmodels/stats/weightstats.py:60-61 (DescrStatsW class docstring)"
+      },
+      {
+        "quote": "get array that has repeats given by floor(weights)\n\n        observations with weight=0 are dropped",
+        "source": "statsmodels/stats/weightstats.py:624-626 (DescrStatsW.asrepeats docstring)"
+      },
+      {
+        "quote": "To compute the quantiles, first, the weights are summed over\n        exact ties yielding distinct data values y_1 < y_2 < ..., and\n        corresponding weights w_1, w_2, ....  Let s_j denote the sum\n        of the first j weights, and let W denote the sum of all the\n        weights.  For a probability point p, if pW falls strictly\n        between s_j and s_{j+1} then the estimated quantile is\n        y_{j+1}.  If pW = s_j then the estimated quantile is (y_j +\n        y_{j+1})/2.  If pW < s_1 then the estimated quantile is y_1.",
+        "source": "statsmodels/stats/weightstats.py:267-274 (DescrStatsW.quantile Notes)"
+      },
+      {
+        "quote": "weights for each observation, with same length as zero axis of data",
+        "source": "statsmodels/stats/weightstats.py:68 (constructor parameters)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "The quantile Notes define y_j as the distinct data values and do not say zero-weight values are removed. Here s = (0, 2, 2, 4, 4) and pW = 2 equals s_2, so (y_2 + y_3)/2 = 15 follows the stated rule, which is attributed to SAS. The class docstring only says weighting is \"essentially\" the same as replication. The asrepeats note about dropping zero weights concerns that method, not quantile. The constructor docs also never say that zero weights are meaningful for quantiles, so a maintainer could ask users to filter them out first.",
+    "why": "The class docstring says integer weights are essentially the same as replicating observations. Replicating with counts [0,2,0,2,0] gives [10,10,30,30]. I ran this: quantile on that sample returns 20 at p=0.5, while the weighted call returns 15. The mean (20) and variance (100) agree between the two forms, so only the quantile departs.\n\nThe gap is not floating-point tolerance. At p=0 and p=1 the weighted call returns 5.5 and 65, while the replicated sample gives 10 and 30. Both weighted results are pulled toward levels that have no observations.\n\nThe literal reading of the Notes does not settle on 15. With a zero-weight level, s_2 = s_3 = pW, so the \"pW = s_j\" rule applies at j=2 (giving 15) and also at j=3 (giving 25). The rule only gives one answer when the cumulative weights strictly increase, as they do once zero-weight levels are dropped. It then gives 20, matching the documented replication equivalence.\n\nZero is a nonnegative integer frequency, the constructor docs do not exclude it, and asrepeats explicitly anticipates weight=0. I saw no zero-weight caveat in the quantile or constructor docs, and a text search of weightstats.py turned up only the asrepeats note.\n\nLimits: \"essentially\" is a mild hedge, and the Notes never explicitly say to drop zero-weight values. I did not open the external SAS page, so SAS's treatment of zero weights is unverified here."
+  },
+  "run_at": "2026-12-05T10:07:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0045",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0045-distance-integer-coordinates G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ea8b34ca980bdbf4e3da794cddb6c56ccb8f42f89e8700b88980379b0d820733",
+      "evidence/G1-1.json": "8a7c31a2165a0eb012b1d4932007e58579fbdf9ea109d0a64d97edd00f29557d",
+      "reproduce.py": "a3d755b251a3fa791ea880af2849f999eb3407583b40f94d342f373af84d6edd"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0045/G3-refuter-codex-20261205T095240Z",
+    "packet_sha256": "4f46f8315e9c69fc080e3d2a80e8d984981cf6e343cafd2ab65a72b73e70dc31",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "54909cfb150d2789480e59e1d8cbaebf3ca79c1bbc6ac4a84916330a2a20955d",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "values = np.asarray(values, dtype=float)",
+        "source": "[SciPy's installed `_validate_distribution`](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:10227)"
+      },
+      {
+        "quote": "Each element is an observation or possible value.",
+        "source": "[Installed `wasserstein_distance` docstring](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:9947)"
+      },
+      {
+        "quote": "assert_allclose(stats.wasserstein_distance([0], [1]), 1)",
+        "source": "[Installed `TestWassersteinDistance.test_shift`](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/tests/test_stats.py:8536)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "Both routines use a shared validator that converts support coordinates to float64 before computing their gaps. At this magnitude, adjacent float64 values are 256 units apart, so the two supplied integers round to the same coordinate. Zero is the correct distance for the distributions after that conversion. If the API is understood to operate on float64 support coordinates, the result follows from that precision choice.",
+    "why": "The float64 input restriction is inferred from the implementation. The public docstring accepts 1-D array-like observations without stating that distinct integer coordinates may be merged. The supplied case returned 0.0 for both routines. Subtracting the same epoch in integer arithmetic before the call restored 1.0 for Wasserstein distance and 1.4142135623730951 for energy distance. The expected Wasserstein result is exactly representable as a float. The error comes from rounding the coordinates before subtracting them."
+  },
+  "run_at": "2026-12-05T09:53:25Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

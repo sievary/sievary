@@ -1,0 +1,58 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0006-randint-variance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bcaad0e842e9e91f910b7f23733d57d23fcd56687a0c2695b2d0991022ad0ab1",
+      "patch/fix.patch": "a589997175d61ad1999272b436997c8f6ed9d8e991690cb82bd73357fe80f584",
+      "patch/test.patch": "a1a2a20677c0f58f3961c8a90b43c7ca680dba4b3e44b78e8229ef008e448a22",
+      "report.md": "61689013dce0aff396aa9d05c61efa1d430016887e8cf8d2029429ed2d4802f2"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G8-a-claude-20261205T080010Z",
+    "packet_sha256": "7e7d98c8bb6cf8a279f1b9a7af24bd52ca05727125f6de42d1f06ee7c507a725",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "c4454ffb0191c4b0650ebe9fefe375db41fa240deab2b987a609cada9c8a91a5",
+  "result": {
+    "confusions": [
+      "Major omission: the mean is also wrong for the reproducer's own inputs. randint.mean(np.int8(100), np.int8(116)) returns -20.5, outside the support 100..115 (true value 107.5), because high + low wraps in int8. std returns nan. The title, Impact and Cause mention only variance. This should be stated and shown in the reproducer output.",
+      "Cause is incomplete. It explains only d*d wrapping to zero. It says nothing about m2 + m1 wrapping in the mean, although the patch rewrites mu. Excess kurtosis is also wrong (1.2 instead of about -1.2094) and is not mentioned.",
+      "The Fix paragraph covers only 'compute the width in floating point' and int64/uint64 splitting. The patch also rewrites the mean as (a/2 + b/2) + (a_rem + b_rem - 1)/2, refactors the variance to ((d+1)/12)*(d-1), rewrites kurtosis as -1.2 - 0.2/var, adds a moments='mv' argument that returns g2=None unless 'k' is requested, and suppresses divide-by-zero for the point mass. None of these is explained.",
+      "The point-mass change is a separate behaviour change: unpatched randint.stats(10, 11) and moment(3, 10, 11) return correct values but emit 'divide by zero encountered in divide'. The report only lists 'a point mass' under test coverage and never says the patch removes this warning.",
+      "'The failing regression cases pass with the patch' does not say which cases fail without it. Measured: all 7 parametrized cases fail unpatched; the point-mass test fails only when RuntimeWarning is treated as an error.",
+      "'Python integers spanning a wide range' is claimed in Impact but not shown and has no threshold. For example, randint.var(0, 2**32) returns -0.0833 because the width squared overflows int64. Integers beyond int64 raise TypeError both before and after.",
+      "The reproducer header says 'SciPy commit ..., Python' with no Python or NumPy version. The bare word 'Python' looks like an unfilled template field.",
+      "'Current main remains unverified' leaves the maintainer's first question, whether the bug still exists on main, unanswered.",
+      "The Related list is mostly padding. The kstat integer-power overflow (#27002), the hypergeometric mean overflow (#18511) and the Poisson/Skellam higher-moment errors (#1596) do not help explain or fix this bug. The external links and the commit claimed to have introduced d*d were not checked here, since this gate does not allow reading public pages.",
+      "The footer says the report 'was reviewed by a person before posting' and was 'checked independently'. Nothing in the packet supports this, so confirm it is true before the report is sent."
+    ],
+    "observed_output": "Installed SciPy 2.0.0.dev0+git20261201.9542bb9 (NumPy 2.6.0.dev0, Python 3.14.10) printed \"Actual: -0.08333333333333333\" and \"Expected: 21.25\", exactly as reported. The same unpatched build also gives randint.mean(np.int8(100), np.int8(116)) = -20.5 (true value 107.5), std = nan, excess kurtosis = 1.2 (true value about -1.2094), and randint.var(0, 2**32) = -0.08333333333333333. The report mentions none of the wrong mean, std or kurtosis.",
+    "patch_check": "The upstream/ file's blob hash (32f01e31...) matches the patch index and the installed source, and the installed test file matches 8ba8da84.... The diff embedded in the report is identical to fix.patch plus test.patch. I copied the installed scipy and scipy.libs into scratch, put the upstream file in place, and applied both patches cleanly with git apply. Importing from that copy, the reproducer printed Actual 21.25 and Expected 21.25, mean became 107.5, and the patched test_discrete_distns.py gave 97 passed. Against unpatched SciPy, all 7 new parametrized cases fail. test_point_mass_moments passes in a plain pytest run and fails only with -W error::RuntimeWarning. A random comparison with exact Fraction values (1500 endpoint pairs for each of int8/16/32/64, uint8/16/32/64 and Python int; rtol 1e-14) found no mismatches in mean, variance, skew or, for width > 1, kurtosis. Python ints beyond int64 raise TypeError both before and after the patch. The scratch scipy copy was deleted afterwards.",
+    "patch_verified": true,
+    "report_self_contained": false,
+    "reproduced": true,
+    "why": "The bug is real at the stated commit: the reproducer shows the negative variance, and the patch applies cleanly, corrects it and passes the test file. Nothing I could check offline in the report's statements about variance is wrong. The report is not fully self-contained, though. It misses that the mean (-20.5) and std (nan) are also badly wrong for the same inputs, and its Cause and Fix text do not account for the patch's changes to the mean, kurtosis, _stats signature and point-mass warning handling. A maintainer would have to experiment to understand much of the diff. Adding the wrong mean to the title, reproducer and cause, explaining the other patch changes, and trimming the Related list should be enough to fix this."
+  },
+  "run_at": "2026-12-05T08:02:11Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=False.",
+  "verdict": "inconclusive"
+}

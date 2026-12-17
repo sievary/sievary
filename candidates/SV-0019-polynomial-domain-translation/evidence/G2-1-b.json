@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0019",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0019-polynomial-domain-translation G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5a31f923b8d0f420e9e52e12ac3b563c68e8f1b567cc7a1ccb74f228d093eb8f",
+      "evidence/G1-1.json": "1aeb621f769989fb6d90bc22d907566e45440828f55a8079ddd5c2b0dfd785d0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0019/G2-b-claude-20261205T081610Z",
+    "packet_sha256": "029808cdacf76c5372f9b144f68c7a9632de9b8b656c1e21d2b900bee625b380",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "19ad33a81daeb40907309a542e854b525524319220bc9be5b534650d89706a59",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "\"Mapping x from domain to window by shifting and scaling\" is read as the unique affine map with domain[0] -> window[0] and domain[1] -> window[1]. The coefficients apply to the mapped variable t, so p(x) = c0 + c1*t. Calling series(coordinates) is read as evaluating p at each coordinate. The expected value is the exact mathematical result for these inputs; the documentation states no accuracy tolerance for evaluation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\n\norigin = 1_000_000_000\ncoef = [F(-origin), F(1)]                      # increasing degree\nd0, d1 = F(origin), F(origin + 1)              # domain\nw0, w1 = F(origin + 1), F(origin + 2)          # window\nxs_py = [origin, origin + 0.5, origin + 1]     # as in call.py\nxs = [F(x) for x in xs_py]                     # exact value of each input\nassert xs == [F(origin), F(origin) + F(1, 2), F(origin + 1)]\n# every other numeric input is exactly representable in binary64\nfor v in [*coef, d0, d1, w0, w1]:\n    assert F(float(v)) == v\n\n# documented definition: shift-and-scale map sending [d0,d1] onto [w0,w1]\nscl = (w1 - w0) / (d1 - d0)\noff = w0 - scl * d0\nassert off + scl * d0 == w0 and off + scl * d1 == w1\nprint(\"off, scl =\", off, scl)\n\ndef value(x):\n    t = off + scl * x\n    return sum(c * t**k for k, c in enumerate(coef))\n\nexact = [value(x) for x in xs]\n# cross-check: two-point (barycentric) form of the same affine map\nfor x, y in zip(xs, exact):\n    lam = (x - d0) / (d1 - d0)\n    t = (1 - lam) * w0 + lam * w1\n    assert coef[0] + coef[1] * t == y\nprint(\"exact:\", exact)\nprint(\"float:\", [float(y) for y in exact])\nassert all(F(float(y)) == y for y in exact)\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "[1.0, 1.5, 2.0]",
+    "method": "Exact rational arithmetic (fractions.Fraction) from the documented definition. The affine map taking domain [10^9, 10^9+1] onto window [10^9+1, 10^9+2] has scale 1 and offset 1, so t = x + 1. The series is then p(x) = -10^9 + t = x - 10^9 + 1, giving exactly 1, 3/2 and 2. A two-point interpolation form of the same map gave the same values. All inputs, including 10^9+0.5, and all three results are exactly representable in binary64. I did not run call.py. I also skipped the session's inbox check so that peer messages could not affect the blind derivation."
+  },
+  "run_at": "2026-12-05T08:16:39Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived [1.0, 1.5, 2.0] without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

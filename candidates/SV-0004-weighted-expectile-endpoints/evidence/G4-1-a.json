@@ -1,0 +1,361 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0004",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0004-weighted-expectile-endpoints G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bef315d6223e18a796f4add917e111ca7bf7f6ef7aff8b804946b8bafcdbf5ba"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0004/G4-a-codex-20261205T071659Z",
+    "packet_sha256": "079533df39ab81d64ba9a63154e6d47f96ab91852588844276ab8bd4f8bc683e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "57f61fc786c8b188e286a6faaf444bd57c61d2fc8d9ece3d347ceeb3b1214799",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "note": "The report reproduces zero-frequency extremes affecting the endpoints of weighted scipy.stats.quantile. For averaged_inverted_cdf the endpoints were 1 and 5.5 with the zero-weight rows present and 2 and 5 after removal. Both APIs let observations outside the positive-frequency support influence endpoint selection.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/23941#issuecomment-3502700271"
+      },
+      {
+        "note": "The quantile PR author addressed the report by excluding zero-frequency observations from the effective sorted sample. The PR merged and appears in the SciPy 1.17.0 release notes.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/23941#issuecomment-3503554361"
+      },
+      {
+        "note": "The original expectile PR discussed using min and max at alpha 0 and 1. The discussion leaves the treatment of zero-frequency observations unspecified.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/17039#discussion_r978890119"
+      },
+      {
+        "note": "The vectorization PR discussed testing that the unweighted alpha=1 expectile equals the sample maximum.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/24181#discussion_r2632304675"
+      },
+      {
+        "note": "This closed, unmerged quantile PR reports a fractional-weight scale-invariance problem and includes zero-weight endpoint tests.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26744"
+      },
+      {
+        "note": "This weighted Chebyshev distance issue documents the existing use of positive-weight observations when choosing the maximum and reports a separate all-zero-weights error.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/21181"
+      },
+      {
+        "note": "The owner's earlier registry lists this expectile endpoint failure as SCIPY-007. The packet excludes that registry entry from upstream prior art.",
+        "relation": "exact",
+        "url": "https://github.com/1337isnot1337/scientific-correctness#readme"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "GET repos/scipy/scipy",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": -1,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_stats_py.py",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": -1,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_stats_py.py",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub API via web"
+      },
+      {
+        "hits": 1,
+        "query": "Get scipy/scipy repository metadata and default branch",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub connector"
+      },
+      {
+        "hits": 2,
+        "query": "Read scipy/stats/_stats_py.py on main and at 9542bb9269102777b3498661380d3b7dc3ab591c and compare file blobs",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub connector"
+      },
+      {
+        "hits": 1,
+        "query": "Read main scipy/optimize/_chandrupatla.py for initial endpoint convergence",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub connector"
+      },
+      {
+        "hits": 1,
+        "query": "Find def expectile, x0 = xp.min(a, axis=-1), and res = find_root(first_order in scipy/stats/_stats_py.py and inspect the function body",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "Raw GitHub main source via web"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:issue expectile",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile \"zero weight\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile \"zero weights\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile \"zero-weight\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile \"zero frequency\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile \"frequency weights\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile endpoint",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy expectile \"alpha=0\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectiles weights",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"zero weight\" endpoint",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"zero weights\" quantile",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"zero frequency\" quantile",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy \"zero-weight\" min max",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 11,
+        "query": "repo:scipy/scipy is:pr expectile",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr expectile \"zero weight\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr expectile \"zero weights\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr expectile \"zero-weight\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr expectile \"zero frequency\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr expectile \"frequency weights\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr expectile endpoint",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr expectile \"alpha=0\"",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr \"zero weight\" endpoint",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:pr \"zero weights\" quantile",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:pr \"zero-weight\" min max",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "Read issues #21181, #22794 and #26743 and PR metadata for #23941, #26744 and #26868",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issue and PR records"
+      },
+      {
+        "hits": 51,
+        "query": "Fetch issue-thread comments for #16985, #17039, #17983, #18053, #22794, #22894, #23941 and #24181",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub issue and PR conversations"
+      },
+      {
+        "hits": 225,
+        "query": "Fetch merged discussion timelines for #17039, #17983, #18053, #23941, #24181, #24490, #26744 and #26868",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub PR discussions and reviews"
+      },
+      {
+        "hits": -1,
+        "query": "Fetch the scipy/stats/_quantile.py file patch for #23941 using the connector's filename parameter",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub connector"
+      },
+      {
+        "hits": -1,
+        "query": "Retry the #23941 file patch using the path parameter",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "GitHub connector"
+      },
+      {
+        "hits": 2,
+        "query": "Read main doc/source/release and doc/source/release.rst and locate the 1.17.0 and 1.18.0 notes",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "SciPy release index via GitHub and raw GitHub"
+      },
+      {
+        "hits": -1,
+        "query": "Open https://docs.scipy.org/doc/scipy/dev/release.html",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "SciPy docs via web"
+      },
+      {
+        "hits": 4,
+        "query": "expectile or expectiles, counted by matching file",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "SciPy main release notes, 25 files from 1.10.0 through 2.0.0"
+      },
+      {
+        "hits": 0,
+        "query": "zero weight, zero-weight, zero frequency, or zero-frequency, including plurals",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "SciPy main release notes, same 25 files"
+      },
+      {
+        "hits": 2,
+        "query": "23941 or 24181, counted by matching file",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "SciPy main release notes, same 25 files"
+      },
+      {
+        "hits": 1,
+        "query": "Open findings and upstream outcomes index",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find expectile, zero weight, zero-weight, zero frequency, frequency weights, and weighted quantile",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "Open repository and inspect its upstream reports table",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": -1,
+        "query": "Open STATUS.md and ATLAS.md via GitHub and raw GitHub",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "bahumanyarg11/ulpaudit via web"
+      },
+      {
+        "hits": 0,
+        "query": "Search README.md, STATUS.md, and ATLAS.md for expectile, zero weight, zero-weight, and zero frequency",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "bahumanyarg11/ulpaudit via GitHub connector"
+      },
+      {
+        "hits": 1,
+        "query": "Open registry index and find expectile and zero frequency",
+        "run_at": "2026-12-05T07:21:03Z",
+        "where": "1337isnot1337/scientific-correctness"
+      }
+    ],
+    "why": "SciPy PR #23941 already reports and fixes the same mechanism in weighted quantile endpoint selection. The expectile source on main has the same file blob as the pinned commit and still brackets the weighted root with the minimum and maximum of all observations. The solver accepts a bracket endpoint when its residual is zero, so the reported expectile behavior remains. The exact expectile match is in the owner's excluded registry. A hit count of -1 denotes a failed lookup. The GitHub connector and raw source supplied the default-branch evidence."
+  },
+  "run_at": "2026-12-05T07:21:03Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 47 queries, 7 matches, fixed on main=False.",
+  "verdict": "fail"
+}

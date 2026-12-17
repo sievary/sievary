@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 2,
+  "candidate": "SV-0040",
+  "command": "sievary --repo-root . gate candidates/SV-0040-logrank-tied-variance G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "reproduce.py": "e610f3371a42c0a59ae3155c975f820d5a43f450ec00685ecf291aa5acd0d8c9"
+    }
+  },
+  "record_sha256": "dd5e45c8cda2466cba93ad6ddc222e1f2986bd1900039d3bee8bc29b5605ff9e",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:39:42Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

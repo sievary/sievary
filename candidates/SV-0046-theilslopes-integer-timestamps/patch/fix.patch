@@ -1,0 +1,81 @@
+diff --git a/scipy/stats/_correlation.py b/scipy/stats/_correlation.py
+index 9a8e513..6166d97 100644
+--- a/scipy/stats/_correlation.py
++++ b/scipy/stats/_correlation.py
+@@ -4,7 +4,7 @@ from scipy import stats, special
+ from scipy._external import array_api_extra as xpx
+ from scipy._lib._array_api import (xp_capabilities, array_namespace, xp_promote,
+                                    is_numpy, _share_masks, _count_nonmasked, is_marray,
+-                                   xp_device)
++                                   xp_device, xp_result_type)
+ from scipy.stats._stats_py import (_SimpleNormal, SignificanceResult, _get_pvalue,
+                                    _rankdata)
+ from scipy.stats._axis_nan_policy import _axis_nan_policy_factory
+@@ -622,6 +622,21 @@ def siegelslopes(y, x=None, method='hierarchical', *, axis=None):
+     return _robust_slopes(y, x=x, method=method, pfun='siegelslopes')
+ 
+ 
++def _pairwise_differences(a, dtype, xp):
++    def differences(v):
++        return v[..., :, xp.newaxis] - v[..., xp.newaxis, :]
++
++    radix = 2**32
++    if (xp.isdtype(a.dtype, "integral") and xp.iinfo(a.dtype).bits > 32
++            and radix <= 2 / xp.finfo(dtype).eps):
++        # Converting 64-bit integers before subtracting can round distinct
++        # values together. The differences of their 32-bit halves are exact.
++        upper = xp.astype(a // radix, dtype)
++        lower = xp.astype(a % radix, dtype)
++        return differences(upper) * radix + differences(lower)
++    return differences(xp.astype(a, dtype, copy=False))
++
++
+ def _robust_slopes(y, *, x, alpha=None, method, pfun):
+     other_method = 'joint' if pfun == 'theilslopes' else 'hierarchical'
+     if method not in {other_method, 'separate'}:
+@@ -629,9 +644,10 @@ def _robust_slopes(y, *, x, alpha=None, method, pfun):
+                          f"'{method}' is invalid.")
+ 
+     xp = array_namespace(y, x, masked_ok=True)
+-    y, x = xp_promote(y, x, force_floating=True, xp=xp)
+-    x = (xp.arange(y.shape[-1], dtype=y.dtype, device=xp_device(y))
+-         if x is None else x)
++    dtype = xp_result_type(y, x, force_floating=True, xp=xp)
++    y = xp.asarray(y)
++    x = (xp.arange(y.shape[-1], dtype=dtype, device=xp_device(y))
++         if x is None else xp.asarray(x))
+     y, x = xp.broadcast_arrays(y, x)
+     x, y = _share_masks(x, y, xp=xp)
+ 
+@@ -639,8 +655,8 @@ def _robust_slopes(y, *, x, alpha=None, method, pfun):
+         raise ValueError("`x` and `y` must have length at least 2.")
+ 
+     # Compute sorted slopes only when deltax > 0
+-    deltax = x[..., :, xp.newaxis] - x[..., xp.newaxis, :]
+-    deltay = y[..., :, xp.newaxis] - y[..., xp.newaxis, :]
++    deltax = _pairwise_differences(x, dtype, xp)
++    deltay = _pairwise_differences(y, dtype, xp)
+ 
+     if pfun == 'theilslopes':
+         i = xp.astype(
+@@ -683,6 +699,9 @@ def _robust_slopes(y, *, x, alpha=None, method, pfun):
+     medslope = (median(nanmedian(slopes, axis=-1), axis=-1) if pfun == 'siegelslopes'
+                 else nanmedian(slopes, axis=-1))
+ 
++    # Count ties in the original coordinates, which may be integers.
++    x_orig, y_orig = x, y
++    x, y = xp.astype(x, dtype, copy=False), xp.astype(y, dtype, copy=False)
+     if method in {'joint', 'hierarchical'}:
+         medinter = median(y - medslope[..., np.newaxis] * x, axis=-1)
+     elif pfun == 'theilslopes':
+@@ -705,8 +724,8 @@ def _robust_slopes(y, *, x, alpha=None, method, pfun):
+     # we don't actually need ranks, so an enhancement could be to have
+     # `rankdata` return only the third output. In the meantime, use the
+     # least expensive `method`.
+-    _, _, nxreps = _rankdata(x, method='min', return_ties=True)
+-    _, _, nyreps = _rankdata(y, method='min', return_ties=True)
++    _, _, nxreps = _rankdata(x_orig, method='min', return_ties=True)
++    _, _, nyreps = _rankdata(y_orig, method='min', return_ties=True)
+     nt = xp.count_nonzero(xp.isfinite(slopes), axis=-1, keepdims=True)  # N in Sen 1968
+     nt = xp.asarray(nt, dtype=y.dtype)
+     ny = _count_nonmasked(y, keepdims=True, axis=-1)                    # n in Sen 1968

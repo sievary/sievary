@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0031",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0031-expectile-small-coordinates G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "fdba97b1465285718576fa3d5f79791cf2edda3071f2e21cc714b59b143a76a8",
+      "evidence/G1-1.json": "00efb3f83887819171270131016d26a5689ccfc512592955c48600d15eaca2c1",
+      "reproduce.py": "4d31ef5da3a053be19df0d4ca7335c2160e8189b47d281cb1eaa81c7724c7442"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0031/G3-a-claude-20261205T091541Z",
+    "packet_sha256": "d0ca964bdd39c7692e8ba3e730c7d71b64af565ba4613402c78a179f83cbf729",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "e1e2eabed0f3c391dd3a4b107b958278e10db48a88e970fa366896d4a953bc6a",
+  "result": {
+    "citations": [
+      {
+        "quote": "In general, the expectile at level :math:`\\alpha` of a random variable\n    :math:`X` with cumulative distribution function (CDF) :math:`F` is given\n    by the unique solution :math:`t` of:\n\n    .. math::\n\n        \\alpha E((X - t)_+) = (1 - \\alpha) E((t - X)_+) \\,.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:10535-10541 (claimant URL: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L10535-L10543)"
+      },
+      {
+        "quote": "quantiles are a generalization of the median. The expectile at level\n    `alpha = 0.5` is the mean (average). See Notes for more details.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:10502-10503"
+      },
+      {
+        "quote": "a : array_like\n        Array containing numbers whose expectile is desired.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:10507-10508"
+      },
+      {
+        "quote": "res = find_root(first_order, (x0, x1), args=(i,))",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:10631"
+      },
+      {
+        "quote": "Then the algorithm is considered to have converged when\n\n    - ``abs(xr - xl) < xatol + abs(xmin) * xrtol`` or\n    - ``fun(xmin) <= fatol + abs(fmin0) * frtol``.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/optimize/_elementwise.py:148-151"
+      },
+      {
+        "quote": "However, the default values of the `tolerances` dictionary are\n    ``xatol = 4*tiny``, ``xrtol = 4*eps``, ``frtol = 0``, and ``fatol = tiny``,\n    where ``eps`` and ``tiny`` are the precision and smallest normal number\n    of the result ``dtype`` of function inputs and outputs.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/optimize/_elementwise.py:155-158"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The docstring equation defines the mathematical quantity. It does not promise relative accuracy at any scale. expectile solves it numerically with elementwise.find_root, whose documented defaults are absolute: fatol = tiny and xatol = 4*tiny, where tiny is the smallest normal number. Here |f(0)| = 2^-1023 <= tiny, so the solver accepts the left endpoint as a root. The absolute error is 2^-1022, no larger than tiny and below the default xatol. It only matters for data spread around 1e-307, at the edge of float64 underflow, where a user could rescale. A maintainer could reasonably call this an accepted floating-point tolerance rather than a bug.",
+    "why": "I reproduced the result on the packet's SciPy build (2.0.0.dev0+git20261201.9542bb9): expectile([0, 2^-1020], alpha=0.25) returns 0.0, while the exact solution of the documented equation is 2^-1022. A direct find_root call on an equivalent objective stops with nit=0 and status 0 at x=0, because |f(0)| = 2^-1023 is within the default fatol.\n\nInputs: both values are finite float64 (zero and a normal number), alpha is inside [0, 1], and the expectile docstring states no magnitude limit. The inputs are therefore supported.\n\nContract: the docstring defines the expectile as the unique solution of the equation, and 0.0 does not satisfy it in exact arithmetic. However, nothing in the expectile docstring promises an accuracy, relative or absolute, for the numerical result, including near underflow. I therefore do not count the definition alone as a documented promise of this precision. The find_root tolerances explain the result, but expectile's docstring does not state them, so they do not clearly make this documented or intended behavior of expectile either.\n\nA related observation at the same scale: alpha=0.5 on the same data returns 2^-1020 instead of the mean, 2^-1021. This is in tension with \"The expectile at level `alpha = 0.5` is the mean (average)\". That sentence also says nothing about floating-point tolerance, so it does not defeat the counterargument. In my probes with data [0, 2^k] and alpha=0.25, k=-1018 was correct and k=-1019 through -1022 returned 0.0.\n\nThe documentation is silent on the deciding question, whether an error of order tiny is acceptable, so the verdict is inconclusive."
+  },
+  "run_at": "2026-12-05T09:16:58Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0039",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0039-extended-complex-domain G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "51bd295ee0ec33b018141c8c7d7610d7426355e3c94c7cd570347ef789cf05c7",
+      "evidence/G1-1.json": "63816cf8a7777bf895e38770628adf75241cba7c654c69b528bd243093b6748b",
+      "reproduce.py": "d5907d846609c9ba8f89f1e7b1935259c819161e2140428cdfb57e2569ef5f7f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0039/G3-a-claude-20261205T095235Z",
+    "packet_sha256": "ad18f458b557f4246b6c45ee9be313723d3b1a9690a7294f1a2bf52aea77225a",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "8d812cc8b0c089c6cad6a6618e3e4014519bf915dfbd6bc0f7a7284c92d68e81",
+  "result": {
+    "citations": [
+      {
+        "quote": "Returns a series representing the product\n``(x - r[0])*(x - r[1])*...*(x - r[n-1])``, where ``r`` is a\nlist of roots.",
+        "source": "numpy/polynomial/_polybase.py:1040-1042"
+      },
+      {
+        "quote": "roots : array_like\n    List of roots.\ndomain : {[], None, array_like}, optional\n    Domain for the resulting series. If None the domain is the\n    interval from the smallest root to the largest. If [] the\n    domain is the class domain. The default is [].",
+        "source": "numpy/polynomial/_polybase.py:1046-1051"
+      },
+      {
+        "quote": "1-d array containing two values.  If the inputs are complex, then\n        the two returned points are the lower left and upper right corners\n        of the smallest rectangle (aligned with the axes) in the complex\n        plane containing the points `x`.",
+        "source": "numpy/polynomial/polyutils.py:209-212"
+      },
+      {
+        "quote": "The returned list contains array(s) of dtype double, complex double, or\n    object.",
+        "source": "numpy/polynomial/polyutils.py:67-68"
+      },
+      {
+        "quote": "return np.array((complex(rmin, imin), complex(rmax, imax)))",
+        "source": "numpy/polynomial/polyutils.py:237"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "numpy.polynomial does not promise extended precision. `fromroots` passes roots through `pu.as_series`, whose docstring says it returns arrays of dtype double, complex double, or object. On that reading, clongdouble roots may be handled at binary64 precision, where 2**57 and 2**57+4 are the same number. The example is also extreme: two roots 4 apart at about 1.4e17, in an ill-conditioned power basis. With the default domain the same clongdouble roots evaluate to 0 rather than -4, so a maintainer could call this an expected floating-point limitation.",
+    "why": "**Promise:** The docstrings say `fromroots` returns the product of the (x - r[i]) factors, and that `domain=None` spans the smallest to the largest root. `getdomain` says that for complex input it returns the corners of the smallest rectangle containing the points. Under the installed build (61ae52f), the reproducer returns nan+nanj instead of -4.\n\n**Mechanism:** `getdomain` builds the complex corners with Python `complex()` (polyutils.py:237), which rounds them to binary64. The returned domain is [2**57, 2**57], so it does not contain the root 2**57+4. The real longdouble path keeps float128, and with `domain=None` it gave -4. With the polyfromroots and polyvalfromroots functions, the clongdouble roots also gave -4 from `polyvalfromroots`.\n\n**Inputs:** `roots` is documented only as `array_like`, with no dtype exclusion. The code keeps clongdouble through `as_series` (the observed coefficient dtype is complex256).\n\n**Why not a pass:** No cited documentation promises that extended precision is preserved in `numpy.polynomial`. The `as_series` docstring, which lists only double, complex double or object, points the other way, although the actual behavior differs from it. Nothing I found in the packet or the installed docstrings settles whether clongdouble precision is supported, so the counterargument is not defeated by a citation. `inputs_supported` is true only in the sense that the docs do not exclude these inputs.\n\n**Related observation:** `Polynomial.fromroots([2.**57, 2.**57], domain=None)` in plain float64 also evaluates to nan at 2**57+32. Adding and subtracting 1 does not widen a zero-width domain at that magnitude. This is a separate behavior from the claim and I did not assess it against this gate."
+  },
+  "run_at": "2026-12-05T09:53:14Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

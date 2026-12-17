@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bcaad0e842e9e91f910b7f23733d57d23fcd56687a0c2695b2d0991022ad0ab1",
+      "reproduce.py": "ecca29eeeab55e19ad25ad22b74d79145396e4a1fd9ab2544931d291771969e5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G3-refuter-codex-20261205T072658Z",
+    "packet_sha256": "aea9943bad5a15cb805595763a77b6954835c5af7f27aefcacadb914b06150e8",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "4606163800ea12a0c5887b3e07181ce486b1ddda81142fbb2e96d7065b1c44bd",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": ">>> low, high = 7, 31",
+        "source": "Installed scipy/stats/_discrete_distns.py:1212"
+      },
+      {
+        "quote": "arg1, arg2, arg3,... : array_like",
+        "source": "Installed scipy/stats/_distn_infrastructure.py:1430"
+      },
+      {
+        "quote": "return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "Installed scipy/stats/_discrete_distns.py:1252"
+      },
+      {
+        "quote": "d = m2 - m1\n        var = (d*d - 1) / 12.0",
+        "source": "Installed scipy/stats/_discrete_distns.py:1275\u20131276"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The closest defense is that callers are responsible for choosing an integer dtype wide enough for intermediate arithmetic. The moments example uses Python integers, and the implementation preserves the supplied dtype through the squaring step. The example gives no indication that wider integers are required.",
+    "why": "The documented shape parameters are array-like, and SciPy's validation accepts these endpoints. With the packet's interpreter, the supplied reproduction returned -0.08333333333333333 against an exact variance of 21.25. An int8 array also reproduced the failure, while Python integers and int16 endpoints returned 21.25. The width is 16, whose square wraps to zero in int8 before floating-point division. The cited sources give callers no dtype restriction that would put this input outside the documented contract."
+  },
+  "run_at": "2026-12-05T07:33:41Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

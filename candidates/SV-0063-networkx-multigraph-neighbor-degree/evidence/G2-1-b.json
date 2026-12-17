@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0063",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0063-networkx-multigraph-neighbor-degree G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d2f1790474cb8b0f7787c3fa697239ba39cf97d22929b7a7b90923f870030c68",
+      "evidence/G1-1.json": "afb74d03cdb22ce3d9a81e0c5ec3b16a19e176cfcf64e7ac4d9f7d1d4460d770"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0063/G2-b-claude-20261205T114447Z",
+    "packet_sha256": "066654dc64b26d44c2a131d7a2baf7e54277aa612d2cb4d24a5bf273d1a0b28b",
+    "upstream_commit": "ca5b71c1ae9cc146dc0f16b3e796769da6502f06"
+  },
+  "lane": "b",
+  "record_sha256": "daafbd5766451f65c898a7e75b8b5ebc0205eaba598b61cab325f42e4aec0af6",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documentation does not mention multigraphs. I interpreted it as follows:\n- w_ij is the total weight of all parallel edges between i and j (5 for the pair 0-1).\n- s_i is the weighted degree of node i, summed over all incident edges (7).\n- k_j is the unweighted multigraph degree, counting each parallel edge, which matches NetworkX's MultiGraph degree (k_1 = 2, k_2 = 1). The doctest confirms that k_j is unweighted even when a weight is given.\n- N(i) is the set of distinct neighbors.\n\nIf k_j were instead the number of distinct neighbors (1 for both nodes), the value would be 1. I rejected that reading because it is not the MultiGraph definition of degree.\n\nAfter finishing the derivation, I ran call.py once. It printed 0.42857142857142855, which differs from my value. I did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nE=[(0,1,4),(0,1,1),(0,2,2)]\ndeg={}\nfor u,v,w in E:\n    deg[u]=deg.get(u,0)+1; deg[v]=deg.get(v,0)+1\nW={}\nfor u,v,w in E:\n    if 0 in (u,v):\n        j=v if u==0 else u\n        W[j]=W.get(j,0)+w\ns=sum(w for u,v,w in E if 0 in (u,v))\nr=Fraction(sum(W[j]*deg[j] for j in W),s)\nprint(r, repr(float(r)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.7142857142857142",
+    "method": "Exact rational arithmetic with fractions.Fraction, implemented independently from the documented weighted formula. The result is 12/7. Node 0 has strength s_0 = 4+1+2 = 7, with w_01 = 5 and w_02 = 2. The degrees are k_1 = 2 and k_2 = 1, so the value is (5*2 + 2*1)/7 = 12/7.",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T11:45:01Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.7142857142857142 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

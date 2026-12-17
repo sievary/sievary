@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-review.json",
+      "evidence/G6-4-script.json",
+      "evidence/G7-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G6-1-review.json": "8e269c400cc335e0746e9e8be02f51191051e7685e151bd533d207d7bc2c2af6",
+      "evidence/G6-4-script.json": "0b695a0fdd3ff2486e6a6d731c5113542267ded0f96a578a910b332ef2f25eb5",
+      "evidence/G7-1-a.json": "eef99e4b4e9e10dc512192cf8b65b6671a33469b9570e52f7d17d1bd042f81a2",
+      "patch/fix.patch": "2e092051a690705d0a2a736187f03dd1b579243264d0de0c4a8eb28c1681b8ce",
+      "patch/test.patch": "ccad73313c3f8b2f424e303653a8d259a6a333b316622643041a7d5489d8ce81",
+      "report.md": "8a939a31ad4d416a3ee6133b0104b6bf62ddf9139dfdaad5cdc8053c0788d95a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G8-a-claude-20261205T094459Z",
+    "packet_sha256": "c4630bf61427a7beed2cab57550270d57cd514d99f74f17eec3c227fd3ecfce3",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "d06c7a5db47d340a30233d1917fd116dbede17e66c9090bb94820149f9ddff44",
+  "result": {
+    "confusions": [
+      "After the patch, the reproducer prints actual [0.7071067811865475, ...] against expected [0.7071067811865476, ...]. The report does not say they agree only to within 1 ulp, so a maintainer comparing the two lines may think the fix is incomplete. The regression test allows this with rtol=2*eps.",
+      "The subnormal defect appears only as 'rounding the intermediate magnitude also distorts the result', with no input or output, although half of the regression cases target it. On this build sign(5e-324+5e-324j) returns 1+1j (magnitude 1.414), and sign(5e-324+1e-323j) returns 0.5+1j (magnitude 1.118). In both the angle is right and the magnitude is wrong, so the title 'Wrong direction' and the opening summary do not describe this second failure. One line of output would fix this.",
+      "The problem statement names only complex128. That complex64 and clongdouble also fail has to be inferred from the test description.",
+      "Two commits are cited without explanation: the reproducer and source link use 61ae52f1, while the patch applies to 'main commit c8fa8d8b'. 'All cases fail on main' does not say which commit was tested.",
+      "The 'Related' line is a sentence fragment with no subject: 'Introduced the complex sign loop with the unscaled magnitude calculation. NumPy PR #25441'. It should read 'NumPy PR #25441 introduced ...'.",
+      "The source link covers L2395-L2402, which stops before the infinite-magnitude branch that the Cause section says returns 1j. In the supplied file that branch is at about L2405-L2420.",
+      "The documentation quote is cut mid-sentence and closed with a period. The installed docstring continues ', the generalization of the above (and ``0 if x==0``)'. The link also points to the 2.0 docs, while the claims concern 2.5.5 and main.",
+      "The report does not address that x / abs(x), evaluated literally in complex128, also fails here because abs(x) overflows to inf (observed result 0j). The argument rests on the mathematical meaning and on the result being representable. That is reasonable, but a maintainer may raise it.",
+      "The Fix sentence is hard to parse ('near overflow or when both components are subnormal or zero and at least one is nonzero'). It would be clearer as: rescale when the larger absolute component exceeds MAX/2, or is nonzero and below the smallest normal number.",
+      "'All previously passing cases in test_umath.py still pass' gives no counts, platform or commit, and cannot be checked from the supplied files.",
+      "The footer says the report 'was reviewed by a person before posting' and that items were 'checked independently'. Nothing in the packet shows this. The statement must be true when posted or be removed.",
+      "Minor padding: under=\"ignore\" in the reproducer is unnecessary for this max-value input."
+    ],
+    "observed_output": "Run with ~/sc-review/sp/bin/python -I (Python 3.14.10, NumPy 2.6.0.dev0+git20261129.61ae52f, x86_64), the report's reproducer printed:\nactual: [0.0, 1.0]\nexpected: [0.7071067811865476, 0.7071067811865476]\nThis matches the report exactly. With default errstate the same input returns 1j and warns \"overflow encountered in sign\". The other cases also fail on the installed build: complex64 and clongdouble at max return components of 0 and \u00b11j, and smallest-subnormal inputs in all three dtypes return \u00b11\u00b11j.",
+    "patch_check": "Verified with a standalone harness, not a full NumPy build, because upstream/ contains only loops.c.src.\n\n- `patch -p1` applied fix.patch cleanly to a scratch copy. The pre- and post-image blob hashes match the diff index (6f3475c to 6003d20). The diff embedded in the report is identical to fix.patch plus test.patch.\n- test.patch could not be applied, because numpy/_core/tests/test_umath.py is not in upstream/.\n- I extracted the CFLOAT, CDOUBLE and CLONGDOUBLE sign loop from both the original and patched files and expanded the template. I compiled each with gcc 16.2.1 -O2 against the installed NumPy headers and libnpymath as a standalone ufunc, using my own UNARY_LOOP definition.\n- The original-loop harness gave the same values as the installed np.sign on about 400k inputs per dtype.\n- Reproducer with the patched loop in place of np.sign: [0.7071067811865475, 0.7071067811865475]. This is correct to within 1 ulp of the printed expected value. With default errstate it raises no warning.\n- The test body taken from the added lines of test.patch: all 6 cases fail on the installed np.sign and on the original-loop harness, and all 6 pass on the patched loop.\n- Stress run over zeros, inf, nan, boundary values and random exponents: outside the rescaling condition, patched and original outputs are equal (NaNs matched, signed zeros not distinguished). For finite nonzero inputs, the maximum component error against a power-of-two-scaled reference is 1 eps patched. The original reaches about 4.5e15 eps for complex128.\n\nNot verified: a real build at c8fa8d8b; the claim that previously passing test_umath.py cases still pass; presence of the bug in NumPy 2.5.5; the attribution to PR #25441; the external links (not opened); long double formats other than x86_64.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reported wrong output reproduces exactly on the named interpreter. The report alone gives the reproducer, observed and expected values with a short derivation, the documented contract, a cause that matches the supplied source, and the fix with a regression test. The patched loop, compiled in isolation, gives the correct result to within 1 ulp and passes all 6 new test cases. This is not a full NumPy build, and the existing-suite and 2.5.5 claims remain unverified. The remaining problems are mostly editorial. Before posting, fix the 'Related' fragment, show the subnormal output, and confirm the human-review statement in the footer. I did not read agent mail, to keep the replay cold."
+  },
+  "run_at": "2026-12-05T09:47:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

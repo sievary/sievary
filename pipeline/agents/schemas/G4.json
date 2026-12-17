@@ -1,0 +1,93 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "queries",
+    "matches",
+    "fixed_on_main",
+    "verdict",
+    "why"
+  ],
+  "properties": {
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "where",
+          "query",
+          "hits"
+        ],
+        "properties": {
+          "where": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "hits": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "relation",
+          "note",
+          "fix_covers_claim",
+          "discusses_this_api"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "same_mechanism",
+              "related"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "fix_covers_claim": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "no_fix",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "discusses_this_api": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "fixed_on_main": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "inconclusive"
+      ]
+    },
+    "why": {
+      "type": "string"
+    }
+  }
+}

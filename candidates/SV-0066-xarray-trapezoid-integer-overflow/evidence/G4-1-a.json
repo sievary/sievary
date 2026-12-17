@@ -1,0 +1,463 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0066",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0066-xarray-trapezoid-integer-overflow G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "43e7a3ccbcadfa6a55a1af0b7db09c7ca29d2389b8bffe638d04dba471f8e072",
+      "evidence/G1-1.json": "88ecd5e0868ca5c33503d873af62ffb450f86c3cd80c22b2ddec69c4972e8973"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0066/G4-a-codex-20261205T114857Z",
+    "packet_sha256": "6ba6b4f0c89f317b970ed5ca622b6e13b7218863adf8f78061ae8237aaa25dcc",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "a",
+  "record_sha256": "fb51a59efab051c3d6996e8fded34bfbd4fe38a8c6e2feebf9523bc5015a5266",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry reproduces the exact int16 case and has a draft patch. Its write-up and registry review #58 link no Xarray report about the integration overflow. The linked Xarray PR #11882 concerns weighted quantiles.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/xarray/xarray-003-trapezoid-integral-arithmetic/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Open PR in NumPy. Its diff promotes samples before adjacent addition in trapezoid in numpy/lib/_function_base_impl.py. The reproducer reaches Xarray's own trapz in xarray/core/duck_array_ops.py through DataArray.integrate and Dataset._integrate_one. The NumPy change leaves that path untouched, and the PR and reviews do not identify an Xarray report.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33395"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduced DataArray.integrate, Dataset.integrate and the local trapz kernel. The reviewed discussion covers the API, Dask support and missing values. It contains no report or decision about overflow in the adjacent-sample addition.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/2653"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Original proposal for trapezoidal integration on DataArray. The discussion addresses naming, integration methods, missing values and cumulative output.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/1288"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Added cumulative_integrate and copied the adjacent-sample arithmetic into a cumulative kernel. Its discussion concerns cumulative output, Dask behavior and comparison to SciPy. It does not report or deliberate on integer overflow.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/5153"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The changelog's trapz/trapezoid entry reflects a NumPy 2.0 import compatibility change in xarray/tests/test_dataset.py. The diff does not change the integration kernel.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/8865"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Requests a skipna option for trapezoidal integration over missing samples.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/7894"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Requests Simpson's rule as an integration option. The maintainer discussion concerns the choice of quadrature method.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/10229"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports inconsistent argument names between DataArray.integrate and Dataset.integrate. PR #3993 changes the argument naming.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/3992"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Corrects integrate documentation and adds an example.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/3469"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports narrow-integer wraparound in a weighted dot-product accumulator. The integration case wraps in elementwise addition of adjacent samples before reduction.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/11867"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged diff promotes inputs to dot in Weighted._reduce in xarray/computation/weighted.py. The reproducer overflows in the adjacent-sample expression in xarray/core/duck_array_ops.py::trapz.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/11868"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The weighted-quantile diff promotes and rescales weights before calculating effective sample size in xarray/computation/weighted.py::_weighted_quantile_1d. The integration failure occurs when adding adjacent signal values.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/11882"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "repo:pydata/xarray \"DataArray.integrate\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pydata/xarray is:issue \"DataArray.integrate\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:pull-request \"DataArray.integrate\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:issue trapezoid",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:pull-request trapezoid",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pydata/xarray is:issue trapz",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:pydata/xarray is:pull-request trapz",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pydata/xarray is:issue \"integrate\" overflow",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:pydata/xarray is:pull-request \"integrate\" overflow",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"integrate\" int16",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pydata/xarray is:pull-request \"integrate\" int16",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:issue \"trapezoidal\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pull-request \"trapezoidal\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": -1,
+        "query": "repo:pydata/xarray is:issue \"integer overflow\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, first attempt"
+      },
+      {
+        "hits": 8,
+        "query": "repo:pydata/xarray is:issue \"integer overflow\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, retry and all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:pydata/xarray is:pull-request \"integer overflow\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"wraparound\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pydata/xarray is:pull-request \"wraparound\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 48,
+        "query": "repo:pydata/xarray is:issue \"integrate\" dtype",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 38,
+        "query": "repo:pydata/xarray is:pull-request \"integrate\" dtype",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"duck_array_ops.trapezoid\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:pull-request \"duck_array_ops.trapezoid\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"33395\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:pull-request \"33395\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"duck_array_ops.trapz\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pull-request \"duck_array_ops.trapz\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue trapezoid overflow",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:pull-request trapezoid overflow",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:issue \"cumulative_integrate\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:pull-request \"cumulative_integrate\"",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:issue \"DataArray.integrate\" in:comments",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue comment search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pull-request \"DataArray.integrate\" in:comments",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR comment search, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pydata/xarray is:issue \"wrap around\" integrate",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pull-request \"wrap around\" integrate",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"11868\" integrate",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pull-request \"11868\" integrate",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST PR search, all states"
+      },
+      {
+        "hits": -1,
+        "query": "repo:pydata/xarray trapz",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST commit search via generic fetch"
+      },
+      {
+        "hits": -1,
+        "query": "repo:pydata/xarray trapezoid",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST commit search via generic fetch"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray trapz",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub commit search connector"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pydata/xarray trapezoid",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub commit search connector"
+      },
+      {
+        "hits": 1,
+        "query": "GET repos/pydata/xarray/branches/main",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST branches"
+      },
+      {
+        "hits": 3,
+        "query": "GET repos/pydata/xarray/contents/xarray/core/{dataarray,dataset,duck_array_ops}.py",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST contents, Xarray default branch"
+      },
+      {
+        "hits": 16,
+        "query": "trapezoid, trapz, DataArray.integrate, Dataset.integrate, cumulative_integrate, integer overflow, int16, wraparound",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "Xarray main doc/whats-new.rst, matching lines"
+      },
+      {
+        "hits": 21,
+        "query": "Lines 489\u2013509",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "Xarray main doc/whats-new.rst, file excerpt"
+      },
+      {
+        "hits": 22,
+        "query": "Issues #1288, #3266, #3992, #5215, #7894, #8844, #9231, #10229, #11867 and PRs #2652, #2653, #3469, #3550, #3642, #3993, #5153, #5630, #8854, #8865, #10306, #11868, #11882",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST Xarray issue and PR reads, records"
+      },
+      {
+        "hits": 299,
+        "query": "Issue or PR comments for #1288, #2652, #2653, #3550, #5153, #7894, #8865, #10229, #11867, #11868, #11882. Inline and submitted reviews for #2653, #3550, #5153, #11868, #11882.",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST Xarray thread reads, comments and reviews"
+      },
+      {
+        "hits": 25,
+        "query": "PRs #2653, #5153, #8865, #11868, #11882",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST Xarray PR diffs, changed-file records"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/numpy#33395 and changed files",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST NumPy PR metadata and diff, PR records"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/numpy#33395 issue comments, inline review comments and submitted reviews",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST NumPy PR discussion, comments and reviews"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/numpy#30337 and comments",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST NumPy linked issue and discussion, issue records"
+      },
+      {
+        "hits": 12,
+        "query": "site:licklider.ai xarray trapezoid overflow | site:github.com/pydata/xarray trapezoid integrate integer overflow | site:github.com/numpy/numpy/pull/33395 trapezoid",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "Web search, results returned for the batch"
+      },
+      {
+        "hits": 0,
+        "query": "xarray, trapezoid, correctness, Engineering blog, audit, open-source, scientific",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "Licklider Engineering index, matching text"
+      },
+      {
+        "hits": 0,
+        "query": "xarray, trapezoid, trapz in README.md, ATLAS.md, STATUS.md, docs/outreach/README.md, ulpaudit/libs.py and ulpaudit/functions.py",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST ulpaudit default branch, matching text"
+      },
+      {
+        "hits": 1,
+        "query": "Xarray trapezoidal integration in the repository tree and root README, with the XARRAY-003 write-up and registry issue #58 checked for upstream links",
+        "run_at": "2026-12-05T11:53:42Z",
+        "where": "GitHub REST scientific-correctness default branch and linked review, finding records"
+      }
+    ],
+    "why": "The Xarray searches and default-branch changelog found no report, fix, or maintainer decision about overflow in the trapezoidal adjacent-sample addition. Current main is the pinned commit 3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da. DataArray.integrate calls Dataset.integrate, whose _integrate_one method calls Xarray's duck_array_ops.trapz. That kernel adds the samples as int16 before floating-point multiplication. Using the packet interpreter on that revision returned -12768.0, and converting the input to float returned 20000.0. The NumPy PR and external registry provide no evidence of an Xarray report for this case. Licklider Engineering and ulpaudit had no matching coverage. The packet had no previous leads. A hit count of -1 marks a failed query. Each failed search was recovered by retrying, splitting by issue and PR type, or using the dedicated commit-search connector. [Xarray main kernel](https://github.com/pydata/xarray/blob/3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/xarray/core/duck_array_ops.py#L220-L229) \u00b7 [Xarray changelog](https://github.com/pydata/xarray/blob/main/doc/whats-new.rst)"
+  },
+  "run_at": "2026-12-05T11:53:42Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 54 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

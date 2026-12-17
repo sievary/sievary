@@ -1,0 +1,147 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 1,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/g6.py candidates/SV-0052-weighted-window-endpoints",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G1-1.json": "8c515afd92272aed7ce6dea799512c8ae51996aa1f56c307a44292ae193ee270",
+      "patch/fix.patch": "c38fbd3d71d2503e5f5c5e88bb570aeb39ff4f822d0ff456aefad421891d8f66",
+      "patch/test.patch": "4c88291cdd7c33c6a91bbf9f76466d382d16c55a95c43312afd7b2c7cbf3c65c",
+      "reproduce.py": "941a2d3c7b8ad14f32bc692e4820a1c0936f134ae4e02522ae76d59eaa6ec257"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G6-script-20261205T101619545430Z",
+    "packet_sha256": "2ca062a0830808942dfe7b0f5f77a0175d0055fc892e775a3d8ff079a6e9e3d2",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "script",
+  "record_sha256": "3dc6088b4b55c6103ebb559257ee0584627855546a74008e3ad1cd76cf1ff598",
+  "result": {
+    "diff_stats": {
+      "fix": {
+        "added": 21,
+        "files": [
+          "pandas/core/window/rolling.py"
+        ],
+        "removed": 14
+      },
+      "test": {
+        "added": 13,
+        "files": [
+          "pandas/tests/window/test_win_type.py"
+        ],
+        "removed": 0
+      }
+    },
+    "junit_sha256": {
+      "after.xml": "f10daaeb64cfaceb93403c382c54bbbd80f5cc6211120a75e1de74bb61a3bcb8",
+      "before.xml": "2bcd34eff4738c7f80d3794d735da3e669730a11fb083696939a8d80ae221e28",
+      "neighbors-base.xml": "b85aa07c0210de4fb38e0ae416ba7c12baad58bdf9cf4bc3b0f7ea5cf446b4e5",
+      "neighbors-full.xml": "98b6e44cffd2c47f0f82e0421b2bd27a8c4f87f9ea7c21eed5f29e2bfd6383a0"
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 286
+      },
+      "baseline_failures": [],
+      "command": "/opt/env/bin/python -I -B -m pytest -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/opt/env/lib/python3.14/site-packages/pandas -q -rf -o addopts= /opt/env/lib/python3.14/site-packages/pandas/tests/window/test_win_type.py",
+      "lost_tests": [],
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 318
+      },
+      "patched_failures": []
+    },
+    "regression_test": {
+      "after": {
+        "command": "/opt/env/bin/python -I -B -m pytest -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/opt/env/lib/python3.14/site-packages/pandas -q -rf -o addopts= /opt/env/lib/python3.14/site-packages/pandas/tests/window/test_win_type.py -k weighted_window_endpoints",
+        "counts": {
+          "passed": 32
+        },
+        "exit": 0,
+        "failed": []
+      },
+      "before": {
+        "command": "/opt/env/bin/python -I -B -m pytest -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/opt/env/lib/python3.14/site-packages/pandas -q -rf -o addopts= /opt/env/lib/python3.14/site-packages/pandas/tests/window/test_win_type.py -k weighted_window_endpoints",
+        "counts": {
+          "failed": 24,
+          "passed": 8
+        },
+        "exit": 1,
+        "failed": [
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-mean-both]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-mean-left]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-mean-neither]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-std-both]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-std-left]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-std-neither]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-sum-both]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-sum-left]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-sum-neither]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-var-both]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-var-left]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[False-var-neither]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-mean-both]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-mean-left]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-mean-neither]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-std-both]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-std-left]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-std-neither]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-sum-both]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-sum-left]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-sum-neither]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-var-both]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-var-left]",
+          "tests.window.test_win_type::test_weighted_window_endpoints[True-var-neither]"
+        ]
+      }
+    },
+    "runner_sha256": {
+      "g6.py": "aee4e0c576ce3e1f9c9f3977938dc67114f827b1d02a35935bcb5181351d12ca",
+      "native_g6.py": "4096cf8da5276c1254b09d584712dbd6d15f5618d7ff89e6ddfa7ee23923f787",
+      "python_g6.py": "b4446cff6f38dce87a25c0f87365586a54548134856783b7d91eccc9af7dd272"
+    },
+    "runtime": {
+      "commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "env": "sp",
+      "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+      "package": "pandas",
+      "python": "~/sc-review/sp/bin/python",
+      "version": "3.2.0.dev0+814.g2e82c4e"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        35,
+        60
+      ],
+      "test_lines": [
+        13,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0052/G6-script-20261205T101619545430Z/upstream"
+  },
+  "run_at": "2026-12-05T10:16:28Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "24 selected regression cases failed before and passed after. All 286 passing baseline neighbors still pass.",
+  "verdict": "pass"
+}

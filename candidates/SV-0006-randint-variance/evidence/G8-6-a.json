@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 6,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-5-review.json",
+      "evidence/G6-9-script.json",
+      "evidence/G7-7-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G6-5-review.json": "7cc9ca8231790a6bc6af9b084a7ac700f21768af7d107166b6f9200cb805cab2",
+      "evidence/G6-9-script.json": "9a2ce584d035aa04475c3fc00b9c7bd7240e0f54d4f4359d8070ecd2ba63bd45",
+      "evidence/G7-7-a.json": "20aeb4915c4020b0f3ede8b6965f177bb4abf6ce1d0d98b8c53574fb80f6e270",
+      "patch/fix.patch": "c595e6db4cb735eece986e209f50c135dd2a0db9a1c0318656e81144e206eb02",
+      "patch/test.patch": "53a1b59141541ecfe984a2c15631273829949f228c27725fe6a96f09c7b46f16",
+      "report.md": "e6d2d13fc7d254ec89304e64c7d2acd1130978166899f60f19c0206e7ae61e1b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G8-a-claude-20261205T105413Z",
+    "packet_sha256": "c8623360ffc6e10d43f116b9d7229c04a07c14e0fb9982d52271eacbf3f0a4be",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "b240679bc6ef6c79b73d550bc6e6dd2285adc23a88db1f1214c70ab1301b06d2",
+  "result": {
+    "confusions": [
+      "The 'Expected' paragraph mixes in 'Other test cases expect about 2.836e37 ... 8.25 ... 833333333.25 ... 21.25'. These cases are not in the reproducer, their exact bounds appear only in the collapsed test diff, and their current wrong outputs are never stated. A short table of call, actual and expected would be clearer. Observed actual values: 0.0, -0.0833, 117505450.58, -0.0833.",
+      "'Users passing int32 bounds can get a result that passes a nonnegativity check' is roundabout and gives no number. State directly that randint.var(np.int32(0), np.int32(100000)) returns 117505450.58 instead of 833333333.25, a plausible-looking positive wrong value.",
+      "The Cause paragraph mentions the divide-by-zero kurtosis warning and mixed int64/uint64 precision loss without showing the calls or outputs. 'Mixed int64/uint64' is only understandable after seeing that (2**63-10, 2**63) is inferred as those two dtypes.",
+      "Kurtosis is also wrong, not only warned about: for (0, 2**32) the unpatched code gives 1.2 instead of -1.2, and the patch fixes it. The report does not say this.",
+      "The adjacent mean computation in the same _stats method still overflows narrow dtypes after the patch: randint.mean(np.int32(2000000000), np.int32(2100000000)) returns -97483648.5 both before and after (the true value is 2049999999.5). The report is scoped to variance and does not mention it; a maintainer may expect it to be fixed or noted alongside.",
+      "'Related: Earlier variance rewrite in randint_gen._stats added d*d. PR #2904' does not say why it matters and reads as padding. I could not verify it offline.",
+      "The reproducer header gives a SciPy commit and Python version but no NumPy version (the environment has 2.6.0.dev0).",
+      "The footer says the report 'was reviewed by a person before posting'. Make sure that has actually happened before it is sent."
+    ],
+    "observed_output": "Installed SciPy 2.0.0.dev0+git20261201.9542bb9 on Python 3.14.10. The reproducer printed:\n-0.08333333333333333\n1.5372286728091292e+18\n\nOther cases on the unpatched build:\n- (-2**63, 2**63-1): 0.0, with a divide-by-zero warning\n- (2**63-10, 2**63): -0.0833\n- int32 (0, 100000): 117505450.58333333\n- int8 (100, 116): -0.0833\n\nPatched copy:\n- reproducer: 1.5372286728091292e+18 on both lines\n- other cases: 2.8356863910078204e+37, 8.25, 833333333.25 and 21.25, with no warnings",
+    "patch_check": "The installed _discrete_distns.py is byte-identical to the upstream/ copy. I applied fix.patch and test.patch with git apply in a scratch tree, and both applied cleanly. The test file there came from the installed package, since upstream/ does not include it. I overlaid the two patched files on a scratch copy of the installed scipy and scipy.libs, put it first on PYTHONPATH, and confirmed that the imported _discrete_distns.__file__ was the scratch copy. The reproducer then gave the correct value. test_discrete_distns.py: 90 passed with the fix. With the original source and the new test: 1 failed (test_integer_endpoint_variance), 89 passed. Spot checks of ordinary, float, infinite, invalid and array bounds showed no regression; the array case with a 2**33 width is also corrected. Python integers of 2**64 or more raise TypeError both before and after the patch. I did not check the claims about main at 8eb5fdd, SciPy 1.18.1, the linked documentation or PR #2904.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported negative variance, and (n**2-1)/12 is unambiguously the correct value. The cause matches the source. The patch applies cleanly and gives correct results; the new test fails without the fix and passes with it, and all 90 tests in the file pass. The report explains the problem, cause and fix on its own. The remaining issues are presentation points and an unmentioned related overflow in the mean, none of which makes the report wrong."
+  },
+  "run_at": "2026-12-05T10:55:12Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

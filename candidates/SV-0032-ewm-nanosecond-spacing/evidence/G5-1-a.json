@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-1-a.json",
+      "evidence/G2-1-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G1-1.json": "73686bc330bcbb56b4dbe8b59fc10b3b18c87dabacc23f4a4a721569e8777cad",
+      "evidence/G2-1-a.json": "4a4dc50eae70d2081546a93f19bf9860155aed805b1175f903919ba39cf9a51a",
+      "evidence/G2-1-b.json": "f45ca04b868a38973a6dd2d7f272b2175fdb22a65b6f9cd1faaf54fc4401888e",
+      "evidence/G3-1-a.json": "278468712d144e5b106c2a74ca76744988c8cc355d186a45985717dcb900be12",
+      "evidence/G3-1-refuter.json": "81a5db6769e7b85cab7b762d631367771ae6852f9b8ea05250ca21266248923c",
+      "evidence/G4-1-a.json": "7a261b6c8d0d455c0d445ca8eb1f67227cf36841843292b77e3f6e7ecc4c282f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G5-a-claude-20261205T092541Z",
+    "packet_sha256": "a36f07ad591635ffa37e1995fc53c155e662e1d031ef9e8788dff89cef965944",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "9c3d9ee426193b64e0c99efed8921052a07c046af806c31334998648694a4c7e",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "0.5",
+      "project": "pandas",
+      "uploaded": "2026-11-30T17:13:53.491000Z",
+      "version": "3.1.2",
+      "wheel_sha256": "e197a15ffe7a712afedbbf28cd3d4149bbf1f08a2bfad48c86141fcf22ec5d01"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "a reported statistic or estimate",
+        "score": 2,
+        "why": "The wrong number is the exponentially weighted mean the user asked for, and nothing here shows it going on to change a specific conclusion or decision."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "A 1 ns half-life on 1 ns spacing sits at the resolution limit of datetime64[ns]; material error needs ns-unit timestamps with roughly microsecond-scale or finer half-lives, so I take the lower anchor over the 'timestamps' one, and the latest release (pandas 3.1.2) is affected."
+      },
+      "silence": {
+        "anchor": "silent, plausible, wrong",
+        "score": 3,
+        "why": "The call returns an ordinary-looking in-range mean, and the G1 run shows return code 0 with empty stderr."
+      },
+      "wrongness": {
+        "anchor": "badly wrong value, NaN or inf where a finite answer exists, or an error raised on valid input",
+        "score": 2,
+        "why": "For the claimed input the documented half-life decay disappears entirely (0.5 instead of 2/3, and G3 found 0.0 with adjust=False), although the error shrinks to a small precision loss at longer half-lives."
+      }
+    },
+    "scores": {
+      "consequence": 2,
+      "reach": 1,
+      "silence": 3,
+      "wrongness": 2
+    },
+    "severity": "S2",
+    "total": 8,
+    "why": "Total is 2+3+1+2 = 8, which is band S2 by the rubric's arithmetic. In practice the scope is narrow, and a report should say so plainly.\n\n**Measured scope.** These are local probes on the pinned build, using 2026 irregular ns-unit ticks with mean gap equal to the half-life, standard-normal values, and the same offsets rebased to 1970 as the reference. Maximum absolute error in the mean:\n\n| Half-life | adjust=True | adjust=False |\n|---|---|---|\n| 100 ns | 1.0 | 3.35 |\n| 1 \u00b5s | 0.10 | 0.42 |\n| 10 \u00b5s | 0.0096 | 0.040 |\n| 100 \u00b5s | 0.0014 | 0.0043 |\n| 1 ms | 1e-4 | 5e-4 |\n| 1 s | about 1e-7 | about 4e-7 |\n\n- Regularly spaced daily and whole-second data stored as ns gave zero error.\n- Microsecond-unit times, which `to_datetime` and `date_range` produced by default for microsecond input in this build, returned the correct 2/3.\n- Explicit ns-unit times, nanosecond strings and integer input with `unit=\"ns\"` returned 0.5.\n\n**Bug fix, not a behaviour change.** Differencing the int64 ticks before converting to float needs only a few lines in `_calculate_deltas`. Applied in memory, it returns 2/3 for the claimed call. The installed `test_ewm.py` and `test_groupby.py`, filtered to `ewm or times or halflife`, gave 309 passed and 28 skipped with the patch, and the patched helper was called 155 times. No API change or deprecation is needed.\n\nA real patch should keep the large-gap case safe. The G3 refuter showed that int64 subtraction overflows across the full ns range. I also saw non-monotonic times accepted without an error, so a fix should not assume differences are non-negative without checking.\n\n**Likely acceptance.** The docs require `datetime64[ns]` times and define half-life with no stated resolution floor, so the input is not documented as unsupported. G4 found a merged pandas fix (PR #66582) for the same kind of one-nanosecond float64 loss in timedelta sums, found no upstream report of the EWM case, and found it not fixed on main. A short report with a small fix is plausibly welcome. It could cite #66551 and #66582 as related.\n\n**Limits.** I did not read pandas' contributing guide or do new upstream triage, because this gate does not grant public-page access; the acceptance judgement rests on the G4 record. The report should not suggest that typical daily, second-level or microsecond-unit time series are badly affected.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T09:27:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 8/12); worth reporting: True.",
+  "verdict": "pass"
+}

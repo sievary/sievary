@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0018",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0018-cov-weight-scaling G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "abca082e7961882a72ff386d483e3910029e8d333cf142cdb41b616af756071a",
+      "evidence/G1-1.json": "147f1ab6e689c1bf471c07f9afdf016da93454befbeb0ff68ffa35f4a3be8c2f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0018/G2-b-claude-20261205T081416Z",
+    "packet_sha256": "8d47ad4eaf1e9928550612229064861198a0ddf1d4528ebcc81b685083800bcb",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "b693afdde042257e6bc035e570a07efcaf02b173143a2954abe4425037613d7d",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "Defaults: rowvar=True, so the 1-D input is one variable with two observations. bias=False and ddof=None give ddof=1. fweights are all 1. The call's float() wrapper means the result is a single scalar.\n\n\"Correct output\" means the exact real-arithmetic value of the documented estimator. The docs call aweights relative weights and state no lower limit on their size.\n\nNumerical caveat: 1e-200 is an ordinary normal double, but intermediate products such as v1\u00b2 and v2 (about 1e-400) fall below the binary64 range. Evaluating the Notes recipe literally in float64 would therefore underflow and would not reliably give 2. The Notes describe the recipe as an outline and say nothing about extreme weight scales. Whether a floating-point implementation is obliged to handle this range is a separate judgement from the mathematical value derived here.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\n\n\ndef cov_documented(x, a, f=None, ddof=1):\n    \"\"\"Exact evaluation of the algorithm in the docstring Notes, one variable.\"\"\"\n    f = f or [1] * len(x)\n    x = [F(v) for v in x]\n    a = [F(v) for v in a]\n    w = [fi * ai for fi, ai in zip(f, a)]\n    v1 = sum(w)\n    v2 = sum(wi * ai for wi, ai in zip(w, a))\n    mean = sum(xi * wi for xi, wi in zip(x, w)) / v1\n    d = [xi - mean for xi in x]\n    s = sum(di * wi * di for di, wi in zip(d, w))\n    return s * v1 / (v1 ** 2 - ddof * v2)\n\n\n# exact binary64 value of the literal 1e-200, as passed in the call\nr_bin = cov_documented([1.0, 3.0], [1e-200, 1e-200])\n# exact decimal 10^-200\nr_dec = cov_documented([1, 3], [F(1, 10 ** 200)] * 2)\n# scale invariance check: unit weights, and the unweighted (N-1) sample variance\nr_unit = cov_documented([1, 3], [1, 1])\nr_plain = sum((F(v) - 2) ** 2 for v in (1, 3)) / (2 - 1)\n\nprint(r_bin, r_dec, r_unit, r_plain)\nassert r_bin == r_dec == r_unit == r_plain == 2\nprint(float(r_bin))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "2.0",
+    "method": "Exact rational arithmetic with fractions.Fraction on the algorithm in the docstring Notes. With equal weights c on x = [1, 3]: the weighted mean is 2, the weighted sum of squares is 2c, v1 = 2c and v2 = 2c\u00b2. The ddof=1 estimate is 2c\u00b7v1/(v1\u00b2 \u2212 v2) = 2 for any c > 0. The result was the same for the exact binary64 value of 1e-200, for exact 10^-200, for unit weights, and for the plain (N\u22121) sample variance. I did not run call.py. I also left the agent mail inbox unread to keep this lane blind."
+  },
+  "run_at": "2026-12-05T08:14:50Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 2.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

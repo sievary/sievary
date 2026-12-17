@@ -1,0 +1,50 @@
+schema: sievary.candidate/v0
+id: SV-0069
+title: SciPy randint.var(0, 2**32) returns -0.0833 for the uniform distribution on the 32-bit unsigned integers
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.randint.var
+  source_paths:
+  - scipy/stats/_discrete_distns.py
+claim:
+  summary: stats.randint.var(0, 2**32) returns -0.08333333333333333 without a warning; the variance is
+    (2**64 - 1)/12 = 1.5372286728091292e+18, and std() gives nan. _stats squares high - low in int64, which
+    wraps once high - low exceeds about 3.04e9; randint(0, 10**10).var() is 13 times too small.
+  observed: '-0.08333333333333333'
+  expected: '1.5372286728091292e+18'
+  derivation: 'The documented pmf is 1/(high - low) on k = low, ..., high - 1, the discrete uniform
+    distribution on n = high - low points, whose variance is (n^2 - 1)/12. With n = 2^32 that is
+    (18446744073709551616 - 1)/12 = 1537228672809129301.25, which rounds to 1.5372286728091292e+18 in
+    binary64. A variance cannot be negative.'
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_discrete_distns.py#L1194-L1199
+    quote: '`randint` takes :math:`\texttt{low}` and :math:`\texttt{high}` as shape parameters.'
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_distn_infrastructure.py#L1426
+    quote: Variance of the distribution.
+  supported_input: low = 0 and high = 2**32 are integers with low < high, the documented domain; the
+    distribution is the uniform one on every uint32 value, and randint.rvs(0, 2**32) samples it.
+  call: |
+    from scipy import stats
+
+    print(stats.randint.var(0, 2**32))
+  tolerance: correctly rounded binary64
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: test_stats_large_range
+  neighbor_selector: scipy/stats/tests/test_distributions.py::TestRandInt
+provenance:
+  submitted_by: claude.lead
+  submitted_at: '2026-12-05'
+  found_with: The lead's screen of scipy.stats (coordination/screens/impossible-moments, tail run after
+    nhypergeom), which flags a negative variance among other impossible values; randint had 14 hits at
+    bounds near 1e12. The lead then checked 32-bit bounds, measured the error against exact integer
+    arithmetic and wrote the patch (Claude Opus 5.5).
+  origin: coordination/screens/impossible-moments/hits-seed1-tail.txt
+security: false

@@ -1,0 +1,44 @@
+diff --git a/scipy/stats/_circstats.py b/scipy/stats/_circstats.py
+index 675e78d..4048091 100644
+--- a/scipy/stats/_circstats.py
++++ b/scipy/stats/_circstats.py
+@@ -2,7 +2,8 @@ import math
+ from math import pi
+ import scipy._external.array_api_extra as xpx
+ from scipy._lib._array_api import (array_namespace, xp_promote, xp_capabilities, is_jax,
+-                                   xp_vector_norm, is_marray, xp_size, xp_device)
++                                   xp_vector_norm, is_marray, is_numpy, xp_size,
++                                   xp_device)
+ from scipy.stats._axis_nan_policy import _axis_nan_policy_factory, _broadcast_arrays
+ from scipy.stats._stats_py import _xp_mean
+ 
+@@ -303,9 +304,17 @@ def _circfuncs_common_input_validation(sample, high, low, *, xp):
+     return sample, high, low
+ 
+ 
++def _circfuncs_reduce_phase(angles, period, *, xp):
++    # Reduce in the original units before a rounded scale factor can lose phase.
++    # For radians, sin and cos already reduce using a more precise value of pi.
++    if is_numpy(xp) and period == 2 * pi:
++        return angles
++    reduce = (period != 2 * pi) & (xp.abs(angles) >= period)
++    return xp.where(reduce, angles % period, angles)
++
++
+ def _circfuncs_common_calc(samples, period, *, xp):
+-    # Recast samples as radians that range between 0 and 2 pi and calculate
+-    # the sine and cosine
++    samples = _circfuncs_reduce_phase(samples, period, xp=xp)
+     scaled_samples = samples * ((2.0 * pi) / period)
+     sin_samp = xp.sin(scaled_samples)
+     cos_samp = xp.cos(scaled_samples)
+@@ -405,7 +414,8 @@ def circmean(samples, high=2*pi, low=0, axis=None, nan_policy='propagate'):
+     res = xp.atan2(sin_sum, cos_sum)
+ 
+     res = res[()] if res.ndim == 0 else res
+-    return (res * (period / (2.0 * pi)) - low) % period + low
++    low_phase = _circfuncs_reduce_phase(low, period, xp=xp)
++    return (res * (period / (2.0 * pi)) - low_phase) % period + low
+ 
+ 
+ @xp_capabilities(marray=True)

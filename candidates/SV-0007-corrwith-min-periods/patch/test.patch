@@ -1,0 +1,27 @@
+diff --git a/pandas/tests/frame/methods/test_cov_corr.py b/pandas/tests/frame/methods/test_cov_corr.py
+index 10d7606..b592f8f 100644
+--- a/pandas/tests/frame/methods/test_cov_corr.py
++++ b/pandas/tests/frame/methods/test_cov_corr.py
+@@ -513,6 +513,22 @@ class TestDataFrameCorrWith:
+         expected = pd.Series([0.57735, 0.57735], index=["A", "B"])
+         tm.assert_series_equal(result, expected)
+ 
++    @pytest.mark.parametrize("method", ["pearson", "spearman", "kendall"])
++    @pytest.mark.parametrize("axis", [0, 1])
++    def test_corrwith_frame_min_periods(self, method, axis):
++        if method != "pearson":
++            pytest.importorskip("scipy")
++
++        left = pd.DataFrame({"a": [1, 2, 3, np.nan], "b": [1, 2, 3, 4]})
++        right = pd.DataFrame({"a": [10, 20, np.nan, 40], "b": [10, 20, 30, np.nan]})
++        # Only two observations are present in both frames for column "a".
++        expected = pd.Series({"a": np.nan, "b": 1.0})
++        if axis == 1:
++            left, right = left.T, right.T
++
++        result = left.corrwith(right, axis=axis, method=method, min_periods=3)
++        tm.assert_series_equal(result, expected)
++
+     @pytest.mark.parametrize("dtype", ["Int64", "int64[pyarrow]"])
+     def test_corrwith_series_ea_frame_is_float64(self, dtype):
+         # GH#61812 apply retains the frame's extension dtype for a pointwise

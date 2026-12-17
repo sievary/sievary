@@ -1,0 +1,49 @@
+diff --git a/numpy/lib/_function_base_impl.py b/numpy/lib/_function_base_impl.py
+index b54f4da..79b2f7b 100644
+--- a/numpy/lib/_function_base_impl.py
++++ b/numpy/lib/_function_base_impl.py
+@@ -1552,6 +1552,23 @@ def diff(a, n=1, axis=-1, prepend=np._NoValue, append=np._NoValue):
+     return a
+ 
+ 
++def _interp_phase(values, period):
++    coords = np.asarray(values)
++    if coords.dtype.kind in 'iu' and (
++        isinstance(period, int) or isinstance(period, float) and math.isfinite(period)
++    ) and period <= 2**53:
++        # Reduce integers before converting to binary64. For a period p/q,
++        # removing a multiple of p removes whole periods, and the remainder
++        # (below p <= 2**53) converts to binary64 exactly.
++        numerator, denominator = period.as_integer_ratio()
++        dtype = np.uint64 if coords.dtype.kind == 'u' else np.int64
++        values = np.asarray(coords.astype(dtype, copy=False) % numerator,
++                            dtype=np.float64)
++        if denominator == 1:
++            return values
++    return np.asarray(values, dtype=np.float64) % period
++
++
+ def _interp_dispatcher(x, xp, fp, left=None, right=None, period=None):
+     return (x, xp, fp)
+ 
+@@ -1676,17 +1693,15 @@ def interp(x, xp, fp, left=None, right=None, period=None):
+         left = None
+         right = None
+ 
+-        x = np.asarray(x, dtype=np.float64)
+-        xp = np.asarray(xp, dtype=np.float64)
++        # normalizing periodic boundaries
++        x = _interp_phase(x, period)
++        xp = _interp_phase(xp, period)
+         fp = np.asarray(fp, dtype=input_dtype)
+ 
+         if xp.ndim != 1 or fp.ndim != 1:
+             raise ValueError("Data points must be 1-D sequences")
+         if xp.shape[0] != fp.shape[0]:
+             raise ValueError("fp and xp are not of the same length")
+-        # normalizing periodic boundaries
+-        x = x % period
+-        xp = xp % period
+         asort_xp = np.argsort(xp)
+         xp = xp[asort_xp]
+         fp = fp[asort_xp]

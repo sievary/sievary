@@ -1,0 +1,42 @@
+diff --git a/numpy/_core/src/umath/loops.c.src b/numpy/_core/src/umath/loops.c.src
+index 6f3475c..6003d20 100644
+--- a/numpy/_core/src/umath/loops.c.src
++++ b/numpy/_core/src/umath/loops.c.src
+@@ -22,6 +22,7 @@
+ 
+ #include "ufunc_object.h"
+ 
++#include <float.h>
+ #include <string.h> /* for memchr */
+ 
+ /*
+@@ -2093,6 +2094,7 @@ HALF_ldexp_int64(char **args, npy_intp const *dimensions, npy_intp const *steps,
+  * #c = f, , l#
+  * #C = F, , L#
+  * #SIMD = 1, 1, 0#
++ * #LIM = FLT, DBL, LDBL#
+  */
+ 
+ #if !@SIMD@
+@@ -2395,8 +2397,19 @@ NPY_NO_EXPORT void
+ @TYPE@_sign(char **args, npy_intp const *dimensions, npy_intp const *steps, void *NPY_UNUSED(func))
+ {
+     UNARY_LOOP {
+-        const @ftype@ in_r = ((@ftype@ *)ip1)[0];
+-        const @ftype@ in_i = ((@ftype@ *)ip1)[1];
++        @ftype@ in_r = ((@ftype@ *)ip1)[0];
++        @ftype@ in_i = ((@ftype@ *)ip1)[1];
++        if (npy_isfinite(in_r) && npy_isfinite(in_i)) {
++            const @ftype@ abs_r = npy_fabs@c@(in_r);
++            const @ftype@ abs_i = npy_fabs@c@(in_i);
++            const @ftype@ scale = abs_r > abs_i ? abs_r : abs_i;
++            if (NPY_UNLIKELY(scale > @LIM@_MAX / 2 ||
++                             (scale != 0 && scale < @LIM@_MIN))) {
++                /* Rescale before hypot can overflow or round to a subnormal. */
++                in_r /= scale;
++                in_i /= scale;
++            }
++        }
+         const @ftype@ in_abs = npy_hypot@c@(in_r, in_i);
+         if (NPY_UNLIKELY(npy_isnan(in_abs))) {
+             ((@ftype@ *)op1)[0] = NPY_NAN@C@;

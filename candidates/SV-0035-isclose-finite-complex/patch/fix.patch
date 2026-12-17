@@ -1,0 +1,49 @@
+diff --git a/numpy/_core/numeric.py b/numpy/_core/numeric.py
+index 0549f04..dc411c0 100644
+--- a/numpy/_core/numeric.py
++++ b/numpy/_core/numeric.py
+@@ -2466,10 +2466,41 @@ def isclose(a, b, rtol=1.e-5, atol=1.e-8, equal_nan=False):
+             print(err_msg)
+ 
+     with errstate(invalid='ignore'):
++        finite_y = isfinite(y)
++        oversized = None
++        if isinstance(y, complex) or (dtype is not None and dtype.kind == 'c'):
++            with errstate(over='ignore'):
++                # Python's complex abs raises for a finite overflowing norm.
++                abs_y = float(absolute(y)) if dtype is None else abs(y)
++            oversized = isinf(abs_y) & finite_y
++        else:
++            abs_y = abs(y)
++
++        if oversized is not None and oversized.any():
++            # Scale both sides before subtraction or taking a norm. A factor
++            # of four leaves room even for the distance between opposite
++            # corners of the finite complex range.
++            real_type = asarray(abs_y).dtype.type
++            scale = where(oversized, real_type(0.25), real_type(1))
++            with errstate(under='ignore'):
++                scaled_y = scale * y
++                distance = abs(scale * x - scaled_y)
++                magnitude = abs(scaled_y)
++                # Use the distance dtype for scaled comparisons so the
++                # tolerance does not overflow early for wider inputs.
++                tolerance = (scale.astype(distance.dtype, copy=False) * atol
++                             + rtol * magnitude.astype(distance.dtype, copy=False))
++                if distance.dtype != magnitude.dtype and not oversized.all():
++                    # Keep the original tolerance dtype on unscaled entries.
++                    unscaled_magnitude = where(oversized, real_type(0), abs_y)
++                    tolerance = where(oversized, tolerance,
++                                      atol + rtol * unscaled_magnitude)
++                close = less_equal(distance, tolerance)
++            close &= ~oversized | isfinite(x)
++        else:
++            close = less_equal(abs(x - y), atol + rtol * abs_y)
+ 
+-        result = (less_equal(abs(x - y), atol + rtol * abs(y))
+-                  & isfinite(y)
+-                  | (x == y))
++        result = close & finite_y | (x == y)
+         if equal_nan:
+             result |= isnan(x) & isnan(y)
+ 

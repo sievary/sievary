@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0039",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0039-extended-complex-domain G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "51bd295ee0ec33b018141c8c7d7610d7426355e3c94c7cd570347ef789cf05c7",
+      "evidence/G1-1.json": "63816cf8a7777bf895e38770628adf75241cba7c654c69b528bd243093b6748b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0039/G2-b-claude-20261205T095218Z",
+    "packet_sha256": "37600aefce273475eb50f377abc4fcd13c4e659d45f9ec1b7d1632d3813a94ec",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "577cab36be216d21ac17ed5631f7a3a6fbfe81c071b397b20f738e4227eaff0c",
+  "result": {
+    "agrees_with_claim": null,
+    "agrees_with_library": null,
+    "assumptions": "- np.longdouble is the x86 80-bit extended type with a 64-bit significand, so 2**57, 2**57+2 and 2**57+4 are exact and distinct.\n- domain=None means the domain runs from the smallest root to the largest, [2**57, 2**57+4]. The roots have zero imaginary part, so their ordering is unambiguous.\n- The domain and window mapping does not change the represented function of x, which is the product (x - r0)(x - r1).\n- The result is complex because the roots are complex, hence -4+0j. The docs do not promise that extended precision is preserved. The exact mathematical value is -4 either way, although a double-precision domain could not separate these two roots.\n- After the derivation, running call.py printed (nan+nanj) with divide-by-zero warnings in the domain mapping. This did not change the derived value.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nbase=F(2)**57\nr=[base, base+4]\nx=base+2\nv=F(1)\nfor ri in r: v*=x-ri\nprint(v)\n# mapped form check: domain [min,max] -> window [-1,1]\na,b=r; scl=F(2)/(b-a); off=-1-scl*a\nu=off+scl*x; w=F(1)\nfor ri in r: w*=u-(off+scl*ri)\nprint(w/scl**2)\n# representability in 64-bit significand\nfor n in (2**57,2**57+2,2**57+4):\n    m=n\n    while m%2==0: m//=2\n    print(n, m.bit_length())\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "(-4+0j)",
+    "method": "Exact rational arithmetic with fractions.Fraction. Evaluated the documented product (x - r0)(x - r1) at x = 2**57+2 with roots 2**57 and 2**57+4. Cross-checked with the exact affine domain-to-window mapped form, which also gives -4. All inputs fit in the 64-bit significand of x86 extended long double.",
+    "tolerance": "missing versus finite"
+  },
+  "run_at": "2026-12-05T09:52:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Could not compare: the derived value or a claimed value is not a numeric literal under 'missing versus finite'.",
+  "verdict": "inconclusive"
+}

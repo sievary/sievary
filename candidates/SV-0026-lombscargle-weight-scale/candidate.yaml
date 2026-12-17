@@ -1,0 +1,49 @@
+schema: sievary.candidate/v0
+id: SV-0026
+title: Finite equal sample weights erase a normalized Lomb–Scargle peak
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.signal.lombscargle
+  source_paths:
+  - scipy/signal/_spectral_py.py
+claim:
+  summary: With four equal sample weights of 2**1023, normalized power at the frequency of a sampled cosine
+    is NaN.
+  observed: nan
+  expected: '1.0'
+  derivation: Equal positive weights cancel in the ratio of residual sums of squares. The cosine matches
+    all four samples at this frequency. The constant fit leaves positive residual, so the normalized power
+    is one.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/signal/_spectral_py.py#L72-L76
+    quote: Weights for each sample. Weights must be nonnegative.
+  supported_input: The four binary64 weights are finite, identical, strictly positive and have an exactly
+    representable power-of-two value.
+  call: |
+    import numpy as np
+    from scipy.signal import lombscargle
+
+    t = np.arange(4, dtype=float)
+    y = np.array([1., 0., -1., 0.])
+    omega = np.array([np.pi / 2])
+    weights = np.full(4, float(2**1023))
+    print(lombscargle(t, y, omega, weights=weights, floating_mean=True, normalize=True).item())
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: extreme_weight_scale
+  neighbor_selector: scipy/signal/tests/test_spectral.py::TestLombscargle
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry. Codex adapted the public-API
+    example and replayed it on the pinned development wheel.
+  origin: SCIPY-005 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-005-lombscargle-weights
+security: false

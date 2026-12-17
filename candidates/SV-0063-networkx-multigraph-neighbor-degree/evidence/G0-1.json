@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0063",
+  "command": "sievary --repo-root . gate candidates/SV-0063-networkx-multigraph-neighbor-degree G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "d2f1790474cb8b0f7787c3fa697239ba39cf97d22929b7a7b90923f870030c68",
+      "reproduce.py": "fad20f0a632d508ed46b6574f5513ab34db9c11d63e4814e387734128425d41b"
+    }
+  },
+  "record_sha256": "4bc203f4115dd45a25531f90002f1f186ab1838656fe0ce4ed394652926416cc",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T11:44:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

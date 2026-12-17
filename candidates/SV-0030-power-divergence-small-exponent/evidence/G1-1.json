@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0030",
+  "command": "sievary reproduce candidates/SV-0030-power-divergence-small-exponent --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "b63c98b552d904fabad2a7b0653cbbcaa82f694ef82a9ec1bd2511a95980bdad",
+      "reproduce.py": "7a5755abf8f9fea51c82723c8e36d0c79907f59ea6402a07e322b1ed95b7bb58"
+    }
+  },
+  "record_sha256": "e6f8a63053656e3aa707d50b358daf29b653afca7c1b09d414f5d70533283bb0",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "For exponent \u03bb, each count O contributes 2*O*((O/E)**\u03bb - 1)/(\u03bb*(1 + \u03bb)). Evaluating both contributions with 100 decimal digits preserves their difference from zero.",
+      "expected": "0.903405746332953",
+      "head_checked_at": "2026-12-05T08:32:29Z",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"0.903405746332953\", \"detail\": \"For exponent \\u03bb, each count O contributes 2*O*((O/E)**\\u03bb - 1)/(\\u03bb*(1 + \\u03bb)). Evaluating both contributions with 100 decimal digits preserves their difference from zero.\"}\n",
+      "stdout_sha256": "cff0654d44be638566cf8ecd7213a9b31b280fa169d6de46fb4f9d9c6f371dc9",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "For exponent \u03bb, each count O contributes 2*O*((O/E)**\u03bb - 1)/(\u03bb*(1 + \u03bb)). Evaluating both contributions with 100 decimal digits preserves their difference from zero.",
+      "expected": "0.903405746332953",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"0.903405746332953\", \"detail\": \"For exponent \\u03bb, each count O contributes 2*O*((O/E)**\\u03bb - 1)/(\\u03bb*(1 + \\u03bb)). Evaluating both contributions with 100 decimal digits preserves their difference from zero.\"}\n",
+      "stdout_sha256": "cff0654d44be638566cf8ecd7213a9b31b280fa169d6de46fb4f9d9c6f371dc9",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:32:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

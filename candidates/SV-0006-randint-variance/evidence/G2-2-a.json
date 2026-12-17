@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-4.json"
+    ],
+    "files": {
+      "candidate.yaml": "52eae648c0c8724988e52198d6837201e87bc2bf664a3b95b92446d9a32e3d43",
+      "evidence/G1-4.json": "98aeba808784b683c8df28b053974e9d60e6da987e74640e790e320bb08644c3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G2-a-codex-20261205T082842Z",
+    "packet_sha256": "4df86da90271b36089b790540e9636fb4ea6c884aa436fc2a5c6ec1be9b8ca2a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "8e92df192d94cd3a9e4704e6e3d43a4ab3367f464d722d92e1bf35b7efbaff89",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied method documentation delegates the shape parameter definitions to the distribution docstring. I used the standard randint convention of a discrete uniform distribution with an inclusive lower bound and an exclusive upper bound.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nlow, high = 0, 2**32\ncount = high - low\n# With loc=0 and low=0, the outcomes are 0 through count - 1.\nmean = Fraction(count - 1, 2)\nsecond_moment = Fraction((count - 1) * (2 * count - 1), 6)\nvariance = second_moment - mean**2\nprint(variance)\nprint(repr(float(variance)))",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "1.5372286728091292e+18",
+    "method": "Computed the first and second moments using closed-form sums and exact rational arithmetic. The population variance is exactly 1537228672809129301.25, which was rounded to a Python float for the reported value."
+  },
+  "run_at": "2026-12-05T08:29:10Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.5372286728091292e+18 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

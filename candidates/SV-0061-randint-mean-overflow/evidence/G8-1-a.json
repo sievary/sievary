@@ -1,0 +1,61 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0061",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0061-randint-mean-overflow G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-review.json",
+      "evidence/G6-1-script.json",
+      "evidence/G7-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "6378f5cd9cbf3d365f13800751a61f535e384a0f419292f02ca3af553f9b38e0",
+      "evidence/G6-1-review.json": "7d39ece52239fc1ffd0ee0aeeea1372ac39945571bbd35da863df96f690da481",
+      "evidence/G6-1-script.json": "62812ebf5928ad587178ea2bf89a3ab0fa396ae1d3d646eff07547250746522e",
+      "evidence/G7-1-a.json": "399058e1402bc82d169158746de8f5009a1a08b0314591211e05111b9dbd22b1",
+      "patch/fix.patch": "7294be5d1ae3cb96646e7d6beb27d27a163abf5f7abe6920fdb5b54f1125649e",
+      "patch/test.patch": "9fe0cc9e7fdec86ad06410577277da30b8e7681e29183849a8964b1ee31edd0b",
+      "report.md": "416f7f58a1f8c5fb90013c8eaeaf42f2b0c84501e03371318179499acb002e02"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0061/G8-a-claude-20261205T111416Z",
+    "packet_sha256": "04a96ac4556d4520529ecd2fbf96a525082422338768ccbb323859811f78a156",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "7603b65b10fe266ea231dad29811f19e5cb3295933a56e2fd72789716f807f0f",
+  "result": {
+    "confusions": [
+      "The report does not mention that the same _stats function still has an endpoint-dtype overflow in the variance: with the patch applied, randint.stats(np.int8(100), np.int8(116), moments='mv') gives mean 107.5 but variance -0.0833, which is negative (d*d overflows int8; the true value is 21.25). The regression test uses exactly this pair, so a maintainer would likely ask. One sentence saying the variance is out of scope, or extending the fix, would help.",
+      "'The bug is present in SciPy 1.18.1' is stated without output or any note on how it was checked. The reproducer is pinned only to a dev commit, so I could not confirm this from the materials.",
+      "'The patch pair applies to checked main at 8eb5fdd...' is awkwardly worded ('patch pair', 'checked main') and refers to two files, while the report shows one combined diff. It could simply say the patch also applies to main at that commit.",
+      "The footer says the report 'was reviewed by a person before posting'. Nothing in the packet shows that this has happened, so confirm it is true before posting.",
+      "NumPy version is not given. This is minor, since the mixed int64/uint64 and NumPy scalar cases depend on NumPy promotion rules."
+    ],
+    "observed_output": "Installed SciPy 2.0.0.dev0+git20261201.9542bb9, Python 3.14.10, NumPy 2.6.0.dev0+git20261129.61ae52f. The report's reproducer printed:\nActual: -4.611686018427388e+18\nExpected: 4.611686018427388e+18\nThis matches the report exactly.",
+    "patch_check": "upstream/_discrete_distns.py is byte-identical to the installed module. I copied the installed scipy package into scratch/pristine and scratch/patched and symlinked scipy.libs beside each (the first import failed without it). I applied fix.patch and test.patch with patch -p1 to the patched copy, and only test.patch to the pristine copy. fix.patch applied to a copy of upstream/ gave the same module file as the patched copy. I confirmed via __file__ that each run imported its scratch copy.\n\nPristine: the reproducer gave -4.611686018427388e+18. test_discrete_distns.py gave 4 failed (all four new cases) and 89 passed; for example, the mixed int64/uint64 case returned -0.5 instead of 1.0.\n\nPatched: the reproducer gave 4.611686018427388e+18, and 93 tests passed (89 existing plus 4 new).\n\nSpot checks of ordinary ints, floats, NaN, invalid bounds, arrays and empty arrays gave the same results before and after. int8(100), int8(116) changed from -20.5 to 107.5. Its variance is still -0.0833 after the patch. Python ints of 2**70 raise TypeError both before and after.\n\nThe cited line ranges match the local sources. I did not check the GitHub links online, the SciPy 1.18.1 claim, applicability to main at 8eb5fdd, or the related-issue search.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows the reported negative mean exactly. The report explains the problem, why it is wrong, the cause and the fix without needing other material. The patch corrects the result, and the claim that all four new cases fail before and pass after, with the 89 existing tests still passing, held up. The main caveat is that the adjacent variance overflow in the same function is neither fixed nor mentioned; it does not make any statement about the mean wrong. The SciPy 1.18.1 and main-branch claims were not checked."
+  },
+  "run_at": "2026-12-05T11:15:16Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

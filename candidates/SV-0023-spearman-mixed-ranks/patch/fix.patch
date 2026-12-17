@@ -1,0 +1,327 @@
+diff --git a/scipy/_lib/_array_api.py b/scipy/_lib/_array_api.py
+index 7f03b8b..be7d311 100644
+--- a/scipy/_lib/_array_api.py
++++ b/scipy/_lib/_array_api.py
+@@ -6,6 +6,7 @@ https://data-apis.org/array-api/latest/purpose_and_scope.html
+ The SciPy use case of the Array API is described on the following page:
+ https://data-apis.org/array-api/latest/use_cases.html#use-case-scipy
+ """
++import math
+ import operator
+ import os
+ import dataclasses
+@@ -494,6 +495,12 @@ def xp_result_type(*args, force_floating=False, xp):
+         return xp.result_type(*float_args, xpx.default_dtype(xp))
+ 
+ 
++def _int_dtype_is_exact_in_float(int_dtype, float_dtype, *, xp):
++    """Whether every value of an integer dtype is exact in a float dtype."""
++    precision = int(1 - math.log2(xp.finfo(float_dtype).eps))
++    return xp.iinfo(int_dtype).max < 2**precision
++
++
+ def xp_promote(*args, broadcast=False, force_floating=False, order=None, xp):
+     """
+     Promotes elements of *args to result dtype, ignoring `None`s.
+diff --git a/scipy/stats/_axis_nan_policy.py b/scipy/stats/_axis_nan_policy.py
+index e761b72..2495aa2 100644
+--- a/scipy/stats/_axis_nan_policy.py
++++ b/scipy/stats/_axis_nan_policy.py
+@@ -13,7 +13,9 @@ from scipy._lib._docscrape import FunctionDoc, Parameter
+ from scipy._lib._util import _contains_nan, AxisError, _get_nan
+ from scipy._lib._array_api import (array_namespace, is_numpy, xp_size, xp_copy,
+                                    xp_promote, is_dask, is_jax, xp_capabilities,
+-                                   is_lazy_array, xp_device)
++                                   is_lazy_array, xp_device, _asarray,
++                                   _xp_result_devices, xp_result_type,
++                                   _int_dtype_is_exact_in_float)
+ import scipy._external.array_api_extra as xpx
+ 
+ import inspect
+@@ -192,20 +194,23 @@ def _remove_sentinel(samples, paired, sentinel):
+     # could consolidate with `_remove_nans`, but it's not quite as simple as
+     # passing `sentinel=np.nan` because `(np.nan == np.nan) is False`
+ 
++    if not isinstance(sentinel, tuple):
++        sentinel = (sentinel,) * len(samples)
++
+     # potential optimization: don't copy arrays that don't contain sentinel
+     if not paired:
+-        return [sample[sample != sentinel] for sample in samples]
++        return [sample[sample != value] for sample, value in zip(samples, sentinel)]
+ 
+     # for paired samples, we need to remove the whole pair when any part
+-    # has a nan
+-    sentinels = (samples[0] == sentinel)
+-    for sample in samples[1:]:
+-        sentinels = sentinels | (sample == sentinel)
++    # has a sentinel
++    sentinels = (samples[0] == sentinel[0])
++    for sample, value in zip(samples[1:], sentinel[1:]):
++        sentinels = sentinels | (sample == value)
+     not_sentinels = ~sentinels
+     return [sample[not_sentinels] for sample in samples]
+ 
+ 
+-def _masked_arrays_2_sentinel_arrays(samples):
++def _masked_arrays_2_sentinel_arrays(samples, *, separate_samples=False):
+     # masked arrays in `samples` are converted to regular arrays, and values
+     # corresponding with masked elements are replaced with a sentinel value
+ 
+@@ -221,15 +226,30 @@ def _masked_arrays_2_sentinel_arrays(samples):
+                 "and will be removed in SciPy 2.4.0. See function documentation "
+                 "for alternatives.")
+     warnings.warn(message, DeprecationWarning, stacklevel=4)
++
++    if separate_samples:
++        # Choose a sentinel for each sample so an integer sample need never
++        # be combined with floating-point data. Widen small dtypes to leave
++        # room for the sentinel even if all their values occur in the sample.
++        out, sentinels = [], []
++        for sample in samples:
++            dtype = sample.dtype
++            minimum_dtype = {'i': np.int64, 'u': np.uint64}.get(dtype.kind, np.float64)
++            dtype = np.result_type(dtype, minimum_dtype)
++            converted, sentinel = _replace_masked_with_sentinel([sample], dtype)
++            out.extend(converted)
++            sentinels.append(sentinel)
++        return out, tuple(sentinels)
++
++    dtype = np.result_type(*samples)
++    return _replace_masked_with_sentinel(samples, dtype)
++
++
++def _replace_masked_with_sentinel(samples, dtype):
+     # Choose a sentinel value. We can't use `np.nan`, because sentinel (masked)
+     # values are always omitted, but there are different nan policies.
+-    dtype = np.result_type(*samples)
+     dtype = dtype if np.issubdtype(dtype, np.number) else np.float64
+-    for i in range(len(samples)):
+-        # Things get more complicated if the arrays are of different types.
+-        # We could have different sentinel values for each array, but
+-        # the purpose of this code is convenience, not efficiency.
+-        samples[i] = samples[i].astype(dtype, copy=False)
++    samples = [sample.astype(dtype, copy=False) for sample in samples]
+ 
+     inexact = np.issubdtype(dtype, np.inexact)
+     info = np.finfo if inexact else np.iinfo
+@@ -415,16 +435,19 @@ def _axis_nan_policy_factory(tuple_to_result, default_axis=0,
+         example, `gmean` accepts as its first argument a sample `a` but
+         also `weights` as a fourth, optional keyword argument. In this case, we
+         use `n_samples=1` and kwd_samples=['weights'].
+-    override : dict, default: {'vectorization': False, 'nan_propagation': True}
++    override : dict, optional
+         Pass a dictionary with ``'vectorization': True`` to ensure that the
+         decorator overrides the function's behavior for multimensional input.
+         Use ``'nan_propagation': False`` to ensure that the decorator does not
+         override the function's behavior for ``nan_policy='propagate'``.
++        Use ``'preserve_sample_precision': True`` to keep the original
++        sample dtypes when promotion could lose integer precision.
+     """
+     # Specify which existing behaviors the decorator must override
+     temp = override or {}
+     override = {'vectorization': False,
+-                'nan_propagation': True}
++                'nan_propagation': True,
++                'preserve_sample_precision': False}
+     override.update(temp)
+ 
+     if result_to_tuple is None:
+@@ -526,8 +549,26 @@ def _axis_nan_policy_factory(tuple_to_result, default_axis=0,
+             try:  # if something is missing
+                 samples = [kwds.pop(param) for param in (params[:n_samp] + kwd_samp)]
+                 xp = array_namespace(*samples, masked_ok=True)
+-                samples = xp_promote(*samples, xp=xp)
+-                samples = (samples,) if not isinstance(samples, tuple) else samples
++                separate_samples = False
++                if override['preserve_sample_precision']:
++                    _, devices = _xp_result_devices(*samples)
++                    samples = [_asarray(sample, subok=True, xp=xp, device=device)
++                               for sample, device in zip(samples, devices)]
++                    try:
++                        dtype = xp_result_type(*samples, xp=xp)
++                    except TypeError:
++                        separate_samples = True
++                    else:
++                        if xp.isdtype(dtype, 'real floating'):
++                            separate_samples = any(
++                                xp.isdtype(sample.dtype, 'integral')
++                                and not _int_dtype_is_exact_in_float(sample.dtype,
++                                                                     dtype, xp=xp)
++                                for sample in samples
++                            )
++                if not separate_samples:
++                    samples = xp_promote(*samples, xp=xp)
++                    samples = (samples,) if not isinstance(samples, tuple) else samples
+                 samples = [xpx.atleast_nd(sample, ndim=1, xp=xp) for sample in samples]
+             except KeyError:  # let the function raise the right error
+                 # might need to revisit this if required arg is not a "sample"
+@@ -542,7 +583,9 @@ def _axis_nan_policy_factory(tuple_to_result, default_axis=0,
+             # convert masked arrays to regular arrays with sentinel values
+             sentinel = None
+             if is_numpy(xp):
+-                samples, sentinel = _masked_arrays_2_sentinel_arrays(samples)
++                samples, sentinel = _masked_arrays_2_sentinel_arrays(
++                    samples, separate_samples=separate_samples
++                )
+ 
+             # standardize to always work along last axis
+             reduced_axes = axis
+@@ -644,7 +687,11 @@ def _axis_nan_policy_factory(tuple_to_result, default_axis=0,
+ 
+             if not is_numpy(xp):
+                 # At this point, we know axis=-1 unconditionally
+-                x = _broadcast_concatenate(samples, axis=-1, paired=paired)
++                # Use a common dtype only to locate NaNs. The function still
++                # receives the original samples.
++                nan_samples = (xp_promote(*samples, force_floating=True, xp=xp)
++                               if separate_samples else samples)
++                x = _broadcast_concatenate(nan_samples, axis=-1, paired=paired)
+                 contains_nan = _contains_nan(x, nan_policy)
+                 res = hypotest_fun_out(*samples, axis=-1, **kwds)
+                 res = result_to_tuple(res, n_out)
+@@ -665,15 +712,18 @@ def _axis_nan_policy_factory(tuple_to_result, default_axis=0,
+                 res = _add_reduced_axes(res, reduced_axes, keepdims, xp=xp)
+                 return tuple_to_result(*res)
+ 
+-            # otherwise, concatenate all samples along axis, remembering where
+-            # each separate sample begins
+-            lengths = np.array([sample.shape[axis] for sample in samples])
+-            split_indices = np.cumsum(lengths)
+-            x = _broadcast_concatenate(samples, axis, paired=paired)
++            if separate_samples:
++                nan_samples = samples
++            else:
++                lengths = [sample.shape[axis] for sample in samples]
++                split_indices = np.cumsum(lengths)[:-1]
++                x = _broadcast_concatenate(samples, axis, paired=paired)
++                nan_samples = (x,)
+ 
+             # Addresses nan_policy == "raise"
+             if nan_policy != 'propagate' or override['nan_propagation']:
+-                contains_nan = _contains_nan(x, nan_policy)
++                contains_nan = any(_contains_nan(sample, nan_policy)
++                                   for sample in nan_samples)
+             else:
+                 contains_nan = False  # behave like there are no NaNs
+ 
+@@ -683,44 +733,37 @@ def _axis_nan_policy_factory(tuple_to_result, default_axis=0,
+                 res = _add_reduced_axes(res, reduced_axes, keepdims, xp=xp)
+                 return tuple_to_result(*res)
+ 
+-            # Addresses nan_policy == "omit"
+-            if contains_nan and nan_policy == 'omit':
+-                def hypotest_fun(x):
+-                    samples = np.split(x, split_indices)[:n_samp+n_kwd_samp]
+-                    samples = _remove_nans(samples, paired)
+-                    if sentinel:
+-                        samples = _remove_sentinel(samples, paired, sentinel)
+-                    if is_too_small(samples, kwds):
+-                        warnings.warn(too_small_nd_omit, SmallSampleWarning,
+-                                      stacklevel=4)
+-                        return np.full(n_out, NaN)
+-                    return result_to_tuple(hypotest_fun_out(*samples, **kwds), n_out)
+-
+-            # Addresses nan_policy == "propagate"
+-            elif (contains_nan and nan_policy == 'propagate'
+-                  and override['nan_propagation']):
+-                def hypotest_fun(x):
+-                    if np.isnan(x).any():
+-                        return np.full(n_out, NaN)
+-
+-                    samples = np.split(x, split_indices)[:n_samp+n_kwd_samp]
+-                    if sentinel:
+-                        samples = _remove_sentinel(samples, paired, sentinel)
+-                    if is_too_small(samples, kwds):
+-                        return np.full(n_out, NaN)
+-                    return result_to_tuple(hypotest_fun_out(*samples, **kwds), n_out)
++            omit = contains_nan and nan_policy == 'omit'
++            propagate = contains_nan and nan_policy == 'propagate'
+ 
++            def hypotest_slice(slices):
++                if propagate and any(np.isnan(sample).any() for sample in slices):
++                    return np.full(n_out, NaN)
++                if omit:
++                    slices = _remove_nans(slices, paired)
++                if sentinel:
++                    slices = _remove_sentinel(slices, paired, sentinel)
++                if is_too_small(slices, kwds):
++                    if omit:
++                        warnings.warn(too_small_nd_omit, SmallSampleWarning,
++                                      stacklevel=2 if separate_samples else 5)
++                    return np.full(n_out, NaN)
++                return result_to_tuple(hypotest_fun_out(*slices, **kwds), n_out)
++
++            if separate_samples:
++                # Inspect each batch slice without concatenating the samples,
++                # which would promote their dtypes.
++                shape = samples[0].shape[:-1]
++                results = [hypotest_slice([sample[index] for sample in samples])
++                           for index in np.ndindex(shape)]
++                res = np.moveaxis(np.asarray(results).reshape(shape + (n_out,)),
++                                  -1, 0)
+             else:
+                 def hypotest_fun(x):
+-                    samples = np.split(x, split_indices)[:n_samp+n_kwd_samp]
+-                    if sentinel:
+-                        samples = _remove_sentinel(samples, paired, sentinel)
+-                    if is_too_small(samples, kwds):
+-                        return np.full(n_out, NaN)
+-                    return result_to_tuple(hypotest_fun_out(*samples, **kwds), n_out)
+-
+-            x = np.moveaxis(x, axis, 0)
+-            res = np.apply_along_axis(hypotest_fun, axis=0, arr=x)
++                    return hypotest_slice(np.split(x, split_indices))
++
++                x = np.moveaxis(x, axis, 0)
++                res = np.apply_along_axis(hypotest_fun, axis=0, arr=x)
+             res = _add_reduced_axes(res, reduced_axes, keepdims)
+             return tuple_to_result(*res)
+ 
+diff --git a/scipy/stats/_correlation.py b/scipy/stats/_correlation.py
+index 9a8e513..ea35ff4 100644
+--- a/scipy/stats/_correlation.py
++++ b/scipy/stats/_correlation.py
+@@ -252,7 +252,8 @@ def chatterjeexi(x, y, *, axis=0, y_continuous=False, method='asymptotic'):
+     extra_note='Only the default `method` is compatible with MArray input.'
+ )
+ @_axis_nan_policy_factory(SignificanceResult, paired=True, n_samples=2,
+-                          result_to_tuple=_unpack, n_outputs=2, too_small=1)
++                          result_to_tuple=_unpack, n_outputs=2, too_small=1,
++                          override={'preserve_sample_precision': True})
+ def spearmanrho(x, y, /, *, alternative='two-sided', method=None, axis=0):
+     r"""Calculate a Spearman rho correlation coefficient with associated p-value.
+ 
+diff --git a/scipy/stats/_stats_py.py b/scipy/stats/_stats_py.py
+index cede56d..bf93e98 100644
+--- a/scipy/stats/_stats_py.py
++++ b/scipy/stats/_stats_py.py
+@@ -82,6 +82,7 @@ from scipy._lib._array_api import (
+     xp_ravel,
+     _count_nonmasked,
+     _share_masks,
++    _int_dtype_is_exact_in_float,
+     _masked_apply,
+     xp_swapaxes,
+     xp_device,
+@@ -10405,10 +10406,18 @@ def _rankdata(x, method, return_sorted=False, return_ties=False, xp=None):
+     if is_marray(xp):
+         data, mask = x.data, x.mask
+         uxp = array_namespace(data)
+-        data = uxp.where(mask, uxp.nan, data)
+-        ranks, sorted, ties = _rankdata(data, method, return_sorted, return_ties, uxp)
++        encode = (uxp.isdtype(data.dtype, 'integral')
++                  and not _int_dtype_is_exact_in_float(data.dtype, dtype, xp=uxp))
++        # Dense ranks preserve value order and ties when the original integers
++        # cannot be cast to the floating dtype used for the masked NaNs.
++        keys = _rankdata(data, 'dense', xp=uxp)[0] if encode else data
++        keys = uxp.where(mask, uxp.nan, keys)
++        ranks, sorted, ties = _rankdata(keys, method, return_sorted, return_ties, uxp)
+         ranks = xp.asarray(ranks, mask=mask)
+         mask_sorted = uxp.isnan(sorted) if (return_sorted or return_ties) else None
++        if encode and return_sorted:
++            j = uxp.argsort(keys, axis=-1, stable=True)
++            sorted = uxp.take_along_axis(data, j, axis=-1)
+         sorted = xp.asarray(sorted, mask=mask_sorted) if return_sorted else None
+         ties = xp.asarray(ties, mask=mask_sorted) if return_ties else None
+         return ranks, sorted, ties

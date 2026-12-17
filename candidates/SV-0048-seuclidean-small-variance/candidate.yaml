@@ -1,0 +1,48 @@
+schema: sievary.candidate/v0
+id: SV-0048
+title: seuclidean returns infinity for a residual of one standard deviation when the variance is tiny
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.spatial.distance.seuclidean
+  source_paths:
+  - scipy/spatial/distance/_distance.py
+claim:
+  summary: seuclidean([2**-512], [0.0], [2**-1024]) returns inf. The residual equals the standard deviation
+    sqrt(2**-1024) = 2**-512, so the standardized distance is exactly 1.
+  observed: inf
+  expected: '1.0'
+  derivation: With one coordinate the documented formula is sqrt((u - v)**2 / V). Here (2**-512)**2 / 2**-1024
+    is exactly 1 in rational arithmetic, and its square root is 1. All three inputs are exact binary64 values.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/spatial/distance/_distance.py#L899-L903
+    quote: '\\sqrt{\\sum\\limits_i \\frac{1}{V_i} \\left(u_i-v_i \\right)^2}'
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/spatial/distance/_distance.py#L914-L916
+    quote: '`V` is an array of component variances.'
+  supported_input: u, v and V are one-element float lists, matching the documented (..., N) array_like
+    shapes. The variance 2**-1024 is positive and exactly representable (a subnormal binary64 number);
+    the docstring places no lower bound on V. Its reciprocal 2**1024 is the first power of two above the
+    float64 range, so any positive variance below about 5.6e-309 triggers the same overflow.
+  call: |
+    import math
+    from scipy.spatial.distance import seuclidean
+
+    print(seuclidean([math.ldexp(1.0, -512)], [0.0], [math.ldexp(1.0, -1024)]))
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: small_positive_variance
+  neighbor_selector: scipy/spatial/distance/tests/test_distance.py::TestSEuclidean
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: SCIPY-020 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-020-seuclidean-reciprocal
+security: false

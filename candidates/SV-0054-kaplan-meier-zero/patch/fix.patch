@@ -1,0 +1,24 @@
+diff --git a/statsmodels/duration/survfunc.py b/statsmodels/duration/survfunc.py
+index 166efee..ac57a99 100644
+--- a/statsmodels/duration/survfunc.py
++++ b/statsmodels/duration/survfunc.py
+@@ -92,14 +92,11 @@ def _calc_survfunc_right(time, status, weights=None, entry=None, compress=True,
+         n = n[ii]
+         utime = utime[ii]
+ 
+-    # The survival function probabilities.
+-    sp = 1 - d / n.astype(np.float64)
+-    ii = sp < 1e-16
+-    sp[ii] = 1e-16
+-    sp = np.log(sp)
+-    sp = np.cumsum(sp)
+-    sp = np.exp(sp)
+-    sp[ii] = 0
++    # A zero survival factor contributes -inf to every later log probability.
++    # Weighted risk sets can round below the event weight, so cap the ratio.
++    ratio = np.minimum(d / n.astype(np.float64), 1)
++    with np.errstate(divide="ignore"):
++        sp = np.exp(np.cumsum(np.log1p(-ratio)))
+ 
+     if not retall:
+         return sp, utime, rtime, n, d

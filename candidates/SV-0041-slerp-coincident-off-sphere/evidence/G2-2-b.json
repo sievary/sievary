@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0041",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0041-slerp-coincident-off-sphere G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "evidence/G1-1.json": "14259e9c201ef4df470be0983ccdaaf40e56ac2c670c343ea371d03210a9ea3a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0041/G2-b-claude-20261205T100400Z",
+    "packet_sha256": "ba02b6a99fa0358bfa82597e2a4bd8388b1ff9106cb7ed7505a79aaca345638b",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "4e7e0a69cf24ffd873e6f9c2d820faf0985a33196deed189ede59837eba539e9",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The \"Raises: ValueError if start or end are not on the unit n-sphere\" clause applies unconditionally, including when start equals end. The documentation states no exception for coincident inputs. The expected outcome is an exception, so derived_expected names the exception type rather than a numeric literal. After the derivation, running call.py showed that the library instead returns [[2.0, 0.0], [2.0, 0.0], [2.0, 0.0]]. I did not change the derivation because of this.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\ns=[F(2),F(0)]; e=[F(2),F(0)]\nns=sum(x*x for x in s); ne=sum(x*x for x in e)\nprint(ns,ne)\nprint(\"ValueError\" if ns!=1 or ne!=1 else [s for t in (0,F(1,2),1)])\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "ValueError",
+    "method": "Exact rational check of the documented precondition. The squared norm of both start and end is 4, not 1, so neither point is on the unit sphere. The documentation says ValueError is raised in that case, so no array is a documented result.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:04:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived ValueError without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

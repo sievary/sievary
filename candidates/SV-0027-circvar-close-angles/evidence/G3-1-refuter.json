@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0027",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0027-circvar-close-angles G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "917dbeda169f786e7080ce5bae86b75ed22e73242a233ff299312df19a8a2db0",
+      "evidence/G1-1.json": "2a0e3735f3e0b1373c5fa6e18184a56db5d007710e6c76eb547011ebe584823c",
+      "reproduce.py": "aa54acec034f742d593b9aebcfd309dceb6540af3d2068af35bc36086b4dcb55"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0027/G3-refuter-codex-20261205T090530Z",
+    "packet_sha256": "4d01ec8cff848fa1c08411d3555cd39cf19c49efce5b4191d24b78820dd9a0cc",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "81a031bf5103104106b2fc40b2fff6af3b30f205ae26f3deef148c6501e04a8f",
+  "result": {
+    "argument_type": "accepted_tolerance",
+    "citations": [
+      {
+        "quote": "(stats.circvar, np.var)",
+        "source": "scipy/stats/tests/test_circstats.py:216\u2013225"
+      },
+      {
+        "quote": "# circfuncs should handle very similar inputs (gh-12740)",
+        "source": "scipy/stats/tests/test_circstats.py:221"
+      },
+      {
+        "quote": "xp_assert_close(circstat, normal, atol=2e-8)",
+        "source": "scipy/stats/tests/test_circstats.py:225"
+      },
+      {
+        "quote": "res = 1. - R",
+        "source": "scipy/stats/_circstats.py:503"
+      }
+    ],
+    "concede": false,
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "strength": "strong",
+    "strongest_counterargument": "SciPy\u2019s regression test for nearly identical angles explicitly uses an absolute tolerance of 2e-8 for circvar. I verified that the installed implementation returns 0.0 on SciPy\u2019s own fixture and that zero passes the project\u2019s assertion. The reported absolute error of 5e-19 also passes that assertion.",
+    "why": "The reproducer confirms a real loss of precision. The intermediate resultant length rounds to 1.0 before subtraction even though the variance itself is representable. The tolerance is specific to SciPy\u2019s close-angle regression test, whose fixture directly demonstrates that the project accepts zero for a comparable positive variance."
+  },
+  "run_at": "2026-12-05T09:06:20Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter found a strong cited argument: accepted_tolerance.",
+  "verdict": "fail"
+}

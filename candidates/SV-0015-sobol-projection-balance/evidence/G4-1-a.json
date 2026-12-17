@@ -1,0 +1,446 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0015",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0015-sobol-projection-balance G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/scipy-1.17.1/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b7f2d8603dafc30f95fc53c0250f13e5850c883c039984081e251136353050e5",
+      "evidence/G1-1.json": "7866e8aee6dc420b70e6c26ad102923c5caf245145a3f775dfe1b965c8cdf093"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0015/G4-a-codex-20261205T083730Z",
+    "packet_sha256": "feeefcecbd66e406dc55f33d2eb3518438241cf62f1647085a1dd3850605d94b",
+    "upstream_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae"
+  },
+  "lane": "a",
+  "record_sha256": "b8afd6f8855ef476e35d31bf76c82d706d238c4e838dc0bda223540e07355019",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no_fix",
+        "note": "The report uses `qmc.Sobol(d=3, scramble=False).random_base2(5)` and projects coordinates (0, 2) onto the same 4-by-8 grid. Running its sampling call under SciPy 1.17.1 gives 16 empty cells and 16 cells with two points each. The reproducer runs `Sobol.__init__`, `Sobol.random_base2`, `QMCEngine.random`, and `Sobol._random` in `scipy/stats/_qmc.py`, with `_initialize_v` and `_draw` in `scipy/stats/_sobol.pyx`. The discussion explains that the (0, m, 2)-net guarantee need not hold for this projection. SciPy maintainer `tupui` closed the issue as not planned, with no patch. [Maintainer closure](https://github.com/scipy/scipy/issues/24955#issuecomment-4183139022)",
+        "relation": "exact",
+        "url": "https://github.com/scipy/scipy/issues/24955"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduced `scipy.stats.qmc.Sobol`. Review discusses the bundled direction numbers and the power-of-two balance warning.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/10844"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adopted the Joe\u2013Kuo direction-number table to extend the sampler to 21,201 dimensions.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/commit/b342fde2462c9edbffda34502c719a424b4783cb"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Corrected the documented direction-number preparation formula in `scipy/stats/_sobol.pyx`. The packaged data were already generated correctly.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/commit/376e04a3fa90e26e1f2b466929d16d5799e3360f"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses Sobol randomization, cumulative powers of two for repeated draws, and one-dimensional stratification.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/15398"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds optional QMC post-processing and discusses its effect on low-dimensional projections. The reported draw uses the default unoptimized sequence.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/16109"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes correlated samples in `_random_oa_lhs` for the orthogonal-array Latin hypercube sampler.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20494"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes integer dispatch for `Sobol.fast_forward` in `scipy/stats/_qmc.py` and `scipy/stats/_sobol.pyx`. The initial `random_base2` draw uses `_draw`.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26688"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 80,
+        "query": "repo:scipy/scipy is:issue Sobol",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Issues, all states, capped at 80 returned results"
+      },
+      {
+        "hits": 12,
+        "query": "repo:scipy/scipy is:issue \"qmc.Sobol\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue Sobol \"projection\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:issue Sobol \"balance\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue Sobol \"(0,m,2)-net\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:scipy/scipy is:issue Sobol \"direction numbers\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue Sobol dyadic",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 12,
+        "query": "repo:scipy/scipy is:pr \"qmc.Sobol\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr Sobol \"projection\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr Sobol \"balance\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr Sobol \"(0,m,2)-net\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr Sobol \"direction numbers\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr Sobol dyadic",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"24955\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Pull Requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "Sobol projection",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Commit Search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "Sobol direction numbers",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Commit Search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "24955",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Commit Search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy#24955 issue body",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub issue and discussion"
+      },
+      {
+        "hits": 5,
+        "query": "scipy/scipy#24955 comments",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub issue and discussion"
+      },
+      {
+        "hits": 1,
+        "query": "https://github.com/scipy/scipy/issues/24955",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "Public GitHub page"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy#14510 issue body",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub issue and discussion"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy#15398 issue body",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub issue and discussion"
+      },
+      {
+        "hits": 14,
+        "query": "scipy/scipy#15398 comments",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub issue and discussion"
+      },
+      {
+        "hits": 857,
+        "query": "scipy/scipy#10844 comments",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub pull request discussion"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy#16109 patch",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub pull request"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy#20494 description and diff",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub pull request"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy#26688 patch",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub pull request"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy b342fde2462c9edbffda34502c719a424b4783cb",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub commit"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy 376e04a3fa90e26e1f2b466929d16d5799e3360f",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub commit"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "gh API, connection failed"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_qmc.py",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "gh API, connection failed"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_qmc.py",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Contents API via connector, default branch main"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_sobol.pyx",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Contents API via connector, default branch main"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_sobol_direction_numbers.npz",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Contents API via connector, default branch main"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_qmc.py@527eb7fd7953a1de068f94bf8b322f249b9405ae",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Contents API via connector, pinned revision"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_sobol.pyx@527eb7fd7953a1de068f94bf8b322f249b9405ae",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Contents API via connector, pinned revision"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_sobol_direction_numbers.npz@527eb7fd7953a1de068f94bf8b322f249b9405ae",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Contents API via connector, pinned revision"
+      },
+      {
+        "hits": 1,
+        "query": "doc/source/release.rst",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Contents API via connector, default branch main"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release/1.17.1-notes.rst",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub release notes on main, matching Sobol or #24955"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release/1.18.0-notes.rst",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub release notes on main, matching Sobol or #24955"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release/1.18.1-notes.rst",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub release notes on main, matching Sobol or #24955"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release/2.0.0-notes.rst",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub release notes on main, matching Sobol or #24955"
+      },
+      {
+        "hits": 1,
+        "query": "Open https://www.licklider.ai/engineering/",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "Public web"
+      },
+      {
+        "hits": 0,
+        "query": "Sobol",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "Licklider Engineering page text"
+      },
+      {
+        "hits": 0,
+        "query": "quasi-Monte Carlo",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "Licklider Engineering page text"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering SciPy Sobol projection balance dyadic",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "Web search, relevant results within requested scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering/ \"Sobol\" \"qmc\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "Web search, relevant results within requested scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit SciPy Sobol",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "Web search, relevant results within requested scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit \"qmc.Sobol\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "Web search, relevant results within requested scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/1337isnot1337/scientific-correctness SciPy Sobol projection",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "Web search, relevant results within requested scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/1337isnot1337/scientific-correctness \"qmc.Sobol\"",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "Web search, relevant results within requested scope"
+      },
+      {
+        "hits": 1,
+        "query": "bahumanyarg11/ulpaudit README.md",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub, external effort README and upstream-report index"
+      },
+      {
+        "hits": 0,
+        "query": "repo:bahumanyarg11/ulpaudit Sobol",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Issues, external effort"
+      },
+      {
+        "hits": 0,
+        "query": "Sobol in bahumanyarg11/ulpaudit",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Code Search, external effort"
+      },
+      {
+        "hits": 1,
+        "query": "1337isnot1337/scientific-correctness README.md",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub, external registry findings index"
+      },
+      {
+        "hits": 0,
+        "query": "repo:1337isnot1337/scientific-correctness Sobol",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Issues, external registry"
+      },
+      {
+        "hits": 0,
+        "query": "Sobol in 1337isnot1337/scientific-correctness",
+        "run_at": "2026-12-05T08:42:02Z",
+        "where": "GitHub Code Search, external registry"
+      }
+    ],
+    "why": "SciPy issue #24955 already reports the identical 32-point, 4-by-8 projection, and a maintainer closed it as not planned after the projection guarantee was clarified. I reproduced the 16 occupied cells with the packet's SciPy 1.17.1 interpreter. The main-branch source retains the relevant initialization and draw logic and the identical direction-number data blob. That conclusion is based on source comparison. Direct gh access failed, and the GitHub connector supplied the issue, source, and release notes. The three external efforts yielded no matching write-up or link for this case. The packet supplied no previous leads."
+  },
+  "run_at": "2026-12-05T08:42:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 57 queries, 1 blocking upstream matches, fixed on main=False.",
+  "verdict": "fail"
+}

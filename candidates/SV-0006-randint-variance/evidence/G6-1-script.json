@@ -1,0 +1,116 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 1,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/g6.py candidates/SV-0006-randint-variance",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bcaad0e842e9e91f910b7f23733d57d23fcd56687a0c2695b2d0991022ad0ab1",
+      "patch/fix.patch": "a589997175d61ad1999272b436997c8f6ed9d8e991690cb82bd73357fe80f584",
+      "patch/test.patch": "a1a2a20677c0f58f3961c8a90b43c7ca680dba4b3e44b78e8229ef008e448a22"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G6-script-20261205T075828Z",
+    "packet_sha256": "c2ef5002cc6150243dd15c230cf4df9bfe7eeb2217f8f31702858bc16724da80",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "script",
+  "record_sha256": "2caadfdf6f830e2e99011e3acfa4faf198bccb18fdc341684474ee185caf74da",
+  "result": {
+    "diff_stats": {
+      "fix": {
+        "added": 21,
+        "files": [
+          "scipy/stats/_discrete_distns.py"
+        ],
+        "removed": 7
+      },
+      "test": {
+        "added": 20,
+        "files": [
+          "scipy/stats/tests/test_discrete_distns.py"
+        ],
+        "removed": 0
+      }
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 89
+      },
+      "baseline_failures": [],
+      "command": "~/sc-review/sp/bin/python -m pytest -p no:cacheprovider -q -rf -o addopts= scipy/stats/tests/test_discrete_distns.py",
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 97
+      },
+      "patched_failures": []
+    },
+    "regression_test": {
+      "after": {
+        "command": "~/sc-review/sp/bin/python -m pytest -p no:cacheprovider -q -rf -o addopts= scipy/stats/tests/test_discrete_distns.py -k 'integer_endpoint_moments or point_mass_moments'",
+        "counts": {
+          "deselected": 89,
+          "passed": 8
+        },
+        "exit": 0,
+        "failed": [],
+        "parsed": true,
+        "tail": "8 passed, 89 deselected in 0.72s"
+      },
+      "before": {
+        "command": "~/sc-review/sp/bin/python -m pytest -p no:cacheprovider -q -rf -o addopts= scipy/stats/tests/test_discrete_distns.py -k 'integer_endpoint_moments or point_mass_moments'",
+        "counts": {
+          "deselected": 89,
+          "failed": 7,
+          "passed": 1
+        },
+        "exit": 1,
+        "failed": [
+          "scipy/stats/tests/test_discrete_distns.py::TestRandInt::test_integer_endpoint_moments[0-4294967296]",
+          "scipy/stats/tests/test_discrete_distns.py::TestRandInt::test_integer_endpoint_moments[low0-high0]",
+          "scipy/stats/tests/test_discrete_distns.py::TestRandInt::test_integer_endpoint_moments[low1-high1]",
+          "scipy/stats/tests/test_discrete_distns.py::TestRandInt::test_integer_endpoint_moments[low2-high2]",
+          "scipy/stats/tests/test_discrete_distns.py::TestRandInt::test_integer_endpoint_moments[low4-high4]",
+          "scipy/stats/tests/test_discrete_distns.py::TestRandInt::test_integer_endpoint_moments[low5-high5]",
+          "scipy/stats/tests/test_discrete_distns.py::TestRandInt::test_integer_endpoint_moments[low6-3.602879701896397e+16]"
+        ],
+        "parsed": true,
+        "tail": "7 failed, 1 passed, 89 deselected, 1 warning in 0.86s"
+      }
+    },
+    "runtime": {
+      "env": "sp",
+      "package": "scipy",
+      "version": "2.0.0.dev0"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        28,
+        60
+      ],
+      "test_lines": [
+        20,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0006/G6-script-20261205T075828Z/upstream"
+  },
+  "run_at": "2026-12-05T07:58:36Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Test fails before (7 failed, 1 passed, 89 deselected, 1 warning in 0.86s) and passes after (8 passed, 89 deselected in 0.72s); no new neighbor failures; fix 28 lines, test 20.",
+  "verdict": "pass"
+}

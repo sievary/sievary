@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G2-a-codex-20261205T101908Z",
+    "packet_sha256": "422a2d84f3f58fd120cd584cc9313891463f6e7a91252baad87b8577fc5bd946",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "8c564b4b9b517e6d767f6d116eb11fd40c1b86aac1c8cf1f88053fbf0511cc8c",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied documentation says only \u201ckurtosis.\u201d I used the SciPy distribution convention of Fisher excess kurtosis. Pearson kurtosis is exactly 3 higher and rounds to the same binary64 value for this input.",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\n\nwith localcontext() as context:\n    context.prec = 200\n    a = Decimal(180)\n    q = (-a).exp()\n    # Even moments come from differentiating the geometric series.\n    variance = 2 * q / (1 - q)**2\n    fourth_moment = 2 * q * (1 + 10 * q + q**2) / (1 - q)**4\n    excess_kurtosis = fourth_moment / variance**2 - 3\n    closed_form = (a.exp() + q) / 2 + 2\n    assert float(excess_kurtosis) == float(closed_form)\n    print(repr(float(excess_kurtosis)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "7.446921003909191e+77",
+    "method": "With q = exp(-a), the documented mass at k is (1-q)/(1+q) times q**abs(k). Symmetry gives mean zero. Repeatedly applying q*d/dq to the geometric series yields the second and fourth central moments in closed form. Evaluating their standardized ratio minus 3 with 200-digit decimal arithmetic gives the scalar result.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:19:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 7.446921003909191e+77 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

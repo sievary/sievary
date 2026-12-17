@@ -1,0 +1,24 @@
+diff --git a/xarray/tests/test_computation.py b/xarray/tests/test_computation.py
+index 0923e45..346412e 100644
+--- a/xarray/tests/test_computation.py
++++ b/xarray/tests/test_computation.py
+@@ -1938,6 +1938,19 @@ def test_cov(
+         assert_allclose(actual, expected)
+ 
+ 
++def test_cov_insufficient_degrees_of_freedom(use_dask: bool) -> None:
++    data = xr.DataArray(
++        [[1, 2, np.nan, np.nan], [1, 2, 3, np.nan], [1, 2, 3, 4]],
++        dims=("site", "time"),
++    )
++    if use_dask:
++        data = data.chunk({"time": 2})
++
++    # With ddof=3, only the last site has positive degrees of freedom.
++    expected = xr.DataArray([np.nan, np.nan, 5.0], dims="site")
++    assert_allclose(xr.cov(data, data, dim="time", ddof=3), expected)
++
++
+ @pytest.mark.parametrize("n", [0, 1, 2])
+ @pytest.mark.parametrize("dim", [None, "time"])
+ def test_corr(

@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0012",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0012-wald-sample-support G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "7827b00b5c0757ec1399a63ee7b8e62ba795e6e3558be1643591859dae20f68e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0012/G2-a-codex-20261205T074855Z",
+    "packet_sha256": "ee81d6fd539033bce93c7efb173dc9029f69bed5e9d2b06cc4283340fde69057",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "597b653eeb3880fed6d550dc009103288ba3bb96b475086d6f82adeb316ceaf5",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nmean = Fraction(10**9)\nscale = Fraction('2.25')\nsize = 1000\nassert mean > 0 and scale > 0\n\n# The documented density has support x > 0 for these parameters.\nsupport_lower_bound = Fraction(0)\nnegative_cutoff = Fraction(0)\nassert support_lower_bound >= negative_cutoff\n\n# Each draw contributes zero to the count of values strictly below zero.\nprint(sum(0 for _ in range(size)))",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "0",
+    "method": "The documented inverse Gaussian distribution has support x > 0 for positive mean and scale. Each of the 1,000 draws therefore contributes zero to the count of values strictly below zero, almost surely."
+  },
+  "run_at": "2026-12-05T07:49:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

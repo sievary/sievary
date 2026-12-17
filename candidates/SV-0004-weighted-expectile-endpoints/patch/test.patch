@@ -1,0 +1,18 @@
+diff --git a/scipy/stats/tests/test_stats.py b/scipy/stats/tests/test_stats.py
+index 5cdb169..0b09b67 100644
+--- a/scipy/stats/tests/test_stats.py
++++ b/scipy/stats/tests/test_stats.py
+@@ -9386,6 +9386,13 @@ class TestExpectile:
+         x = xp.asarray(rng.random(size=20))
+         xp_assert_close(stats.expectile(x, alpha=1), xp.max(x))
+ 
++    @pytest.mark.parametrize('alpha, expected', [(0, 2.), (1, 5.)])
++    def test_endpoint_with_zero_weights(self, alpha, expected, xp):
++        x = xp.asarray([[0., 2., 5., 9.], [0., 2., 5., 9.]])
++        weights = xp.asarray([[0., 1., 2., 0.], [0., 0., 0., 0.]])
++        res = stats.expectile(x, alpha, weights=weights, axis=-1)
++        xp_assert_equal(res, xp.asarray([expected, xp.nan]))
++
+     def test_weights(self, xp):
+         # expectile should minimize `fun` defined below; see
+         # F. Sobotka and T. Kneib, "Geoadditive expectile regression",

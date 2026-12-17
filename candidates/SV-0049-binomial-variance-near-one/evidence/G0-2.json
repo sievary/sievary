@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 2,
+  "candidate": "SV-0049",
+  "command": "sievary --repo-root . gate candidates/SV-0049-binomial-variance-near-one G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "f10a09f9007ffb0d5e2893b27153bf50d5e6a21bd9a546fa33e4bf29f8f10e1c",
+      "reproduce.py": "3a0f6dd661840375683bdb9679773ccb5098c864891ced735ed39e8daf5188ed"
+    }
+  },
+  "record_sha256": "7a227076e11fb283325cc8b1d5ae552630df8523401e718a1a76054bd98b22f4",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:39:51Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

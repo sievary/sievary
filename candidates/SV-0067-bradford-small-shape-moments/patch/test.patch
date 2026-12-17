@@ -1,0 +1,31 @@
+diff --git a/scipy/stats/tests/test_distributions.py b/scipy/stats/tests/test_distributions.py
+index ce58209..30aab2e 100644
+--- a/scipy/stats/tests/test_distributions.py
++++ b/scipy/stats/tests/test_distributions.py
+@@ -521,6 +521,26 @@ class TestBradford:
+         xx = stats.bradford.ppf(q, c)
+         assert_allclose(x, xx)
+ 
++    # The closed-form moments cancel catastrophically for small c.
++    @pytest.mark.parametrize('c, ref', [
++        # mean, variance, skewness and excess kurtosis from the raw moments
++        # I_n = 1/n - I_(n-1)/c, I_0 = log(1+c), in 80-digit arithmetic
++        (1e-10, [0.49999999999166667, 0.08333333333333333,
++                 3.46410161496455e-11, -1.2]),
++        (1e-3, [0.49991670830696316, 0.08333333194583209,
++                0.00034623706948314645, -1.1999998687027384]),
++        (2.5, [0.3982356001479281, 0.08123196678961235,
++               0.42950343542989783, -0.9978202742298612]),
++        (np.float32(2.5), [0.3982356001479281, 0.08123196678961235,
++                           0.42950343542989783, -0.9978202742298612]),
++        (np.float16(2.**-24), [0.4999999950329464, 1/12,
++                               2.0647654008266244e-8, -1.1999999999999995]),
++        (3*np.nextafter(0., 1.), [0.5, 1/12, np.nextafter(0., 1.), -1.2]),
++    ])
++    def test_stats_small_c(self, c, ref):
++        res = stats.bradford.stats(c, moments='mvsk')
++        assert_allclose(res, ref, rtol=1e-14)
++
+ 
+ class TestCauchy:
+ 

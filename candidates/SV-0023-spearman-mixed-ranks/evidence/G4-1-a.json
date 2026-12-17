@@ -1,0 +1,421 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0023",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0023-spearman-mixed-ranks G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c55c3044f5ffc4e119dad8241363fb8a4ad7a996fbafb7fffd83edc071b4c7d5",
+      "evidence/G1-1.json": "eaec83419393d2bdff028074e2412f769c7e2388123f224de1c5872eca7a8363"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0023/G4-a-codex-20261205T085531Z",
+    "packet_sha256": "4f1f13633735bed9fb8bc628d05b1ba74d8af3144713ae2d161656749c364fce",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report must cite it under Related: https://github.com/scipy/scipy/issues/26658; https://github.com/scipy/scipy/pull/26667; https://github.com/scipy/scipy/pull/26659; https://github.com/scipy/scipy/pull/26660",
+  "record_sha256": "2c3bee8caed3e1b7f288d5a396486c6014cce8ff9fad550cec3e29a70ca80e27",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Premature conversion of distinct int64 observations to float64 creates ties before ranking. In Mann\u2013Whitney U, scipy/stats/_mannwhitneyu.py::_mwu_input_validation forces floating-point promotion. The proposed PRs change _mwu_input_validation and mannwhitneyu in that file. The candidate calls scipy/stats/_correlation.py::spearmanrho, where scipy/stats/_axis_nan_policy.py::_axis_nan_policy_factory's wrapper promotes the mixed inputs via scipy/_lib/_array_api.py::xp_promote before rankdata runs. A maintainer closed #26658 as not planned and invited evidence of downstream use.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/26658"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The unmerged patch changes scipy/stats/_mannwhitneyu.py::_mwu_input_validation and mannwhitneyu, delaying forced floating-point conversion until after ranking in the reported all-integer case. The candidate runs scipy/stats/_correlation.py::spearmanrho through the wrapper in scipy/stats/_axis_nan_policy.py::_axis_nan_policy_factory and scipy/_lib/_array_api.py::xp_promote. That path still casts the timestamps before ranking.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26667"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "This closed proposal changes scipy/stats/_mannwhitneyu.py::_mwu_input_validation and mannwhitneyu to preserve integer ordering for that test. The candidate runs scipy/stats/_correlation.py::spearmanrho through scipy/stats/_axis_nan_policy.py::_axis_nan_policy_factory's wrapper and scipy/_lib/_array_api.py::xp_promote. The diff leaves that path untouched.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26659"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "This closed proposal changes scipy/stats/_mannwhitneyu.py::_mwu_input_validation and mannwhitneyu to preserve integer ordering for that test. The candidate runs scipy/stats/_correlation.py::spearmanrho through scipy/stats/_axis_nan_policy.py::_axis_nan_policy_factory's wrapper and scipy/_lib/_array_api.py::xp_promote. The diff leaves that path untouched.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26660"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses mixed integer and floating-point promotion in xp_promote across array backends as a developer documentation question. The discussion concerns result dtypes and backend compatibility.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/24277"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The legacy spearmanr multicolumn constant-input check inspected only the first two variables and could suppress valid correlations.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/22816"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes the legacy spearmanr constant-input check in scipy/stats/_stats_py.py. The review cites spearmanrho for expected handling of constant variables in multidimensional output.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/24162"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces spearmanrho for array API compatibility, broadcasting, and exact p-values. Its discussion of older Spearman bugs concerns other cases.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/23851"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds masked-array support to rankdata and spearmanrho, including shared masks for paired samples.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/24506"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports rounding in float32 Mann\u2013Whitney U rank sums after ranking. The candidate loses distinctions among observations before ranks are assigned.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/24777"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External write-up on Mann\u2013Whitney U that links SciPy issue #26658 and PR #26667. Those upstream records are listed separately.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/scipy-mannwhitneyu-integer-order-loss/"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry describes the same spearmanrho symptom. Its upstream commit link is a source revision whose change concerns least_squares. The registry issue provides no link to an upstream report of the Spearman case.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/issues/25"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 11,
+        "query": "repo:scipy/scipy is:issue spearmanrho",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:pr spearmanrho",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 59,
+        "query": "repo:scipy/scipy is:issue spearmanr (int64 OR timestamp OR precision OR casting OR promotion OR ties)",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 43,
+        "query": "repo:scipy/scipy is:pr spearmanr (int64 OR timestamp OR precision OR casting OR promotion OR ties)",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 60,
+        "query": "repo:scipy/scipy is:issue (rankdata OR _axis_nan_policy OR xp_promote) (int64 OR \"large integers\" OR \"precision loss\" OR \"loss of precision\")",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, first 60 results"
+      },
+      {
+        "hits": 60,
+        "query": "repo:scipy/scipy is:pr (rankdata OR _axis_nan_policy OR xp_promote) (int64 OR \"large integers\" OR \"precision loss\" OR \"loss of precision\")",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR search, first 60 results"
+      },
+      {
+        "hits": 60,
+        "query": "repo:scipy/scipy is:issue (\"large integers\" OR \"integer precision\" OR \"2**53\" OR \"2^53\") (float64 OR dtype OR cast)",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, first 60 results"
+      },
+      {
+        "hits": 60,
+        "query": "repo:scipy/scipy is:pr (\"large integers\" OR \"integer precision\" OR \"2**53\" OR \"2^53\") (float64 OR dtype OR cast)",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR search, first 60 results"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"artificial ties\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr \"artificial ties\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"spearmanrho\" \"large integers\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"spearmanrho\" \"large integers\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"_axis_nan_policy\" \"promotion\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr \"_axis_nan_policy\" \"promotion\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"spearmanrho\" \"mixed dtype\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"spearmanrho\" \"mixed dtype\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"spearmanrho\" \"timestamp\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"spearmanrho\" \"timestamp\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"before ranking\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:pr \"before ranking\"",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy and repos/scipy/scipy/contents/scipy/stats/_correlation.py",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub CLI, connection failed"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_correlation.py and repos/scipy/scipy/commits/main",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "Web, GitHub API URLs unavailable"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy default branch",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub repository API"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy latest default-branch commit",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub commit search"
+      },
+      {
+        "hits": 4,
+        "query": "scipy/stats/_correlation.py, scipy/stats/_axis_nan_policy.py, scipy/_lib/_array_api.py, scipy/stats/_stats_py.py",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub Contents API, default branch"
+      },
+      {
+        "hits": 4,
+        "query": "Compare all four packet source files against the default-branch reads",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub Contents API, main commit 8eb5fdd42669e363b8c66ca89ef75a8235c13fe5"
+      },
+      {
+        "hits": 4,
+        "query": "Read all four packet source files for comparison with main",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub Contents API, packet commit 9542bb9269102777b3498661380d3b7dc3ab591c"
+      },
+      {
+        "hits": 0,
+        "query": "Read doc/source/release.rst and the 2.0.0, 1.18.1, 1.18.0, 1.17.1, and 1.17.0 notes for spearmanrho, integer order, artificial ties, and #26658/#26659/#26660/#26667",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "SciPy main release notes"
+      },
+      {
+        "hits": 4,
+        "query": "scipy/scipy #26658 comments",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue discussion"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/scipy #26659 changed files",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR patch"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/scipy #26660 changed files",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR patch"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/scipy #26667 changed files",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR patch"
+      },
+      {
+        "hits": 0,
+        "query": "scipy/scipy #26659 comments and reviews",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR discussion"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy #26660 comments and reviews",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR discussion"
+      },
+      {
+        "hits": 5,
+        "query": "scipy/scipy #26667 comments and reviews",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR discussion"
+      },
+      {
+        "hits": 9,
+        "query": "scipy/scipy #24162, two changed files and seven discussion entries",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR patch and discussion"
+      },
+      {
+        "hits": 4,
+        "query": "scipy/scipy #24277 comments",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue discussion"
+      },
+      {
+        "hits": 28,
+        "query": "scipy/scipy #23851 comments and reviews",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR discussion"
+      },
+      {
+        "hits": 9,
+        "query": "scipy/scipy #24506 comments and reviews",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub PR discussion"
+      },
+      {
+        "hits": 0,
+        "query": "spearman",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "Mann\u2013Whitney and artificial ties, counting distinct relevant write-ups",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 2,
+        "query": "Upstream issue #26658 and PR #26667",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "Licklider Mann\u2013Whitney U write-up"
+      },
+      {
+        "hits": 1,
+        "query": "SciPy #26658 closure status",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub public page"
+      },
+      {
+        "hits": 0,
+        "query": "spearman in README and repo:bahumanyarg11/ulpaudit is:issue spearmanrho",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "ulpaudit README and GitHub tracker"
+      },
+      {
+        "hits": 0,
+        "query": "spearman",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "scientific-correctness README"
+      },
+      {
+        "hits": 1,
+        "query": "repo:1337isnot1337/scientific-correctness is:issue spearmanrho",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue search, scientific-correctness"
+      },
+      {
+        "hits": 0,
+        "query": "#25 comments and upstream report links",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub issue discussion, scientific-correctness"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy commit 80a1a3efe377e0f0e68d247353b0cb80f49e3c0f linked from registry #25",
+        "run_at": "2026-12-05T09:00:04Z",
+        "where": "GitHub commit API"
+      }
+    ],
+    "why": "SciPy #26658 already reports the same mechanism in mannwhitneyu. Its proposed fixes are confined to that API, and the upstream discussion does not name spearmanrho. On main at 8eb5fdd42669e363b8c66ca89ef75a8235c13fe5, the spearmanrho wrapper still converts mixed int64 and float64 inputs to a common float64 dtype before ranking. The promotion and ranking code relevant to this call matches the pinned source. An independent four-timestamp example on the pinned interpreter produced 0.7745966692414834, with ranks [2, 2, 2, 4] after promotion and correlation 1.0 when ranked before promotion. Main was verified by source comparison. No exact upstream report or release-note fix surfaced. The 1.17.0 notes introduce the API and the 1.18.0 notes mention masked-array support and the legacy constant-input fix. ULPaudit covers special functions and yielded no relevant report. The packet listed no previous leads. The GitHub connector supplied the searches and source reads after the local gh connection failed."
+  },
+  "run_at": "2026-12-05T09:00:04Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 48 queries, 0 blocking upstream matches, 4 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

@@ -1,0 +1,342 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0019",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0019-polynomial-domain-translation G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5a31f923b8d0f420e9e52e12ac3b563c68e8f1b567cc7a1ccb74f228d093eb8f",
+      "evidence/G1-1.json": "1aeb621f769989fb6d90bc22d907566e45440828f55a8079ddd5c2b0dfd785d0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0019/G4-a-codex-20261205T081820Z",
+    "packet_sha256": "59084c1c718ac9cbc395d579e4ca16a226412e6063624906aeb67a5ab730fbd5",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "84b3dd2fee4d9db34a82ed982902358d6ff72f0a03d11d162aca3338174286c1",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The reported cancellation occurs when evaluating high-degree power-series coefficients after converting from Chebyshev or Legendre form. The candidate loses the offset in the affine coordinate map before its degree-one series is evaluated.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/11520"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The result of a fourth-degree Polynomial with the default identity mapping rounded to the nearest representable float64 value. The candidate's outputs are exactly representable and the window offset is already wrong before evaluation.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/20804"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the intended affine map from domain to window and how to explain it in the API documentation. The stated endpoint mapping supports the expected translation.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/9533"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The example passes fitted coefficients to standalone polyval with raw coordinates, bypassing the domain-to-window map used by Polynomial.__call__.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/22104"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Concerns interpretation and conversion of fitted coefficients. The reported linspace evaluation already applies the mapping correctly.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/24497"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Documents the window basis and warns about precision loss in coefficient conversion. The patch only changes class docstrings.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33147"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposed documenting and exposing coefficients in their scaled basis. The patch leaves evaluation and the offset formula unchanged.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/15466"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Routes ABCPolyBase.__call__ in numpy/polynomial/_polybase.py through mapdomain to support list inputs. mapdomain still computes the offset through mapparms.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/24349"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes ABCPolyBase.fromroots in numpy/polynomial/_polybase.py to prevent division by zero on an inferred zero-width domain. The candidate uses a nonzero-width domain and loses the offset because the rounded endpoint products become equal.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33468"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The release notes introduce window as the range to which domain is mapped.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/blob/main/doc/source/release/1.6.0-notes.rst"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The engineering index contains no matching finding or link to a NumPy report for this failure.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The audit's README and status file contain no matching finding or link to a NumPy report for this failure.",
+        "relation": "related",
+        "url": "https://github.com/bahumanyarg11/ulpaudit"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "External registry entry for the same failure with a draft patch. Its NumPy links point to source and the related #9533, #22104, and #33468. It links no upstream report for the offset cancellation.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-006-polynomial-domain-translation/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 9,
+        "query": "repo:numpy/numpy is:issue \"numpy.polynomial.Polynomial\" \"window\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr \"numpy.polynomial.Polynomial\" \"window\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:numpy/numpy is:issue \"polynomial\" \"window\" \"offset\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy is:pr \"polynomial\" \"window\" \"offset\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:issue \"polynomial\" \"window\" \"translation\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"polynomial\" \"window\" \"translation\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 10,
+        "query": "repo:numpy/numpy is:issue \"polynomial\" \"domain\" \"shift\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy is:pr \"polynomial\" \"domain\" \"shift\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy is:issue \"mapparms\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy is:pr \"mapparms\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 8,
+        "query": "repo:numpy/numpy is:issue \"mapdomain\" \"polynomial\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:pr \"mapdomain\" \"polynomial\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:numpy/numpy is:issue \"polynomial\" \"window\" in:title",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy is:pr \"polynomial\" \"window\" in:title",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy \"polynomial\" \"cancellation\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:numpy/numpy \"polynomial\" \"precision loss\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"polynomial\" \"roundoff\" \"domain\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"mapparms\" \"overflow\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"window\" \"domain\" \"catastrophic cancellation\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"polynomial\" \"coordinate shift\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"mapparms\" \"cancellation\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy \"mapdomain\" \"precision\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"polynomial\" \"endpoint products\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"polynomial\" \"difference of products\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy \"polynomial\" \"affine\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy \"numpy.polynomial.Polynomial\" in:title",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub issue and PR index, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy mapparms",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub commit search"
+      },
+      {
+        "hits": 9,
+        "query": "site:numpy.org \"release notes\" \"polynomial\" \"window\" numpy OR site:numpy.org \"release notes\" numpy polynomial mapparms mapdomain",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "Web search, combined results"
+      },
+      {
+        "hits": 8,
+        "query": "site:numpy.org \"release notes\" \"polynomial\" \"window\" numpy",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 13,
+        "query": "site:numpy.org \"release notes\" numpy polynomial mapparms mapdomain",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 10,
+        "query": "site:numpy.org/devdocs/release numpy polynomial \"mapparms\" OR \"mapdomain\" OR \"endpoint products\"",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 1,
+        "query": "Check the 1.6.0, 2.4.0, 2.5.0, 2.5.4, and 2.5.5, and 2.6.0 notes and upcoming_changes for the polynomial domain/window mapping or offset cancellation",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "NumPy main release notes and upcoming changes"
+      },
+      {
+        "hits": 6,
+        "query": "Compare numpy/polynomial/polyutils.py, _polybase.py, and polynomial.py at main and 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "GitHub repository contents, files verified"
+      },
+      {
+        "hits": 0,
+        "query": "NumPy polynomial or coordinate-window offset report",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "Licklider Engineering, finding index"
+      },
+      {
+        "hits": 0,
+        "query": "Polynomial or NumPy coordinate-window offset report",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "ulpaudit README and STATUS.md"
+      },
+      {
+        "hits": 1,
+        "query": "NumPy Polynomial coordinate-shift finding and links to reports in numpy/numpy",
+        "run_at": "2026-12-05T08:22:58Z",
+        "where": "scientific-correctness registry"
+      }
+    ],
+    "why": "The upstream searches found no earlier report or decision covering loss of an exact translation when the endpoint products round to the same value. Using the packet's interpreter and pinned NumPy build, a degree-one check produced map parameters (0, 1) and values [0, 0.5, 1] for an exact offset of 1 and expected values [1, 1.5, 2]. All three files on the evaluation path have identical Git blob IDs on main and the pinned commit. Direct gh requests could not connect, so repository searches and source comparisons used the read-only GitHub connector. [Evaluation path](https://github.com/numpy/numpy/blob/main/numpy/polynomial/_polybase.py#L510-L512) and [offset calculation](https://github.com/numpy/numpy/blob/main/numpy/polynomial/polyutils.py#L281-L286)."
+  },
+  "run_at": "2026-12-05T08:22:58Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 36 queries, 0 upstream matches (0 elsewhere), fixed on main=False.",
+  "verdict": "pass"
+}

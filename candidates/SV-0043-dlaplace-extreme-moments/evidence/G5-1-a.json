@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-1-a.json",
+      "evidence/G2-1-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e",
+      "evidence/G2-1-a.json": "e62081e706d58183bf70aa2638a9cebdc1879707226380c40bbf55711e23a4e2",
+      "evidence/G2-1-b.json": "1bd29a699679a4ac64db9c4b9aaf24947d6afc63594d6fdcaded57dffcc606b1",
+      "evidence/G3-1-a.json": "47374f8e3669187c43ad742bf90b2b645687849b626edfee7f8fa9c0ee9c14b5",
+      "evidence/G3-1-refuter.json": "cabbde231200c099c4e3aed7f4480fed683c89751eaa535d5929a724c3056df4",
+      "evidence/G4-1-a.json": "4020ce1f29e497a47d1a62f575b1405f2e40a7f84590ab7d3ecea75e546a14f5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G5-a-claude-20261205T100943Z",
+    "packet_sha256": "7f14aa338fb0e3d33f2f9b07fe5c57220e25ad140e8658f0b44900d831d4f58b",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "b5a29f5e3bfef7d8be3369615196dbd347426a6859727b62b0d23f8c1adba4f4",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "-3.0",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "diagnostics or intermediate values",
+        "score": 1,
+        "why": "The wrong number is a distribution shape diagnostic returned by stats(), and nothing in the evidence shows it feeding a test, fit or published estimate at this shape."
+      },
+      "reach": {
+        "anchor": "contrived; no realistic data looks like this",
+        "score": 0,
+        "why": "At a = 180, P(K != 0) is about 1e-78, so although a is within the documented domain and the failure starts near a = 177.5, no realistic data calls for this shape; the latest release, 1.18.1, is affected."
+      },
+      "silence": {
+        "anchor": "warning emitted",
+        "score": 1,
+        "why": "NumPy emits 'RuntimeWarning: overflow encountered in power' from the mu4 line, although the returned -3.0 is itself an ordinary-looking float."
+      },
+      "wrongness": {
+        "anchor": "badly wrong value, NaN or inf where a finite answer exists, or an error raised on valid input",
+        "score": 2,
+        "why": "The call returns -3.0 where the finite answer is about 7.4e77; the 'outside its valid range' wording in anchor 3 also fits, since excess kurtosis cannot be below -2, so I took the lower anchor."
+      }
+    },
+    "scores": {
+      "consequence": 1,
+      "reach": 0,
+      "silence": 1,
+      "wrongness": 2
+    },
+    "severity": "S3",
+    "total": 4,
+    "why": "The total is 2 + 1 + 0 + 1 = 4, which is band S3 (\"real but narrow; worth a short report if the fix is small\"). This is a marginal pass and should be filed only as a short, low-priority report.\n\n**Conditions:**\n- **Bug fix:** Correcting an impossible value needs no deprecation cycle.\n- **Small fix:** The excess kurtosis reduces to 2 + cosh(a), which can replace the overflowing `mu4/mu2**2 - 3` in `dlaplace_gen._stats`. On the installed build, the current code matches 2 + cosh(a) to rounding at the sampled values from a = 1 to 177.4. It returns -3.0 at 177.5, 180 and 236, and NaN at the sampled values from 237 up.\n- **Likely acceptance:** G4 records a merged SciPy PR (#19635) that fixed intermediate overflow in another distribution's moment calculation. It found no upstream report or maintainer decision about this one. I did not read the contributing guide or do further online triage, so acceptance is inferred from that precedent.\n- **Documented support:** The docstring gives a > 0 with no upper limit, and the earlier gates found no caveat declaring this range unsupported.\n\n**For the report:** Say plainly that the shape is extreme (the distribution is nearly a point mass at 0), that a RuntimeWarning is emitted, and that 1.18.1 is also affected. Do not present it as having practical downstream impact. The variance has its own problems at much larger a (0.0 at the sampled a = 355 and 400, NaN at 710). A cosh-based kurtosis change would not fix those, and they are not part of this claim.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T10:10:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S3 (total 4/12); worth reporting: True.",
+  "verdict": "pass"
+}

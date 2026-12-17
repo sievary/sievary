@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0050",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0050-betabinom-integer-shapes G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "e9f59360e03a1aff0c65c0a6c5cd73c82376a468ed9e9e0517cd112c5d33fba2",
+      "evidence/G1-1.json": "41c918eb9f92c0586b4298e8c833eb13595aa1bade9997227b5c9717df8a8c68",
+      "reproduce.py": "4e002a98d041f72faffab4594ffd6eb400f6328cd2fe6a4e7b4580457789eab8"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0050/G3-a-claude-20261205T095925Z",
+    "packet_sha256": "f027e1683dfa07f36a3ea07245a4a2d1377856dfe776919e9501dddcb3b7dc2a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "b4c3051c135b28b3a58fc963d35b1cb3c8a6f6ecbe12f259a74f69ce567cf593",
+  "result": {
+    "citations": [
+      {
+        "quote": "for :math:`k \\in \\{0, 1, \\dots, n\\}`, :math:`n \\geq 0`, :math:`a > 0`,\n    :math:`b > 0`, where :math:`B(a, b)` is the beta function.",
+        "source": "scipy/stats/_discrete_distns.py:216-217"
+      },
+      {
+        "quote": "arg1, arg2, arg3,... : array_like\n            The shape parameter(s) for the distribution (see docstring of the\n            instance object for more information)",
+        "source": "scipy/stats/_distn_infrastructure.py:1152-1154"
+      },
+      {
+        "quote": "composed of letters ['mvsk'] defining which moments to compute:\n    'm' = mean,\n    'v' = variance,",
+        "source": "scipy/stats/_distn_infrastructure.py (stats docstring, as given in docs.txt)"
+      },
+      {
+        "quote": "_ShapeInfo(\"a\", False, (0, np.inf), (False, False)),\n                _ShapeInfo(\"b\", False, (0, np.inf), (False, False))]",
+        "source": "scipy/stats/_discrete_distns.py:233-234"
+      },
+      {
+        "quote": "@pytest.mark.parametrize('dtypes', list(itertools.product(*[(int, float)]*3)))\ndef test_betabinom_stats_a_and_b_integers_gh18026(dtypes):\n    # gh-18026 reported that `betabinom` kurtosis calculation fails when some\n    # parameters are integers. Check that this is resolved.",
+        "source": "scipy/stats/tests/test_discrete_distns.py:150-156"
+      },
+      {
+        "quote": "e_p = a / (a + b)\n        e_q = 1 - e_p\n        mu = n * e_p\n        var = n * (a + b + n) * e_p * e_q / (a + b + 1)",
+        "source": "scipy/stats/_discrete_distns.py:257-260"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "Fixed-width integer wraparound is ordinary NumPy behaviour. Passing shape parameters as int8 is unusual, because a and b are continuous parameters, and the caller who picks a narrow dtype can cast to float64 first. No SciPy document that I found promises overflow-safe arithmetic for every input dtype, and the gh-18026 test covers only Python int and float, not int8. The Python-int 2**62 variant is even further from realistic use.",
+    "why": "The input is within the documented domain: n=10, a=b=100, all positive, passed as array_like shapes. I found no dtype restriction in the docstrings I read.\n\nI reproduced the result on SciPy 2.0.0.dev0 (9542bb9). stats returns mean -17.86 and variance -41.60. A distribution on 0..10 can have neither, and the exact values are 5 and 175/67. The same int8 inputs give pmf(5) = 0.240147, matching int64 and float64 to about 6 digits, so SciPy accepts them without any error.\n\nThe cause is that _stats computes a + b in the caller's dtype, where 200 wraps to -56. The caller does no integer arithmetic; the overflow happens inside SciPy.\n\nThe counterargument is answered by the documented a>0, b>0 domain with array_like shapes, and by the gh-18026 regression test, which shows that integer-typed a and b giving wrong stats was treated as something to resolve. That defeat is not absolute, since no text or test names narrow integer dtypes specifically. Practical severity is low and the report should say so.\n\nSide observation, outside this claim: with int8 inputs the pmf differs from the float64 value around the sixth digit. With int16 inputs the mean and variance are correct, but the kurtosis is wrong (-3.007 against -0.218). So the claim's statement that int16 shapes of 20000 wrap was not something I tested."
+  },
+  "run_at": "2026-12-05T10:00:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

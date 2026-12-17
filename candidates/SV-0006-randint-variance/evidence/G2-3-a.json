@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 3,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-5.json"
+    ],
+    "files": {
+      "candidate.yaml": "92daaa351ab0d809d3bb514978709adcba1a7ba8c9dc7ad42e54363dc444fc80",
+      "evidence/G1-5.json": "7ef2a18972831b38025c0faff5ea5a381aabe3630c375a81a5d0876c961e64d9"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G2-a-codex-20261205T084627Z",
+    "packet_sha256": "4df86da90271b36089b790540e9636fb4ea6c884aa436fc2a5c6ec1be9b8ca2a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "4b4d037af83d4cb966212b206440942e5b2ab546d462bbe14f7a482a6d44c6a9",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied excerpt describes the generic variance method and delegates the shape parameters to the distribution's docstring. I used the standard scipy.stats.randint convention of equal mass on the integers low through high \u2212 1, with the documented default loc=0.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nlow = 0\nhigh = 2**32\ncount = high - low\n# Variance is invariant under translation, so use the support 0 through count - 1.\nmean = Fraction(count - 1, 2)\nsecond_moment = Fraction((count - 1) * (2 * count - 1), 6)\nvariance = second_moment - mean**2\nassert variance == Fraction(count**2 - 1, 12)\nprint(repr(float(variance)))\n",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "1.5372286728091292e+18",
+    "method": "Computed the first and second moments from integer power sums using exact rational arithmetic. Their difference E[X\u00b2] \u2212 E[X]\u00b2 is 1537228672809129301.25, which was rounded to a Python float."
+  },
+  "run_at": "2026-12-05T08:46:59Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.5372286728091292e+18 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

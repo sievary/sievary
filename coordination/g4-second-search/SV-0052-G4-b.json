@@ -1,0 +1,325 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py /tmp/claude-1000/s/504240237900/scratchpad/g4audit/candidates/SV-0052-weighted-window-endpoints G4 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G1-1.json": "8c515afd92272aed7ce6dea799512c8ae51996aa1f56c307a44292ae193ee270"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G4-b-claude-20261205T112904Z",
+    "packet_sha256": "1f8221e63f4080c53fb0c62c0583185f6d51bf5ac671059464fbe7f3730d3904",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "b",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/pandas-dev/pandas/issues/34315; https://github.com/pandas-dev/pandas/pull/37207",
+  "record_sha256": "82d2d6a3376e8847051ac18823339ce85f394397f158fc37b6279bb6f99c26b4",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Closed issue: closed='left' was silently ignored on an integer (fixed) window, so the current row was included. It was reported for unweighted df.rolling(...).mean(). The symptom and the broad cause (closed not applied to integer windows) match, but the code path differs. Its fix (PR #37207, commit f162aacc) changes FixedWindowIndexer.get_window_bounds in pandas/core/window/indexers.py, calculate_variable_window_bounds in indexers.pyx, and removes the Rolling validation that rejected closed. The reproducer runs Window._apply in rolling.py with scipy weights and roll_weighted_sum, which uses no indexer bounds, and it still fails. win_type is not mentioned in the issue.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/34315"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged fix for #34315 ('Support closed for fixed windows in rolling'). It changed FixedWindowIndexer.get_window_bounds and Rolling validation, and edited the closed text in the Window class docstring to say closed with fixed windows is supported. It did not change Window._apply, which the reproducer runs. The review comments seen do not mention win_type or weighted windows.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/37207"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "closed='neither' on rolling mean produced NaN; linked from #34315. It concerns closed semantics, not weighted windows ignoring closed.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/39038"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Weighted rolling variance with a custom win_type is wrong. Same Window class, different failure.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/54333"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Closed PR fixing weighted rolling var (#54333). It is about variance weights, not closed.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/70252"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Open PR on Rolling.rank for forward and centered windows; it mentions closed='left' only for rank. It does not touch weighted windows.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/72032"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 10,
+        "query": "rolling win_type closed",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 2,
+        "query": "win_type closed=left",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "weighted rolling closed ignored",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "boxcar closed",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 10,
+        "query": "win_type closed",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "closed argument win_type ignored",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "Window closed parameter weighted rolling",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "rolling gaussian closed neither",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "triang rolling closed left includes current",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "roll_weighted_sum closed",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 25,
+        "query": "scipy window rolling closed both",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "VariableWindowIndexer closed win_type",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "_apply Window closed FixedWindowIndexer weighted",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "rolling closed left current value included sum",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "weighted window look-ahead closed",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "win_type closed in:comments",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 2,
+        "query": "win_type closed is:pr",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "weighted rolling window bug is:open label:Window",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 5,
+        "query": "\"win_type\" \"closed\" label:Window",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 5,
+        "query": "boxcar rolling sum wrong",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 14,
+        "query": "boxcar",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 2,
+        "query": "rolling closed not respected",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 9,
+        "query": "closed parameter ignored rolling",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 2,
+        "query": "closed='left' win_type",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "closed fixed windows rolling weighted is:pr 34315",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "rolling closed fixed window support win_type not implemented",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 2,
+        "query": "weighted window closed not supported",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 6,
+        "query": "closed only implemented for datetimelike and offset windows",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 21,
+        "query": "closed rolling created:>2025-06-01",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 2,
+        "query": "win_type created:>2025-09-01",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "Window _apply weighted",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "gh search prs --state open, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "rolling closed fixed window is:pr merged:2020-05-01..2020-12-31",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "Window closed ignored win_type in:body,comments label:Window",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "weighted window ignores arguments step center closed",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "GitHub issues/PRs pandas-dev/pandas"
+      },
+      {
+        "hits": 7,
+        "query": "win_type|weighted window/rolling|rolling closed (matching lines; none reports a weighted-window closed fix)",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "main doc/source/whatsnew (v1.2.0, v1.3.0, v2.0.0, v3.0.0, v3.0.4-v3.0.6, v3.1.0-v3.1.3, v3.2.0), grep"
+      },
+      {
+        "hits": 0,
+        "query": "closed / Window._apply (Window._apply never reads self.closed)",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "main pandas/core/window/rolling.py at 6a5ad6da"
+      },
+      {
+        "hits": 0,
+        "query": "pandas rolling win_type closed boxcar",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "external source page https://www.licklider.ai/engineering/"
+      },
+      {
+        "hits": 0,
+        "query": "win_type",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "external source page and code search bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 8,
+        "query": "win_type",
+        "run_at": "2026-12-05T11:32:57Z",
+        "where": "code search 1337isnot1337/scientific-correctness (owner registry, not upstream; count only)"
+      }
+    ],
+    "why": "I found no exact upstream report of win_type windows ignoring closed. The failure is not fixed on main: Window._apply in rolling.py at 6a5ad6da never reads self.closed. On the pinned build (3.2.0.dev0+814.g2e82c4e), boxcar sums are identical for closed=None, right, left, both and neither, giving 102 at label 2.\n\nThe verdict is fail only under the same-mechanism rule. Issue #34315 and its fix, PR #37207, dealt with closed being silently ignored on integer windows, with the same closed='left' current-row inclusion. That fix covered only the unweighted Rolling and FixedWindowIndexer path, not this reproducer, and neither record's discussion that I read names win_type. The match is at the level of symptom and broad cause, since the code paths differ. The runner should weigh it as an incomplete earlier fix that maintainers have not been shown for weighted windows. A maintainer comment on #34315 said silently ignoring closed should instead have raised NotImplementedError, and welcomed a PR; this was said about unweighted fixed windows. I found no statement that ignoring closed for weighted windows is intended.\n\nprevious_leads was empty. The two external pages I fetched do not mention this bug. The owner registry is not upstream prior art."
+  },
+  "run_at": "2026-12-05T11:32:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 39 queries, 0 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

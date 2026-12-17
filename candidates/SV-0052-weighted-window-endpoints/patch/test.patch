@@ -1,0 +1,21 @@
+diff --git a/pandas/tests/window/test_win_type.py b/pandas/tests/window/test_win_type.py
+index 91e69ad..5355817 100644
+--- a/pandas/tests/window/test_win_type.py
++++ b/pandas/tests/window/test_win_type.py
+@@ -666,3 +666,16 @@ def test_weighted_var_big_window_no_segfault(win_types, center):
+     expected = pd.Series(np.nan)
+ 
+     tm.assert_series_equal(result, expected)
++
++
++@pytest.mark.parametrize("closed", ["right", "left", "both", "neither"])
++@pytest.mark.parametrize("method", ["sum", "mean", "var", "std"])
++@pytest.mark.parametrize("center", [False, True])
++def test_weighted_window_endpoints(closed, method, center):
++    pytest.importorskip("scipy")
++    ser = pd.Series([1.0, 2.0, 100.0, 4.0, 8.0])
++    options = {"window": 2, "min_periods": 1, "closed": closed, "center": center}
++    kwargs = {"ddof": 0} if method in ("var", "std") else {}
++    result = getattr(ser.rolling(**options, win_type="boxcar"), method)(**kwargs)
++    expected = getattr(ser.rolling(**options), method)(**kwargs)
++    tm.assert_series_equal(result, expected)

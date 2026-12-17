@@ -1,0 +1,66 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0048",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0048-seuclidean-small-variance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "1476d54b3ee7fcd8431703f8cd077b77903817fd0fc9175184bd0abc20a15abe",
+      "evidence/G1-1.json": "56bc8dd98c8d79893d4d835efcc33a6eb35c6aba23bf41dc282ccde9eedafd83",
+      "reproduce.py": "b1409d246f7a6992ca98755237585d646f0fd70ad08b8eb93f6f97e89733caea"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0048/G3-a-claude-20261205T095606Z",
+    "packet_sha256": "65730fd7043c493ed8720558df4a1b7e9df5b76357753b98713e7301ac1eb6a5",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "30c2a1960b4ad016920fb32e16d094c53764509997324ac299f64fe61b39acb4",
+  "result": {
+    "citations": [
+      {
+        "quote": "The standardized Euclidean distance between arrays `u` and `v` is\n\n    .. math::\n\n       \\\\sqrt{\\\\sum\\\\limits_i \\\\frac{1}{V_i} \\\\left(u_i-v_i \\\\right)^2}",
+        "source": "scipy/spatial/distance/_distance.py:899-903"
+      },
+      {
+        "quote": "V : (..., N) array_like\n        `V` is an array of component variances. It is usually computed\n        among a larger collection of vectors.",
+        "source": "scipy/spatial/distance/_distance.py:914-916"
+      },
+      {
+        "quote": "u, v, V = _promote(u, v, V, xp=xp, order='C')\n    return euclidean(u, v, w=1/V)",
+        "source": "scipy/spatial/distance/_distance.py:935-936"
+      },
+      {
+        "quote": "4. ``Y = pdist(X, 'seuclidean', V=None)``\n\n       Computes the standardized Euclidean distance. The standardized\n       Euclidean distance between two n-vectors ``u`` and ``v`` is\n\n       .. math::\n\n          \\\\sqrt{\\\\sum {(u_i-v_i)^2 / V[x_i]}}",
+        "source": "scipy/spatial/distance/_distance.py:1892-1899"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The docstring gives a mathematical definition of the metric and makes no promise of accuracy or overflow safety across the whole binary64 range. The trigger is a contrived subnormal variance (2**-1024, below the smallest normal double) paired with an equally tiny residual. The implementation forms weights w = 1/V and reuses weighted euclidean; 1/V exceeds the float64 range, so inf is ordinary IEEE overflow, and NumPy reports it with a \"RuntimeWarning: overflow encountered in divide\". Real variances computed from data essentially never fall below about 5.6e-309, and the user can rescale the data. Handling extreme scales is not something this distance family documents: in a local run, seuclidean([2**-600], [0.], [1.]) also returned 0.0.",
+    "why": "The documented formula gives exactly 1 for these inputs, and the installed build (2.0.0.dev0+git20261201.9542bb9) returns inf. I reproduced this. The inputs are within the stated types and shapes, and the docstring sets no lower bound on V, although a subnormal variance is at the far edge of realistic use.\n\nThe documentation states only the mathematical definition. It says nothing about floating-point range, intermediate overflow, subnormal variances or accuracy tolerance. So it neither promises a finite, correct result at this extreme nor documents inf as intended or excludes the input. I found no overflow or subnormal statement for seuclidean in _distance.py or its tests.\n\nIn a local run, pdist and cdist with metric 'seuclidean' returned 1.0 for the same data. This shows the value is computable and that the single-pair function is inconsistent with them, which favours the claimant. I saw no documented promise, though, that the three agree at range extremes, so it does not defeat the counterargument. Whether to treat this as a bug is a maintainer judgment on robustness, and the documentation is silent on it."
+  },
+  "run_at": "2026-12-05T09:56:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,21 @@
+diff --git a/scipy/spatial/distance/tests/test_distance.py b/scipy/spatial/distance/tests/test_distance.py
+index 67ba590..9fbf457 100644
+--- a/scipy/spatial/distance/tests/test_distance.py
++++ b/scipy/spatial/distance/tests/test_distance.py
+@@ -1632,6 +1632,16 @@ class TestSEuclidean:
+         V = xp.asarray([1.0, 0.5, 2.0])
+         xp_assert_close(seuclidean(x, y, V), xp.asarray(2.0), atol=1.5e-7)
+ 
++    def test_seuclidean_small_positive_variance(self, xp):
++        # 1 / V overflows in float64, but sqrt(V) is exactly the first residual.
++        step = math.ldexp(1.0, -512)
++        x = xp.asarray([[step], [0.0], [2 * step]], dtype=xp.float64)
++        y = xp.asarray([0.0], dtype=xp.float64)
++        V = xp.asarray([math.ldexp(1.0, -1024)], dtype=xp.float64)
++        expected = xp.asarray([1.0, 0.0, 2.0], dtype=xp.float64)
++        with np.errstate(over="ignore", invalid="ignore"):
++            xp_assert_equal(seuclidean(x, y, V), expected)
++
+     def test_seuclidean_array_like(self):
+         x, y, V = [1.0, 2.0, 3.0], [1.0, 1.0, 5.0], [1.0, 0.5, 2.0]
+         xp_assert_close(seuclidean(x, y, V), np.asarray(2.0), atol=1.5e-7)

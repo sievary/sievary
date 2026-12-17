@@ -1,0 +1,31 @@
+diff --git a/scipy/stats/_stats_py.py b/scipy/stats/_stats_py.py
+index cede56d..31f6f6f 100644
+--- a/scipy/stats/_stats_py.py
++++ b/scipy/stats/_stats_py.py
+@@ -10167,7 +10167,12 @@ def _cdf_distance(p, u_values, v_values, u_weights=None, v_weights=None):
+     all_values.sort(kind='mergesort')
+ 
+     # Compute the differences between pairs of successive values of u and v.
+-    deltas = np.diff(all_values)
++    if all_values.dtype.kind in 'iu':
++        # The values are sorted, so each gap is nonnegative and fits in
++        # uint64. Subtract exactly before rounding the gaps to float.
++        deltas = np.diff(all_values.astype(np.uint64)).astype(float)
++    else:
++        deltas = np.diff(all_values)
+ 
+     # Get the respective positions of the values of u and v among the values of
+     # both distributions.
+@@ -10223,8 +10228,10 @@ def _validate_distribution(values, weights):
+         Weights as ndarray.
+ 
+     """
+-    # Validate the value array.
+-    values = np.asarray(values, dtype=float)
++    # Validate the value array. Keep integer values exact for `_cdf_distance`.
++    values = np.asarray(values)
++    if values.dtype.kind not in 'iu':
++        values = values.astype(float, copy=False)
+     if len(values) == 0:
+         raise ValueError("Distribution can't be empty.")
+ 

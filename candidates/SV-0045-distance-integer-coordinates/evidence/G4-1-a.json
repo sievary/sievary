@@ -1,0 +1,448 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0045",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0045-distance-integer-coordinates G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ea8b34ca980bdbf4e3da794cddb6c56ccb8f42f89e8700b88980379b0d820733",
+      "evidence/G1-1.json": "8a7c31a2165a0eb012b1d4932007e58579fbdf9ea109d0a64d97edd00f29557d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0045/G4-a-codex-20261205T095326Z",
+    "packet_sha256": "f106f0f42b424dcbe1316ab84b6b09394cefd9bab65c04b3cd98aabdd32699bf",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/issues/26658; https://github.com/scipy/scipy/pull/26667; https://github.com/scipy/scipy/issues/22626; https://github.com/scipy/scipy/pull/22628",
+  "record_sha256": "41aa68bb275ed9903ea4ecda8b0c2373fa1abf814a057e396bfde213db034c14",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Premature conversion to float64 makes distinct int64 observations equal before ranking. The issue was closed as not planned. Its proposed PR #26667 targets _mwu_input_validation and mannwhitneyu in scipy/stats/_mannwhitneyu.py. This reproducer calls wasserstein_distance and energy_distance through _cdf_distance and _validate_distribution in scipy/stats/_stats_py.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/26658"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The closed, unmerged proposal removes forced floating-point conversion in _mwu_input_validation and adjusts rank and result dtypes in mannwhitneyu in scipy/stats/_mannwhitneyu.py. The proposal and commit description establish the scope. The diff itself was unavailable. The reproducer runs wasserstein_distance, energy_distance, _cdf_distance and _validate_distribution in scipy/stats/_stats_py.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26667"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "An early float64 round trip altered large int64 inputs to tmin and tmax. The merged PR #22628 preserves integers in those reductions in scipy/stats/_stats_py.py. The reproducer uses the same file's wasserstein_distance, energy_distance, _cdf_distance and _validate_distribution.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/22626"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged PR describes preserving integer precision in tmin and tmax in scipy/stats/_stats_py.py, and the upstream regression test confirms that scope. The merged commit diff was unavailable. The reproducer uses the same file's wasserstein_distance, energy_distance, _cdf_distance and _validate_distribution.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/22628"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Both public distances can return zero with highly skewed weights. The Wasserstein example loses a tail in CDF accumulation and the energy example underflows when squaring a small CDF difference. The timestamp reproducer loses coordinate separation during validation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26254"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged energy-distance fix uses a stable norm at power 2 after coordinate validation and interval construction. It addresses weighted underflow.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26255"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed _cdf_distance change addresses weighted CDF cancellation with a tail calculation and an exact fallback. The fallback consumes coordinates after validation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26310"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed finite-input Wasserstein kernel computes with exact representations of the binary64 coordinates it receives after _validate_distribution. The conversion of the original coordinates precedes that kernel.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26311"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The private _cdf_distance helper underflows for very high powers. The maintainer decision concerned those powers.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/19712"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The multidimensional Wasserstein solver can return a negative or zero result because of the linear-programming solver's feasibility tolerance. The report uses the one-dimensional function as a control.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26490"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The zero result comes from supplying permutations of the same values as unweighted samples. The documentation discussion clarifies how to pass the intended weights.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/23252"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The zero result comes from interpreting frequency vectors as unweighted sample values.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/15832"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Explains the distinction between sample values and frequency vectors when calling wasserstein_distance.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/9152"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Sparse matrix construction lost precision when NumPy inferred float64 for a Python list containing integers on both sides of the signed int64 limit. The distance reproducer instead forces float64 on inputs that already fit in int64.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/13329"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry lists the timestamp failure as SCIPY-017. The index links a registry finding and review issue. Both detail pages were unavailable, so I could verify no upstream report link from the accessible index.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness#findings"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "gh api repos/scipy/scipy --jq .default_branch",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub CLI and API, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "gh search issues wasserstein_distance --repo scipy/scipy --limit 100",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub CLI and API, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "gh search prs wasserstein_distance --repo scipy/scipy --limit 100",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub CLI and API, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_stats_py.py",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub CLI and API, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy wasserstein_distance",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub web issue search and search API, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue wasserstein_distance",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub web search, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr wasserstein_distance",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub web search, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue scipy.stats int64 \"precision\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub web search, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr scipy.stats int64 \"precision\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub web search, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"energy_distance\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub web search, unavailable"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"energy_distance\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "GitHub web search, unavailable"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/issues \"wasserstein_distance\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/pull \"wasserstein_distance\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/issues \"energy_distance\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/pull \"energy_distance\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/issues wasserstein_distance int64 float precision large integers distance zero",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy/pull wasserstein_distance energy_distance precision int64 float64 _cdf_distance",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy scipy mann whitney integer conversion float64 ties large integers issue pull scipy 2**53",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 13,
+        "query": "site:github.com/scipy/scipy scipy wasserstein_distance casting precision timestamp integer 1700000000000000000",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "\"wasserstein_distance\" \"precision\" site:github.com/scipy/scipy",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 0,
+        "query": "\"energy_distance\" \"_cdf_distance\" site:github.com/scipy/scipy",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy \"float64\" \"large integers\" stats issue",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy \"wasserstein_distance\" release notes stats precision",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/scipy/scipy \"_validate_distribution\" \"wasserstein\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 2,
+        "query": "site:github.com/scipy/scipy \"premature float conversion\" \"large int64\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy \"wasserstein\" \"large integers\" OR \"timestamp\" OR \"integer precision\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 4,
+        "query": "site:github.com/scipy/scipy \"loss of precision\" \"large integers\" \"stats\"",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 18,
+        "query": "scipy scipy wasserstein distance integer timestamp float64 github issue precision collapse",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 18,
+        "query": "scipy scipy github pull request wasserstein distance numerical precision integer float casting cdf",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 19,
+        "query": "scipy github stats casting large int64 float64 losing precision before computing ranks quantile",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 20,
+        "query": "scipy github issues float64 conversion distinct integers 2**53 scipy stats precision input cast",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy scipy stats wasserstein distance 26310 26311 cancellation energy distance underflow pull request | site:github.com/1337isnot1337/scientific-correctness \"SCIPY-017\" empirical distance prior art",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index, two queries returned together"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/1337isnot1337/scientific-correctness \"SCIPY-017\" empirical distance prior art",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index"
+      },
+      {
+        "hits": 16,
+        "query": "site:github.com/scipy/scipy/pull 26667 _mwu_input_validation efc5b2b diff | site:github.com/scipy/scipy c92959b 22628 tmin tmax diff",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Public web index, two queries returned together"
+      },
+      {
+        "hits": 0,
+        "query": "1.16.0, 1.18.0 and 2.0.0 notes for wasserstein_distance and energy_distance",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "SciPy main release notes"
+      },
+      {
+        "hits": 1,
+        "query": "1.16.0 notes for #22628",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "SciPy main release notes"
+      },
+      {
+        "hits": 0,
+        "query": "1.19.0-notes.rst via GitHub and raw source",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "SciPy main release notes, unavailable"
+      },
+      {
+        "hits": 4,
+        "query": "scipy/stats/_stats_py.py definitions and calls for wasserstein_distance, energy_distance, _cdf_distance and _validate_distribution",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "SciPy main source via raw GitHub"
+      },
+      {
+        "hits": 4,
+        "query": "#26658, #26667, #22626 and #22628",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "SciPy public GitHub issue and PR pages"
+      },
+      {
+        "hits": 0,
+        "query": "#26667 Files changed, .patch, .diff, commit efc5b2b and raw PR branch | #22628 Files changed, commit c92959b and raw PR branch",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "SciPy public GitHub, diff endpoints unavailable"
+      },
+      {
+        "hits": 6,
+        "query": "#26254, #26255, #26310, #26311, #19712 and #26490",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "SciPy public GitHub issue and PR pages"
+      },
+      {
+        "hits": 2,
+        "query": "#26310 and #26311 Files changed",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "SciPy public GitHub PR diffs"
+      },
+      {
+        "hits": 5,
+        "query": "#23252, #15832, #9152, #10382 and #17290",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "SciPy public GitHub issue pages"
+      },
+      {
+        "hits": 4,
+        "query": "#11280, #13329, #11391 and #26905",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "SciPy public GitHub issue pages"
+      },
+      {
+        "hits": 1,
+        "query": "Wasserstein, energy_distance and large-integer conversion reports",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Wasserstein and energy_distance",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "ulpaudit README and upstream report table"
+      },
+      {
+        "hits": 0,
+        "query": "STATUS.md via GitHub and raw source",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "ulpaudit GitHub, unavailable"
+      },
+      {
+        "hits": 1,
+        "query": "Wasserstein and SCIPY-017",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "scientific-correctness registry index"
+      },
+      {
+        "hits": 0,
+        "query": "SCIPY-017 finding README, review issue #73 and prior-art directory",
+        "run_at": "2026-12-05T09:58:35Z",
+        "where": "scientific-correctness GitHub, detail pages unavailable"
+      }
+    ],
+    "why": "SciPy already handled the same premature int64-to-float64 precision loss in other statistics APIs. Those fixes leave the distance code path unaffected, and the report discussions do not name either distance API. The pinned build returned 0.0 for both calls. Public main source still routes both APIs through _cdf_distance and casts both coordinates to float in _validate_distribution before computing interval widths, so the distinct timestamps still collapse to one coordinate. The matching distance reports concern weights or solver tolerances. Licklider links upstream #26658 and #26667, classified above. The ulpaudit index covers special functions and lists no matching report. The packet supplied no previous leads. Native GitHub search and the contents API were unavailable, and automatic approval review rejected the CLI retries. Web hit counts are returned results, including off-repository results. The fail verdict rests on the verified same-mechanism reports. [SciPy main source](https://raw.githubusercontent.com/scipy/scipy/main/scipy/stats/_stats_py.py) [Licklider report](https://www.licklider.ai/engineering/scipy-mannwhitneyu-integer-order-loss/) [ulpaudit report list](https://github.com/bahumanyarg11/ulpaudit#reported-upstream)"
+  },
+  "run_at": "2026-12-05T09:58:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 49 queries, 0 blocking upstream matches, 4 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

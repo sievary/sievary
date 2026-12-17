@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-review.json",
+      "evidence/G6-2-script.json",
+      "evidence/G7-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G6-2-review.json": "260d9d362c5032755223a16b5c32828cc6fe1b4630fdc134a33b90a97e2496cc",
+      "evidence/G6-2-script.json": "29027995dacc087d5e844e0bdd17f163f2542671bae465dfa29247b232dc4ec2",
+      "evidence/G7-2-a.json": "69a7107ee5dd660672d2239839be152f0a34899ecaaa7ea5f6c1cb454d4879dc",
+      "patch/fix.patch": "c582313c59f96393850ccb7f5863de3470b71ec6ee3dfa6a94efc776ac968af4",
+      "patch/test.patch": "3f45ea7b2e025d742e8d66a7a296af3adb0c2819929fb07529fe388e67c5ba4a",
+      "report.md": "bfeaf42a9198a506c6b5054dcfd008b898f4dcf676a5a744fd74e0dfbfd632fa"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G8-a-claude-20261205T122420Z",
+    "packet_sha256": "9780aad570d8b1b309a21f01f303cf4d541d52a7d7a339fef81b63e0cf1df099",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "7e71d27837326d844c9bf41f1a60d027c5c1a064c82d866e3454eec77274c452",
+  "result": {
+    "confusions": [
+      "The Fix paragraph uses `s3` and `s5` without defining them. The definitions (sum of h**(2i)/(2i+3) and h**(2i)/(2i+5), i=0..39) appear only in the code comment and loop inside the collapsed patch.",
+      "The Fix paragraph gives `log(1+c)=2*atanh(h)`, but the patch uses `np.log1p(cs)` and never calls atanh. The identity is unexplained and can be dropped.",
+      "'The retained formula had 2.7e-14 relative kurtosis error' is unclear wording. It means the original closed form, kept for c >= 3. The code comment says 'about 3e-14', and I measured up to 3.8e-14 just above the cutoff.",
+      "The expected skewness (0.000346) and observed skewness (0.00494) in Impact are not printed by the reproducer, and its `reference` function does not return skewness. I confirmed both values separately.",
+      "'The patch pair applies to main' is pipeline wording: the report shows a single combined diff.",
+      "The statement that the kurtosis error is present in SciPy 1.18.1 comes with no output, and I could not check it with the provided interpreter.",
+      "The footer says the report 'was reviewed by a person before posting'. The pipeline should make sure that is true before it is sent.",
+      "The long inline comment in `_stats` is more detailed than needed and repeats the Cause and Fix text. A maintainer may ask for it to be shortened."
+    ],
+    "observed_output": "With the packet's interpreter (Python 3.14.10, SciPy 2.0.0.dev0+git20261201.9542bb9), the unpatched reproducer printed exactly what the report shows:\nKurtosis: -17.4652776706976 expected: -1.1999998687027384\nMean: -826.9, variance: 8.3e+12\nExpected mean and variance: 0.49999999999166667 0.08333333333333333\nSkewness at c=0.001 was 0.004936876356438614.\n\nWith the patched module:\nKurtosis: -1.1999998687027384 expected: -1.1999998687027384\nMean: 0.5, variance: 8.3e-02\nSkewness at c=0.001 was 0.00034623706948314645.",
+    "patch_check": "- The upstream `_continuous_distns.py` is byte-identical to the installed one. `patch/fix.patch` applied cleanly to a scratch copy of it.\n- The diff embedded in the report is identical to `fix.patch` plus `test.patch`.\n- I loaded the patched file as `scipy.stats._continuous_distns`, substituted its `bradford` into the installed `scipy.stats`, and printed the module `__file__` to show which build ran. The reproducer then gave the correct values.\n- `upstream/` has no test file, so I applied `test.patch` to a scratch copy of the installed `test_distributions.py` and ran `TestBradford`. Unpatched: 2 failed (c=1e-10 and 0.001) and 2 passed. Patched: 4 passed.\n- I compared all four moments against 120-digit mpmath for c from 1e-15 to 1e15. The patched errors were at most about 4e-14. The 2.7e-14 relative kurtosis error at c=3 is confirmed. The worst kurtosis error sampled on [3, 3.3] was 3.8e-14, consistent with the code comment's \"about 3e-14\".\n- Array input worked. c=0, negative, inf and nan still return nan through the public `stats` call. c=1e200 gives nan skewness and kurtosis both before and after, which is outside this fix.\n- Not checked: the SciPy 1.18.1 claim, applicability to main at 8eb5fdd, and the \"Related: none found\" search.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer showed the reported wrong output exactly. The patch applies cleanly and gives correct results: the new regression cases fail 2 of 3 before the fix and all pass after, along with the existing Bradford test. The report explains the problem, why it is a bug (mean outside the documented support, excess kurtosis below -2), the cause and the fix. The remaining issues are minor wording and clarity points, mainly that `s3` and `s5` are defined only in the patch."
+  },
+  "run_at": "2026-12-05T12:25:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

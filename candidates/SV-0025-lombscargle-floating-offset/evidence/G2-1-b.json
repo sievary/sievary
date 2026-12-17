@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0025",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0025-lombscargle-floating-offset G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "90c3c78429ed648ce83dd86edb009f515a5a628ed5590ad7b27d47bf10a3bc16",
+      "evidence/G1-1.json": "493b8a5b1fa4a1ae2198311f87335daf48d0d95dd71449e6efb010d8cacf6bab"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0025/G2-b-claude-20261205T085853Z",
+    "packet_sha256": "6bd8db3c0f384bebd341b9da33933b8bd6b70ac4aef5fb570f0df7a65138874e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "95577e2252251f62df74de29889b4c45e62848b650382a23f31879110a94fccf",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The docs say normalize=True divides by \"the residuals of the data around a constant reference model (at zero)\", which is ambiguous when floating_mean=True. I took the reference to be the best-fit constant (the weighted mean, here 2^30), as in the cited Zechmeister & K\u00fcrster floating-mean periodogram. That gives a statistic in [0, 1] that does not change when a constant is added to y. I read \"(at zero)\" as describing the floating_mean=False case, where the baseline is y = 0.\n\nOther readings:\n(a) A literal zero reference, with numerator chi2_zero - chi2(w) so the offset counts as explained, also gives 1.0.\n(b) A mixed reading, dividing the sinusoid-only reduction (0.5) by the zero-reference residual (2^60 + 0.5), gives 4.336808689942018e-19. I rejected it because a perfect fit would score near 0 and the result would depend on an arbitrary offset that floating_mean is meant to absorb. The literal wording could still be read that way.\n\nWeights are uniform because none are given. omega was taken as the float64 value of pi/2; this does not change the rounded result.",
+    "called_code_under_test": false,
+    "code": "# Independent reference: floating-mean (Zechmeister & Kuerster) normalized periodogram\n# from the definition p = (chi2_ref - chi2(w)) / chi2_ref. No scipy used.\nimport math\nfrom fractions import Fraction\nfrom mpmath import mp, mpf, cos, sin, matrix, lu_solve, pi\n\nmp.dps = 120\nt = [mpf(k) for k in range(4)]\nyq = [Fraction(v) + 2**30 for v in (1, 0, -1, 0)]\nassert all(Fraction(float(v)) == v for v in yq)      # inputs exact in float64\ny = [mpf(v.numerator) / v.denominator for v in yq]\nw = [mpf(1) / 4] * 4\n\ndef solve(omega):\n    X = [[cos(omega*ti), sin(omega*ti), mpf(1)] for ti in t]\n    A = matrix([[sum(w[i]*X[i][j]*X[i][k] for i in range(4)) for k in range(3)] for j in range(3)])\n    b = matrix([sum(w[i]*X[i][j]*y[i] for i in range(4)) for j in range(3)])\n    c = lu_solve(A, b)\n    chi2 = sum(w[i]*(y[i] - sum(c[j]*X[i][j] for j in range(3)))**2 for i in range(4))\n    ybar = sum(w[i]*y[i] for i in range(4))\n    chi2_mean = sum(w[i]*(y[i]-ybar)**2 for i in range(4))\n    chi2_zero = sum(w[i]*y[i]**2 for i in range(4))\n    return c, chi2, chi2_mean, chi2_zero\n\nfor label, om in ((\"float64 pi/2\", mpf(math.pi/2)), (\"exact pi/2\", pi/2)):\n    c, chi2, cm, cz = solve(om)\n    p = (cm - chi2) / cm\n    print(label)\n    print(\" coeffs a,b,c:\", [mp.nstr(v, 30) for v in c])\n    print(\" chi2(w):\", mp.nstr(chi2, 20), \" chi2_mean:\", mp.nstr(cm, 30), \" chi2_zero:\", mp.nstr(cz, 30))\n    print(\" primary p:\", mp.nstr(p, 50), \" 1-p:\", mp.nstr(1-p, 10), \" float:\", repr(float(p)))\n    print(\" alt (zero ref, numerator incl. offset):\", repr(float((cz - chi2)/cz)))\n    print(\" alt (sinusoid reduction / zero-ref residuals):\", repr(float((cm - chi2)/cz)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "1.0",
+    "method": "Independent high-precision mpmath computation (120 digits) from the cited Zechmeister & K\u00fcrster definition. At the given frequency I solved the equal-weight 3-parameter least-squares fit y = a*cos(wt) + b*sin(wt) + c and formed p = (chi2_ref - chi2(w)) / chi2_ref, with chi2_ref the residual of the best-fit constant. The inputs 2^30+1, 2^30, 2^30-1, 2^30 are exact in float64. With omega set to the float64 value of pi/2, the fit gives a = 1, b \u2248 -1.22e-16, c \u2248 2^30, chi2(w) \u2248 9.37e-34 and chi2_ref = 0.5. So p = 1 - 1.87e-33, which is 1.0 in float64. With exact pi/2, p is exactly 1. Closed-form check: y - 2^30 = cos(pi*t/2), so the model fits the data perfectly. I did not run call.py, and I did not read peer mail, to keep the reference blind.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T08:59:50Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

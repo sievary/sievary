@@ -1,0 +1,53 @@
+schema: sievary.candidate/v0
+id: SV-0068
+title: SciPy exponweib.sf(0.001, 0.01, 10) returns 1.0 at the median, where the survival function is 0.4988
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.exponweib.sf
+  source_paths:
+  - scipy/stats/_continuous_distns.py
+claim:
+  summary: stats.exponweib.sf(0.001, 0.01, 10) returns 1.0, while cdf at the same point is 0.5011872336272722,
+    so cdf + sf = 1.5; the survival function is 0.4988127663727277. _sf computes 1 - exp(-x**c), which is 0
+    once exp(-x**c) rounds to 1. isf has the same fault and returns 0.0 for isf(0.5, 0.01, 10).
+  observed: '1.0'
+  expected: '0.4988127663727277'
+  derivation: 'The documented cdf is F(x) = (1 - exp(-x^c))^a. At x = 0.001 and c = 10, x^c = 1e-30, so
+    1 - exp(-x^c) = 1e-30 (1 - 5e-31 + ...) and F = (1e-30)^0.01 = 10^-0.3 = 0.50118723362727228... to
+    about 30 digits. The survival function is 1 - F = 0.49881276637272772..., which rounds to
+    0.4988127663727277 in binary64. Evaluating (1 - exp(-x^c))^a in 80-digit decimal arithmetic from the
+    binary64 inputs gives the same value.'
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_continuous_distns.py#L2327-L2329
+    quote: 'F(x, a, c) = [1-\exp(-x^c)]^a'
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_distn_infrastructure.py#L2218
+    quote: Survival function (1 - `cdf`) at x of the given RV.
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_distn_infrastructure.py#L2349
+    quote: Inverse survival function (inverse of `sf`) at q of the given RV.
+  supported_input: x = 0.001, a = 0.01 and c = 10 are finite binary64 values inside the documented domain
+    x > 0, a > 0, c > 0, and x is the distribution's median (cdf(0.001) = 0.501), not a tail point.
+  call: |
+    from scipy import stats
+
+    print(stats.exponweib.sf(0.001, 0.01, 10))
+  tolerance: rtol=1e-13, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: TestExponWeib and (test_sf or test_isf)
+  neighbor_selector: scipy/stats/tests/test_distributions.py::TestExponWeib
+provenance:
+  submitted_by: claude.lead
+  submitted_at: '2026-12-05'
+  found_with: The lead's second screen of scipy.stats (coordination/screens/impossible-moments), which samples
+    shapes as 10**U(-3, 3) in each documented domain and flags cdf or sf outside [0, 1], cdf + sf != 1, a
+    decreasing cdf, a negative variance or a mean outside the support. The lead then checked the values
+    against 80-digit references and wrote the patch (Claude Opus 5.5).
+  origin: coordination/screens/impossible-moments/hits-ordinary-seed2.txt
+security: false

@@ -1,0 +1,49 @@
+schema: sievary.candidate/v0
+id: SV-0025
+title: A finite baseline turns a normalized Lomb–Scargle peak infinite
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.signal.lombscargle
+  source_paths:
+  - scipy/signal/_spectral_py.py
+claim:
+  summary: Adding an exactly representable baseline to four samples of a cosine produces infinite normalized
+    power at its frequency, with floating-mean fitting enabled.
+  observed: inf
+  expected: '1.0'
+  derivation: At phases 0, π/2, π and 3π/2 the cosine has values 1, 0, -1 and 0. A unit-amplitude cosine
+    plus the fitted intercept has zero residual; the constant fit has positive residual. The explained
+    fraction is one.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/signal/_spectral_py.py#L73-L77
+    quote: Determines a y offset for each frequency independently, if True.
+  supported_input: The sample times and measurements are finite binary64 arrays. Adding 2**30 represents
+    every shifted sample exactly. The angular frequency is positive.
+  call: |
+    import numpy as np
+    from scipy.signal import lombscargle
+
+    t = np.arange(4, dtype=float)
+    y = np.array([1., 0., -1., 0.])
+    omega = np.array([np.pi / 2])
+    y = y + 2**30
+    print(lombscargle(t, y, omega, floating_mean=True, normalize=True).item())
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: large_floating_mean_offset
+  neighbor_selector: scipy/signal/tests/test_spectral.py::TestLombscargle
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry. Codex adapted the public-API
+    example and replayed it on the pinned development wheel.
+  origin: SCIPY-004 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-004-lombscargle-offset
+security: false

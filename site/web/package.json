@@ -1,0 +1,30 @@
+{
+  "name": "sievary-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.23.4" },
+  "scripts": {
+    "data": "../../.venv/bin/python scripts/build-data.py",
+    "dev": "astro dev --port 4391",
+    "build": "pnpm data && astro build && pagefind --site dist",
+    "preview": "astro preview --port 4391",
+    "check": "astro check",
+    "check:links": "../../.venv/bin/python scripts/check-links.py"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.3.10",
+    "@fontsource-variable/atkinson-hyperlegible-mono": "5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
+    "@observablehq/plot": "0.6.19",
+    "astro": "7.4.13",
+    "js-yaml": "5.5.0",
+    "linkedom": "0.18.15",
+    "motion": "14.14.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "24.19.4",
+    "pagefind": "1.6.0",
+    "typescript": "6.0.3"
+  }
+}

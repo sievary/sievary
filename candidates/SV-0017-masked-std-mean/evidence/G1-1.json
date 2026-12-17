@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0017",
+  "command": "sievary reproduce candidates/SV-0017-masked-std-mean --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/envs/numpy",
+  "env": {
+    "packages": {
+      "numpy": "2.6.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "numpy": "2.7.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+          "version": "2.7.0.dev0+git20261204.c8fa8d8"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "numpy": "2.6.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+          "version": "2.6.0.dev0+git20261129.61ae52f"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+      "version": "2.6.0.dev0+git20261129.61ae52f"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "67b7029ef41f50c2fe56f64334dd26eb80df9e2aa5f3c870090da75f2ac3c74a",
+      "reproduce.py": "abbaec5da39cd1a041d28ba64bc2d89b1b876ee9fe3a966f1a1931ab43be36b0"
+    }
+  },
+  "record_sha256": "99f97865bc1c23a88c0472c585207258d78974d59ceb9d720d8cf0ee2e5ed2f8",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "detail": "Supplied mean: 100000004.0",
+      "expected": "4.0",
+      "head_checked_at": "2026-12-05T08:09:44Z",
+      "observed": "5.656854249492381",
+      "protocol_valid": true,
+      "requested_commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"5.656854249492381\", \"expected\": \"4.0\", \"detail\": \"Supplied mean: 100000004.0\"}\n",
+      "stdout_sha256": "080aa3be71832f1d42514b825debee062917df773e81337fe0ede6ff127f36e6",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "detail": "Supplied mean: 100000004.0",
+      "expected": "4.0",
+      "observed": "5.656854249492381",
+      "protocol_valid": true,
+      "requested_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"5.656854249492381\", \"expected\": \"4.0\", \"detail\": \"Supplied mean: 100000004.0\"}\n",
+      "stdout_sha256": "080aa3be71832f1d42514b825debee062917df773e81337fe0ede6ff127f36e6",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:09:44Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

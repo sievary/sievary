@@ -1,0 +1,56 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0011",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0011-round-halfway G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c97fe8e05219afb6657b167ad9c38c041a05fc1416a9d243b411da536670a40a",
+      "reproduce.py": "f9ad19879ae8889d546d27ebf01755a3006102f72d71d0b70230e85ebad113a1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0011/G3-refuter-codex-20261205T074235Z",
+    "packet_sha256": "31c461939cb765ad1ac67c22e61690fd6e8bd908567d24f5275375ebd7b22836",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "refuter",
+  "record_sha256": "2c92d50f41e71f6ccddecd5ab0484ee2ea25459a89e4bd1db324f5bb82725da4",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "For values exactly halfway between rounded decimal values, NumPy\nrounds to the nearest even value.",
+        "source": "Installed NumPy, numpy/_core/fromnumeric.py:3906 (numpy.round docstring)"
+      },
+      {
+        "quote": ">>> np.round([.5, 1.5, 2.5, 3.5, 4.5]) # rounds to nearest even value\narray([0., 2., 2., 4., 4.])",
+        "source": "docs.txt:82"
+      }
+    ],
+    "concede": false,
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "strength": "strong",
+    "strongest_counterargument": "NumPy documents ties-to-even rounding. With the default of zero decimal places, 4.5 is exactly halfway between 4 and 5, so the documented result is 4.0.",
+    "why": "The supplied interpreter confirmed that the scalar call returns 4.0, as the documentation specifies. The reproducer gets its 5.0 expectation by explicitly selecting Decimal's ROUND_HALF_UP convention."
+  },
+  "run_at": "2026-12-05T07:42:55Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter found a strong cited argument: intended_design.",
+  "verdict": "fail"
+}

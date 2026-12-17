@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0005",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0005-russell-rao-weights G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4110d6582aeec140cc11c108ae630aed87c586adbae5c53c35aafa697c5bc71a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0005/G2-b-claude-20261205T072123Z",
+    "packet_sha256": "5104c4c647016e0d5448a49556cc85fa0af10cc8817103292c16c451243145a2",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "1d4daf6bedc78e9dddbd7f1b7d2c378233f357416fff45fa2b7801e98cfc84f4",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The docs give the formula in terms of counts and describe w only as \"the weights for each value\". I took the weighted form to be c_TT = sum(w[k] for positions where u[k] and v[k] are both true) and n = sum(w). With all weights equal to 1, this matches the unweighted definition (the documented default w=None means weight 1.0), so n = 4096 under either reading of n. I treated the float16 dtype of w as only a storage type for the exact value 1.0. The docs do not say that weight dtype changes the defined quantity or limits the precision of the intermediate sums. The exact answer, 2^-12, is representable in float16, float32 and float64.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nN = 4096\nu = [True] * N\nv = [True] * N\nv[-1] = False\nw = [Fraction(1)] * N          # float16(1.0) is exactly 1\n\nn = sum(w, Fraction(0))\nc_tt = sum((wk for uk, vk, wk in zip(u, v, w) if uk and vk), Fraction(0))\nd = (n - c_tt) / n\nprint(\"n =\", n, \" c_TT =\", c_tt, \" d =\", d, \"=\", repr(float(d)))\nassert d == Fraction(1, 4096) and Fraction(float(d)) == d\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "0.000244140625",
+    "method": "Exact rational arithmetic (fractions.Fraction) from the documented definition d = (n - c_TT)/n. Here n = 4096 and c_TT = 4095, so d = 1/4096 = 2^-12 exactly. After writing and running the derivation, I called russellrao on the same input once, printing only the result's type and shape (float16, scalar ()) and not its value. I did not run call.py itself. 2^-12 is exactly representable in float16. I did not read the pending agent mail, to keep this review blind."
+  },
+  "run_at": "2026-12-05T07:21:52Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation (Exact rational arithmetic (fractions.Fraction) from the documented definition d ) agrees with the claim, not the library.",
+  "verdict": "pass"
+}

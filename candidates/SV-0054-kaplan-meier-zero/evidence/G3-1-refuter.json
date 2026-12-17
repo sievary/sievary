@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0054",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0054-kaplan-meier-zero G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ce3d8a7a480121a07539d6d9a2223ad917ef560f1d1362bfa053376c7d0cdbb3",
+      "evidence/G1-1.json": "2557a00e761a67ef97f0c596b06223d705ff0e0be800f21aa880ec023faf3c5e",
+      "reproduce.py": "ee9cd83bef4ea33edf254a4d7ee0e54a972c744a65e566026421e8bb22a9ea66"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0054/G3-refuter-codex-20261205T100427Z",
+    "packet_sha256": "1d86fa1d2e18760a7933836c11db3a89e203e45a020106298b57db902399727b",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "refuter",
+  "record_sha256": "633efb5192f7c2896067df07a3fd7aab9132e68c5695449f564994357e894f0b",
+  "result": {
+    "argument_type": "accepted_tolerance",
+    "citations": [
+      {
+        "quote": "assert_allclose(sf.surv_prob, np.r_[0.857143, 0.285714], atol=1e-5)",
+        "source": "statsmodels/duration/tests/test_survfunc.py:464"
+      },
+      {
+        "quote": "If exog is None, the standard Kaplan-Meier estimator is used.",
+        "source": "statsmodels/duration/survfunc.py:390"
+      },
+      {
+        "quote": "sp = 1 - d / n.astype(np.float64)\n    ii = sp < 1e-16\n    sp[ii] = 1e-16\n    sp = np.log(sp)\n    sp = np.cumsum(sp)\n    sp = np.exp(sp)\n    sp[ii] = 0",
+        "source": "statsmodels/duration/survfunc.py:96\u2013102"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The discrepancy is only about 5e-17 in absolute probability. The project's left-truncation tests compare survival probabilities with an absolute tolerance of 1e-5, which the reported result satisfies.",
+    "why": "The cited tolerance applies to a test with positive reference probabilities. In the reproduced case, the first event makes the Kaplan\u2013Meier product exactly zero, so every subsequent estimate must stay zero. The implementation substitutes 1e-16 before accumulating the product and restores zero only at the original index. This makes the reported survival curve rise from zero, violating monotonicity even though the absolute error is tiny."
+  },
+  "run_at": "2026-12-05T10:05:09Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (accepted_tolerance) is moderate.",
+  "verdict": "pass"
+}

@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-review.json",
+      "evidence/G6-3-script.json",
+      "evidence/G7-3-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G6-3-review.json": "0c0218a05ae5bcc765e52eadc2734a94b15876eb33ac546a97f9684ebd5824a9",
+      "evidence/G6-3-script.json": "5a9ac6a565d223950abfd81dfdc18e97190fc3fa0f97302ae69a8250df12b5c7",
+      "evidence/G7-3-a.json": "82a302387f2678517e3874c05f0d68cd3671e5d0ec3348791764266d58874bd1",
+      "patch/fix.patch": "51098472ff13fbcc329849b07d6ca8d3b45491a5bb64473fa428f024daba568f",
+      "patch/test.patch": "9d50fbaa9cc93af726eae33b0ccd3bf40a2a0dea6f9273b7126256145d1f8425",
+      "report.md": "cb5cac95fe4a4b246f8e0831f5b991bab1f8d4fc6d022985502c9498fc8817c5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G8-a-claude-20261205T122926Z",
+    "packet_sha256": "d16566887de6efd5ca7aabfc936829ccd79cc8720c4628123cdf628a23eaa70a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "84d71d0f6cd4d2f5d106333b41d9efcabfe37edae6ba3c900eb9a0749f980827",
+  "result": {
+    "confusions": [
+      "The report understates the bug. Only excess kurtosis at c=0.001 is shown. Unpatched, c=0.001 also gives skewness 0.00494 where the reference is 0.000346 (about 14x too large). c=1e-10 gives mean -826.9, variance 8.3e12, skewness -3476 and kurtosis 1.2e7, although the support is [0, 1]. Subnormal float16 and float64 c give inf, -inf, nan, nan. One sentence or one extra output line would make the severity and the 'all four moments' test clear.",
+      "The patch comment says 'For c >= 3 the closed forms are accurate to about 3e-14' without saying absolute or relative, or which moments. It holds as an absolute error for kurtosis (worst found 2.6e-14 at c=3). The relative kurtosis error reaches 1.3e-13 near the zero crossing at c\u224823.57.",
+      "The Fix paragraph does not explain the series itself (variable y = x - 1/2, h = c/(2+c), 40 terms). That is only in the code comment inside the collapsed patch. It also does not say why the switch point is c=3.",
+      "The Fix paragraph's list of test inputs ('float32 scalar, subnormal float16 and float64 scalars') does not say what goes wrong for those inputs before the fix. It also does not say that results are now computed in at least float64, so float32 and float16 inputs get float64 precision, beyond naming that as the method.",
+      "The 'Expected' paragraph and reproducer give no explicit formula for the recurrence in prose (I_n = 1/n - I_(n-1)/c, I_0 = log(1+c)). It has to be read from the code or the test comment.",
+      "The footer states that the report 'was reviewed by a person before posting'. Nothing in the packet shows this, so it should be confirmed true before the report is sent.",
+      "The claims about SciPy 1.18.1, applicability to main at 8eb5fdd and 'Related: none found' could not be checked from this packet."
+    ],
+    "observed_output": "Unpatched SciPy 2.0.0.dev0+git20261201.9542bb9 (its _continuous_distns.py is byte-identical to upstream/), Python 3.14.10: \"Actual -17.4652776706976 / Expected -1.1999998687027384\". This matches the report exactly.",
+    "patch_check": "I applied patch/fix.patch and patch/test.patch with patch -p1 to scratch copies (the test file was copied from the installed SciPy). I loaded the patched _continuous_distns.py in place of the installed module through a meta path finder and printed its __file__ to confirm which one ran. The reproducer then gave Actual -1.1999998687027384, equal to Expected. TestBradford, run from a scratch copy of the tests package: unpatched, 5 failed and 2 passed (5 of the 6 new cases fail; the existing test passes); patched, all 7 passed. This matches the report. The diff block inside report.md also applies cleanly with git apply and gives files identical to those from patch/.\n\nI also compared all four patched moments with an mpmath raw-moment recurrence at 1500 digits. For 300 log-spaced c from 1e-300 to just under 3, the worst relative error was below 1e-15. For c from 3 to 1e12 (the unchanged closed forms), the worst relative errors were: mean 3e-16, variance 1.9e-15, skewness 2.4e-14, kurtosis 1.3e-13. The kurtosis figure is at c\u224823.57, near its zero crossing, where the absolute error is only 1.7e-16. The largest absolute kurtosis error found on a grid over [3, 100] was 2.6e-14, at c=3. Array input spanning both branches worked.\n\nNot checked: the SciPy 1.18.1 output, applicability to main at 8eb5fdd, and the related-issue search.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer gives exactly the reported wrong value, which is impossible for an excess kurtosis (below -2). The patch applies cleanly, gives the reference value, and the test results match the report (5 of 6 new cases fail before; all pass after, as does the existing test). An independent high-precision check agrees. The report alone explains the problem, why it is a bug, the cause and the fix. The remaining points are minor: the severity is understated, one accuracy comment is loosely worded, and a few external claims could not be checked here."
+  },
+  "run_at": "2026-12-05T12:31:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

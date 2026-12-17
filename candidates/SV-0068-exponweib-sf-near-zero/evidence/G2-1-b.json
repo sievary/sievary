@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G1-2.json": "5f4d82465aba63220c714618c209bfb6cce3307d41f75dbe3fec177a717f85fb"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G2-b-claude-20261205T172628Z",
+    "packet_sha256": "5f9efccc5790f9d3521e1087f9a11e8fa4eca385b529934a7ff07a9df481d637",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "884b4e3fb2bf901cfbeadc2974841da3d63a3ce7d05b2a5bcedbe68b6b24f064",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied docs give only the generic sf signature. I took the standard SciPy and literature definition of exponweib, with CDF (1 - exp(-x^c))^a for x > 0, where the first shape argument is a=0.01, the second is c=10, and loc=0, scale=1. After finishing the derivation I ran call.py only to check the output type. It returned a scalar float whose value differs from the derived one, and I did not adjust the derivation.",
+    "called_code_under_test": false,
+    "code": "from mpmath import mp, mpf, expm1, log, quad, exp\nmp.dps = 80\ndef sf(x,a,c): \n    return -expm1(a*log(-expm1(-x**c)))\nd = sf(mpf(0.001), mpf(0.01), mpf(10))      # exact binary doubles\ne = sf(mpf('0.001'), mpf('0.01'), mpf(10))  # exact decimals\nprint(repr(float(d)), repr(float(e))); print(d); print(e)\n# cross-check: integrate the pdf in t=log(x^c) over (-inf, log(x^c)] to get cdf\na=mpf(0.01); X=mpf(0.001)**10\ncdf = quad(lambda t: a*(-expm1(-exp(t)))**(a-1)*exp(-exp(t))*exp(t), [-mp.inf, log(X)-3000, log(X)-500, log(X)-100, log(X)])\nprint(1-cdf)\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.4988127663727277",
+    "method": "I used the closed form of the exponentiated Weibull survival function, sf = 1 - (1 - exp(-x^c))^a, with a=0.01, c=10, loc=0 and scale=1. It was evaluated in 80-digit mpmath as -expm1(a*log(-expm1(-x^c))), using the exact binary doubles of the inputs. A numerical integration of the density in t = log(x^c) agreed to all printed digits. By hand, x^c = 1e-30, so the CDF is about 1e-30^0.01 = 10^-0.3 = 0.501187 and the sf is about 0.498813.",
+    "tolerance": "rtol=1e-13, atol=0"
+  },
+  "run_at": "2026-12-05T17:26:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.4988127663727277 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

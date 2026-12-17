@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0015",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0015-sobol-projection-balance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/scipy-1.17.1/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b7f2d8603dafc30f95fc53c0250f13e5850c883c039984081e251136353050e5",
+      "evidence/G1-1.json": "7866e8aee6dc420b70e6c26ad102923c5caf245145a3f775dfe1b965c8cdf093"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0015/G2-b-claude-20261205T083431Z",
+    "packet_sha256": "3727f64a08cf06d2801718cdd28a7037622034324793ec3cc2317e5254304575",
+    "upstream_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae"
+  },
+  "lane": "b",
+  "record_sha256": "ad5d2ac6b8280201a4ecd31ccfcb5cd2a7ea3551d5a6e56e93fc5715c1bfcf4f",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "The docs cite Joe & Kuo (2008), search criterion 6, but do not print the direction numbers. I transcribed the rows for dimensions 2 and 3 from memory and did not fetch them or read SciPy's data file. The documented example confirms dimensions 1 and 2 only; dimension 3 rests on that recollection. scramble=False and the default bits=30 give the plain digital sequence, and random_base2(5) returns its first 32 points, including the origin. Dimensions 1 and 3 are not guaranteed to form a (0,5,2)-net, so the docs' general balance statement does not imply that all 32 cells of the 4x8 grid are occupied. I did not read the agent mail inbox, to keep this review blind.",
+    "called_code_under_test": false,
+    "code": "# Independent derivation: unscrambled Sobol', d=3, first 2^5 points (integers / Fractions only).\nfrom fractions import Fraction\n\nM = 5       # 2**M points\nB = 30      # documented default number of bits\n\n# Joe & Kuo (2008) table \"new-joe-kuo-6\", transcribed by hand: (s, a, [m_1..m_s])\n# dimension 1 is van der Corput (all m_k = 1)\ntable = {2: (1, 0, [1]), 3: (2, 1, [1, 3])}\n\ndef m_values(dim, n):\n    if dim == 1:\n        return [1] * n\n    s, a, m = table[dim]\n    m = list(m)\n    for k in range(s, n):\n        new = m[k - s] ^ (m[k - s] << s)\n        for i in range(1, s):\n            if (a >> (s - 1 - i)) & 1:\n                new ^= m[k - i] << i\n        m.append(new)\n    return m[:n]\n\nV = [[mk << (B - k) for k, mk in enumerate(m_values(d, B), start=1)] for d in (1, 2, 3)]\n\ndef point(index):\n    out = []\n    for v in V:\n        x = 0\n        for k in range(B):\n            if (index >> k) & 1:\n                x ^= v[k]\n        out.append(Fraction(x, 1 << B))\n    return tuple(out)\n\npts_gray = [point(n ^ (n >> 1)) for n in range(2 ** M)]   # Gray-code (Antonov-Saleev) order\npts_nat = [point(n) for n in range(2 ** M)]               # natural order\nassert set(pts_gray) == set(pts_nat)\n\n# check against the documented d=2, m=3 example\ndoc = [(0,0),(.5,.5),(.75,.25),(.25,.75),(.375,.375),(.875,.875),(.625,.125),(.125,.625)]\nassert [(p[0], p[1]) for p in pts_gray[:8]] == [(Fraction(a), Fraction(b)) for a, b in doc]\n\nfor d in (1, 2, 3):\n    print(\"m dim\", d, m_values(d, M))\n\ndef cells(pts):\n    c = {}\n    for p in pts:\n        key = (int(4 * p[0]), int(8 * p[2]))   # exact floor, values are >= 0\n        c[key] = c.get(key, 0) + 1\n    return c\n\nc = cells(pts_gray)\nprint(\"distinct cells:\", len(c), \"occupancies:\", sorted(set(c.values())))\n\n# cross-check: count = 2**rank over GF(2) of the linear map index -> (top 2 bits x1, top 3 bits x3)\ncols = [((V[0][k] >> (B - 2)) << 3) | (V[2][k] >> (B - 3)) for k in range(M)]\nbasis = []\nfor col in cols:\n    for b in basis:\n        col = min(col, col ^ b)\n    if col:\n        basis.append(col)\nprint(\"GF(2) columns:\", [format(x, \"05b\") for x in cols], \"rank:\", len(basis), \"-> cells\", 2 ** len(basis))\n\nprint(\"first 8 3-D points:\", [tuple(float(t) for t in p) for p in pts_gray[:8]])\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "16",
+    "method": "Independent implementation from the documented definition, using integer and Fraction arithmetic. I built the unscrambled Sobol' points from Joe\u2013Kuo (new-joe-kuo-6) direction numbers transcribed from memory: dimension 1 is van der Corput; dimension 2 has s=1, a=0, m=[1]; dimension 3 has s=2, a=1, m=[1,3]. The standard recurrence gives dimension-3 m_1..m_5 = 1,3,3,9,29. I generated the first 32 points and counted distinct (floor(4*x0), floor(8*x2)) cells, getting 16 cells with 2 points each. A GF(2) rank check agrees: the linear map from point index to the 5 cell bits has rank 4, so there are 2^4 = 16 cells. Gray-code and natural ordering give the same 32-point set, and the construction reproduces the documented d=2, m=3 example. call.py was run only after the derivation and printed a single integer."
+  },
+  "run_at": "2026-12-05T08:35:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

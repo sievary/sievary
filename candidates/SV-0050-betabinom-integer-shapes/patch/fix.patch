@@ -1,0 +1,15 @@
+diff --git a/scipy/stats/_discrete_distns.py b/scipy/stats/_discrete_distns.py
+index 32f01e3..be258bf 100644
+--- a/scipy/stats/_discrete_distns.py
++++ b/scipy/stats/_discrete_distns.py
+@@ -254,6 +254,10 @@ class betabinom_gen(rv_discrete):
+         return exp(self._logpmf(x, n, a, b))
+ 
+     def _stats(self, n, a, b, moments='mv'):
++        # Promote integer parameters first: a + b and the products below can
++        # overflow in the parameters' own dtype.
++        dtype = np.result_type(n, a, b, np.float64)
++        n, a, b = (np.asarray(x, dtype=dtype) for x in (n, a, b))
+         e_p = a / (a + b)
+         e_q = 1 - e_p
+         mu = n * e_p

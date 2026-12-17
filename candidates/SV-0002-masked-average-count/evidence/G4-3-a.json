@@ -1,0 +1,436 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 3,
+  "candidate": "SV-0002",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0002-masked-average-count G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d06fc040ce9ba09de27c4c426beff1102037be8372e9f34ee122b78dc3a04bc2",
+      "evidence/G1-1.json": "fb1281dfbb25649a2d30409a18413898f9369445917517cee67cc508381d69ae"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0002/G4-a-codex-20261205T083625Z",
+    "packet_sha256": "d9dcf8d6f7f5728ef96af79b0cc36fdaadaf46ec034b46836c016b7ba92bde0e",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report must cite it under Related: https://github.com/numpy/numpy/issues/27204; https://github.com/numpy/numpy/pull/32530",
+  "record_sha256": "1e590f8820b1413cf9d431fa6cc139a52e56337b461d3103df5e8e8942953efe",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The unweighted numpy.average casts the implicit weight total to the mean's dtype, raising for timedelta64. Its proposed fix in #32530 changes average in numpy/lib/_function_base_impl.py for datetime-like dtypes. The float16 tile runs average in numpy/ma/extras.py and its count still overflows.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/27204"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The open diff uses float64 for the implicit weight total of datetime-like results in numpy/lib/_function_base_impl.py::average. The candidate runs numpy/ma/extras.py::average, whose conversion of the implicit weight total to the mean's float16 dtype remains in place.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/32530"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports differing float32 mean-result dtypes for masked and unmasked inputs. The discussion concerns promotion during mean calculation. The earlier report's proposed fix is #14668.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/14462"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The open proposal addresses mean and variance dtypes and masked weights. Its diff retains the implicit count cast in numpy/ma/extras.py::average and adds a final cast to the mean's dtype. Its float16 review discussion concerns mean and variance precision.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/14668"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports overflow in the float16 data reduction in numpy.nanmean, which corrupts the mean itself.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/23075"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports float16 overflow during quantile rank and bounds calculations in numpy/lib/_function_base_impl.py. The failing cast occurs during index arithmetic.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/31487"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports overflow when summing float16 data inside numpy.mean. The maintainer closed it after #8222 widened the mean's intermediate calculations.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/7930"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged diff uses float32 intermediates for float16 means in numpy/core/_methods.py::_mean and preserves the float16 mean dtype.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/8222"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a float16 data sum overflowing while computing numpy.ma.mean on an image. The maintainer's decision concerns the range of that intermediate sum.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/8133"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports incorrect broadcasting of explicit weights when keepdims=True. The report was fixed by #21851.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/21850"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged diff passes keepdims to the explicit weight sum in both average implementations. The tile uses implicit weights and exercises the separate count conversion.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/21851"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Backports the explicit-weight keepdims fix from #21851.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/21868"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The closed, unmerged diff widens midpoint arithmetic in numpy/ma/extras.py::_median. Its overflow comes from adding two large data values.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33216"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged masked-array rewrite introduced avg.dtype.type(a.count(axis)) in numpy/ma/extras.py::average. The discussion covers axis handling and broadcasting. It contains no decision about overflow of the returned float16 count.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/5706"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged documentation change records a float64 sum of weights for numpy.ma.average and predates the rewrite that introduced the cast.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/5544"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Documents the addition of keepdims to both average APIs in #21485.",
+        "relation": "related",
+        "url": "https://numpy.org/devdocs/release/1.23.0-notes.html"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Returning weights in ordinary numpy.average fails for object arrays because a Python float has no shape attribute. Merged PR #33531 fixes shape handling downstream of the count conversion.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33487"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports that numpy.ma.average ignores the mask on supplied weights. PR #18960 fixed handling of the explicit weights array.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/10438"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports that a supplied NaN weight in a masked position propagates through numpy.ma.average. PR #20505 fixed explicit-weight masking.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/20375"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry index lists the same case with a draft fix and its own review issue. The index links to the finding and external review.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external finding documents the same tile and a draft patch. It links upstream reports and PRs about keepdims, dtype handling, and other adjacent behavior. Its review issue is in the external registry.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-003-masked-average-count/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy \"ma.average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:numpy/numpy \"ma.average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"masked average\" \"overflow\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"masked average\" \"overflow\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy \"float16\" \"average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy \"float16\" \"average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 22,
+        "query": "repo:numpy/numpy \"float16\" \"overflow\" \"mean\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 17,
+        "query": "repo:numpy/numpy \"float16\" \"overflow\" \"mean\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:numpy/numpy \"returned=True\" \"average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy \"returned=True\" \"average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy \"sum of weights\" \"overflow\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy \"sum of weights\" \"overflow\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:numpy/numpy \"masked average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy \"masked average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy \"average\" \"65536\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"average\" \"65536\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy \"ma.average\" in:body",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy \"ma.average\" in:body",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"ma.average\" \"float16\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy \"ma.average\" \"float16\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"ma.average\" \"overflow\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy \"ma.average\" \"overflow\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 8,
+        "query": "repo:numpy/numpy \"count\" \"float16\" \"overflow\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy \"count\" \"float16\" \"overflow\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy \"weight\" \"float16\" \"overflow\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy \"weight\" \"float16\" \"overflow\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 18,
+        "query": "\"ma.average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub commit search, numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "\"sum of weights\" \"average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub commit search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "\"float16\" \"average\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub commit search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/numpy/numpy \"ma.average\" \"float16\" \"overflow\" \"count\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 8,
+        "query": "site:github.com/numpy/numpy numpy average \"returned\" \"float16\" overflow count weights",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering \"masked average\" OR \"ma.average\" OR \"weight\" \"float16\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 8,
+        "query": "site:github.com/bahumanyarg11/ulpaudit \"ma.average\" OR \"masked average\" OR \"float16\"",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 2,
+        "query": "Search 20 release note files for ma.average, masked average, sum of weights, float16 mean or overflow, and lead numbers",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "NumPy default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "repos/numpy/numpy",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "gh api, connection error"
+      },
+      {
+        "hits": 0,
+        "query": "repos/numpy/numpy/contents/numpy/ma/extras.py",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "gh api, connection error"
+      },
+      {
+        "hits": 0,
+        "query": "GET /repos/numpy/numpy/contents/numpy/ma/extras.py",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "Public GitHub Contents API, fetch failed"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/numpy numpy/ma/extras.py",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub connector, default branch"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/numpy numpy/ma/extras.py at 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub connector, pinned revision"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/numpy numpy/lib/_function_base_impl.py",
+        "run_at": "2026-12-05T08:41:28Z",
+        "where": "GitHub connector, default branch"
+      }
+    ],
+    "why": "NumPy issue #27204 and PR #32530 already cover the same root cause in numpy.average. The unweighted path casts the implicit weight total to the mean's dtype. The proposed fix leaves the masked implementation and numeric dtypes unchanged, which still triggers this gate's same-mechanism rule. The default branch and pinned revision have the same numpy/ma/extras.py blob. On the pinned build, the packet's interpreter returned a float16 mean of 0.5 and a float16 count of inf. Direct gh access failed, so I verified the source and tracker through the GitHub connector. I found no exact upstream report for the masked float16 tile. Licklider Engineering and ulpaudit were checked and neither listed the case or linked to an upstream report for it."
+  },
+  "run_at": "2026-12-05T08:41:28Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 40 queries, 0 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

@@ -1,0 +1,385 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0069",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0069-randint-variance-overflow G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "9401b3fddb9f01f1991cdcbf5aeea215f92e924c36ee198aa7cbb7f0bdb2f9cd",
+      "evidence/G1-1.json": "7dab5438cb5a289a18c0940975eadf7a911c02c91d7315da635e51bfd24214ec"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0069/G4-a-codex-20261205T172652Z",
+    "packet_sha256": "ed0e4f6e5003711547c47d5a8b3b763d72537f66d42e969fb03edba1e7716f7d",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/issues/19759; https://github.com/scipy/scipy/pull/21353",
+  "record_sha256": "814a4645599cc0a2096f1ab29b76da21437904662f1dba4295cb3d50c79f42b4",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Fixed-width integer arithmetic on the same randint support width wraps in the probability mass calculation. Its merged fix, #21353, widens the subtraction in scipy/stats/_discrete_distns.py::randint_gen._pmf. The candidate calls scipy/stats/_distn_infrastructure.py::rv_generic.var and stats, which dispatch to scipy/stats/_discrete_distns.py::randint_gen._stats and still square the width as int64.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/19759"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged diff casts high to int64 before high - low in scipy/stats/_discrete_distns.py::randint_gen._pmf to prevent int32 wraparound. The candidate runs rv_generic.var and stats in scipy/stats/_distn_infrastructure.py, then randint_gen._stats in scipy/stats/_discrete_distns.py, where d*d still wraps. SciPy's 1.15.0 notes list the PMF issue and fix.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/21353"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "This historical fourth-moment correction introduced the current integer d*d variance expression in randint_gen._stats, then located in scipy/stats/distributions.py. The diff addresses the kurtosis formula and contains no report of wide-support variance overflow.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/commit/9692c54a42b3e96e010058c3e858589050452751"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "A separate sample-count overflow in Kruskal\u2013Wallis. The merged #10845 patch converts the total sample count to float in scipy/stats/stats.py::kruskal before evaluating its denominator.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/7759"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The historical distribution audit reports a randint quantile off-by-one and separate generic moment bugs. The randint change corrects _ppf.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/1272"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry reproduces the exact call and links a draft patch. Its linked SciPy report and PR are #19759 and #21353, which cover the PMF. The registry links no upstream report of the variance failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-022-randint-moments/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "\"randint.var\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"randint.var\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"stats.randint\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"stats.randint\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 7,
+        "query": "\"randint\" in:title",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 5,
+        "query": "\"randint\" in:title",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"randint_gen\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"randint_gen\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 4,
+        "query": "randint overflow",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 8,
+        "query": "randint overflow",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 1,
+        "query": "randint \"integer overflow\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 1,
+        "query": "randint \"integer overflow\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 3,
+        "query": "randint variance",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 7,
+        "query": "randint variance",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 4,
+        "query": "randint moments",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 4,
+        "query": "randint moments",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 1,
+        "query": "randint wraparound",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 1,
+        "query": "randint wraparound",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 2,
+        "query": "randint \"large integers\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 1,
+        "query": "randint \"large integers\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 10,
+        "query": "\"discrete uniform\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 7,
+        "query": "\"discrete uniform\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 8,
+        "query": "\"negative variance\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 5,
+        "query": "\"negative variance\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"integer overflow\" \"variance\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"integer overflow\" \"variance\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 2,
+        "query": "randint \"2**32\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 1,
+        "query": "randint \"2**32\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 2,
+        "query": "randint \"squared\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 2,
+        "query": "randint \"squared\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 0,
+        "query": "randint \"0.08333333333333333\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, scipy/scipy, all states"
+      },
+      {
+        "hits": 0,
+        "query": "randint \"0.08333333333333333\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub PRs, scipy/scipy, all states"
+      },
+      {
+        "hits": 19,
+        "query": "randint",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub commits, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "randint overflow",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub commits, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/stats/_discrete_distns.py on main and at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub Contents API, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_distn_infrastructure.py",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub Contents API, scipy/scipy main"
+      },
+      {
+        "hits": 0,
+        "query": "randint|discrete uniform|negative variance|integer overflow|wraparound in 2.0.0, 1.18.1, 1.18.0, 1.17.1, 1.17.0, 1.16.3 and 1.15.3",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "SciPy main release notes, matching lines"
+      },
+      {
+        "hits": 4,
+        "query": "randint|discrete uniform|negative variance|integer overflow|wraparound in 1.15.0",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "SciPy main release notes, matching lines"
+      },
+      {
+        "hits": 3,
+        "query": "randint|discrete uniform|negative variance|integer overflow|wraparound|7759|10845 in 1.4.0",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "SciPy main release notes, matching lines"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release/1.19.0-notes.rst (404)",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub Contents API, scipy/scipy main"
+      },
+      {
+        "hits": 18,
+        "query": "site:licklider.ai scipy randint variance integer overflow | site:github.com/bahumanyarg11/ulpaudit randint overflow variance | site:github.com/scipy/scipy \"randint\" \"overflow\" variance stats | site:docs.scipy.org release notes scipy stats randint overflow variance",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "Web search, combined result count"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering/ \"randint\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/bahumanyarg11/ulpaudit \"randint\" (all returned results were outside the target repository)",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "randint|integer overflow|discrete uniform|negative variance",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "Licklider Engineering report index"
+      },
+      {
+        "hits": 0,
+        "query": "randint|variance",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "ulpaudit README, status and outreach index"
+      },
+      {
+        "hits": 0,
+        "query": "randint",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, 1337isnot1337/scientific-correctness"
+      },
+      {
+        "hits": 1,
+        "query": "\"discrete uniform distribution\" \"negative variance\"",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "GitHub issues, 1337isnot1337/scientific-correctness"
+      },
+      {
+        "hits": 0,
+        "query": "randint",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "Scientific Correctness registry README"
+      },
+      {
+        "hits": 1,
+        "query": "discrete uniform draw",
+        "run_at": "2026-12-05T17:31:28Z",
+        "where": "Scientific Correctness registry README"
+      }
+    ],
+    "why": "SciPy issue #19759 and PR #21353 meet the gate's same-mechanism rule for fixed-width overflow in randint support arithmetic. The patch covers only the PMF, and the issue, PR and review do not discuss the variance entry point. The default-branch file has the same Git blob as the pinned revision, where the specified Python environment reproduced -0.08333333333333333. The GitHub Contents API connector supplied the source after gh could not connect. I found no exact upstream report or maintainer decision on the variance behavior. Licklider and ulpaudit yielded no matching report."
+  },
+  "run_at": "2026-12-05T17:31:28Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 49 queries, 0 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

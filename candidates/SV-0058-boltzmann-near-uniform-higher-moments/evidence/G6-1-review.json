@@ -1,0 +1,72 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0058",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0058-boltzmann-near-uniform-higher-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "8c76a5d245d2a18f073789f92a21941247abb21904f73b44cde13af8b4e41bcc",
+      "evidence/G6-1-script.json": "78540db1e0c044844be9f6a6e873bb1135db42ef95d8cda1cfe8046dae391b86",
+      "patch/fix.patch": "1bdd4d287bf9a0373361f61e1ee2476ca847f6ac1c22d97bf25912feec944307",
+      "patch/test.patch": "201e783e16533d7ae087a1888f2ac4e9f26ecc2c600f4341bae907718b14855b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0058/G6-review-claude-20261205T110716Z",
+    "packet_sha256": "fd72eab3cd1474f5ec8b74c26583bf3212161e5eabaa24bec22f3ff0ad850834",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "cce7b51a813159b5c08c2cdfe223e38d4363171f585706e0f948da3b31f65a49",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "Adds a branch in boltzmann_gen._stats for rate <= 1/N. It computes variance, skewness and excess kurtosis from a Taylor series with zeta coefficients, sends the other broadcast elements recursively to the old formulas, and returns the old mu unchanged.",
+        "why": "It repairs the claimed inputs: at rate=1e-12, N=4 it gives 1.25, 1.5205e-12 and -1.36. The recursion is needed for mixed arrays. The branch is incomplete, though: the same cancellation remains for rate just above 1/N at large N, and in mu."
+      },
+      {
+        "file": "scipy/stats/tests/test_discrete_distns.py",
+        "needed": true,
+        "summary": "Adds test_boltzmann_near_uniform_higher_moments, checking variance, skewness and kurtosis at N=4 for rates 1e-17, 1e-12 and 0.25, with divide and invalid warnings suppressed (the unchanged mean divides by zero at 1e-17).",
+        "why": "It tests the claim. It covers only N=4 and rate <= 1/N, so it misses the failures just above the cutoff, and the errstate block hides the nan mean at rate 1e-17."
+      }
+    ],
+    "left_unfixed": [
+      "rate=1.01e-5, N=100000 (just above 1/N): excess kurtosis 846.69, reference -1.0317; unchanged from the old code.",
+      "rate=1.01e-6, N=10**6: excess kurtosis 918.07, reference -1.0317; unchanged.",
+      "rate=2e-8, N=10**8: skewness 13.80 (reference 0.680), excess kurtosis 78.8 (reference -0.549).",
+      "rate=2e-10, N=10**10: variance 2.36e19 (reference 6.90e18), skewness 2.18 (reference 0.680), excess kurtosis 6.74 (reference -0.549).",
+      "rate=2e-12, N=10**12: variance 2.50e23 (reference 6.90e22), skewness 2.00 (reference 0.680), excess kurtosis 6.00 (reference -0.549).",
+      "Mean, same cancellation in the same _stats method (not named in the claim): rate=1e-12, N=4 returns 27756036.26 (reference 1.5); rate=1e-17, N=4 returns nan with warnings; rate=1e-12, N=10**9 returns 5.22e8 (reference 4.999e8)."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "At the pinned pyproject (requires-python >=3.12, numpy >=2.0.0), the patch uses only long-available features (starred return, np.broadcast_arrays, np.result_type, np.polynomial.polynomial.polyval, np.errstate, one-argument scipy.special.zeta from the same tree), and nothing newer was found.",
+    "minimal_alternative": "There are no unrelated changes to remove. A complete fix needs to be wider: evaluate variance, skewness and kurtosis stably for all rate and N, not only rate <= 1/N. For example, write cumulants as a per-rate term minus the N*rate term using expm1, and use the series whenever each term's argument is small, so that rate*N slightly above 1 with tiny rate no longer subtracts large nearly equal values computed from 1-exp(-rate). Moving the cutoff alone is not enough unless the large-x branch also avoids 1-z. The mean should get the same treatment (1/expm1(rate) - N/expm1(rate*N), with a series near zero). Add regression cases such as (1.01e-6, 10**6) and (2e-10, 10**10).",
+    "scope_ok": false,
+    "unrelated_changes": [],
+    "why": "The hunks are all in scope and fix the claim's example, but the same faulty operation is still wrong on ordinary inputs. Just above the rate <= 1/N cutoff the old formulas still run: at N=100000, rate=1.01e-5 the excess kurtosis is 846.7 instead of -1.03, and at N=10**10, rate=2e-10 the variance is off by about 3.4 times. The mean from the same method is also still badly wrong at the claim's own parameters (2.8e7 instead of 1.5). References came from 200-digit mpmath derivatives of log Z, compared against a scratch copy of the patched module."
+  },
+  "run_at": "2026-12-05T11:08:04Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 0 unrelated changes; 6 inputs left wrong.",
+  "verdict": "fail"
+}

@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0034-masked-complex-covariance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G1-1.json": "066f98195881c32f9a362a62bdd45eb8e8b4c206dc2bef10dc1ab270f787f32a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G2-b-claude-20261205T100318Z",
+    "packet_sha256": "37d0a52c6d80d2c8c3c2d19cf1833447dc187386c28f598aad4a1923a4c4bc22",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "c61a28b163843219057335fef3219b97a906ed3aacdeeb350cb1bab250b84a08",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The docs say np.ma.cov matches numpy.cov apart from missing-data handling, and this input has no masked values. I took numpy.cov's complex convention to be the standard Hermitian covariance, E[(x-mu) conj(x-mu)], so a variance is real and non-negative. I did not use the pseudo-covariance without conjugation, which would give -1. The defaults apply: rowvar=True, bias=False and ddof=None, so the divisor is N-1. A 1-D input is a single variable, so the result is a scalar (0-d array, possibly with complex dtype). The value is 1 whether it is typed as complex or real. After the derivation, I ran call.py: it emitted a ComplexWarning about discarding the imaginary part and printed 0.0. I did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nx=[(F(0),F(0)),(F(0),F(1)),(F(0),F(2))]  # (re, im)\nn=len(x)\nmr=sum(a for a,b in x)/n; mi=sum(b for a,b in x)/n\nre=im=F(0)\nfor a,b in x:\n    dr,di=a-mr,b-mi\n    # d * conj(d)\n    re+=dr*dr+di*di\n    im+=di*dr-dr*di\nre/=n-1; im/=n-1\nprint(re,im,repr(complex(re,im)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "(1+0j)",
+    "method": "Exact rational arithmetic from the definition of the sample covariance, keeping real and imaginary parts as Fractions. x = [0, 1j, 2j] is one variable with 3 observations and mean 1j. The deviations are -1j, 0 and 1j. The sum of d*conj(d) is 2, and dividing by N-1 = 2 gives exactly 1 with zero imaginary part. No library covariance routine was used.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:03:33Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived (1+0j) without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

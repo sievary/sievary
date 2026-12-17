@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0026",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0026-lombscargle-weight-scale G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4ad9cc00e85172e3b0f9771e5b80323d15458ff430c8c499455da1127f8162ce",
+      "evidence/G1-1.json": "891230d0541b6cc979af3a7703885ba85afc7555e02c16f7eb29aa957010e368",
+      "reproduce.py": "816730658b133890a939f0ddd641a56b14e22f84996c3c3b3986ac0fb4f0e608"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0026/G3-a-claude-20261205T090219Z",
+    "packet_sha256": "1e0d765177a88d18ad6f678f8dcede102657ffbf11c1f25c1202464c68f27dcb",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "16c7f1746ae7343c13e9f79ea5fa44c07aaed8d30a6704345701e67d265e9609",
+  "result": {
+    "citations": [
+      {
+        "quote": "Weights for each sample. Weights must be nonnegative.",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/signal/_spectral_py.py#L72-L76 (installed scipy/signal/_spectral_py.py:72)"
+      },
+      {
+        "quote": "If any weight is < 0, or the sum of the weights is <= 0.",
+        "source": "scipy/signal/_spectral_py.py:89"
+      },
+      {
+        "quote": "The algorithm used\n    here is based on a weighted least-squares fit of the form\n    ``y(\u03c9) = a*cos(\u03c9*x) + b*sin(\u03c9*x) + c``, where the fit is calculated for\n    each frequency independently.",
+        "source": "scipy/signal/_spectral_py.py:33-36"
+      },
+      {
+        "quote": "When *normalize* is True (or \"normalize\") the computed periodogram is normalized\n    by the residuals of the data around a constant reference model (at zero).",
+        "source": "scipy/signal/_spectral_py.py:46-47"
+      },
+      {
+        "quote": "Input arrays should be 1-D of a real floating data type, which are converted into\n    float64 arrays before processing.",
+        "source": "scipy/signal/_spectral_py.py:52-53"
+      },
+      {
+        "quote": "if not (np.all(weights >= 0) and np.sum(weights) > 0):",
+        "source": "scipy/signal/_spectral_py.py:231 (source code, shows mechanism)"
+      },
+      {
+        "quote": "# weight vector must sum to 1\n    weights = weights * (1.0 / weights.sum())",
+        "source": "scipy/signal/_spectral_py.py:246-247 (source comment and code, not user documentation)"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary float64 overflow at the edge of the range, not a periodogram defect. Each weight is 2**1023, about 9e307, so the sum of four cannot be represented. np.sum returns inf, 1.0/inf gives 0, every weight becomes zero, and the result is 0/0. The docstring promises no robustness to overflow in intermediate sums and no particular behaviour at such magnitudes. The failure is not silent: NumPy emits overflow, divide-by-zero and invalid-value RuntimeWarnings. Realistic weights, such as inverse variances, are nowhere near this size. Because only relative weights matter mathematically, a caller can rescale them (for example by dividing by the maximum) at no cost.",
+    "why": "Reproduced on the installed SciPy (2.0.0.dev0+git20261201.9542bb9): the claimed call returns nan. Equal weights of 1, 1e300 or 2**1021 return 0.9999999999999998, which matches the expected 1.0 to rounding. Weights of 2**1022 or 2**1023 return nan, with RuntimeWarnings, because their sum overflows.\n\nInputs: they meet every stated constraint. They are 1-D, finite, float64, the same shape as x and y, nonnegative, and have a mathematically positive sum. The docstring gives no upper bound, so they are supported by the letter of the docs, although they are extreme.\n\nContract: the cited sentence, \"Weights must be nonnegative\", is a precondition on the caller. It does not promise a result at any representable magnitude. The expected 1.0 follows from the mathematics of weighted least squares, which the docstring names. However, the docstring says nothing about weight scale, weight normalization, floating-point range or overflow. The lombscargle weight tests I read or located in signal/tests/test_spectral.py use ordinary or invalid (zero, negative, wrong-shape) weights, and my search showed none with huge ones. The \"Raises\" section only covers a sum <= 0, so it neither rejects nor guarantees the case where the computed sum is inf.\n\nI found nothing showing the NaN is documented or intended, and nothing that defeats the accepted-overflow-limitation argument. The documentation is silent on this point, so the verdict is inconclusive. Any report would be a low-priority robustness suggestion, such as scaling by the maximum weight before summing, rather than a demonstrated breach of the documented contract."
+  },
+  "run_at": "2026-12-05T09:03:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,20 @@
+diff --git a/scipy/stats/tests/test_discrete_distns.py b/scipy/stats/tests/test_discrete_distns.py
+index 8ba8da8..3b712d4 100644
+--- a/scipy/stats/tests/test_discrete_distns.py
++++ b/scipy/stats/tests/test_discrete_distns.py
+@@ -166,6 +166,15 @@ def test_betabinom_bernoulli():
+     assert_almost_equal(p, expected)
+ 
+ 
++def test_binom_variance_near_one():
++    # n*p and n*p**2 both round to 5 - 2**-50 when p = 1 - 2**-53, so their
++    # difference used to give zero variance.
++    q = 2.0**-53
++    p = 1 - q
++    assert_allclose(binom.var(5, p), 5*p*q, rtol=1e-15)
++    assert_allclose(binom.var(5, q), 5*p*q, rtol=1e-15)
++
++
+ def test_issue_10317():
+     alpha, n, p = 0.9, 10, 1
+     assert_equal(nbinom.interval(confidence=alpha, n=n, p=p), (0, 0))

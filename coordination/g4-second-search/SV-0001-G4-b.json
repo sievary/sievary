@@ -1,0 +1,286 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py /tmp/claude-1000/s/504240237900/scratchpad/g4audit/candidates/SV-0001-gradient-byte-order G4 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G1-2.json": "8c3fe63ec20cc88cbb02e47819fb5fc997f874d4333ecd66b86133d6288b91ae"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G4-b-claude-20261205T104003Z",
+    "packet_sha256": "06176f70532faf7a476acd651e97d7063e7b8ad3a679abc9c78b3d5c32bf332b",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "9a3faef80fb06a83fc911574f4b21c19a4f293eccd7730774552cc4ebd71489f",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Merged 2026-11-22 as 8b8b80dfec. It added the integer-coordinate path in numpy/lib/_function_base_impl.py::gradient that this reproducer runs, including distances.view(np.uint64) for 8-byte integers. That native-order view reinterprets byte-swapped data, so this PR appears to have introduced the failure rather than reported it. The maintenance/2.5.x branch still uses distances.astype(np.float64). I saw no mention of byte order in the PR body, issue comments, review summaries or inline comments.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33174"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports np.gradient losing precision with large integer timestamps, because coordinates were converted to float64 before differencing. The API is the same but the failure and cause differ, and byte order is not mentioned. Closed; #33174 is its fix.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33173"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Closed competing PR for #33173 on integer-coordinate precision in gradient. A maintainer objected to it as a duplicate made with agentic AI. I saw no discussion of byte order.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33255"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The owner's earlier registry, so not upstream prior art. A file-tree listing shows a findings/numpy/numpy-012-gradient-byte-order directory. I deliberately did not open its contents (rule against reading other copies of the claim), so I did not check whether it links an upstream report. The independent searches of numpy/numpy found no such report.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 3,
+        "query": "gradient byte order",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "gradient byteswapped",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "gradient big-endian",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "gradient non-native endian",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 4,
+        "query": "gradient integer coordinates",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "gradient unsigned integer spacing",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 3,
+        "query": "gradient uint64 view",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 5,
+        "query": "gradient overflow",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 1,
+        "query": "gradient wraparound",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 1,
+        "query": "gradient int64 precision coordinates",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "view uint64 byteswapped wrong result",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "np.gradient wrong result integer spacing",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "gradient created:>2026-11-20",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "gradient is:open byteorder",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 2,
+        "query": "gradient endian",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "byteswapped view uint64 created:>2026-11-01",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "byte order integer wrong result created:>2026-11-22",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 2,
+        "query": "33174",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 7,
+        "query": "np.gradient is:open",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 3,
+        "query": "non-native byteorder view wrong values",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 1,
+        "query": "gradient newbyteorder",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "gradient dtype '>i8'",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 7,
+        "query": "diff view uint64 byte order wrong",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy issues+PRs search"
+      },
+      {
+        "hits": 0,
+        "query": "gradient byteorder",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy commit search (retried after a rate-limit 403)"
+      },
+      {
+        "hits": 0,
+        "query": "gradient byteswap",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy commit search (retried after a rate-limit 403)"
+      },
+      {
+        "hits": 1,
+        "query": "gradient integer coordinates",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy commit search"
+      },
+      {
+        "hits": 12,
+        "query": "gradient|byteswap|byte.?order|endian",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy REST issues list since 2026-11-22, filtered on title and body"
+      },
+      {
+        "hits": 1,
+        "query": "gradient|byte|endian",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy open PRs (latest 100), title filter"
+      },
+      {
+        "hits": 1,
+        "query": "commits touching gradient",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy main: commit history of numpy/lib/_function_base_impl.py (last 15)"
+      },
+      {
+        "hits": 0,
+        "query": "listed fragments; read both for gradient or byte order",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy main: doc/release/upcoming_changes"
+      },
+      {
+        "hits": 0,
+        "query": "gradient|byte.?order|endian|33174",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "numpy/numpy main: doc/changelog 2.5.4 and 2.5.5"
+      },
+      {
+        "hits": 0,
+        "query": "gradient",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "GitHub code search, bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 48,
+        "query": "gradient",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "GitHub code search, 1337isnot1337/scientific-correctness"
+      },
+      {
+        "hits": 0,
+        "query": "numpy gradient / byte order / endianness entries",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "https://www.licklider.ai/engineering/ (index page)"
+      },
+      {
+        "hits": 18,
+        "query": "numpy gradient big-endian integer coordinates wrong result byte order uint64 view",
+        "run_at": "2026-12-05T10:43:57Z",
+        "where": "web search"
+      }
+    ],
+    "why": "I found no upstream issue, PR, commit, release note or maintainer statement reporting that np.gradient gives wrong results for non-native-byte-order integer coordinates, or declaring that behavior intended.\n\nIt is not fixed on main. At c8fa8d8b9a (2026-12-04), numpy/lib/_function_base_impl.py line 1268 still does `u = distances.view(np.uint64)` for 8-byte integers. Running the pinned build (2.6.0.dev0 at 61ae52f) with byte-swapped int64 coordinates [0,1,2,3] gave about 1.39e-17 everywhere, while native order gave 1.0.\n\nThe view was added by merged PR #33174 (the fix for #33173). The 2.5.x maintenance branch still converts with astype(float64), so this looks like a recent regression on main. The 2.5.4 and 2.5.5 changelogs do not mention it. #33173, #33174 and #33255 concern integer precision, not byte order, so I classed them as related.\n\nExternal sources: the Licklider engineering index showed no gradient or byte-order entry (I did not open its individual articles). A code search of ulpaudit for \"gradient\" returned nothing. The owner's registry has a directory for this candidate, which I did not open and which does not count as upstream prior art. previous_leads was empty."
+  },
+  "run_at": "2026-12-05T10:43:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 35 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

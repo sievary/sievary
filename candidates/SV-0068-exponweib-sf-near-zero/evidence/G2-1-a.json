@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G1-2.json": "5f4d82465aba63220c714618c209bfb6cce3307d41f75dbe3fec177a717f85fb"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G2-a-codex-20261205T172628Z",
+    "packet_sha256": "a6f98e8691df2eae697844d566154848001fdf5c740e09116b4c238128421155",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "da66180d5ec85413c04b809390c03f945f2a66d6390029ed600ed31dbab8f230",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied documentation defers the shape parameter details to the distribution docstring. I used shape order (a, c) and CDF (1 - exp(-x**c))**a at the documented defaults loc=0 and scale=1.",
+    "called_code_under_test": false,
+    "code": "import mpmath as mp\n\ndef survival(dps):\n    with mp.workdps(dps):\n        x = mp.mpf(0.001)\n        a = mp.mpf(0.01)\n        c = 10\n        weibull_cdf = -mp.expm1(-x**c)\n        return -mp.expm1(a * mp.log(weibull_cdf))\n\nfirst = repr(float(survival(80)))\nsecond = repr(float(survival(160)))\nassert first == second\nprint(second)",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "0.4988127663727277",
+    "method": "I evaluated the exponentiated Weibull survival function with mpmath at 80 and 160 decimal digits. Both evaluations gave the same binary64 float representation.",
+    "tolerance": "rtol=1e-13, atol=0"
+  },
+  "run_at": "2026-12-05T17:26:56Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.4988127663727277 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

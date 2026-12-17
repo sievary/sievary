@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0027",
+  "command": "sievary reproduce candidates/SV-0027-circvar-close-angles --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "917dbeda169f786e7080ce5bae86b75ed22e73242a233ff299312df19a8a2db0",
+      "reproduce.py": "aa54acec034f742d593b9aebcfd309dceb6540af3d2068af35bc36086b4dcb55"
+    }
+  },
+  "record_sha256": "50d69376f71c2ec506a15f2bd224be3b3dc45d6a08fe2d0bf3fdced3b692e8af",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "With angles 0 and 2\u03b4, the mean unit vector has length cos(\u03b4). Its circular variance equals 1 - cos(\u03b4) = 2*sin(\u03b4/2)**2.",
+      "expected": "5e-19",
+      "head_checked_at": "2026-12-05T08:28:32Z",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"5e-19\", \"detail\": \"With angles 0 and 2\\u03b4, the mean unit vector has length cos(\\u03b4). Its circular variance equals 1 - cos(\\u03b4) = 2*sin(\\u03b4/2)**2.\"}\n",
+      "stdout_sha256": "b3eb255e34c68ac393e4c67167475f2f407634cf584a6b092fc92890b4c5bd0d",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "With angles 0 and 2\u03b4, the mean unit vector has length cos(\u03b4). Its circular variance equals 1 - cos(\u03b4) = 2*sin(\u03b4/2)**2.",
+      "expected": "5e-19",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"5e-19\", \"detail\": \"With angles 0 and 2\\u03b4, the mean unit vector has length cos(\\u03b4). Its circular variance equals 1 - cos(\\u03b4) = 2*sin(\\u03b4/2)**2.\"}\n",
+      "stdout_sha256": "b3eb255e34c68ac393e4c67167475f2f407634cf584a6b092fc92890b4c5bd0d",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:28:33Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0050",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0050-betabinom-integer-shapes G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "e9f59360e03a1aff0c65c0a6c5cd73c82376a468ed9e9e0517cd112c5d33fba2",
+      "evidence/G1-1.json": "41c918eb9f92c0586b4298e8c833eb13595aa1bade9997227b5c9717df8a8c68",
+      "reproduce.py": "4e002a98d041f72faffab4594ffd6eb400f6328cd2fe6a4e7b4580457789eab8"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0050/G3-refuter-codex-20261205T095934Z",
+    "packet_sha256": "522304159d9e5c28134b83063df432e2d30dd8133e18da431d97dfbd51fa3ce3",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "b218b6734af2179d86947d4f447a0272caaea3f76f80ca25c7757fc2824b3850",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "arg1, arg2, arg3,... : array_like",
+        "source": "[stats docstring](~/.local/share/sievary/runs/SV-0050/G3-refuter-codex-20261205T095934Z/docs.txt:6)"
+      },
+      {
+        "quote": "return (n >= 0) & _isintegral(n) & (a > 0) & (b > 0)",
+        "source": "[Beta-binomial parameter validation](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:246)"
+      },
+      {
+        "quote": "e_p = a / (a + b)",
+        "source": "[Beta-binomial moment calculation](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:257)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "A possible defense is that callers supplying fixed-width integers are responsible for choosing a dtype wide enough for intermediate arithmetic. Passing the same values as int16 or float gives the expected moments.",
+    "why": "The documented parameter bounds and SciPy's validation both admit these inputs. The documentation gives callers no intermediate dtype requirement. I reproduced the reported result and verified that the int8 sum wraps from 200 to -56 before division. The resulting mean lies outside the support [0, 10], and the negative variance is mathematically impossible. The exact PMF gives a mean of 5 and a variance of 175/67."
+  },
+  "run_at": "2026-12-05T10:00:13Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

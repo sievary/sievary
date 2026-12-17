@@ -1,0 +1,76 @@
+diff --git a/scipy/stats/_circstats.py b/scipy/stats/_circstats.py
+index 675e78d..ebb7832 100644
+--- a/scipy/stats/_circstats.py
++++ b/scipy/stats/_circstats.py
+@@ -313,6 +313,29 @@ def _circfuncs_common_calc(samples, period, *, xp):
+     return samples, sin_samp, cos_samp
+ 
+ 
++def _circ_resultant_and_spread(sin_samp, cos_samp, axis, *, xp):
++    reduce_axes = tuple(range(sin_samp.ndim)) if axis is None else axis
++    sin_mean = xp.mean(sin_samp, axis=axis, keepdims=True)
++    cos_mean = xp.mean(cos_samp, axis=axis, keepdims=True)
++    resultant = xp.clip((sin_mean**2 + cos_mean**2)**0.5, max=1.)
++    resultant = xp.squeeze(resultant, axis=reduce_axes)
++    if xp_size(sin_samp) == 0:
++        return resultant, resultant
++
++    # The squared RMS distance from the mean vector is 1 - resultant**2.
++    # Scale before squaring so a very small RMS distance remains representable.
++    sin_diff = sin_samp - sin_mean
++    cos_diff = cos_samp - cos_mean
++    scale = xp.maximum(xp.max(xp.abs(sin_diff), axis=axis, keepdims=True),
++                       xp.max(xp.abs(cos_diff), axis=axis, keepdims=True))
++    divisor = xp.where(scale > 0, scale, 1.)
++    square_distance = (sin_diff / divisor)**2 + (cos_diff / divisor)**2
++    spread = xp.squeeze(scale, axis=reduce_axes) * xp.sqrt(
++        xp.mean(square_distance, axis=axis)
++    )
++    return resultant, spread
++
++
+ @xp_capabilities(marray=True)
+ @_axis_nan_policy_factory(
+     lambda x: x, n_outputs=1, default_axis=None,
+@@ -494,14 +517,9 @@ def circvar(samples, high=2*pi, low=0, axis=None, nan_policy='propagate'):
+     samples, high, low = _circfuncs_common_input_validation(samples, high, low, xp=xp)
+     period = high - low
+     samples, sin_samp, cos_samp = _circfuncs_common_calc(samples, period, xp=xp)
+-    sin_mean = xp.mean(sin_samp, axis=axis)
+-    cos_mean = xp.mean(cos_samp, axis=axis)
+-    hypotenuse = (sin_mean**2. + cos_mean**2.)**0.5
+-    # hypotenuse can go slightly above 1 due to rounding errors
+-    R = xp.clip(hypotenuse, max=1.)
+-
+-    res = 1. - R
+-    return res
++    R, spread = _circ_resultant_and_spread(sin_samp, cos_samp, axis, xp=xp)
++    res = xp.where(R > 0.5, spread**2 / (1. + R), 1. - R)
++    return res[()] if res.ndim == 0 else res
+ 
+ 
+ @xp_capabilities(marray=True)
+@@ -617,13 +635,16 @@ def circstd(samples, high=2*pi, low=0, axis=None, nan_policy='propagate', *,
+     samples, high, low = _circfuncs_common_input_validation(samples, high, low, xp=xp)
+     period = high - low
+     samples, sin_samp, cos_samp = _circfuncs_common_calc(samples, period, xp=xp)
+-    sin_mean = xp.mean(sin_samp, axis=axis)  # [1] (2.2.3)
+-    cos_mean = xp.mean(cos_samp, axis=axis)  # [1] (2.2.3)
+-    hypotenuse = (sin_mean**2. + cos_mean**2.)**0.5
+-    # hypotenuse can go slightly above 1 due to rounding errors
+-    R = xp.clip(hypotenuse, max=1.)  # [1] (2.2.4)
+-
+-    res = (-2*xp.log(R))**0.5+0.0  # torch.pow returns -0.0 if R==1
++    R, spread = _circ_resultant_and_spread(sin_samp, cos_samp, axis, xp=xp)
++    concentrated = R > 0.5
++    # Factor out the spread before taking the square root. The log correction
++    # tends to one as the variance approaches zero.
++    variance = xp.where(concentrated, spread**2 / (1. + R), 0.)
++    nonzero = variance > 0
++    correction = xp.where(nonzero, -xp.log1p(-variance) / xp.where(nonzero, variance, 1.),
++                          1.)
++    stable_std = spread * xp.sqrt(2 * correction / (1. + R))
++    res = xp.where(concentrated, stable_std, (-2*xp.log(R))**0.5)+0.0
+     if not normalize:
+         res *= (high-low)/(2.*pi)  # [1] (2.3.14) w/ (2.3.7)
+     return res

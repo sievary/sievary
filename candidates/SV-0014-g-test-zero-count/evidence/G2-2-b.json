@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0014",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0014-g-test-zero-count G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-3.json"
+    ],
+    "files": {
+      "candidate.yaml": "ad20b1845156d17ed614675519c8722e3243d414c8cf6c7dbabec1a1339506e4",
+      "evidence/G1-3.json": "9396316a8c387930ae5347e7a54ce261b91b03b70fc5bed2f491c34579880c33"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0014/G2-b-claude-20261205T090644Z",
+    "packet_sha256": "b15a5f099e2ae02ad7586970746440c8336f28bc4f5b84061f5137cd226a97c5",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "b",
+  "record_sha256": "637e18280faecde62c906893cbd1a7ceb2ae4d7c750aa96f27c7130476026bf2",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "1) The docstring gives an explicit formula only for Freeman-Tukey, so I used the standard Cressie-Read (1984) statistic it cites: 2/(a(a+1)) * sum O*((O/E)^a - 1). At a=0 ('loglikeratio') this is the limit 2*sum O*ln(O/E). 2) The zero observed cell contributes 0, since x*ln x -> 0 as x -> 0. The docstring does not discuss zero counts, but this is the continuous limit and the usual G-test convention. 3) The p-value is the upper tail of chi-square with k-1-ddof = 2 degrees of freedom (ddof=0 by default). The docstring does not state this, but its 5-category example (D=2.77258872, p=0.59657359) matches df=4. 4) Observed and expected both total 30, so any rescaling of expected has no effect. 5) The return value is the pair (D, pvalue) as scalars for 1-D input. I ran call.py only after the derivation. It returned a 2-tuple of np.float64, both nan, with divide-by-zero and invalid-multiply warnings from the log term. I did not change the derivation. Process note: I did not read peer agent mail, to keep this reference blind.",
+    "called_code_under_test": false,
+    "code": "# Independent reference for powerdiscrepancy([0,15,15],[10,10,10],lambd=0).\n# Standard library only (fractions, decimal); no statsmodels / scipy.\nfrom fractions import Fraction\nfrom decimal import Decimal as Dc, getcontext\n\ngetcontext().prec = 60\nobs = [0, 15, 15]\nexpd = [10, 10, 10]\nassert sum(obs) == sum(expd)          # no rescaling of expected needed\nk, ddof = len(obs), 0\ndf = k - 1 - ddof\nassert df == 2\n\n# lambda = 0 limit of 2/(a(a+1)) * sum x [(x/e)^a - 1]  ->  2 * sum x ln(x/e), with 0*ln 0 = 0\nD = 2 * sum((Dc(x) * (Dc(x) / Dc(e)).ln() for x, e in zip(obs, expd) if x > 0), Dc(0))\nD_closed = 60 * Dc(\"1.5\").ln()\n\n# limit check from the general power-divergence formula (zero cell: x*((x/e)^a - 1) = 0 for a > -1)\ndef general(a):\n    s = sum((Dc(x) * (((Dc(x) / Dc(e)).ln() * a).exp() - 1) for x, e in zip(obs, expd) if x > 0), Dc(0))\n    return 2 / (a * (a + 1)) * s\n\n# chi-square with 2 df: sf(t) = exp(-t/2), so p = exp(-30 ln 1.5) = (2/3)^30 exactly\np_exact = Fraction(2, 3) ** 30\np_dec = (-D / 2).exp()\n\nprint(\"D\", D)\nprint(\"D closed\", D_closed)\nfor a in (\"1e-15\", \"-1e-15\", \"1e-25\"):\n    print(\"general\", a, general(Dc(a)))\nprint(\"p exact\", p_exact)\nprint(\"p exp(-D/2)\", p_dec)\nprint(\"p exact dec\", Dc(p_exact.numerator) / Dc(p_exact.denominator))\nprint(\"REPR D\", repr(float(D)))\nprint(\"REPR p\", repr(float(p_exact)), repr(float(p_dec)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "(24.327906486489862, 5.2150950508465636e-06)",
+    "method": "Closed form from the Cressie-Read power divergence definition at lambda=0, computed with 60-digit decimal arithmetic and exact fractions. D = 2*sum O*ln(O/E), taking 0*ln 0 = 0, which gives 60*ln(1.5). With df = 2, p = exp(-D/2) = (2/3)^30 = 1073741824/205891132094649 exactly. Evaluating the general lambda formula at lambda = \u00b11e-15 and 1e-25 converges to the same D. The packet's interpreter has no mpmath, so only the standard library was used.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:07:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived (24.327906486489862, 5.2150950508465636e-06) without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

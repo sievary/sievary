@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G1-1.json": "ad857fbfefc1dfacb713a15ca57d8460338b0009bee0050ef5053f46b834588c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G2-b-claude-20261205T100615Z",
+    "packet_sha256": "fd1f734d0efe8e7275d6be285b02aa07d8a1f946e571d393abed5685f1ff4b94",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "4b10dccfca62670aafb4e1f6b8faf29fe573c6fa45cf06ad4c66257dbcebb03b",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documented x/abs(x) is read as the mathematical value for finite complex x, not as a naive floating-point evaluation in which abs(x) overflows to inf. Both input components are finite, so the direction is well defined. The expected parts are the correctly rounded doubles of 1/sqrt(2). A floating-point implementation could reasonably differ by about 1 ulp, for example 0.7071067811865475. I ran call.py only after the derivation. It returned [0.0, 1.0], which disagrees with the derived value, and I did not adjust the derivation.",
+    "called_code_under_test": false,
+    "code": "import sys\nfrom fractions import Fraction\nfrom mpmath import mp, mpf, sqrt\nmp.dps=60\nM = mpf(int(Fraction(sys.float_info.max)))\nh = sqrt(M*M+M*M)\nv = M/h\nprint(repr([float(v), float(v)]), v)\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "[0.7071067811865476, 0.7071067811865476]",
+    "method": "The documented definition for complex input is x/abs(x). With x = M + Mi, where M is the largest finite float64, the exact result is M/(M*sqrt(2)) * (1+i) = (1+i)/sqrt(2). I evaluated it with mpmath at 60 digits, which has no exponent overflow, and rounded each part to the nearest double.",
+    "tolerance": "rtol=1e-12"
+  },
+  "run_at": "2026-12-05T10:06:26Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived [0.7071067811865476, 0.7071067811865476] without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

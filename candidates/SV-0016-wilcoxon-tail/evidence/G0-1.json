@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0016",
+  "command": "sievary gate candidates/SV-0016-wilcoxon-tail G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "b4a6dadbb2a7e242138e2b31d6188557d7d7f6881398bd9eb17e27215c49d38c",
+      "reproduce.py": "7a96c799654ba99875b7d0a0838a9d7d60c7417bedca7789c2046f84d0fb0e73"
+    }
+  },
+  "record_sha256": "9a2af74559bd861a8b4decad4f1d32fa58fe848136d9acaaebed21de9b4ac0a6",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T08:18:44Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

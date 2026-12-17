@@ -1,0 +1,100 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0016",
+  "command": "sievary reproduce candidates/SV-0016-wilcoxon-tail --review-root ~/.cache/sievary-w5-20261205/historical/scipy-1.17.1 --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "1.17.1"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "1.17.1"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "527eb7fd7953a1de068f94bf8b322f249b9405ae",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "1.17.1"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "527eb7fd7953a1de068f94bf8b322f249b9405ae",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "1.17.1"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "b4a6dadbb2a7e242138e2b31d6188557d7d7f6881398bd9eb17e27215c49d38c",
+      "reproduce.py": "7a96c799654ba99875b7d0a0838a9d7d60c7417bedca7789c2046f84d0fb0e73"
+    }
+  },
+  "record_sha256": "00653fdc7f5ac96d8001890cfa85304a1eea27d14c19036a02ff80c3556aded7",
+  "result": {
+    "main": {
+      "already_fixed": true,
+      "bug_present": false,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "Exact sign-assignment counts in both tails.",
+      "expected": "8.12511917099255e-17",
+      "head_checked_at": "2026-12-05T08:28:39Z",
+      "observed": "8.12511917099255e-17",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": false, \"observed\": \"8.12511917099255e-17\", \"expected\": \"8.12511917099255e-17\", \"detail\": \"Exact sign-assignment counts in both tails.\"}\n",
+      "stdout_sha256": "186a87c7987fbfaea14d216b5bc41f2c773347974235ae4bb324a58206cd8a64",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae",
+      "detail": "Exact sign-assignment counts in both tails.",
+      "expected": "8.12511917099255e-17",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"8.12511917099255e-17\", \"detail\": \"Exact sign-assignment counts in both tails.\"}\n",
+      "stdout_sha256": "edadde52e3848fbb027a5cafe5ee8ce61f72c693320ede1806c60004efba4503",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:28:40Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "The discrepancy reproduced at the pinned revision and was absent at checked main.",
+  "verdict": "fail"
+}

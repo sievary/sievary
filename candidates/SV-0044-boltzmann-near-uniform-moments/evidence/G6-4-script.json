@@ -1,0 +1,123 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 4,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/g6.py candidates/SV-0044-boltzmann-near-uniform-moments",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df",
+      "patch/fix.patch": "86c1d42ebaa65781a70a4a53a62f7a56ecd8353cfea1b8e42ef781a14ff3a09f",
+      "patch/test.patch": "c4582c357c3b92198e3d7dfd30dcca391925bead6a948bf18a2a858019f6ff39",
+      "reproduce.py": "54b155987670abd5409f467d8f6c2d77413bb8b3e2b7acf7eb04a823b4d5318b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G6-script-20261205T103813059956Z",
+    "packet_sha256": "7997add8d5a2c05dbe25f5e5b9eb2aa022f8f4ba25213d3b1f83031810af5833",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "script",
+  "record_sha256": "3485d449dff477f56bacdf9584b4404216d601489ff7db4c1bb770a45cc7b9b6",
+  "result": {
+    "diff_stats": {
+      "fix": {
+        "added": 12,
+        "files": [
+          "scipy/stats/_discrete_distns.py"
+        ],
+        "removed": 1
+      },
+      "test": {
+        "added": 11,
+        "files": [
+          "scipy/stats/tests/test_discrete_distns.py"
+        ],
+        "removed": 0
+      }
+    },
+    "junit_sha256": {
+      "after.xml": "66b6244e75cff4bc94668111fcfbd96a33903fcb198009a9f227c6c3ee0efb50",
+      "before.xml": "4600c76ddfa4625cdda5df51d5b4b7d0084cb97548639afb5792825da84c497d",
+      "neighbors-base.xml": "61f466f1c904a805b739183db079ef83a2ea5480c6a7ebbbc99153cfd7b96821",
+      "neighbors-full.xml": "dc0b578950cda9ba409b2c5d2bb4b0f7c0c1192b5bdc9c3400e8d4a70b619622"
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 89
+      },
+      "baseline_failures": [],
+      "command": "/opt/env/bin/python -I -B -m pytest -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/opt/env/lib/python3.14/site-packages/scipy -q -rf -o addopts= /opt/env/lib/python3.14/site-packages/scipy/stats/tests/test_discrete_distns.py",
+      "lost_tests": [],
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 90
+      },
+      "patched_failures": []
+    },
+    "regression_test": {
+      "after": {
+        "command": "/opt/env/bin/python -I -B -m pytest -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/opt/env/lib/python3.14/site-packages/scipy -q -rf -o addopts= /opt/env/lib/python3.14/site-packages/scipy/stats/tests/test_discrete_distns.py -k boltzmann_near_uniform_moments",
+        "counts": {
+          "passed": 1
+        },
+        "exit": 0,
+        "failed": []
+      },
+      "before": {
+        "command": "/opt/env/bin/python -I -B -m pytest -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/opt/env/lib/python3.14/site-packages/scipy -q -rf -o addopts= /opt/env/lib/python3.14/site-packages/scipy/stats/tests/test_discrete_distns.py -k boltzmann_near_uniform_moments",
+        "counts": {
+          "failed": 1
+        },
+        "exit": 1,
+        "failed": [
+          "test_discrete_distns::test_boltzmann_near_uniform_moments"
+        ]
+      }
+    },
+    "runner_sha256": {
+      "g6.py": "aee4e0c576ce3e1f9c9f3977938dc67114f827b1d02a35935bcb5181351d12ca",
+      "native_g6.py": "966993a71e647952814c36deed4e91a1b856fac9a5fa765361837571772fe659",
+      "python_g6.py": "b4446cff6f38dce87a25c0f87365586a54548134856783b7d91eccc9af7dd272"
+    },
+    "runtime": {
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "env": "sp",
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "package": "scipy",
+      "python": "~/sc-review/sp/bin/python",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        13,
+        60
+      ],
+      "test_lines": [
+        11,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0044/G6-script-20261205T103813059956Z/upstream"
+  },
+  "run_at": "2026-12-05T10:38:21Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "1 selected regression cases failed before and passed after. All 89 passing baseline neighbors still pass.",
+  "verdict": "pass"
+}

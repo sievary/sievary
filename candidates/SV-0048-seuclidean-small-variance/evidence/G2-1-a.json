@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0048",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0048-seuclidean-small-variance G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "1476d54b3ee7fcd8431703f8cd077b77903817fd0fc9175184bd0abc20a15abe",
+      "evidence/G1-1.json": "56bc8dd98c8d79893d4d835efcc33a6eb35c6aba23bf41dc282ccde9eedafd83"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0048/G2-a-codex-20261205T095533Z",
+    "packet_sha256": "988a34e3f2d480aaf9dc2c2044ba66aeff72298945954c4fe19c39143ebde65b",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "e6f73e4770e46f48a394d73720e1bcac6db3587a48de8906d71b6e1a051c9ee7",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom math import isqrt, ldexp\n\nu = Fraction(ldexp(1.0, -512))\nv = Fraction(0.0)\nvariance = Fraction(ldexp(1.0, -1024))\nsquared_distance = (u - v)**2 / variance\n\nnumerator_root = isqrt(squared_distance.numerator)\ndenominator_root = isqrt(squared_distance.denominator)\nassert numerator_root**2 == squared_distance.numerator\nassert denominator_root**2 == squared_distance.denominator\ndistance = Fraction(numerator_root, denominator_root)\nprint(repr(float(distance)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "Exact rational arithmetic. The squared difference and the supplied variance both equal 2**-1024, so their quotient and its square root are exactly 1.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:55:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

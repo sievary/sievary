@@ -1,0 +1,67 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G6-4-script.json": "af3abf190f27b0b4352a161aeb97795b04d6d858476cab8cd9d5a658a9f13e73",
+      "patch/fix.patch": "a44f8b940c6f122d41af8b4d2b54cd5832341a2dd3f9b9f3d35a8c4feef44320",
+      "patch/test.patch": "3eb8c96f544639739b945ba0f9f0723ccaa17d7d883c85095e4210402e249374"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G6-review-claude-20261205T123558Z",
+    "packet_sha256": "992cc4d2f892059bde0bd7edb11f9f93f449de28cb0b4a6e856c2ef77fb2e89d",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "cfa3693352bfb26d56a4440bab049b402bd49a486a681fbae9df87a1ed50e7a4",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/ma/extras.py",
+        "needed": true,
+        "summary": "Hunk 1 (_covhelper, x): adds a nested as_cov_array helper and uses it for x. It first calls ma.asanyarray(values), then ma.array(..., ndmin=2), with a dtype of promote_types(input, float64) for complex input and float otherwise.",
+        "why": "Choosing a complex dtype is required: unpatched, np.ma.cov(1j*np.arange(3)) gives 0.0 with ComplexWarning, and patched it gives 1+0j. The extra ma.asanyarray pre-conversion also runs on real input and changes behaviour the claim does not mention: np.ma.cov([1, np.ma.masked, 3]) raised AxisError before and now returns 2.0. Keeping clongdouble precision matches numpy.cov and is a defensible part of the dtype choice, although a complex input would keep its imaginary part without it."
+      },
+      {
+        "file": "numpy/ma/extras.py",
+        "needed": true,
+        "summary": "Hunk 2 (_covhelper, y): converts y with the same helper instead of forcing dtype=float.",
+        "why": "Without it a complex y still loses its imaginary part: np.ma.cov(np.arange(3), 1j*np.arange(3)) gave [[1,0],[0,0]] before and gives [[1,-1j],[1j,1]] after, as numpy.cov does. In the real-valued y cases tried, including a list containing np.ma.masked, results did not change."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only long-standing features (a nested function, ma.asanyarray, ma.array, np.promote_types, np.iscomplexobj), all compatible with requires-python >=3.12 in NumPy's own tree.",
+    "minimal_alternative": "Drop the ma.asanyarray pre-conversion and only change the dtype, leaving the ma.array(..., ndmin=2) calls as they were. For x: `dtype = np.promote_types(np.asanyarray(x).dtype, np.float64) if np.iscomplexobj(x) else float; x = ma.array(x, ndmin=2, copy=True, dtype=dtype)`, and the same for y with copy=False. A scratch version of this fixed the claim, complex64, clongdouble, complex lists, masked complex arrays, lists of masked complex arrays and mixed real/complex x and y, and real lists containing np.ma.masked still raised AxisError. It emits an extra masked-to-nan UserWarning for lists containing np.ma.masked, and complex lists of that form raise AxisError (previously TypeError), so the dtype probe may need refining. If the maintainers want the list-with-masked behaviour fixed, it should be reported or declared separately with its own test.",
+    "scope_ok": false,
+    "unrelated_changes": [
+      "Real-valued x given as a list or tuple containing np.ma.masked now behaves differently: np.ma.cov([1, np.ma.masked, 3]) went from AxisError to 2.0, [1, masked, 3, 7] went from AxisError to 9.33, and np.ma.corrcoef([1, np.ma.masked, 3]) went from AxisError to masked. The cause is that ma.asanyarray runs before ndmin=2, which sidesteps a separate mask-shape failure in ma.array(list, ndmin=2). The claim does not mention this and test.patch does not exercise it."
+    ],
+    "why": "Both hunks are needed to stop complex x and y losing their imaginary parts, and no ordinary complex input tried still gave a silently wrong result of that kind. However, the new helper restructures conversion for all inputs, so real-valued lists or tuples containing np.ma.masked that used to raise AxisError now return numbers. That behaviour change is outside the claim and untested. Separately, real longdouble input is still cast to float64 and loses precision (2**60 + [0,1,2] gives 0.0 where numpy.cov gives 1); this is not the complex-discard fault, so it is not listed as left unfixed. The second regression test also pins extended-precision retention for clongdouble, which goes somewhat beyond the claim."
+  },
+  "run_at": "2026-12-05T17:00:48Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 1 unrelated changes; 0 inputs left wrong.",
+  "verdict": "fail"
+}

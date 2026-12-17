@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G6-2-script.json": "269df33162b0ae5b4501b0f94f79fe744be4f7f9766d87d7f86de672c1ae651f",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G6-review-claude-20261205T101536Z",
+    "packet_sha256": "2f5f280bc4156e509c3cb21b345f88898d4eba5b8f125406ce1bdca3cfc5501d",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "review",
+  "record_sha256": "94829ea3b9f552af329bac51b3d6bf95baa5753611be7856ff3874be66def972",
+  "result": {
+    "hunks": [
+      {
+        "file": "numpy/lib/_function_base_impl.py",
+        "needed": true,
+        "summary": "In gradient's integer-coordinate branch, the `distances.view(np.uint64)` shortcut now applies only to 8-byte integers in native byte order. Non-native ones go through `distances.astype(np.uint64)`, which converts the byte order.",
+        "why": "Viewing a byte-swapped 8-byte array as native uint64 reinterprets its bytes, which causes the claimed slope of about 1.39e-17. On the claim's >i8 input, the original code gives that value and the patched code gives ones."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch adds only `dtype.isnative`, a long-standing NumPy attribute, and no new Python syntax or dependency features (requires-python is >=3.12).",
+    "minimal_alternative": "None needed: the one-condition change is already minimal.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The single fix hunk addresses the root cause and changes nothing else. I applied it to a scratch copy of gradient and ran 840 integer-coordinate cases covering all integer type codes in both byte orders, near-limit and decreasing values, strided and reversed arrays, and both edge orders. Every result matched the native-byte-order result, and also an exact-difference reference where magnitudes were below 2**40. Non-native float coordinates, and masked-array and subclass integer coordinates, also gave correct results on the unit-slope example. Boolean and datetime64 coordinates raise errors through non-integer paths that this patch does not touch. The added test is parametrized over non-native int64 and uint64, checks only the claimed unit slope, and uses an already imported `gradient`."
+  },
+  "run_at": "2026-12-05T10:16:00Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

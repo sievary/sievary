@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0039",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0039-extended-complex-domain G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "51bd295ee0ec33b018141c8c7d7610d7426355e3c94c7cd570347ef789cf05c7",
+      "evidence/G1-1.json": "63816cf8a7777bf895e38770628adf75241cba7c654c69b528bd243093b6748b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0039/G2-a-codex-20261205T100339Z",
+    "packet_sha256": "75c9d579da8f1fa6bc7ddcac53e8d0e79e30f37f02f5a8151d20ad2e41df741c",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "e903d7b58317269a5aaf3e4293e84dceb2b10f98f6fe28dee4ca5f09c6404b88",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from math import prod\n\nbase = 2**57\nroots = (base, base + 4)\nx = base + 2\nvalue = prod(x - root for root in roots)\nprint(repr(complex(value)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "(-4+0j)",
+    "method": "Exact integer arithmetic gives the two factors 2 and -2 in the documented product. Their product is -4, which is exactly representable as a complex scalar with zero imaginary part.",
+    "tolerance": "missing versus finite"
+  },
+  "run_at": "2026-12-05T10:04:00Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived (-4+0j) without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

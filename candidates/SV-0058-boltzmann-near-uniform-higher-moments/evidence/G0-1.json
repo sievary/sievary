@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0058",
+  "command": "sievary --repo-root . gate candidates/SV-0058-boltzmann-near-uniform-higher-moments G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "8c76a5d245d2a18f073789f92a21941247abb21904f73b44cde13af8b4e41bcc",
+      "reproduce.py": "0d414d9e8f5e398bd1bcc9b7b67d15594e56fb4bc3e95e423f003a289bca3b2d"
+    }
+  },
+  "record_sha256": "ae050e2911eeeb60bc93eaf9c0f0f6a0a60284edcb5ca6fbe2d1b36e7b47c5ce",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T10:59:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

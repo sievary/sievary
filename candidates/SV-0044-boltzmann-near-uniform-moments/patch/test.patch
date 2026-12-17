@@ -1,0 +1,22 @@
+diff --git a/scipy/stats/tests/test_discrete_distns.py b/scipy/stats/tests/test_discrete_distns.py
+index 8ba8da8..70c636a 100644
+--- a/scipy/stats/tests/test_discrete_distns.py
++++ b/scipy/stats/tests/test_discrete_distns.py
+@@ -137,6 +137,17 @@ def test_boltzmann_upper_bound():
+     assert_allclose(c, expected, rtol=1e-13)
+ 
+ 
++def test_boltzmann_near_uniform_moments():
++    # Direct 100-digit summation of k*exp(-rate*k) over k = 0, 1, 2, 3.
++    rate = np.array([1e-17, 1e-12, 0.25])
++    expected = [1.5, 1.49999999999875, 1.1929048367104929]
++    # The other moments still divide by 1 - exp(-rate), which is 0 at 1e-17
++    # (a separate issue); only the mean is checked here.
++    with np.errstate(divide='ignore', invalid='ignore'):
++        mean = boltzmann.mean(rate, 4)
++    assert_allclose(mean, expected, rtol=5e-15)
++
++
+ def test_betabinom_a_and_b_unity():
+     # test limiting case that betabinom(n, 1, 1) is a discrete uniform
+     # distribution from 0 to n

@@ -1,0 +1,39 @@
+schema: sievary.candidate/v0
+id: SV-0010
+title: NumPy accepts zero-width bins when ten bins span two adjacent floats
+target:
+  project: numpy
+  repo: https://github.com/numpy/numpy
+  pinned_commit: 9815c16f449e12915ef35a8255329ba26dacd5c0
+  api: numpy.histogram
+claim:
+  summary: A histogram returns counts for nominal equal-width bins when most of its float64 bin edges
+    coincide. A histogram that cannot represent the requested edges should reject the request or return
+    valid widths.
+  call: |
+    import numpy as np
+    values = np.array([1., 1. + 2e-16] * 10)
+    print(np.histogram(values, bins=10))
+  tolerance: exact
+  observed: 9 accepted zero-width bins
+  expected: no accepted zero-width bins
+  derivation: Every positive-width equal subdivision requires distinct edges. At one, the supplied endpoints
+    are adjacent binary64 values. There is no float64 value strictly between them.
+  contract:
+  - url: https://numpy.org/doc/1.26/reference/generated/numpy.histogram.html
+    quote: If bins is an int, it defines the number of equal-width bins in the given range
+  supported_input: The input contains 20 finite float64 samples. The request uses a positive integer bin
+    count.
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Codex reconstructed a published report and measured this input on the named build. The expected
+    result records the original claim for blind review.
+  origin: https://github.com/numpy/numpy/issues/27142
+security: false
+calibration:
+  known_outcome: real_bug
+  source: https://github.com/numpy/numpy/pull/27148

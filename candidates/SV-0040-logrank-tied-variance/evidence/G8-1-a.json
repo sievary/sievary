@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0040",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0040-logrank-tied-variance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-review.json",
+      "evidence/G6-1-script.json",
+      "evidence/G7-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "evidence/G6-1-review.json": "5f5701228c4ab72181b784221b361b972b044956bff44dd290c5a44db7f57442",
+      "evidence/G6-1-script.json": "349d8b7c53539b1a3fe7cf852891bf47a1e0981036d0dd592fee4c546b62e7d1",
+      "evidence/G7-1-a.json": "b4ee00de7cbc691d83455857f15913dd8eae5518be7a78e9468f85eb0f9c3144",
+      "patch/fix.patch": "9d502de8a308927bf9aa28a2c00396d2309675d0e0fa160a04027d01f5a3eed4",
+      "patch/test.patch": "8f7c510286bfb9d8bab765a3b9ddd97f4bd1a457acd1f5397d1f3dd764ba5688",
+      "report.md": "08d349837ef65d8edb0f4e974a43c1ed507e181bd3036f1c4295815959ec5a0a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0040/G8-a-claude-20261205T100831Z",
+    "packet_sha256": "affb1c9c9454c28e21214d369315fc283423effa6bff516765f8fe0108d6e9e1",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "710d29679b1dfc9903f397ea064b808b288af1a575833731238d25b67103c31d",
+  "result": {
+    "confusions": [
+      "The scope is understated. The title and first sentence tie the bug to many events sharing a time, but the denominator `at_risk_xy**2 * (at_risk_xy - 1)` also overflows int64 once the combined number at risk exceeds about 2.1e6, with no ties at all. With distinct exponential event times (seed 0), a total N of 3e6 gives -0.875 on current code vs -0.137 patched, and a total N of 4e6 gives nan vs -0.400.",
+      "The Cause section names only the numerator ('multiplies four counts'), yet the patch also changes the denominator and the report never says why. A maintainer could think that change is only cosmetic or defensive. One sentence saying the cubic denominator overflows too, even without ties, would fix this and the title.",
+      "The report gives no rough threshold for when the numerator overflows (the product of the four counts exceeding about 9.2e18), so a reader cannot easily tell which cohorts are affected.",
+      "The reproducer is pinned to 9542bb9, while the patch and test are said to apply to a different main commit, 8eb5fdd. The report does not say whether _survival.py is the same in both, although the line links point at 9542bb9.",
+      "'right-censored `CensoredData` inputs with `float64` times' is needlessly specific wording and does not say why the dtype of the times matters.",
+      "The 'Statistic formula' link covers lines 543-544 and is of little use for the argument. The E_ij definition and the variance formula (lines 550-553) are what matter, and the report quotes only V in text, leaving E = O_j N_ij / N_j to the link.",
+      "The 'SciPy 1.18.1' claim is stated without any output or evidence in the report."
+    ],
+    "observed_output": "actual: 2.221598817558578\nexpected: 0.699997812496582\n(SciPy 2.0.0.dev0+git20261201.9542bb9, Python 3.14.10, NumPy 2.6.0.dev0. p-value 0.026310429863841977 against an expected 0.48392867056028505.)",
+    "patch_check": "I copied upstream/scipy into scratch/p and added the installed test_survival.py. Its blob hash 6ee57af matches the test patch index, and _survival.py matches cd6fbf3. Both patches applied with patch -p1, giving blobs 474d8cb and 9841d28, as the patch headers state. The installed _survival.py is identical to the upstream copy.\n\nI loaded the patched module by file path as scipy.stats._survival_patched, replaced stats.logrank with it, and printed co_filename to confirm which code ran.\n- Reproducer, pristine: 2.221598817558578, p = 0.02631.\n- Reproducer, patched: 0.699997812496582, p = 0.483928670560285, matching the expected values.\n- TestLogRank, pristine: the new test_log_rank_large_tie fails and the other 4 pass.\n- TestLogRank, patched: all 5 pass.\n\nI did not check against a full checkout or build of main 8eb5fdd; only the blob hashes were matched. The SciPy 1.18.1 claim and the related-issue search were not checked.\n\nExtra probe with distinct exponential event times (seed 0), pristine vs patched:\n- total N = 2e6: both 0.009248.\n- total N = 3e6: -0.8751 vs -0.1374.\n- total N = 4e6: nan (RuntimeWarning, invalid value in sqrt) vs -0.4003.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer gives exactly the reported wrong value. The expected value follows from the documented hypergeometric formulas: O = 40070, E = 40000, V = 40000^2/159999. int64 overflow of the numerator explains the error. The patch applies cleanly, gives the correct statistic and p-value, and its regression test fails before the fix and passes after, with all 5 TestLogRank tests passing. The report can be understood on its own. Its main weakness is that it understates the bug: the denominator overflows too for large cohorts without ties. That should preferably be added before posting, but it does not make the reported claim false."
+  },
+  "run_at": "2026-12-05T10:09:40Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

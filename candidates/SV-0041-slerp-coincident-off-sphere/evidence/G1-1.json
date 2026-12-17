@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0041",
+  "command": "sievary --repo-root . reproduce candidates/SV-0041-slerp-coincident-off-sphere --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "reproduce.py": "108a9c74637c3ab3cd70ad01a83a66f0b441c51b1ccdb0bafd7ca4e69732cb4d"
+    }
+  },
+  "record_sha256": "86e8014dd94ef16d885f836602a555f751054a52bdb89fd1ce163c052f22d2b0",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "Both endpoints are (2, 0), at radius 2 from the origin, so neither is on the unit circle and the documented ValueError applies.",
+      "expected": "ValueError('start and end are not on a unit n-sphere')",
+      "head_checked_at": "2026-12-05T09:31:51Z",
+      "observed": "[[2.0, 0.0], [2.0, 0.0], [2.0, 0.0]]",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"[[2.0, 0.0], [2.0, 0.0], [2.0, 0.0]]\", \"expected\": \"ValueError('start and end are not on a unit n-sphere')\", \"detail\": \"Both endpoints are (2, 0), at radius 2 from the origin, so neither is on the unit circle and the documented ValueError applies.\"}\n",
+      "stdout_sha256": "54cd7bf155e79017bdf8d691a858479687c475a4e1a8b92e9987934f479710e4",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "Both endpoints are (2, 0), at radius 2 from the origin, so neither is on the unit circle and the documented ValueError applies.",
+      "expected": "ValueError('start and end are not on a unit n-sphere')",
+      "observed": "[[2.0, 0.0], [2.0, 0.0], [2.0, 0.0]]",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"[[2.0, 0.0], [2.0, 0.0], [2.0, 0.0]]\", \"expected\": \"ValueError('start and end are not on a unit n-sphere')\", \"detail\": \"Both endpoints are (2, 0), at radius 2 from the origin, so neither is on the unit circle and the documented ValueError applies.\"}\n",
+      "stdout_sha256": "54cd7bf155e79017bdf8d691a858479687c475a4e1a8b92e9987934f479710e4",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T09:31:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

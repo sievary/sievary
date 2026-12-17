@@ -1,0 +1,48 @@
+---
+import { Code } from "astro:components";
+import { load as loadYaml } from "js-yaml";
+import Base from "../../layouts/Base.astro";
+import { guides, readGuide, renderGuide } from "../../lib/guides";
+import { shikiThemes } from "../../lib/shiki";
+
+export function getStaticPaths() {
+  return guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
+}
+
+const { guide } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const markdown = guide.source.endsWith(".md");
+const content = markdown ? await renderGuide(guide.source, base) : readGuide(guide.source);
+const intake = guide.slug === "intake-form" ? loadYaml(content) as {
+  description: string;
+  body: { type: string; attributes: { label?: string; description?: string; value?: string } }[];
+} : null;
+---
+<Base title={guide.title}>
+  <article class="band tight guide">
+    <p><a href={`${base}/contribute/`}>Back to Contribute</a></p>
+    <h1>{guide.title}</h1>
+    {intake ? <div class="prose">
+      <p>{intake.description}</p>
+      {intake.body.filter(({ type }) => type === "markdown").map(({ attributes }) => <p>{attributes.value}</p>)}
+      <ol class="prompts">
+        {intake.body.filter(({ attributes }) => attributes.label).map(({ attributes }) => <li>
+          <strong>{attributes.label}</strong>
+          <p>{attributes.description}</p>
+        </li>)}
+      </ol>
+      <p>Remove personal information, then <a href="https://github.com/sievary/sievary/issues/new?template=candidate.yml">submit a correctness claim</a>.</p>
+    </div> : markdown ? <div class="prose" set:html={content} /> : <Code code={content} lang={guide.source.endsWith(".json") ? "json" : "yaml"} themes={shikiThemes} defaultColor={false} wrap />}
+  </article>
+</Base>
+
+<style>
+  .guide { max-width: 78ch; }
+  .guide h1 { margin-block: 16px 24px; }
+  .prose { display: grid; gap: 16px; }
+  .prose :global(h2) { margin-top: 24px; }
+  .prose :global(table) { display: block; overflow-x: auto; border-collapse: collapse; }
+  .prose :global(th), .prose :global(td) { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: left; }
+  .guide :global(pre) { overflow-x: auto; padding: 16px 16px; }
+  .prompts { display: grid; gap: 12px; padding-left: 1.4em; }
+</style>

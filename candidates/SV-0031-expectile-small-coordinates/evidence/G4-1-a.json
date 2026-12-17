@@ -1,0 +1,365 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0031",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0031-expectile-small-coordinates G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "fdba97b1465285718576fa3d5f79791cf2edda3071f2e21cc714b59b143a76a8",
+      "evidence/G1-1.json": "00efb3f83887819171270131016d26a5689ccfc512592955c48600d15eaca2c1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0031/G4-a-codex-20261205T091645Z",
+    "packet_sha256": "931cf455dc8a68d72f6066feb6be219ac071783c8b3844e6d8c89a1fa636a608",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/pull/20501; https://github.com/scipy/scipy/pull/17719#discussion_r1195493906; https://github.com/scipy/scipy/issues/18740; https://github.com/scipy/scipy/pull/22716; https://github.com/scipy/scipy/pull/19019",
+  "record_sha256": "1de4a6fac6f7d079a6fe1593942e41f9fe2035e91ea4dd2caad812db731eb2ca",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Reports premature convergence near zero from an absolute root tolerance. The merged patch lowers xatol and raises the iteration limit in scipy/optimize/_chandrupatla.py::_chandrupatla. The reproducer runs scipy/stats/_stats_py.py::expectile, then scipy/optimize/_elementwise.py::find_root and that same solver. The patch leaves fatol at the smallest normal number, so the endpoint still passes the residual test before the first iteration.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/20501"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The original solver review explicitly chose a nonzero default for fatol. The merged diff initializes fatol to tiny only when omitted in scipy/optimize/_zeros_py.py::_chandrupatla, preserving an explicit zero. The reproducer runs scipy/stats/_stats_py.py::expectile through find_root to the implementation now in scipy/optimize/_chandrupatla.py. It omits tolerances and still accepts a nonzero endpoint residual.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/17719#discussion_r1195493906"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Reports inaccurate small roots because optimize.bisect satisfies a fixed absolute bracket tolerance too early. The merged resolution, PR #22716, edits the docstrings of bisect, ridder, brentq, brenth and toms748 in scipy/optimize/_zeros_py.py. The reproducer runs scipy/stats/_stats_py.py::expectile through find_root and _chandrupatla. The issue discusses find_root as an alternative to bisect, with no mention of expectile.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/18740"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged resolution of #18740 documents loss of relative accuracy near zero from default xtol. The diff changes only the bisect, ridder, brentq, brenth and toms748 docstrings in scipy/optimize/_zeros_py.py. The reproducer uses scipy/stats/_stats_py.py::expectile and the elementwise find_root/_chandrupatla path.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/22716"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "An open documentation proposal for #18740. Its diff clarifies the stopping rule in the bisect, ridder, brentq, brenth and toms748 docstrings in scipy/optimize/_zeros_py.py. The reproducer runs scipy/stats/_stats_py.py::expectile through elementwise find_root and _chandrupatla, whose behavior is unaffected.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/19019"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Vectorizes expectile and introduces the current call to find_root with default tolerances. The PR and review cover array support and vectorization.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/24181"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces expectile with the older root_scalar implementation. The tolerance discussion concerns assertions in distribution-property tests.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/17039"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The original request for an empirical expectile API discusses its definition and use cases.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/16985"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Uses expectile as an example of adapting a reducing callable to the elementwise solver. The issue concerns broadcasting when converged elements are removed.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/24869"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Exposes find_root and documents the default solver tolerances as part of the public interface.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20800"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Refactors _chandrupatla for reuse and preserves the residual-based stopping test.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/18728"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Ports _chandrupatla to the Array API and preserves the smallest-normal absolute residual tolerance.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20689"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Concerns overflow and underflow in brentq sign and interpolation arithmetic, a different failure from acceptance of a finite endpoint residual.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/13737"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Concerns interpolation denominator underflow and iteration counts in Brent's method.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/24589"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry includes the exact two-point input and an external draft patch. It links SciPy source, release notes and implementation PRs. It links no upstream report of the two-point failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-014-expectile-coordinate-scale/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry covers selection of zero-weight observations at alpha 0 and 1. It links general SciPy implementation and documentation PRs and no upstream report of either endpoint failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-007-expectile-zero-weight-endpoints/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy (connection error)",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "gh REST"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy default branch",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub repository metadata"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:issue expectile in:title,body,comments",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:pr expectile in:title,body,comments (returned issue results, retried with PR search)",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issue-search endpoint"
+      },
+      {
+        "hits": 11,
+        "query": "repo:scipy/scipy expectile in:title,body,comments",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile underflow",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile underflow",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile endpoint",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy expectile endpoint",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy \"find_root\" \"tolerance\"",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy \"find_root\" \"tolerance\"",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy chandrupatla \"absolute tolerance\"",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy chandrupatla \"absolute tolerance\"",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"root\" \"premature convergence\"",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy \"root\" \"premature convergence\"",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy \"find_root\" fatol",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy \"find_root\" fatol",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy chandrupatla near zero",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy chandrupatla near zero",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 7,
+        "query": "repo:scipy/scipy \"absolute residual\"",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy \"absolute residual\"",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy chandrupatla fatol",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy chandrupatla fatol",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy 18740",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub PRs, open and closed"
+      },
+      {
+        "hits": 7,
+        "query": "repo:scipy/scipy expectile",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub commit search"
+      },
+      {
+        "hits": 6,
+        "query": "site:github.com/scipy/scipy expectile underflow brentq xtol small scale scipy issue pull | site:github.com/scipy/scipy expectile root solver absolute tolerance small zero expectile | scipy expectile site:licklider.ai OR site:github.com/bahumanyarg11/ulpaudit OR site:github.com/1337isnot1337/scientific-correctness",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "Public web search, combined results"
+      },
+      {
+        "hits": 5,
+        "query": "site:github.com/scipy/scipy/blob/main/doc/source/release \"expectile\" scipy | site:docs.scipy.org/doc/scipy/release \"expectile\" release scipy",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "Public web search, combined results"
+      },
+      {
+        "hits": 20,
+        "query": "doc/source/release, 1.10.0 through 1.18.0 minor-release notes and 2.0.0 notes, scanned for expectile, Chandrupatla and relevant issue and PR numbers (matching lines)",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub contents, scipy/scipy main"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release/1.19.0-notes.rst (path unavailable)",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub contents, scipy/scipy main"
+      },
+      {
+        "hits": 3,
+        "query": "scipy/stats/_stats_py.py, scipy/optimize/_elementwise.py, scipy/optimize/_chandrupatla.py (three matching blob pairs)",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "GitHub contents, scipy/scipy main and pinned commit"
+      },
+      {
+        "hits": 0,
+        "query": "Page text for expectile and underflow",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "Licklider Engineering page"
+      },
+      {
+        "hits": 0,
+        "query": "Audit scope and upstream-report list for expectile or Chandrupatla",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "ulpaudit README"
+      },
+      {
+        "hits": 2,
+        "query": "Expectile findings and links to SciPy reports",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "scientific-correctness registry"
+      },
+      {
+        "hits": 12,
+        "query": "site:licklider.ai/engineering/ SciPy \"expectile\" | site:github.com/bahumanyarg11/ulpaudit expectile OR chandrupatla",
+        "run_at": "2026-12-05T09:21:53Z",
+        "where": "Public web search, combined results"
+      }
+    ],
+    "why": "Upstream has already addressed premature convergence from absolute tolerances in the same solver, and the gate fails same-mechanism prior art even when the earlier patch leaves this case unresolved. I found no exact upstream expectile report. The three relevant source blobs on main matched the pinned commit, where the packet interpreter reproduced 0.0. The left endpoint residual has magnitude 2^-1023, below the default fatol of 2^-1022, so the solver accepts zero before iterating. Setting only fatol to zero still returned zero in the isolated solver check. Setting both absolute tolerances to zero returned 2^-1022. The release notes record the earlier solver and expectile changes and contain no fix for this case. Licklider and ulpaudit yielded no relevant upstream report. The packet supplied no previous leads."
+  },
+  "run_at": "2026-12-05T09:21:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 34 queries, 0 blocking upstream matches, 5 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

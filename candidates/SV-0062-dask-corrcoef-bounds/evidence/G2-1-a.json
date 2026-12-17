@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0062",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0062-dask-corrcoef-bounds G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/dask-62beea4a7024b1ff384ddd8901c14463de45288d/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6ffd16408b3de1b3288ca276ed2336c82325b79b68c98602c7b5492aae542efa",
+      "evidence/G1-1.json": "86e0478c4e11c0a3c34b47b84867494fc734a8657436c4dd508cd5d3850f618e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0062/G2-a-codex-20261205T114325Z",
+    "packet_sha256": "f0ab2f4b29fb91a0bb749cc594ad87ed6a2aa4b761a78fd833e5bc701cc1e247",
+    "upstream_commit": "62beea4a7024b1ff384ddd8901c14463de45288d"
+  },
+  "lane": "a",
+  "record_sha256": "ed431798ad0e1ebb8b3e9ba81843500353c956df746f2e68406b988f8eceb014",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nrows = ((0, 3), (0, -3))\ncentered = []\nfor row in rows:\n    mean = Fraction(sum(row), len(row))\n    centered.append(tuple(value - mean for value in row))\n\nfirst, second = centered\ncross = sum(a * b for a, b in zip(first, second))\nfirst_sq = sum(a * a for a in first)\nsecond_sq = sum(b * b for b in second)\nassert first_sq == second_sq and first_sq > 0\ncorrelation = cross / first_sq\nprint(repr(float(correlation)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "-1.0",
+    "method": "Exact rational arithmetic. With the default rowvar=True, centering the two rows gives (-3/2, 3/2) and (3/2, -3/2). The common covariance normalization cancels, leaving the cross-product sum -9/2 divided by the geometric mean of the two squared norms, 9/2.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T11:43:47Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived -1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

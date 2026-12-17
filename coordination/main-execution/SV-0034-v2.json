@@ -1,0 +1,56 @@
+{
+  "purpose": "Independent main execution for owner review",
+  "candidate": "SV-0034",
+  "repo": "https://github.com/numpy/numpy",
+  "main_commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+  "main_checked_at": "2026-12-05T11:05:45Z",
+  "main_after_run": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+  "main_rechecked_at": "2026-12-05T11:05:58Z",
+  "submission_sha256": {
+    "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+    "reproduce.py": "4d9faaed34d60aa7491d9a0f42aac14d26dcc9c149f3964c231b2544b774ad29",
+    "patch/test.patch": "50c49ec963695333f608103bd600bd6b7230fb82412c776e611688465c54db93",
+    "patch/fix.patch": "5362d59dcd105972789f91139c9334ff9af249e16f2b0450b114eea7a11448b4"
+  },
+  "diagnostic_manifest_sha256": "ec5073abf780191328ad7afef3a0d0de011e2c98a026305ef662257c48f0d7ef",
+  "reproducer_wheel": {
+    "filename": "numpy-2.7.0.dev0-cp314-cp314-linux_x86_64.whl",
+    "wheel_sha256": "2ffc735f2e1f61da6398978213a3406c59dbecdc0b3404a6ef164263081cfded",
+    "installed_record_sha256": "e8a888d0336bce2c47b43097ce88a269db84fea7ce78d75a8edc28eb291d415f"
+  },
+  "pytest_config": {
+    "commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+    "path": "pytest.ini",
+    "repo": "https://github.com/numpy/numpy",
+    "sha256": "49e4b32b64eef1a21de3a424067b4383480d1f439ffc3f1dfe3cc41577101627"
+  },
+  "verdict": "pass",
+  "summary": "4 selected regression cases failed before and passed after. All 146 passing baseline neighbors still pass.",
+  "selected": {
+    "after": {
+      "passed": 4
+    },
+    "before": {
+      "failed": 4
+    }
+  },
+  "neighbors": {
+    "baseline_counts": {
+      "passed": 146
+    },
+    "patched_counts": {
+      "passed": 150
+    },
+    "new_failures": [],
+    "lost_tests": []
+  },
+  "g1_record_sha256": "05c22024575e8dc27cafc633c478ab64c33cbd8b87f5c5ab9ff40c05a9dcf35d",
+  "g6_record_sha256": "5cf91d9697f153958986ba33150ea317b2f7308d85020a97d889310382c44ee1",
+  "junit_sha256": {
+    "after.xml": "d96950f7dae09b910ae80fdb2a3f429733ca988dd199aac0d23d049f21373b1d",
+    "before.xml": "49d4789ae4e294a3b19dcb2920cbbba6eac339b4c89d2c25fcbbb212a9888ef8",
+    "neighbors-base.xml": "924b78cdff79579edfbd40d5c336c5037ebf31c59deb87eadda3cda0c7680b69",
+    "neighbors-full.xml": "b673372d7da98a20fedd6bd27682ef1c23428c8b9c497e4b10223764c1f6a724"
+  },
+  "retained_work": "~/.cache/sievary/main-execution/SV-0034-9gdst0ru"
+}

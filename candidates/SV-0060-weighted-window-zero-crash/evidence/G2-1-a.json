@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0060",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0060-weighted-window-zero-crash G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "68edc789ad08994b1ac8388396c6b645eeeb49f66adc76e60cf334640e483f22",
+      "evidence/G1-1.json": "4ee586e8332837769ca10b162c19d7c564fd80610e67a8e9fa9b5f148382b942"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0060/G2-a-codex-20261205T102706Z",
+    "packet_sha256": "24e8ed5f7c3123b6bf4144cee58eb226f6e5923c90ff36b2426817411e2163ee",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "5cbe49e47ec2cb4da68e3e5836864bd51cf6bb1e774b5b6503dfb85242b34733",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": null,
+    "assumptions": "The supplied documentation leaves zero-width window support and the empty-window behavior of weighted var() unspecified. I treat zero as a valid integer window and represent undefined variance as nan. Both sample and population variance are undefined for an empty window.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nvalues = [1.0, 2.0, 3.0]\nwindow = 0\nmin_periods = window\nright = 0\nleft = right - window\nobservations = [\n    Fraction(value)\n    for position, value in enumerate(values)\n    if left < position <= right\n]\ncount = len(observations)\nddof = 1\n\nif count < min_periods or count <= ddof:\n    expected = float(\"nan\")\nelse:\n    mean = sum(observations, Fraction(0)) / count\n    squared_deviations = sum((value - mean) ** 2 for value in observations)\n    expected = float(squared_deviations / (count - ddof))\n\nprint(repr(expected))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "nan",
+    "method": "The default right-closed window at position 0 is (0, 0], which is empty. The default min_periods is 0, so the observation threshold is met, but the variance of an empty sample is undefined. The script applies this check and uses exact rational arithmetic for any defined variance.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:27:29Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived nan without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

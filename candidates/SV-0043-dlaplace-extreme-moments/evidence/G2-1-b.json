@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G2-b-claude-20261205T094754Z",
+    "packet_sha256": "3aa4182a525de78e6e1155ef72cffd383821820d9c82a2d49953fd4bb7ba84d2",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "11d4e6cce4a6d140a883a68ff4963e803b07e686244042e2176abc0da2d40a89",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "'k' in stats(moments=\"k\") is taken to mean Fisher (excess) kurtosis, which is SciPy's usual convention; the supplied docs only say \"kurtosis\". The choice does not change the answer in double precision, because the Pearson value cosh(180)+5 rounds to the same float as cosh(180)+2. loc is the default 0, and kurtosis does not depend on location anyway. The result is expected to be a single scalar float, about 7.4469e77, which is finite and representable in float64.",
+    "called_code_under_test": false,
+    "code": "# Excess (Fisher) kurtosis of the discrete Laplace pmf f(k)=tanh(a/2)exp(-a|k|), a=180\nfrom mpmath import mp, mpf, exp, tanh, cosh, nsum\nmp.dps = 400\na = mpf(180)\nq = exp(-a)\n\n# (1) closed form: E k^2 = 2q/(1-q)^2, E k^4 = 2q(1+10q+q^2)/(1-q)^4, mean = 0\n#     => E k^4 / (E k^2)^2 - 3 = cosh(a) + 2\nclosed = cosh(a) + 2\n\n# (2) independent direct summation of the documented pmf (terms decay like e^{-180k})\nc = tanh(a/2)\ndef raw(n, N):\n    return sum((mpf(k)**n) * c * exp(-a*abs(k)) for k in range(-N, N+1))\nN = 12\nm0, m1, m2, m4 = raw(0, N), raw(1, N), raw(2, N), raw(4, N)\ndirect = m4/m2**2 - 3\n\nprint(\"total mass - 1:\", mp.nstr(m0-1, 10))\nprint(\"mean:\", mp.nstr(m1, 10))\nprint(\"closed:\", mp.nstr(closed, 40))\nprint(\"direct:\", mp.nstr(direct, 40))\nprint(\"rel diff:\", mp.nstr((direct-closed)/closed, 10))\nprint(\"float closed:\", repr(float(closed)))\nprint(\"float direct:\", repr(float(direct)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "7.446921003909191e+77",
+    "method": "Closed form from the documented pmf, checked at 400-digit mpmath precision. With q = exp(-a), the mean is 0, E[k^2] = 2q/(1-q)^2 and E[k^4] = 2q(1+10q+q^2)/(1-q)^4. So the excess kurtosis is E[k^4]/E[k^2]^2 - 3 = (q + 1/q)/2 + 2 = cosh(a) + 2. A separate direct summation of the documented pmf over k in [-12, 12] agrees with the closed form to a relative difference of about 4e-401. I did not run call.py. I also left the session mail inbox unread, to keep this review blind.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:48:28Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 7.446921003909191e+77 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

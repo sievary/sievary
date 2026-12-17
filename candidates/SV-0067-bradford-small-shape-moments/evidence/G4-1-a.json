@@ -1,0 +1,388 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G1-1.json": "f90931b9ad3b605aa1d542e9ef5db36d0623bd3a332434a76e566dc5f61c1595"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G4-a-codex-20261205T120007Z",
+    "packet_sha256": "dd26ef066f5bdd814dc812cbf63c2522f4126e8863eaec644129286a2f709a31",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/issues/6216; https://github.com/scipy/scipy/pull/6239; https://github.com/scipy/scipy/issues/11699; https://github.com/scipy/scipy/pull/13370",
+  "record_sha256": "39eebcb318dd6e36da6bb0dcb20ed240470dd2f7735f44f4f3cf45ad48b53b3e",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Reports small-argument precision loss in Bradford's CDF and PPF. The linked fix #6239 replaces cancellation-prone expressions including log(1+c) in bradford_gen._pdf, _cdf, and _ppf in scipy/stats/_continuous_distns.py. The reproducer runs bradford_gen._stats in the same file, where rounding in log(1+c) contributes to the error and the moment formulas amplify it through further cancellation.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/6216"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged commit 69028df17000183a1669eedf68a63b4e0a8d2dae uses log1p and expm1 in bradford_gen._pdf, _cdf, and _ppf in scipy/stats/_continuous_distns.py. The reproducer runs bradford_gen._stats in that file. Its definition appears as unchanged diff context, and the PR discussion contains no Bradford stats case.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/6239"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Reports small-shape failure in ARGUS, with subtractive cancellation identified in the discussion. The linked fix #13370 changes _argus_phi and argus_gen._stats, _pdf, and _logpdf in scipy/stats/_continuous_distns.py, including a small-shape expansion for the second moment. The Bradford reproducer runs bradford_gen._stats in the same file.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/11699"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged commit 3437bd286c380d76e201362b3971693d04544b76 avoids cancellation in ARGUS as the shape tends to zero. In scipy/stats/_continuous_distns.py it replaces the subtraction in _argus_phi, uses a Taylor expansion for the second moment in argus_gen._stats, and updates argus_gen._pdf and _logpdf. The Bradford reproducer runs bradford_gen._stats, which the patch leaves untouched.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/13370"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The release notes list Bradford issue #6216 and PR #6239. Both entries refer to the earlier CDF and PPF accuracy work.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/blob/main/doc/source/release/0.18.0-notes.rst#L494"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The distribution-method inventory marks Bradford's _stats override as present. Its cancellation example concerns the generic survival function, and the discussion gives no Bradford moment failure.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17832"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Review uses bradford.stats at c values 1, 2, and 3 as a successful vectorization example. The inverse-gamma fix addresses moment existence and leaves the Bradford formulas untouched.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/2849"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports negative variance in burr12.stats. The linked PR #18840 adds checks for when Burr XII moments exist. Bradford's moments exist for the reported positive shape values.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/18838"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds a warning for precision loss when computing sample skewness and kurtosis from nearly identical observations. Bradford uses closed-form population moments.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/15905"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy is:issue bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy is:pr bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"bradford.stats\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"bradford.stats\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue bradford kurtosis",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr bradford kurtosis",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue bradford cancellation",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr bradford cancellation",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:issue bradford in:comments",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:pr bradford in:comments",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:issue label:scipy.stats \"cancellation\" \"moments\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:pr label:scipy.stats \"cancellation\" \"moments\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:issue label:scipy.stats \"negative variance\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr label:scipy.stats \"negative variance\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue label:scipy.stats \"small shape\" \"variance\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr label:scipy.stats \"small shape\" \"variance\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue label:scipy.stats \"kurtosis\" \"cancellation\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr label:scipy.stats \"kurtosis\" \"cancellation\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy is:issue label:scipy.stats \"catastrophic cancellation\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 31,
+        "query": "repo:scipy/scipy is:pr label:scipy.stats \"catastrophic cancellation\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:issue label:scipy.stats \"small values\" \"moments\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 10,
+        "query": "repo:scipy/scipy is:pr label:scipy.stats \"small values\" \"moments\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue label:scipy.stats \"moment\" \"loses precision\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr label:scipy.stats \"moment\" \"loses precision\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:issue label:scipy.stats \"variance\" \"cancellation\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy is:pr label:scipy.stats \"variance\" \"cancellation\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"excess kurtosis\" \"small\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr \"excess kurtosis\" \"small\"",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 1,
+        "query": "bradford path:doc/source/release",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "SciPy default-branch release notes, GitHub code search"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy scipy/stats/_continuous_distns.py",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub file read, default branch"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy scipy/stats/_continuous_distns.py at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub file read, pinned commit"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/scipy scipy/stats/_distn_infrastructure.py",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub file read, default branch"
+      },
+      {
+        "hits": 0,
+        "query": "Bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "Licklider engineering index, page search"
+      },
+      {
+        "hits": 0,
+        "query": "kurtosis",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "Licklider engineering index, page search"
+      },
+      {
+        "hits": 0,
+        "query": "cancellation",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "Licklider engineering index, page search"
+      },
+      {
+        "hits": 0,
+        "query": "Bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "ulpaudit README, page search"
+      },
+      {
+        "hits": 0,
+        "query": "Bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "Scientific Correctness findings index, page search"
+      },
+      {
+        "hits": 1,
+        "query": "kurtosis",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "Scientific Correctness findings index, page search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:bahumanyarg11/ulpaudit bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 0,
+        "query": "bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub code search, bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 0,
+        "query": "repo:1337isnot1337/scientific-correctness bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 0,
+        "query": "bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "GitHub code search, 1337isnot1337/scientific-correctness"
+      },
+      {
+        "hits": 12,
+        "query": "site:licklider.ai bradford scipy kurtosis",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "Web search, returned pages"
+      },
+      {
+        "hits": 13,
+        "query": "site:github.com/bahumanyarg11/ulpaudit bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "Web search, returned pages"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/1337isnot1337/scientific-correctness bradford",
+        "run_at": "2026-12-05T12:05:48Z",
+        "where": "Web search, returned pages"
+      }
+    ],
+    "why": "The gate fails on the earlier same-mechanism reports. Their merged fixes leave bradford_gen._stats untouched, and their discussions do not cover this Bradford stats failure. The default branch and pinned commit have the same source blob. Evaluating the default-branch formulas with the packet's interpreter reproduced excess kurtosis of about -17.46528 at c=0.001 and variance of about -82.18324 at c=1e-6. Substituting log1p alone yielded kurtosis of about -1.45212, confirming that the log evaluation contributes to the error and that cancellation remains in the moment formula. The GitHub connector supplied the source after gh could not connect. I found no exact report or maintainer decision accepting the Bradford stats behavior. The three listed external efforts yielded no Bradford write-up or upstream Bradford report link, and previous_leads was empty. [Default-branch Bradford source](https://github.com/scipy/scipy/blob/main/scipy/stats/_continuous_distns.py#L1127)"
+  },
+  "run_at": "2026-12-05T12:05:48Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 46 queries, 0 blocking upstream matches, 4 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

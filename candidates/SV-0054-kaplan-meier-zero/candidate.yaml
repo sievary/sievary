@@ -1,0 +1,49 @@
+schema: sievary.candidate/v0
+id: SV-0054
+title: SurvfuncRight Kaplan-Meier survival rises above zero after an earlier event reduced it to zero
+target:
+  project: statsmodels
+  repo: https://github.com/statsmodels/statsmodels
+  pinned_commit: 278ff9950636cdd4939b4055e339a8e681d79cab
+  api: statsmodels.duration.survfunc.SurvfuncRight
+  source_paths:
+  - statsmodels/duration/survfunc.py
+claim:
+  summary: With entry times [0, 2, 2], exit times [1, 3, 4] and status [1, 1, 0], surv_prob is [0.0, 4.9999999999999734e-17].
+    The Kaplan-Meier estimate is zero after the first event, so both probabilities are exactly 0.
+  observed: '[0.0, 4.9999999999999734e-17]'
+  expected: '[0.0, 0.0]'
+  derivation: At time 1 only the first subject is at risk, because the other two enter at time 2. Its
+    event gives the factor 1 - 1/1 = 0. At time 3 two subjects are at risk and one has an event, giving
+    1 - 1/2 = 1/2. The product-limit estimates are 0 and 0 * 1/2 = 0.
+  contract:
+  - url: https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/duration/survfunc.py#L390
+    quote: If exog is None, the standard Kaplan-Meier estimator is used.
+  - url: https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/duration/survfunc.py#L357-L359
+    quote: 'entry : array_like, optional An array of entry times for handling left truncation (the subject
+      is not in the risk set on or before the entry time)'
+  supported_input: Three right-censored observations with integer times and 0/1 status, as the docstring
+    describes. Each entry time is earlier than its exit time; entry is the documented argument for left
+    truncation. No exog or weights are given.
+  call: |
+    from statsmodels.duration.survfunc import SurvfuncRight
+
+    sf = SurvfuncRight([1, 3, 4], [1, 1, 0], entry=[0, 2, 2])
+    print(sf.surv_prob.tolist())
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: survfunc_entry_stays_zero_after_all_at_risk_fail
+  neighbor_selector: statsmodels/duration/tests/test_survfunc.py
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: STATSMODELS-001 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/statsmodels/statsmodels-001-kaplan-meier-zero
+security: false

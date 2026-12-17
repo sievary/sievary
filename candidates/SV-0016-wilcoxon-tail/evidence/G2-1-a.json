@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0016",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0016-wilcoxon-tail G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/scipy-1.17.1/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b4a6dadbb2a7e242138e2b31d6188557d7d7f6881398bd9eb17e27215c49d38c",
+      "evidence/G1-1.json": "37e151599c530766e2c4415fdf4034d7f1d27b222b048a2b89835a4030c970aa"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0016/G2-a-codex-20261205T084531Z",
+    "packet_sha256": "b7c5520285f4c62a8d14ba8ce9bc2a69427c5c142124f79e21a509544732ba7e",
+    "upstream_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae"
+  },
+  "lane": "a",
+  "record_sha256": "f23283bb727b3cd39d9b0089775d1a46ae25fcc671da3568dc2499af643f6699",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\nfrom fractions import Fraction\n\nnegative = {2, 9, 34, 39, 56, 60, 68, 98}\nranks = range(1, 101)\ntotal_rank = sum(ranks)\nnegative_rank = sum(negative)\nstatistic = min(negative_rank, total_rank - negative_rank)\n\ncounts = [0] * (statistic + 1)\ncounts[0] = 1\nfor rank in ranks:\n    for subtotal in range(statistic, rank - 1, -1):\n        counts[subtotal] += counts[subtotal - rank]\n\npvalue = Fraction(2 * sum(counts), 2 ** len(ranks))\nwith localcontext() as context:\n    context.prec = 40\n    print(Decimal(pvalue.numerator) / Decimal(pvalue.denominator))",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "8.1251191709925502e-17",
+    "method": "Exact integer subset-sum counting and rational arithmetic. The observed smaller signed-rank sum is 366. Under the null, all 2**100 sign assignments are equally likely. The two-sided p-value is twice the probability that the positive rank sum is at most 366, since the rank-sum distribution is symmetric and the two tails are disjoint."
+  },
+  "run_at": "2026-12-05T08:46:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 8.1251191709925502e-17 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

@@ -1,0 +1,66 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G1-1.json": "f90931b9ad3b605aa1d542e9ef5db36d0623bd3a332434a76e566dc5f61c1595",
+      "reproduce.py": "7215407b658dab8bb4871e714d0b3edbd516983ecc92512214c274ff7790d4cc"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G3-a-claude-20261205T115937Z",
+    "packet_sha256": "70e733d1cd10b598900d53e80cdd19f736422cbffa95299520933ec56944d095",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "4e5afc91a5269eeda3f0a65b8962234e9c6f59d4b273d6b93ab77fe5edbaf4ee",
+  "result": {
+    "citations": [
+      {
+        "quote": "f(x, c) = \\frac{c}{\\log(1+c) (1+cx)}\n\n    for :math:`0 <= x <= 1` and :math:`c > 0`.",
+        "source": "scipy/stats/_continuous_distns.py:1103-1105 (under source_root's parent)"
+      },
+      {
+        "quote": "composed of letters ['mvsk'] defining which moments to compute:\n            'm' = mean,\n            'v' = variance,\n            's' = (Fisher's) skew,\n            'k' = (Fisher's) kurtosis.",
+        "source": "scipy/stats/_distn_infrastructure.py:1159-1164"
+      },
+      {
+        "quote": "return [_ShapeInfo(\"c\", False, (0, np.inf), (False, False))]",
+        "source": "scipy/stats/_continuous_distns.py:1115"
+      },
+      {
+        "quote": "if 'k' in moments:\n            g2 = (c**3*(k-3)*(k*(3*k-16)+24)+12*k*c*c*(k-4)*(k-3) +\n                  6*c*k*k*(3*k-14) + 12*k**3)\n            g2 /= 3*c*(c*(k-2)+2*k)**2",
+        "source": "scipy/stats/_continuous_distns.py:1136-1139"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is the ordinary limit of double precision: the closed-form _stats expressions are algebraically correct but cancel catastrophically as c -> 0. SciPy promises no accuracy for moments at extreme shape parameters, and for small c a user could simply use the uniform distribution.",
+    "why": "The docstring defines the density for any c > 0 and says 'k' returns Fisher's kurtosis. At c = 0.001, stats returns -17.4652776706976. My independent quadrature of the documented density gives -1.19999986870274, matching the claimant's value. \n\nThis is not a tolerance matter: excess kurtosis cannot be below -2 for any distribution, so the returned value is not the documented quantity to any accuracy. That rests on the documented definition (Fisher's kurtosis of this density) together with a mathematical bound.\n\nThe input is an ordinary finite shape inside the documented and declared domain (0, inf). I found no caveat about small c in the bradford docstring, and a text search of _distn_infrastructure.py for precision and accuracy notes showed none that covers closed-form moments. I did not search the tutorials or the upstream tracker.\n\nOther checks on the installed build (2.0.0.dev0, commit 9542bb9):\n- At c = 1e-4 the kurtosis is about -1.6e5 and the skew 4.58 (the true skew is near 0).\n- At c = 1e-6 the variance is -82 and the skew is nan.\n- At c = 0.001 the skew is 0.00494, against about 0.000346 from quadrature.\n- At c = 0.01 the kurtosis is already off in the fifth significant digit (-1.199956 against -1.199987).\n\nThe expected value is quoted to more digits than any contract promises. The violation rests on the gross error, not on the reproducer's 1e-12 threshold."
+  },
+  "run_at": "2026-12-05T12:00:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

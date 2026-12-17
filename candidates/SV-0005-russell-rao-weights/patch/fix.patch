@@ -1,0 +1,70 @@
+diff --git a/scipy/spatial/distance/_distance.py b/scipy/spatial/distance/_distance.py
+index dffc789..5604b0e 100644
+--- a/scipy/spatial/distance/_distance.py
++++ b/scipy/spatial/distance/_distance.py
+@@ -1514,8 +1514,9 @@ def russellrao(u, v, w=None):
+     """
+     xp = array_namespace(u, v, w)
+     u, v, w, n, dtype, nan = _bool_inputs(u, v, w, xp)
+-    ntt = _bool_count(u & v, w, dtype, xp)
+-    return _bool_result((n - ntt) / n, nan, xp)
++    # Count the complement directly to retain small positive contributions.
++    not_both_true = _bool_count(~(u & v), w, dtype, xp)
++    return _bool_result(not_both_true / n, nan, xp)
+ 
+ 
+ @xp_capabilities()
+diff --git a/scipy/spatial/distance/src/distance_metrics.h b/scipy/spatial/distance/src/distance_metrics.h
+index 3b0f3bc..8d9da6d 100644
+--- a/scipy/spatial/distance/src/distance_metrics.h
++++ b/scipy/spatial/distance/src/distance_metrics.h
+@@ -534,24 +534,24 @@ struct RogerstanimotoDistance {
+ struct RussellRaoDistance {
+     template <typename T>
+     struct Acc {
+-        Acc(): ntt(0), n(0) {}
+-        T ntt, n;
++        Acc(): not_both_true(0), n(0) {}
++        T not_both_true, n;
+     };
+ 
+     template <typename T>
+     void operator()(StridedView2D<T> out, StridedView2D<const T> x, StridedView2D<const T> y) const {
+         transform_reduce_2d_<4>(out, x, y, [](T x, T y) INLINE_LAMBDA {
+             Acc<T> acc;
+-            acc.ntt = (x != 0) & (y != 0);
++            acc.not_both_true = (x == 0) | (y == 0);
+             acc.n = 1;
+             return acc;
+         },
+         [](const Acc<T>& acc) INLINE_LAMBDA {
+-            return (acc.n - acc.ntt) / acc.n;
++            return acc.not_both_true / acc.n;
+         },
+         [](const Acc<T>& a, const Acc<T>& b) INLINE_LAMBDA {
+             Acc<T> acc;
+-            acc.ntt = a.ntt + b.ntt;
++            acc.not_both_true = a.not_both_true + b.not_both_true;
+             acc.n = a.n + b.n;
+             return acc;
+         });
+@@ -561,16 +561,16 @@ struct RussellRaoDistance {
+     void operator()(StridedView2D<T> out, StridedView2D<const T> x, StridedView2D<const T> y, StridedView2D<const T> w) const {
+         transform_reduce_2d_(out, x, y, w, [](T x, T y, T w) INLINE_LAMBDA {
+             Acc<T> acc;
+-            acc.ntt = w * ((x != 0) & (y != 0));
++            acc.not_both_true = w * ((x == 0) | (y == 0));
+             acc.n = w;
+             return acc;
+         },
+         [](const Acc<T>& acc) INLINE_LAMBDA {
+-            return (acc.n - acc.ntt) / acc.n;
++            return acc.not_both_true / acc.n;
+         },
+         [](const Acc<T>& a, const Acc<T>& b) INLINE_LAMBDA {
+             Acc<T> acc;
+-            acc.ntt = a.ntt + b.ntt;
++            acc.not_both_true = a.not_both_true + b.not_both_true;
+             acc.n = a.n + b.n;
+             return acc;
+         });

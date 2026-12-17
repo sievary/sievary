@@ -1,0 +1,261 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py /tmp/claude-1000/s/504240237900/scratchpad/g4audit/candidates/SV-0068-exponweib-sf-near-zero G4 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G1-2.json": "5f4d82465aba63220c714618c209bfb6cce3307d41f75dbe3fec177a717f85fb"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G4-b-claude-20261205T175952Z",
+    "packet_sha256": "ea91d35e5d53685de6718dcc398cd0af448cc72ba17ae27ef56b2a7cf274dcf3",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "a43c152cf635b2dd15c61aff5af76b432fbf330ca10b204dfb14b508e85cddd1",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Merged PR that added exponweib _sf/_isf and _pow1pm1 in scipy/stats/_continuous_distns.py, the code the reproducer runs. It addressed right-tail precision loss of the default methods, not the loss when exp(-x**c) rounds to 1. It is the origin of the current formulas, not a report of this failure.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/18269"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Open tracking issue for custom continuous-distribution methods. Its table marks exponweib methods as overridden; no report of this sf/isf failure was found in the body or comments searched for 'exponweib'.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17832"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Added generic rv_continuous _logcdf/_logsf, with exponweib tail tests. It does not change exponweib _sf or _isf.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21301"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "exponweib.logpdf returned nan because of 1-exp(-x**c) cancellation. It concerns logpdf only.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/3508"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fix for #3508: reimplemented exponweib _pdf/_logpdf with expm1 and xlogy. It does not touch sf or isf.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/3510"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "2008 report on expon sf/isf/cdf precision, suggesting expm1/log1p more widely. It does not report exponweib sf.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/1334"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "expm1/log1p cleanup that changed exponweib _cdf and _ppf. At that time there was no exponweib _sf or _isf.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/commit/d422fc4c77f6051b86d9664764e31d5a2562cec8"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Request for a log1mexp helper, the same numerical idiom in general. It does not mention this failure.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/19021"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Open request for an accurate special.pow1p(x,y). General (1+x)**y accuracy, not exponweib.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/21404"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 31,
+        "query": "exponweib",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 12,
+        "query": "exponweib sf",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 7,
+        "query": "exponweib isf",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "exponentiated weibull",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "_pow1pm1",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "pow1pm1",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "exponweib survival precision",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "survival function returns 1.0 small x catastrophic cancellation stats",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "isf returns 0 loss of precision exponweib",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "powm1 log1p -exp sf rounds to 1 stats distribution",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "exponweib created:>2024-08-01",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib small x sf inaccurate left tail",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 3,
+        "query": "weibull sf returns 1 isf returns 0 precision small x",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "exponentiated weibull precision",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 4,
+        "query": "isf(0.5) returns 0.0 distribution precision",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 71,
+        "query": "\"exp(-x**c)\"",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy (first 30 reviewed by title)"
+      },
+      {
+        "hits": 64,
+        "query": "cdf + sf not equal to 1 stats distribution",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy (first 30 reviewed by title)"
+      },
+      {
+        "hits": 10,
+        "query": "exponweib",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub commit search, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "18269 in:body,comments",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "GitHub issues/PRs search, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "exponweib|exponentiated|18269",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "scipy main release notes 1.11.0, 1.18.0, 1.19.0, 2.0.0"
+      },
+      {
+        "hits": 1,
+        "query": "exponweib_gen _sf/_isf and _pow1pm1",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "scipy main scipy/stats/_continuous_distns.py (gh api contents)"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib-related titles",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "scipy/scipy newest 100 open PRs, titles containing 'stats'"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "https://www.licklider.ai/engineering/"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "bahumanyarg11/ulpaudit tarball"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib",
+        "run_at": "2026-12-05T18:02:55Z",
+        "where": "1337isnot1337/scientific-correctness tarball"
+      }
+    ],
+    "why": "I found no upstream issue, PR, commit, release note or maintainer statement reporting that exponweib.sf or isf fails when x**c is tiny, or calling that behaviour intended.\n\nMain (8aa857d, 2026-12-05) still has `_sf = -_pow1pm1(-np.exp(-x**c), a)` and `_isf = (-np.log(-_pow1pm1(-p, 1/a)))**(1/c)`. The pinned build (9542bb9) returns sf=1.0, cdf=0.5011872336272722 and isf(0.5)=0.0. Evaluating -expm1(a*log(-expm1(-x**c))) gives 0.4988127663727277. Main was read from source, not built.\n\nThe current formulas come from merged PR #18269, which targeted right-tail loss in the default 1-cdf and ppf(1-p) methods. Its tests and review do not cover this tiny-x**c case. By reading the code, the earlier default sf = 1-cdf would have given the correct value here, so #18269 appears to have introduced this failure. I did not run an older release to confirm that.\n\nAll previous_leads were read. #4407 (gompertz small-x accuracy) and #4425 (truncexpon small-x accuracy) change other distributions and are not related beyond the general use of expm1/log1p, so they are not listed. The other eight leads are listed as related.\n\nExternal sources: the licklider.ai page has no exponweib mention; its one scipy link seen is issue #26290 (a Student-t tail). Downloaded tarballs of ulpaudit and scientific-correctness contain no 'exponweib' string.\n\nRelease notes: 1.11.0 records the #18269 change. No exponweib match appeared in the 1.18.0, 1.19.0 or 2.0.0 notes checked. The open-PR check covered the 100 newest open PRs (filtered to titles containing 'stats') plus the search queries; none addresses this."
+  },
+  "run_at": "2026-12-05T18:02:55Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 25 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

@@ -1,0 +1,53 @@
+schema: sievary.candidate/v0
+id: SV-0034
+title: NumPy masked covariance returns zero variance for an imaginary signal
+target:
+  project: numpy
+  repo: https://github.com/numpy/numpy
+  pinned_commit: 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb
+  api: numpy.ma.cov
+  source_paths:
+  - numpy/ma/extras.py
+claim:
+  summary: np.ma.cov(1j * np.arange(3)) returns 0.0 and emits ComplexWarning, because the imaginary
+    part is cast away. The sample variance of 0, i, 2i is 1, which numpy.cov returns for the same
+    unmasked data.
+  observed: '0.0'
+  expected: '1.0'
+  derivation: The observations 0, i and 2i have mean i, so the deviations are -i, 0 and i. Their
+    squared magnitudes are 1, 0 and 1, which sum to 2. Dividing by N - 1 = 2 gives the sample
+    variance 1.
+  supported_input: A 1-D array of three complex observations with no masked values and default
+    arguments. The masked function documents the same behavior as numpy.cov apart from missing data,
+    and numpy.cov accepts complex input.
+  call: |
+    import numpy as np
+
+    print(np.ma.cov(1j * np.arange(3)))
+  contract:
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/ma/extras.py#L1728-L1729
+    quote: Except for the handling of missing data this function does the same as `numpy.cov`. For
+      more details and examples, see `numpy.cov`.
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/lib/_function_base_impl.py#L2729-L2731
+    quote: 'then the covariance matrix element :math:`C_{ij}` is the covariance of :math:`x_i` and
+      :math:`x_j`. The element :math:`C_{ii}` is the variance of :math:`x_i`.'
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/_core/fromnumeric.py#L4427-L4428
+    quote: Note that for complex numbers, the absolute value is taken before squaring, so that the
+      result is always real and nonnegative.
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: test_complex_covariance
+  neighbor_selector: numpy/ma/tests/test_extras.py
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: NUMPY-010 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/numpy/numpy-010-masked-complex-covariance
+security: false

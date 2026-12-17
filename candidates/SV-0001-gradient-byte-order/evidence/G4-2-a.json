@@ -1,0 +1,388 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G1-2.json": "8c3fe63ec20cc88cbb02e47819fb5fc997f874d4333ecd66b86133d6288b91ae"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G4-a-codex-20261205T095935Z",
+    "packet_sha256": "0875cea823f3d03a1eb1ec5421738ba6906787e5538f1a54832c74e9bbac3758",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/numpy/numpy/pull/21716; https://github.com/numpy/numpy/pull/21041",
+  "record_sha256": "ea7a3357f55eaf4918c123d2ca237f6ba2e5ff1fc8ab3d026608ad2d6dfd4026",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "This merged backport fixes native unsigned interpretation of non-native bytes in Unicode comparisons. The old `_strings_richcompare` in `numpy/core/src/multiarray/arrayobject.c` could pass two swapped UCS-4 buffers to a native comparator. The replacement `_umath_strings_richcompare` in `numpy/core/src/umath/string_ufuncs.cpp` normalizes byte order. The candidate runs `gradient` in `numpy/lib/_function_base_impl.py`, where the native `uint64` view still misreads swapped coordinates.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/21716"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Original merged change backported by #21716. It replaces `_strings_richcompare` in `numpy/core/src/multiarray/arrayobject.c` with the byte-order-aware `_umath_strings_richcompare` in `numpy/core/src/umath/string_ufuncs.cpp`. The candidate's `gradient` in `numpy/lib/_function_base_impl.py` still reinterprets non-native coordinate bytes as native unsigned integers and returns the reported slope.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/21041"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports rounding of large native-order integer timestamps to float64 before differencing in `gradient`. The candidate's small coordinates instead acquire the wrong numeric values through a native unsigned view.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33173"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged timestamp-precision fix changes coordinate differencing in `numpy/lib/_function_base_impl.py::gradient`. Its reviewed zero-copy optimization introduced the unguarded `distances.view(np.uint64)` that produces the candidate's failure. The discussion covers precision and performance for integer coordinates.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33174"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Closed unmerged alternative for the timestamp-rounding report. Its proposed change to `numpy/lib/_function_base_impl.py::gradient` casts coordinates to native `int64` or `uint64` before taking unsigned views. Running that proposed code returned slope 1 with either byte order for signed and unsigned coordinates. The PR and discussion identify timestamp precision as the issue.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33255"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports modular wraparound when `gradient` subtracts integer sample values. A maintainer also demonstrated wraparound with int8 coordinates. PR #15212 and backport #15246 cast integers to float before subtraction in `numpy/lib/function_base.py::gradient`.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/15207"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports very small gradients under SCOOP. The report and discussion provide no comparison across byte orders, and the report predates the coordinate view introduced by #33174.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/10380"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports sorting errors when a byte swap reverses an entire complex element and exchanges its real and imaginary components. The candidate's coordinate view skips byte-order conversion altogether.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/5441"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the candidate and links NumPy's timestamp-precision and integer-wraparound reports and PRs, which were reviewed directly. It links no upstream report of the gradient byte-order failure itself.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-012-gradient-byte-order/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 20,
+        "query": "repo:numpy/numpy is:issue \"numpy.gradient\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:numpy/numpy is:pr \"numpy.gradient\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 25,
+        "query": "repo:numpy/numpy is:issue \"np.gradient\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 21,
+        "query": "repo:numpy/numpy is:pr \"np.gradient\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue gradient \"byte order\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr gradient \"byte order\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:issue gradient endian",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr gradient endian",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue gradient \"byte-swapped\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr gradient \"byte-swapped\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue gradient byteswap",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr gradient byteswap",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue gradient \"non-native\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr gradient \"non-native\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue gradient \"big-endian\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr gradient \"big-endian\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue gradient \"integer coordinates\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr gradient \"integer coordinates\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue gradient \"integer spacing\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr gradient \"integer spacing\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy is:issue gradient overflow",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr gradient overflow",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue \"non-native\" view \"uint64\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"non-native\" view \"uint64\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"distances.view\" gradient in:comments",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"distances.view\" gradient in:comments",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:issue \"byte-swapped\" \"comparison\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy is:pr \"byte-swapped\" \"strings\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"non-native byte order\" \"reinterpret\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr \"non-native byte order\" \"reinterpret\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST issue and PR search"
+      },
+      {
+        "hits": -1,
+        "query": "repo:numpy/numpy gradient \"byte order\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST search, HTTP 422"
+      },
+      {
+        "hits": -1,
+        "query": "repo:numpy/numpy gradient endian",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST search, HTTP 422"
+      },
+      {
+        "hits": -1,
+        "query": "repo:numpy/numpy gradient \"byte-swapped\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST search, HTTP 422"
+      },
+      {
+        "hits": -1,
+        "query": "repo:numpy/numpy gradient \"integer coordinates\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST search, HTTP 422"
+      },
+      {
+        "hits": -1,
+        "query": "repo:numpy/numpy gradient \"integer spacing\"",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST search, HTTP 422"
+      },
+      {
+        "hits": -1,
+        "query": "repo:numpy/numpy gradient overflow",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST search, HTTP 422"
+      },
+      {
+        "hits": -1,
+        "query": "repo:numpy/numpy gradient byteswap",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST search, HTTP 422"
+      },
+      {
+        "hits": -1,
+        "query": "repo:numpy/numpy \"distances.view\" gradient in:comments",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "GitHub REST search, HTTP 422"
+      },
+      {
+        "hits": 6,
+        "query": "Direct review of previous leads #10380, #15207, #33173, #21716, #33174 and #33255 with discussions and applicable diffs",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "NumPy GitHub issues and PRs"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/lib/_function_base_impl.py, gradient integer-coordinate spacing",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "NumPy GitHub default-branch contents"
+      },
+      {
+        "hits": 0,
+        "query": "Byte-order gradient failure in 2.5.5, 2.6.0 and 2.7.0 notes, the 2.5.5 changelog and upcoming changes",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "NumPy main release notes and changelog"
+      },
+      {
+        "hits": 1,
+        "query": "gradient integer-array fix #15212",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "NumPy main 1.19.0 changelog"
+      },
+      {
+        "hits": 0,
+        "query": "gradient",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 6,
+        "query": "NumPy",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "NumPy gradient or opposite-byte-order coordinates",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "ulpaudit README, accuracy atlas, status and outreach index"
+      },
+      {
+        "hits": 1,
+        "query": "NumPy gradient integer-coordinate byte order",
+        "run_at": "2026-12-05T10:05:50Z",
+        "where": "scientific-correctness registry index and finding"
+      }
+    ],
+    "why": "The gate fails on the same mechanism documented in the Unicode comparison PRs. Both code paths interpret non-native integer bytes as native unsigned values. Those PRs fix the string comparator, and the gradient reproducer still fails. No exact upstream gradient report or maintainer decision on the byte-order behavior surfaced. I ran the fetched default-branch `gradient` with the packet's Python and NumPy runtime. Four unit-spaced points returned slope 1 with native coordinates and 2^-56 with opposite-byte-order coordinates, for both int64 and uint64. [Default-branch source](https://github.com/numpy/numpy/blob/c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf/numpy/lib/_function_base_impl.py#L1263-L1276). All six leads were reviewed. The checked release notes and upcoming changes had no entry for the byte-order gradient failure. Licklider and ulpaudit surfaced no report of it. A hit count of -1 marks a rejected untyped GitHub query. Each was rerun successfully with both issue and PR qualifiers."
+  },
+  "run_at": "2026-12-05T10:05:50Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 46 queries, 0 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

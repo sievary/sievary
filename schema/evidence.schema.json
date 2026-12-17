@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sievary.com/schema/evidence/v0",
+  "title": "Sievary evidence record (candidates/<dir>/evidence/<gate>-<attempt>[-<lane>].json)",
+  "description": "One gate run on one candidate. Records are append-only: a re-run writes a new attempt, never edits an old one.",
+  "type": "object",
+  "required": ["schema", "candidate", "gate", "attempt", "verdict", "summary", "run_at", "agent", "inputs", "result"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "sievary.evidence/v0"},
+    "candidate": {"type": "string", "pattern": "^SV-[0-9]{4}$"},
+    "gate": {"enum": ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9"]},
+    "attempt": {"type": "integer", "minimum": 1},
+    "lane": {"type": "string", "description": "For gates with several independent lanes: G2 a and b, G3 a and refuter, G6 script and review, adjudication."},
+    "verdict": {"enum": ["pass", "fail", "inconclusive"]},
+    "summary": {"type": "string", "maxLength": 300, "description": "One sentence a person can read in the ledger."},
+    "run_at": {"type": "string", "format": "date-time"},
+    "agent": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["script", "claude", "codex", "human"]},
+        "id": {"type": "string", "description": "Agent or person identifier, e.g. sievary-cli 0.1, claude.<id>, codex.<id>, owner."},
+        "model": {"type": "string"}
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "required": ["files"],
+      "additionalProperties": false,
+      "properties": {
+        "files": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "description": "Path (relative to the candidate dir) to sha256 of every file the gate read."},
+        "packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "For agent gates: sha256 of the exact packet the agent was given."},
+        "packet_path": {"type": "string"},
+        "upstream_commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+        "depends_on": {"type": "array", "items": {"type": "string"}, "description": "Evidence files this gate relied on."}
+      }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Runner environment: python, platform, runner_env name, package versions and the upstream commit each package was built from, if known.",
+      "properties": {
+        "runner_env": {"type": "string"},
+        "python": {"type": "string"},
+        "platform": {"type": "string"},
+        "packages": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "command": {"type": "string", "description": "Exact command that reproduces this record."},
+    "signature": {"type": "string", "description": "G9 only: the owner's ssh-keygen -Y signature (namespace sievary-g9) over the record without record_sha256 and signature. Verified against owner/allowed_signers."},
+    "independence": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Agent gates only. What the agent could not see.",
+      "properties": {
+        "blind_to": {"type": "array", "items": {"enum": ["claimed_expected", "claim_reasoning", "other_lanes", "calibration_outcome", "submitter_identity"]}},
+        "model_family_differs_from": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "result": {"type": "object", "description": "Gate-specific payload; required keys per gate are listed in docs/process-standard.md and enforced below."},
+    "notes": {"type": "string"},
+    "record_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of this record serialized with sorted keys and this field omitted."}
+  },
+  "allOf": [
+    {"if": {"properties": {"gate": {"const": "G1"}}}, "then": {"properties": {"result": {"required": ["pinned", "main"]}}}},
+    {"if": {"properties": {"gate": {"const": "G2"}}}, "then": {"properties": {"result": {"required": ["derived_expected", "method", "agrees_with_claim", "agrees_with_library"]}}}},
+    {"if": {"properties": {"gate": {"const": "G3"}}}, "then": {"properties": {"result": {"required": ["contract_violated", "citations", "strongest_counterargument"]}}}},
+    {"if": {"properties": {"gate": {"const": "G4"}}}, "then": {"properties": {"result": {"required": ["queries", "matches", "fixed_on_main"]}}}},
+    {"if": {"properties": {"gate": {"const": "G5"}}}, "then": {"properties": {"result": {"required": ["severity", "scores", "worth_reporting"]}}}},
+    {"if": {"properties": {"gate": {"const": "G6"}, "lane": {"not": {"const": "review"}}}}, "then": {"properties": {"result": {"required": ["diff_stats", "test_fails_before", "test_passes_after", "neighbor_tests", "scope_ok"]}}}},
+    {"if": {"properties": {"gate": {"const": "G6"}, "lane": {"const": "review"}}, "required": ["lane"]}, "then": {"properties": {"result": {"required": ["scope_ok", "hunks", "unrelated_changes", "left_unfixed", "minimal_alternative", "min_versions_ok"]}}}},
+    {"if": {"properties": {"gate": {"const": "G7"}}}, "then": {"properties": {"result": {"required": ["word_count", "lint"]}}}},
+    {"if": {"properties": {"gate": {"const": "G8"}}}, "then": {"properties": {"result": {"required": ["reproduced", "patch_verified", "report_self_contained"]}}}},
+    {"if": {"properties": {"gate": {"const": "G9"}}}, "then": {"properties": {"agent": {"properties": {"kind": {"const": "human"}}}, "result": {"required": ["checklist", "decision"]}}}}
+  ]
+}

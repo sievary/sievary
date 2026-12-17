@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0012",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0012-wald-sample-support G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "7827b00b5c0757ec1399a63ee7b8e62ba795e6e3558be1643591859dae20f68e",
+      "reproduce.py": "cfce340c2a9624ee76b2cb4a1626babf998e72fb36b91b1f228acca97a082c06"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0012/G3-refuter-codex-20261205T074756Z",
+    "packet_sha256": "c195e190f7ac38a37e379fba74cad0491a47f5095f4be23ff4a4878ba6ba7371",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "refuter",
+  "record_sha256": "c5be231aa1ef3b09cf73e8b52e650515cb4785b75d41c099ca0b61d3a925406f",
+  "result": {
+    "argument_type": "none_found",
+    "citations": [
+      {
+        "quote": "random = Generator(MT19937(self.seed))\n        samples = random.wald(mean=1e9, scale=2.25, size=1000)\n        assert_(np.all(samples >= 0.0))",
+        "source": "[Installed NumPy regression test](~/sc-review/sp/lib/python3.14/site-packages/numpy/random/tests/test_generator_mt19937.py:1882)"
+      },
+      {
+        "quote": "seed = 1234567890",
+        "source": "[Regression test seed](~/sc-review/sp/lib/python3.14/site-packages/numpy/random/tests/test_generator_mt19937.py:742)"
+      },
+      {
+        "quote": "Draw samples from a Wald, or inverse Gaussian, distribution.",
+        "source": "Installed numpy.random.Generator.wald docstring"
+      }
+    ],
+    "concede": false,
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "strength": "weak",
+    "strongest_counterargument": "The supplied NumPy build already passes a regression test for the exact seed, parameters, and sample count in the report. Running reproduce.py with the specified interpreter returned 0 negative samples out of 1,000, matching the expected result.",
+    "why": "The regression test explicitly rejects negative samples, so the report describes a genuine defect wherever it reproduces. The installed build, 2.6.0.dev0+git20261129.61ae52f, returned all positive samples and passed that test. The finding applies to the supplied build."
+  },
+  "run_at": "2026-12-05T07:48:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter's argument (none_found) is weak and not conceded; needs adjudication.",
+  "verdict": "inconclusive"
+}

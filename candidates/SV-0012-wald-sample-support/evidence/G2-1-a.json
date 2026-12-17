@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0012",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0012-wald-sample-support G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "7827b00b5c0757ec1399a63ee7b8e62ba795e6e3558be1643591859dae20f68e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0012/G2-a-codex-20261205T074520Z",
+    "packet_sha256": "5b75fbb5e9e27d3214644fbd2108679b61c301a4982e028d2303785870dde467",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "56b8d26aa8c4f05bb142c6353fe8c0a3c02d187ebbaa5664badd61a93ecf597c",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nsample_count = 1000\nthreshold = Fraction(0)\nsupport_infimum = Fraction(0)  # The Wald density has support x > 0.\nassert threshold <= support_infimum\nprobability_below_threshold = Fraction(0)  # The event misses the support.\n\n# A nonnegative integer count with expectation zero is zero almost surely.\nexpected_count = sample_count * probability_below_threshold\nassert expected_count == 0\nprint(int(expected_count))",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "0",
+    "method": "The Wald distribution has support on x > 0 for the supplied positive mean and scale. Each of the 1,000 draws has exactly zero probability of being negative. By linearity of expectation, the nonnegative integer count has expectation zero and hence equals zero almost surely."
+  },
+  "run_at": "2026-12-05T07:45:49Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

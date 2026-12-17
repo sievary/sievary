@@ -1,0 +1,373 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0021",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0021-histogram-density-range G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2a07f3cdfec73db01f8722dd639aee7ca6346f449234c58f3450f1345332130d",
+      "evidence/G1-1.json": "e0e26972a91bdd24fd789e7a570912d95faaba0f6d6679495877c810046c4d06"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0021/G4-a-codex-20261205T082338Z",
+    "packet_sha256": "dcdae907bc879b071029a0406618711b4abc15a938be38e6ecca36abca707908",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "Upstream has a report with the same root cause, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/numpy/numpy/issues/23110 (no); https://github.com/numpy/numpy/pull/24161 (no); https://github.com/numpy/numpy/pull/24185 (no)",
+  "record_sha256": "70a5573b15046bd72def314d2f5aef02da5cd552351520acda0d0e4f23956b45",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "fix_covers_claim": "no",
+        "note": "The one-dimensional bin-index calculation divides by a tiny finite span before applying a factor that would keep the final value finite. The candidate's density calculation likewise overflows by applying divisions by small widths before the compensating widths. The merged fix in #24161 changes histogram in numpy/lib/histograms.py. The reproducer runs the separate histogramdd density loop in numpy/lib/_histograms_impl.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/23110"
+      },
+      {
+        "fix_covers_claim": "no",
+        "note": "The merged diff changes histogram in numpy/lib/histograms.py to divide the sample offset by the span before multiplying by the bin count, avoiding an overflowing intermediate. The reproducer runs histogramdd in numpy/lib/_histograms_impl.py, where the axis-by-axis density divisions still overflow.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/24161"
+      },
+      {
+        "fix_covers_claim": "no",
+        "note": "The 1.25.2 backport makes the same bin-index arithmetic change in histogram in numpy/lib/histograms.py. The reproducer runs histogramdd in numpy/lib/_histograms_impl.py, whose density loop is outside the patch.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/24185"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Automatic equal-width edge construction overflows when linspace subtracts opposite-sign endpoints. The candidate supplies explicit floating-point edges and reaches density normalization with finite widths.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33499"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed _safe_linspace_edges helper in numpy/lib/_histograms_impl.py changes the automatic-edge path in histogramdd. The explicit-edge reproducer bypasses that path and reaches the existing density loop.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33517"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The closed, unmerged patch addresses signed integer wraparound while computing widths in histogram and histogramdd. Its _bin_widths helper preserves np.diff for the candidate's floating-point edges and leaves the density divisions unchanged.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33592"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed change to _get_outer_edges addresses zero-width automatic bins for large constant data. The candidate provides explicit, positive widths.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33501"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "This historical histogramdd overflow came from converting a logarithm of an infinite width to an integer during right-edge handling. The candidate uses finite widths and overflows during density normalization.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/2381"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "This merged PR exposed the existing histogramdd normed behavior under the density keyword. Its discussion and diff concern the API and do not establish that axis-order-dependent infinity was intended.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/11531"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry reproduces the exact unit-volume failure and includes a draft fix. Its upstream report links lead to #33499 and #33517, which concern automatic edge generation. It supplies no upstream report of the unit-volume failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-008-histogram-density-range/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 45,
+        "query": "repo:numpy/numpy histogramdd",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 57,
+        "query": "repo:numpy/numpy histogramdd",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 8,
+        "query": "repo:numpy/numpy histogramdd density",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "repo:numpy/numpy histogramdd density",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:numpy/numpy histogramdd overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy histogramdd overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy histogramdd underflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogramdd underflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogramdd \"bin volume\"",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogramdd \"bin volume\"",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy histogramdd inf",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy histogramdd inf",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogramdd \"axis order\"",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogramdd \"axis order\"",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogramdd \"intermediate\" overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogramdd \"intermediate\" overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogramdd \"unit-volume\"",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogramdd \"unit-volume\"",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy histogram2d density overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy histogram2d density overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy histogram density overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy histogram density overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogram density underflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogram density underflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogram normalization overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy histogram normalization overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:numpy/numpy histogram \"normed\" overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogram \"normed\" overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy histogram density \"divide by zero\"",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogram density \"divide by zero\"",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy 23110",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub pull requests, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy histogramdd density",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogramdd overflow",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 24,
+        "query": "histogramdd",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub code search, numpy/numpy default branch"
+      },
+      {
+        "hits": 3,
+        "query": "Scan the 2.0.0 through 2.7.0 feature notes and 2.5.1 through 2.5.5 patch notes for histogram and bin-volume changes",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "NumPy release notes on main"
+      },
+      {
+        "hits": 1,
+        "query": "1.25.2 release notes for the backport of the fix for #23110",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "NumPy release notes on main"
+      },
+      {
+        "hits": 2,
+        "query": "Compare numpy/lib/_histograms_impl.py on main and at 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "GitHub Contents API via connector"
+      },
+      {
+        "hits": 0,
+        "query": "Find histogram on the engineering index",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 1,
+        "query": "site:licklider.ai/engineering histogramdd histogram density",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "Web search, in-scope results"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering \"histogramdd\"",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "Web search, in-scope results"
+      },
+      {
+        "hits": 0,
+        "query": "Inspect the reported-upstream table for a NumPy histogram finding",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "ulpaudit README"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit histogramdd histogram density",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "Web search, in-scope results"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit \"histogramdd\"",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "Web search, in-scope results"
+      },
+      {
+        "hits": 1,
+        "query": "Find the axis-order histogram density write-up and inspect its upstream links",
+        "run_at": "2026-12-05T08:28:05Z",
+        "where": "scientific-correctness registry"
+      }
+    ],
+    "why": "NumPy #23110 documents the same premature floating-point division mechanism in one-dimensional bin indexing. Its merged fix and 1.25.2 backport leave the candidate's multidimensional density loop untouched, which triggers this gate's same-mechanism rule. The default-branch histogram source matched the pinned file byte for byte. Running the retrieved main implementation with the packet interpreter returned infinity with the narrow axes first, zero with the wide axes first, and 1.0 with alternating axes. The Contents API connector supplied both revisions after gh could not connect. The upstream search surfaced no exact report or maintainer decision on the explicit-edge density behavior. Licklider Engineering and ulpaudit's upstream-report list had no matching report. The packet supplied no previous leads. [Main density loop](https://github.com/numpy/numpy/blob/main/numpy/lib/_histograms_impl.py#L1083-L1090) \u00b7 [NumPy 1.25.2 release notes](https://github.com/numpy/numpy/blob/main/doc/source/release/1.25.2-notes.rst)"
+  },
+  "run_at": "2026-12-05T08:28:05Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 44 queries, 3 upstream matches (0 elsewhere), fixed on main=False.",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0060",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0060-weighted-window-zero-crash G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "68edc789ad08994b1ac8388396c6b645eeeb49f66adc76e60cf334640e483f22",
+      "evidence/G1-1.json": "4ee586e8332837769ca10b162c19d7c564fd80610e67a8e9fa9b5f148382b942"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0060/G2-b-claude-20261205T102706Z",
+    "packet_sha256": "e04d25aa0204e4e93e49bf96fac6eaaaf4a1a60d173609143f71e788b919e41c",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "b",
+  "record_sha256": "8a65fc1d2f02ffc76178c9afc6469404c5c0e475190cd8acc2ab13de24a070bb",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": null,
+    "assumptions": "docs.txt does not say whether window=0 with a win_type is valid. I assumed it is accepted and gives an empty window, with the default ddof=1 for var and min_periods equal to the window size (0). The variance of no observations is then NaN. Raising a clean Python exception such as ValueError for a zero-length weighted window could also be defensible, but the docs do not describe one. After finishing the derivation I ran call.py only to check output shape and type. It printed no value: the interpreter died with \"Floating point exception (core dumped)\", exit code 136 (SIGFPE). This did not change the derivation.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nimport math\ndef wvar(x, window, i, ddof=1, min_periods=None):\n    mp = window if min_periods is None else min_periods\n    idx = [j for j in range(i-window+1, i+1) if 0 <= j < len(x)]\n    obs = [Fraction(x[j]) for j in idx]\n    w = [Fraction(1)]*len(obs)   # boxcar weights\n    n = len(obs)\n    if n < mp: return math.nan\n    sw = sum(w)\n    if sw == 0 or n - ddof <= 0: return math.nan  # 0/0: mean and variance undefined\n    m = sum(a*b for a,b in zip(w,obs))/sw\n    return float(sum(a*(b-m)**2 for a,b in zip(w,obs))/sw*Fraction(n, n-ddof))\nprint(repr(wvar([1.0,2.0,3.0],0,0)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "nan",
+    "method": "Independent implementation from the documented definition, using exact Fraction arithmetic. A window of 0 observations with the default right-aligned, right-closed bounds is empty at index 0. min_periods defaults to the window size (0), so it does not mask the result. The boxcar-weighted variance of an empty set has zero total weight and n - ddof < 0, so it is undefined (NaN).",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:27:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived nan without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

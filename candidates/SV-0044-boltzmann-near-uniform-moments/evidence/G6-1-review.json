@@ -1,0 +1,67 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G6-2-script.json": "d3c8d7fa036896f00b5fe3f0beefa35eeac5b28b75afb0ba5778b4a0e39df17d",
+      "patch/fix.patch": "ef587dd92f66e0e8194fdb95c5d549645efbc4b52547dc2a2b0b512b7a71a7aa",
+      "patch/test.patch": "7df8fa0cd3304b3b94c041490f28188d851da6472f1e7ee0b3403690be79bd63"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G6-review-claude-20261205T103053Z",
+    "packet_sha256": "4df546747bd810f756da9a36c10e94428bd10cb7d9294a0c98843703ea6d8c09",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "dfc659d4e40c2beb28a5e003810295a6b6d25fa18fce6b2fc66bfc5a0884f595",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In boltzmann_gen._stats, rewrites the direct mean formula to use -expm1(-lambda_) and -expm1(-lambda_*N) as denominators, inside np.errstate(all='ignore').",
+        "why": "This is the faulty subtraction in the claim. The series replaces it for lambda*N < 1, and for lambda*N >= 1 expm1 gives accurate denominators. The errstate only hides floating-point warnings from this line, such as those at subnormal lambda, where the result is then replaced by the series."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "Adds a 12-term Bernoulli-number series for the mean and selects it with np.where when lambda_*N < 1.",
+        "why": "It is needed to remove the cancellation: mean(1e-12, 4) goes from 27756036.26 to 1.49999999999875. However, the series is evaluated for every element and outside errstate, so lambda_**23 or (lambda_*N)**23 overflows for large arguments whose series value is then discarded. This adds new RuntimeWarnings: mean(1, 10**14) was warning-free before and now warns 'overflow encountered in power'."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only long-standing np.errstate, np.where, np.asarray, expm1, scipy.special.bernoulli and scipy.special.factorial, all available with requires-python >=3.12 and numpy >=2.0.0; no newer feature was found.",
+    "minimal_alternative": "Keep the same fix, but stop the discarded series branch from warning. Either compute the series only on safe arguments, e.g. `small = lambda_*Nf < 1; lam = np.where(small, lambda_, 0.0)` and use `lam` in the loop before `mu = np.where(small, series, mu)`, or move the series loop inside the `np.errstate` block. The first is cleaner. The regression test can stay as it is. This alternative was not run.",
+    "scope_ok": false,
+    "unrelated_changes": [
+      "No unrelated edit or refactor, but the patch introduces a side effect the claim does not cover. mean(1, 10**14) now emits 'overflow encountered in power', and mean(1, 10**15) also emits 'invalid value encountered in add'; neither warned before. Large lambda, e.g. mean(1e15, 4), also gains overflow and invalid warnings on top of the existing divide warnings. The returned means stay correct. These calls need lambda or lambda*N above roughly 2.5e13."
+    ],
+    "why": "Scope is otherwise tight: only the mean computation changes, and the test checks only the claimed mean, covering both the series and direct branches. On the patched code, a 4000-point random sweep (N from about 2 to 1e9, lambda*N from 1e-3 to 1e3) against mpmath had a worst relative error of 6.7e-16. Tiny lambda with N up to 1e18 also gave correct means where checked against a reliable reference, so no ordinary input for the mean was found still wrong. The fail is for the new RuntimeWarnings from the unguarded series on large lambda or lambda*N, including mean(1, 10**14), which was previously clean. These are extreme inputs and the fix is about one line, so the patch should pass once that is corrected. Separately, var, skew and kurtosis in the same _stats still suffer cancellation (var(1e-12, 4) returns 5.55e19). These are other statistics, outside this claim, and belong in a separate report. At subnormal or 1e-300 lambda the 100-digit reference used in the sweep script lacked precision, so its 0.0 values there are not meaningful."
+  },
+  "run_at": "2026-12-05T10:31:42Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 1 unrelated changes; 0 inputs left wrong.",
+  "verdict": "fail"
+}

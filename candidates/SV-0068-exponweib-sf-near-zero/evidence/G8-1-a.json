@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-review.json",
+      "evidence/G6-3-script.json",
+      "evidence/G7-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G6-3-review.json": "3be7dd9d8cdc10ab8aab91aa22d96edd763d2ffcf74901ca2d171328cc532848",
+      "evidence/G6-3-script.json": "8976f323493f128406af82e5dc4c080f3fdfdd93c1425b2085e05c7338130942",
+      "evidence/G7-2-a.json": "c90eacdf63ced120a477a848119b236fe19c66f6a97c14b8c5bd02accea360c1",
+      "patch/fix.patch": "f52479afb75f8bb7bb80d1b7fa871101e9a4c2dc44fc40554a933149d7a83ace",
+      "patch/test.patch": "661b06eb06a86717861e323fe98985e14840e0118678c4de12049fdd32a88a63",
+      "report.md": "f9d4a7072f7720f75fe9b6228bde25b35f553ff07ed720586e0b9ca338fd3ed2"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G8-a-claude-20261205T175432Z",
+    "packet_sha256": "54d9fccb8244f4661cf9f4ee701fc3387d173783218d3a0f08514e717528e36b",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "944e36e31383148901d065088167e1d8d206f7c7f6a510526fcd4c31a4154a63",
+  "result": {
+    "confusions": [
+      "The inverse-path (isf) bug has no reproducer or observed wrong output. The title and example cover only sf. Adding one line, e.g. stats.exponweib.isf(0.5, 0.01, 10) returns 0.0 instead of about 0.0009765625, would show it.",
+      "The Cause paragraph relies on the reader knowing that _pow1pm1(x, y) computes (1+x)**y - 1; the report does not say so. 'The inverse path' is not named as _isf there.",
+      "The patched reproducer prints 0.49881276637272776, not the 'Expected' 0.4988127663727277 digit for digit. This is rounding-level, but the report does not say the match is to within a tolerance.",
+      "The added isf test reference 0.0009765625 is 2**-10, the value for decimal a=0.01. An 800-digit evaluation from the binary64 inputs rounds to 0.0009765625000000002, about 1 ulp away. This is harmless under the test tolerance.",
+      "'Small a and very small x**c can distort survival estimates near the median' is vague and mostly repeats the opening. The error is large: random sampling showed sf returning 1.0 where the true value was about 0.04.",
+      "The footer says the report 'was reviewed by a person before posting'. This replay cannot confirm that, so it must be true before the report is sent.",
+      "The claims that the example also returns 1.0 on SciPy 1.18.1 and that PR #18269 introduced the overrides were not verifiable from the supplied materials."
+    ],
+    "observed_output": "Report reproducer on SciPy 2.0.0.dev0+git20261201.9542bb9, Python 3.14.10: `1.0` then `0.4988127663727277`, matching the report. With fix.patch applied: `0.49881276637272776` then `0.4988127663727277` (agrees to rounding). Unpatched, isf(0.5, 0.01, 10) and isf(0.9995, 0.01, 10) both return 0.0. Patched, they return 0.0009765625 and 9.765624999989294e-34.",
+    "patch_check": "The installed _continuous_distns.py is byte-identical to upstream/. I made two scratch copies of the installed scipy package (with scipy.libs symlinked beside each), applied test.patch to both and fix.patch to one only using `patch -p1`, and printed the imported module's __file__ to confirm which copy ran. TestExponWeib: unpatched gave 5 failed (exactly the added cases) and 19 passed; patched gave 24 passed. The reproducer gave 1.0 unpatched and 0.49881276637272776 patched.\n\nI also compared against mpmath at 800 digits on random inputs (up to 4000 each; x in 1e-30..1e2, a in 1e-3..1e2, c in about 0.05..20, keeping references between 1e-300 and 1e300). At a relative error threshold of 1e-11, unpatched sf had 993 failures and isf 536. Patched had none, with worst errors of about 5e-14 for sf and 1.1e-13 for isf. Spot checks of sf at 0, inf, negative and NaN, isf at p = 0, 1 and out of range, and a float32 sf input raised no warnings.\n\nNot checked: the SciPy 1.18.1 claim, the PR #18269 reference, and the rest of the test suite.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows the reported wrong output (1.0 against 0.4988127663727277). The report explains the cancellation, why it violates the documented sf and domain, and the fix. The patch applies cleanly, turns exactly the 5 added failing cases into passes with the 19 existing ones still passing, and matched high-precision references in a random sweep. The remaining issues are minor presentation gaps, chiefly the missing isf example."
+  },
+  "run_at": "2026-12-05T17:55:46Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

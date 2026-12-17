@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0005",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0005-russell-rao-weights G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4110d6582aeec140cc11c108ae630aed87c586adbae5c53c35aafa697c5bc71a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0005/G2-a-codex-20261205T072103Z",
+    "packet_sha256": "e75169cd480ed084bd35ab5b4e5864abdc3a43e5d9dc863d78f9e1ea46cf5f1e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "39d7a7c6235af1b94caddff1affe9daf95131ab637afdbf005af86c9f1f52de5",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nlength = 4096\nx = [True] * length\ny = x.copy()\ny[-1] = False\nweights = [1] * length\n\nn = sum(weights)\nc_tt = sum(weight for left, right, weight in zip(x, y, weights) if left and right)\nresult = Fraction(n - c_tt, n)\nprint(repr(float(result)))",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "0.000244140625",
+    "method": "The documented Russell\u2013Rao formula gives (4096 - 4095) / 4096 because every weight is exactly 1 and exactly 4095 pairs are true in both arrays. Exact rational arithmetic gives 1/4096, which is exactly representable as a Python float."
+  },
+  "run_at": "2026-12-05T07:21:23Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation (The documented Russell\u2013Rao formula gives (4096 - 4095) / 4096 because every weig) agrees with the claim, not the library.",
+  "verdict": "pass"
+}

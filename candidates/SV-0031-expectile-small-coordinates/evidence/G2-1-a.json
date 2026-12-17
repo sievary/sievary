@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0031",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0031-expectile-small-coordinates G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "fdba97b1465285718576fa3d5f79791cf2edda3071f2e21cc714b59b143a76a8",
+      "evidence/G1-1.json": "00efb3f83887819171270131016d26a5689ccfc512592955c48600d15eaca2c1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0031/G2-a-codex-20261205T091454Z",
+    "packet_sha256": "c99a8153f9d1006c47fd8984c201896d50f5479e01a5f5a9a8b47b83e75729d9",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "f0cbd90febb93c1f0cb136bef7a49ccd039977ebd9bd0ef6f400a66ca9c35533",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nlow, high = map(Fraction, [0.0, 2.0**-1020])\nalpha = Fraction(0.25)\n\n# Between the two observations, the balance equation is linear.\nexpectile = (1 - alpha) * low + alpha * high\nassert low < expectile < high\nassert alpha * (high - expectile) == (1 - alpha) * (expectile - low)\n\nresult = float(expectile)\nassert Fraction(result) == expectile\nprint(repr(result))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "2.2250738585072014e-308",
+    "method": "Solved the documented equal-weight expectile equation using exact rational arithmetic. The unique solution is 2**-1022, which is exactly representable as a Python float.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:15:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 2.2250738585072014e-308 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

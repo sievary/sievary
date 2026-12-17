@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0066",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0066-xarray-trapezoid-integer-overflow G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "43e7a3ccbcadfa6a55a1af0b7db09c7ca29d2389b8bffe638d04dba471f8e072",
+      "evidence/G1-1.json": "88ecd5e0868ca5c33503d873af62ffb450f86c3cd80c22b2ddec69c4972e8973",
+      "reproduce.py": "3233fbc75180844f27e9feff2623bad8004587ffbcacbd32522fb9fba9b4ed3f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0066/G3-refuter-codex-20261205T114852Z",
+    "packet_sha256": "85105a36f80c66660c81f5bf50d38b001728513f1a5ea1b68fa140c56225fb49",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "refuter",
+  "record_sha256": "b2405ccfa2e26139911dcf22b98297471df895f5f59ab7683b732f7b6c84b253",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "numpy.trapz : corresponding numpy function",
+        "source": "xarray/core/dataarray.py:5852"
+      },
+      {
+        "quote": "trapezoid(da.compute(), da[\"x\"], axis=0),",
+        "source": "xarray/tests/test_dataset.py:8656"
+      },
+      {
+        "quote": "integrand = dx * 0.5 * (y[tuple(slice1)] + y[tuple(slice2)])",
+        "source": "xarray/core/duck_array_ops.py:228"
+      },
+      {
+        "quote": "Integrate along the given coordinate using the trapezoidal rule.",
+        "source": "xarray/core/dataarray.py:5831"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The result preserves parity with NumPy's trapezoidal integration. Xarray's docstring names the corresponding NumPy routine, its tests use numpy.trapezoid as the reference for floating-point inputs, and the installed NumPy returns the same -12768.0 for the reported int16 inputs.",
+    "why": "The cross-reference and floating-point test support NumPy parity as a plausible rationale, but leave fixed-width integer overflow undocumented. Xarray's kernel adds the two samples in int16, so the sum wraps before multiplication by 0.5. I reproduced the silent sign reversal and verified that widening only the sample dtype to int32 yields the exact result, 20000.0. The input meets the documented one-dimensional coordinate requirement."
+  },
+  "run_at": "2026-12-05T11:49:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

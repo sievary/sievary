@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G2-a-codex-20261205T094723Z",
+    "packet_sha256": "422a2d84f3f58fd120cd584cc9313891463f6e7a91252baad87b8577fc5bd946",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "fbe978b46ba1c2cdad989247f2ac65234a0579f88f991a73a8d1aac3e2c2d5c6",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied documentation says \u201ckurtosis\u201d without specifying a convention. I interpreted moments='k' as excess kurtosis. Pearson kurtosis is larger by 3 and rounds to the same float for this input.",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\n\na = Decimal(180)\nresults = []\nfor precision in (100, 160):\n    with localcontext() as context:\n        context.prec = precision\n        r = (-a).exp()\n        variance = 2 * r / (1 - r)**2\n        fourth_moment = 2 * r * (1 + 10 * r + r**2) / (1 - r)**4\n        excess_kurtosis = fourth_moment / variance**2 - 3\n        results.append(float(excess_kurtosis))\n\nassert results[0] == results[1]\nprint(repr(results[1]))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "7.446921003909191e+77",
+    "method": "With the default loc=0, symmetry gives mean zero. Setting r = exp(-a), the geometric power sums of the documented PMF give variance 2r/(1-r)^2 and fourth central moment 2r(1+10r+r^2)/(1-r)^4. Their standardized ratio minus 3 simplifies to cosh(a) + 2. Evaluations at 100 and 160 decimal digits gave the same Python float.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:47:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 7.446921003909191e+77 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

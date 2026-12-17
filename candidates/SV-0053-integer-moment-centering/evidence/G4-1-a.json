@@ -1,0 +1,484 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0053",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0053-integer-moment-centering G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c08cc9b4386541c45790a8777d89c761d30f5f1971a6e7eaa9fad4389a7cac9e",
+      "evidence/G1-1.json": "712581264e9a194049651cba2d1b62fcdf3074d6fd6e04b17dbc1f303b7d7265"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0053/G4-a-codex-20261205T100322Z",
+    "packet_sha256": "583284c1c1e333227de7371490f753c0ef852376bbdb9aee726aa72dec49ca60",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/pandas-dev/pandas/issues/3707 (unknown)",
+  "record_sha256": "0e5ccf642651b957db13023dc80422ac1bb0b614455d9bb61fdbe9deeaaea45c",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "GroupBy.first converted large int64 inputs to float and changed the selected values. Merged PR #9345 changed the aggregate dispatch in pandas/core/groupby.py and added integer group_nth and group_last kernels in pandas/src/generated.pyx. The reproducer runs pandas/core/series.py Series.var and pandas/core/nanops.py nanvar, which this fix does not cover. [Merged PR #9345](https://github.com/pandas-dev/pandas/pull/9345)",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/6620"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "GroupBy.last discarded low bits via the int64-to-float64 conversion. The maintainer confirmed the fix associated with #9311. Merged PR #9345 changed pandas/core/groupby.py aggregate and added group_last_int64 in pandas/src/generated.pyx. The reproducer runs pandas/core/series.py Series.var and pandas/core/nanops.py nanvar. [Merged PR #9345](https://github.com/pandas-dev/pandas/pull/9345)",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/5260"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "unknown",
+        "note": "The report identifies loss of large int64 values when pandas/core/groupby.py _cython_agg_blocks casts inputs to float before resampling. The later resample sum regression test in PR #64745 covers the reported input but changes only tests. The implementation fix for that sum case could not be identified from the closure links. The reproducer runs pandas/core/series.py Series.var and pandas/core/nanops.py nanvar. [Resample regression test PR](https://github.com/pandas-dev/pandas/pull/64745)",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/3707"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Float64 intermediates made distinct large integer boundaries collapse, producing empty intervals. Merged PR #71457 changed interval_range and added _integer_breaks in pandas/core/indexes/interval.py. The reproducer runs pandas/core/series.py Series.var and pandas/core/nanops.py nanvar. [Merged PR #71457](https://github.com/pandas-dev/pandas/pull/71457)",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/71288"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Casting int64 datetime ticks to float64 before grouped transforms erased nanosecond precision. Merged PR #69924 changed WrappedCythonOp._get_cython_vals and _call_cython_op in pandas/core/groupby/ops.py. The reproducer runs pandas/core/series.py Series.var and pandas/core/nanops.py nanvar. [Merged PR #69924](https://github.com/pandas-dev/pandas/pull/69924)",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/69923"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "A signed sentinel promoted large uint64 observations to float64 before extrema selection and erased their low bits. The merged fix changes _get_fill_value, nanargmin, and nanargmax in pandas/core/nanops.py. The reproducer runs pandas/core/series.py Series.var and pandas/core/nanops.py nanvar, whose float64 cast is independent of sentinel selection.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/66250"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The report suspected an integer cast in GroupBy.std. All ticks in its example round-trip exactly through float64. The discussion attributed the discrepancy to different variance algorithms and closed it as a machine-epsilon relative error. That decision applies to the grouped example.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/51332"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed moments refactor changed grouped and rolling variance. Its final diff omitted nanvar after performance regressions on integer inputs.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/64848"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged refactor and review discuss converting integer inputs to float64 in the direct variance path. The diff retains conversion before scalar_var. The benchmarks and review do not demonstrate low bits collapsing on large int64 input.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/66302"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Series.var also returned zero here, on distinct floating-point inputs. The merged fix changed the one-pass sum-of-squares formula to a two-pass formula and retained the integer-to-float cast. [Merged commit](https://github.com/pandas-dev/pandas/commit/2d0d58c04114b634072e9425824b34cda3aeaef5)",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/10242"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes inaccurate float32 variance and standard deviation by bypassing Bottleneck's float32 accumulator. Its dtype guard leaves int64 dispatch unaffected.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/70945"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes overflow in the float16 observation count and result cast. The count overflow could also cause zero variance.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/70146"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Nullable Int64 Series.var ignored ddof. PR #29353 forwarded ddof through the nullable integer reduction.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/29128"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the default ddof difference between pandas and NumPy on small integers.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/29265"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "A rounded mean produced artificial spread in exactly constant float64 data. The maintainer declined an expensive constant-input check for that case.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/67022"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Recomputes rolling variance windows when the incremental accumulator loses significant digits.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/63048"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Anchors rolling skewness and kurtosis to preserve small deviations from a large shared offset in already-floating data.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/68934"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The float64 round trip occurred on timestamp results after grouped selection. The merged commit changed _cython_operation in pandas/core/groupby.py. [Merged commit](https://github.com/pandas-dev/pandas/commit/983d71fa8477439aaa227367d7f2f14952e4e235)",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/19526"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Arrow rejects an unsafe conversion of large integer summary statistics when assembling the output of describe().",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/72568"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the same five offsets and cast with population variance and provides a draft patch. It links pandas #51332, #64848, and #70945. Those upstream pages were checked and do not report the direct large-int64 Series.var failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/pandas/pandas-006-integer-moment-centering/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents integer-to-float64 conversion creating ties in rank correlation. Its upstream links concern true ties, a revert, Pearson correlation on floating inputs, and Kendall performance. They contain no upstream report of the candidate failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/pandas/pandas-003-rank-correlation-int64/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "\"Series.var\" without a type qualifier (HTTP 422, retried by type)",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 9,
+        "query": "is:issue \"Series.var\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 7,
+        "query": "is:pull-request \"Series.var\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 17,
+        "query": "is:issue variance \"precision\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 12,
+        "query": "is:pull-request variance \"precision\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 17,
+        "query": "is:issue \"large integers\" precision",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 17,
+        "query": "is:pull-request \"large integers\" precision",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 9,
+        "query": "is:issue variance int64",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 11,
+        "query": "is:pull-request variance int64",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 20,
+        "query": "is:issue \"loss of precision\" \"float64\" int64",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 9,
+        "query": "is:pull-request \"loss of precision\" \"float64\" int64",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 11,
+        "query": "is:issue \"nanvar\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 24,
+        "query": "is:pull-request \"nanvar\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 10,
+        "query": "is:issue \"GroupBy\" \"precision\" \"std\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 8,
+        "query": "is:pull-request \"GroupBy\" \"precision\" \"std\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 22,
+        "query": "is:issue \"var\" \"2**53\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 25,
+        "query": "is:pull-request \"var\" \"2**53\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 2,
+        "query": "is:issue \"large\" \"offset\" variance",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "is:pull-request \"large\" \"offset\" variance",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 4,
+        "query": "is:pull-request \"interval_range\" \"precision\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "is:issue \"2**62\" \"variance\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 4,
+        "query": "is:pull-request \"2**62\" \"variance\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "is:issue \"variance\" \"converting\" \"integer\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 2,
+        "query": "is:pull-request \"variance\" \"converting\" \"integer\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue \"precision\" \"Series.var\" in:comments",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "is:pull-request \"precision\" \"Series.var\" in:comments",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:issue \"rolling\" \"std\" \"large integers\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "is:pull-request \"rolling\" \"std\" \"large integers\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "is:issue \"standard deviation\" \"nanoseconds\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "is:pull-request \"standard deviation\" \"nanoseconds\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "is:issue \"precision\" \"float64\" \"Series.std\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:pull-request \"precision\" \"float64\" \"Series.std\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "is:pull-request \"69923\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:pull-request \"72568\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "is:pull-request \"64478\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 6,
+        "query": "is:pull-request \"16674\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 0,
+        "query": "is:pull-request \"32865\" \"precision\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 1,
+        "query": "is:pull-request \"large integers\" \"var\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub API, pandas-dev/pandas"
+      },
+      {
+        "hits": 13,
+        "query": "Search v3.2.0, v3.1.0\u2013v3.1.3, v3.0.0, v3.0.5\u2013v3.0.6, and v0.17.0 for nanvar, variance, standard deviation, Series.var, DataFrame.var, and GroupBy.var",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub Contents API, pandas main, doc/source/whatsnew"
+      },
+      {
+        "hits": 5,
+        "query": "Read pandas/core/nanops.py, pandas/core/array_algos/masked_reductions.py, pandas/core/series.py, pandas/core/generic.py, and pandas/_libs/algos.pyx",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub Contents API, pandas main"
+      },
+      {
+        "hits": 1,
+        "query": "Compare pandas/core/nanops.py at 2e82c4ed4bdeec5ed13253a20421e25b8571955d with main",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "GitHub Contents API, pandas pinned commit"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas on the engineering index",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "ULP Audit README"
+      },
+      {
+        "hits": 12,
+        "query": "site:licklider.ai/engineering pandas variance int64 | site:github.com/bahumanyarg11/ulpaudit pandas variance int64 (combined results)",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering \"pandas\" \"Series.var\"",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/bahumanyarg11/ulpaudit \"pandas\" (returned results, none in the requested repository)",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "Find Series.var",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "Scientific Correctness registry README"
+      },
+      {
+        "hits": 2,
+        "query": "Find pandas, large integers, and variance, then read the linked pandas findings about integer moment reductions and rank correlation",
+        "run_at": "2026-12-05T10:09:19Z",
+        "where": "Scientific Correctness registry README"
+      }
+    ],
+    "why": "Pandas has upstream reports of the same loss of low integer bits after conversion to float64 in other entry points. Their verified fixes do not cover this reproducer, and no exact upstream report or maintainer decision for direct int64 Series.var was found. Main at 6a5ad6da25e7 still casts the NumPy-backed input in nanvar before scalar_var. All five values become identical. The pinned build returned 0.0, and exact integer arithmetic gave 15.5. The reviewed release notes contained no fix for this case. Licklider Engineering and ULP Audit yielded no report for it. There were no previous leads. [Main variance implementation](https://github.com/pandas-dev/pandas/blob/6a5ad6da25e7e16bc928db2102b9c5a2bae21275/pandas/core/nanops.py#L1348-L1364)"
+  },
+  "run_at": "2026-12-05T10:09:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 48 queries, 1 blocking upstream matches, 5 in other code to cite, fixed on main=False.",
+  "verdict": "inconclusive"
+}

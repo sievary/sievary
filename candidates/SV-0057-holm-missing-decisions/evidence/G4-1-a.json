@@ -1,0 +1,311 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0057",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0057-holm-missing-decisions G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c34bf70daf1a7ea816c2ca7a0745b3be9890f0dad4e8c0131dc5084ff61977f",
+      "evidence/G1-1.json": "3948ce1d9dfeb2655c2ce76993fb6ef6ea5485cf230db46ff3b5e9496b6004b1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0057/G4-a-codex-20261205T100920Z",
+    "packet_sha256": "cf57c6ee2703e9f1f803ce7525cc754afd64b67a8618f2e7655e25039369a6df",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/statsmodels/statsmodels/pull/10433 (no)",
+  "record_sha256": "0a5a145dc8fa994fc567ee43f14f86be2672bf4b7798f1228d4410f770d6034c",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "Reports that a NaN slips past a failure comparison because the comparison returns false. The merged patch changes `mad` and `iqr` in `statsmodels/robust/scale.py` to negate the positive eligibility check. In `statsmodels/stats/multitest.py`, it names `multipletests` and adds scalar conversion for `alpha`. The reproducer supplies valid `alpha` and reaches the Holm and Holm\u2013Sidak p-value comparisons, which the patch leaves untouched.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10433"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Documents NaN handling and adds `test_multipletests_nan_pvalues` in `statsmodels/stats/tests/test_multi.py`. The test has a finite p-value that stops both step-down procedures before the NaN. The merged change to `statsmodels/stats/multitest.py` updates argument validation and documentation. The false rejection when every finite test passes is absent from the PR.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/11411"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports NaN propagation through the Benjamini\u2013Hochberg corrected p-values. A maintainer discusses treating missing tests as unrejected and gives a caller-side workaround.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/2899"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Concerns the Holm\u2013Sidak rejection flag at a finite p-value exactly on the threshold.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/764"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a mismatch between Holm\u2013Sidak rejection flags and adjusted p-values caused by rounding at a finite threshold.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/768"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports an empty-index reduction exception when all finite p-values qualify for rejection. The historical fix in PR #784 handles the empty index list.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/issues/763"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds input range checks for finite p-values and preserves NaN pass-through at validation. Its NaN test checks a Bonferroni adjusted p-value.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10310"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes cancellation in the Sidak and Holm\u2013Sidak thresholds at very small alpha. The release note describes that numerical failure.",
+        "relation": "related",
+        "url": "https://github.com/statsmodels/statsmodels/pull/11128"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "An external exact-arithmetic Holm verifier that checks adjusted p-values. It links no upstream report of this failure.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/binding-holm-corrections-to-comparisons/"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry reproduces the same false rejection in both methods and links a draft patch in the registry. Its upstream links point to source and related discussions. It links no upstream report reproducing this failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/issues/81"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 24,
+        "query": "multipletests",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 17,
+        "query": "multipletests",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 6,
+        "query": "multipletests nan",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 7,
+        "query": "multipletests nan",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "\"holm-sidak\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "\"holm-sidak\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 21,
+        "query": "\"p-values\" \"NaN\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 49,
+        "query": "\"p-values\" \"NaN\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 14,
+        "query": "\"multiple testing\" \"missing\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 11,
+        "query": "\"multiple testing\" \"missing\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 8,
+        "query": "\"holm\" \"reject\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 7,
+        "query": "\"holm\" \"reject\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"nan\" \"notreject\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"nan\" \"notreject\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"step-down\" \"nan\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"step-down\" \"nan\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"holm\" \"nan\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 5,
+        "query": "\"holm\" \"nan\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"NaN p-values\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub issues, all states"
+      },
+      {
+        "hits": 9,
+        "query": "\"NaN p-values\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"nan\" \"positive form\"",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "multipletests NaN",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "multitest NaN",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "repos/statsmodels/statsmodels/contents/statsmodels/stats/multitest.py (direct requests failed)",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "GitHub Contents API via gh and public web"
+      },
+      {
+        "hits": 1,
+        "query": "statsmodels/stats/multitest.py",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "GitHub repository file connector, default branch"
+      },
+      {
+        "hits": 8,
+        "query": "docs/source/release/index.rst and version0.16.0.rst, plus upcoming_changes fragments for #11411, #11128 and #11383",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "statsmodels/statsmodels release notes on main"
+      },
+      {
+        "hits": 0,
+        "query": "multipletests and Holm\u2013\u0160id\u00e1k",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "Exact Holm arithmetic article",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "statsmodels",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "bahumanyarg11/ulpaudit README and findings index"
+      },
+      {
+        "hits": 0,
+        "query": "multipletests",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "1337isnot1337/scientific-correctness README"
+      },
+      {
+        "hits": 0,
+        "query": "multipletests",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "1337isnot1337/scientific-correctness GitHub issues"
+      },
+      {
+        "hits": 1,
+        "query": "Holm",
+        "run_at": "2026-12-05T10:13:41Z",
+        "where": "1337isnot1337/scientific-correctness GitHub issues"
+      }
+    ],
+    "why": "PR #10433 reports the same NaN comparison error in scalar validation and names `multipletests`. Its changes do not reach the p-value rejection logic. I ran the default-branch source with the packet interpreter and both methods returned `[True, True, True]`, with a NaN adjusted p-value in the middle. Both methods returned `False` at the NaN for PR #11411's test input because a finite p-value triggers the stopping rule first. I found no upstream report of this exact failure or maintainer decision endorsing the false rejection. The direct GitHub API request failed, so I read the default-branch source through the GitHub repository connector. ULP Audit had no relevant finding, and the packet supplied no previous leads."
+  },
+  "run_at": "2026-12-05T10:13:41Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 32 queries, 1 blocking upstream matches, fixed on main=False.",
+  "verdict": "inconclusive"
+}

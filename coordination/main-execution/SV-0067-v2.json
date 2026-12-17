@@ -1,0 +1,57 @@
+{
+  "purpose": "Independent main execution for owner review",
+  "candidate": "SV-0067",
+  "repo": "https://github.com/scipy/scipy",
+  "main_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "main_checked_at": "2026-12-05T12:17:30Z",
+  "main_after_run": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "main_rechecked_at": "2026-12-05T12:18:09Z",
+  "submission_sha256": {
+    "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+    "reproduce.py": "7215407b658dab8bb4871e714d0b3edbd516983ecc92512214c274ff7790d4cc",
+    "patch/test.patch": "3f45ea7b2e025d742e8d66a7a296af3adb0c2819929fb07529fe388e67c5ba4a",
+    "patch/fix.patch": "c582313c59f96393850ccb7f5863de3470b71ec6ee3dfa6a94efc776ac968af4"
+  },
+  "diagnostic_manifest_sha256": "759a408b955288e25c0f690c419529a32518d9f17e3ee968eaa6443d7305af8e",
+  "reproducer_wheel": {
+    "filename": "scipy-2.0.0.dev0-cp314-cp314-linux_x86_64.whl",
+    "wheel_sha256": "cbde949abadb786d23e2ca4c82659fc964dcb72461b84ebe76f40cb146aef90d",
+    "installed_record_sha256": "a51cdae5ff877437f229630832cf4208b8dfa9ebf2e71bbae1811f17168106c0"
+  },
+  "pytest_config": {
+    "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+    "path": "pytest.ini",
+    "repo": "https://github.com/scipy/scipy",
+    "sha256": "2ae6eeab5270718050ee61848b12586f82df15f07b58b17ed56d7b7c57ce93ce"
+  },
+  "verdict": "pass",
+  "summary": "2 selected regression cases failed before and passed after. All 1 passing baseline neighbors still pass.",
+  "selected": {
+    "after": {
+      "passed": 3
+    },
+    "before": {
+      "failed": 2,
+      "passed": 1
+    }
+  },
+  "neighbors": {
+    "baseline_counts": {
+      "passed": 1
+    },
+    "patched_counts": {
+      "passed": 4
+    },
+    "new_failures": [],
+    "lost_tests": []
+  },
+  "g1_record_sha256": "60e9da0d57e92dde6bde8852886737eefc2c73b1997338c0a4e292f4480c8edd",
+  "g6_record_sha256": "770ab9d348207f52d76bc22816dec9038a0015c2bf0b40d8517a48f0310ef895",
+  "junit_sha256": {
+    "after.xml": "8f7a1dbe4b0f4ffce0717d79e34a31041f546e1f7d14077145d0cae4be5e28cb",
+    "before.xml": "ab27c15b14053abd49a194b57563d6b788db5343edcf4fbab35b33edfc2b44af",
+    "neighbors-base.xml": "0dc5e4aee634fbb0fa21e75a296067985164f906cffa5c2d2295c8aaec8db7a5",
+    "neighbors-full.xml": "3b30b3cb4d3bad38ab80d90a1b79f1d41d72aa8cedb630c72f1857976d141ea8"
+  },
+  "retained_work": "~/.cache/sievary/main-execution/SV-0067-x1zrvac8"
+}

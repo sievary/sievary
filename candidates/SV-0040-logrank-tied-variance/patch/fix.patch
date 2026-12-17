@@ -1,0 +1,19 @@
+diff --git a/scipy/stats/_survival.py b/scipy/stats/_survival.py
+index cd6fbf3..474d8cb 100644
+--- a/scipy/stats/_survival.py
++++ b/scipy/stats/_survival.py
+@@ -664,9 +664,11 @@ def logrank(
+     # Subtract from the combined number at risk to get number at risk in Y
+     at_risk_y = at_risk_xy - at_risk_x
+ 
+-    # Compute the variance.
+-    num = at_risk_x * at_risk_y * deaths_xy * (at_risk_xy - deaths_xy)
+-    den = at_risk_xy**2 * (at_risk_xy - 1)
++    # Compute the variance in floating point to avoid integer overflow
++    # in the intermediate products of the counts.
++    num = (np.multiply(at_risk_x, at_risk_y, dtype=np.float64)
++           * deaths_xy * (at_risk_xy - deaths_xy))
++    den = np.square(at_risk_xy, dtype=np.float64) * (at_risk_xy - 1)
+     # Note: when `at_risk_xy == 1`, we would have `at_risk_xy - 1 == 0` in the
+     # numerator and denominator. Simplifying the fraction symbolically, we
+     # would always find the overall quotient to be zero, so don't compute it.

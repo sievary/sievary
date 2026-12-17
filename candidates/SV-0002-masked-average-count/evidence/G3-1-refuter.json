@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0002",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0002-masked-average-count G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "d06fc040ce9ba09de27c4c426beff1102037be8372e9f34ee122b78dc3a04bc2",
+      "reproduce.py": "6ead9e762724b9dbd5e2cb303c4a1cbb3443a44f1b64a5a20966b4a1dbe90671"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0002/G3-refuter-codex-20261205T070916Z",
+    "packet_sha256": "9a4df0cef55a88bca3a298bba261000306510579c52cacbf7188d80494a08258",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "6a832dc1c3b885ee86312b4b76eb941c5c0ccd2cc4f8cde5585082f9cf6b5b8c",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "`sum_of_weights` is of the same type as `retval`.",
+        "source": "Installed numpy/lib/_function_base_impl.py:503-504"
+      },
+      {
+        "quote": "scl = avg.dtype.type(a.count(axis))",
+        "source": "Installed numpy/ma/extras.py:665"
+      },
+      {
+        "quote": "If returned, `sum_of_weights` is always `float64`.",
+        "source": "Installed numpy/ma/extras.py:589-590"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "Returning the weight sum in the mean\u2019s dtype preserves parity with numpy.average on unmasked inputs. The same float16 tile produces a mean of 0.5 and a weight sum of inf in both functions, and numpy.average explicitly documents that its two outputs share a dtype.",
+    "why": "The same-dtype rule is documented for numpy.average. The numpy.ma.average docstring explicitly promises a float64 weight sum. The supplied reproducer confirmed that the masked-array implementation computes the exact count of 65,536 and then overflows when it casts that count to float16. The documented float64 type can represent 65,536 exactly."
+  },
+  "run_at": "2026-12-05T07:09:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter's best argument (known_tradeoff) is moderate; conceded=True.",
+  "verdict": "pass"
+}

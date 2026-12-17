@@ -1,0 +1,22 @@
+diff --git a/scipy/stats/tests/test_correlation.py b/scipy/stats/tests/test_correlation.py
+index ed2fca3..83e2798 100644
+--- a/scipy/stats/tests/test_correlation.py
++++ b/scipy/stats/tests/test_correlation.py
+@@ -15,6 +15,17 @@ lazy_xp_modules = [stats]
+ 
+ @make_xp_test_case(stats.chatterjeexi)
+ class TestChatterjeeXi:
++    @pytest.mark.parametrize('dtype', ['int64', 'float64'])
++    @pytest.mark.parametrize('large_values_first', [False, True])
++    def test_large_integer_ordering(self, xp, dtype, large_values_first):
++        large = xp.asarray([2**60 + 256, 2**60 + 128, 2**60 + 64, 2**60],
++                           dtype=xp.int64)
++        small = xp.asarray([4, 3, 2, 1], dtype=getattr(xp, dtype))
++        x, y = (large, small) if large_values_first else (small, large)
++        res = stats.chatterjeexi(x, y)
++        # The measurement ranks in sorted x order are [1, 2, 3, 4].
++        xp_assert_close(res.statistic, xp.asarray(0.4, dtype=res.statistic.dtype))
++
+     @pytest.mark.parametrize('case', [
+         dict(y_cont=True, statistic=-0.303030303030303, pvalue=0.9351329808526656),
+         dict(y_cont=False, statistic=0.07407407407407396, pvalue=0.3709859367123997)])

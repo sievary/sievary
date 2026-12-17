@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 2,
+  "candidate": "SV-0055",
+  "command": "sievary --repo-root . gate candidates/SV-0055-study-intervals G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "85f0d5fff61711f9cfe1e8136cde7766aa67be0d8a698960936683d7f87dfb10",
+      "reproduce.py": "f28c5667a1610974a4da58bd77d0bd381f37365ef09c33778969357bff5ddf4e"
+    }
+  },
+  "record_sha256": "be119c82b2b2772fc1e5683bb23737541489eebc7e75ddc71aea53139cc1e076",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:38:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

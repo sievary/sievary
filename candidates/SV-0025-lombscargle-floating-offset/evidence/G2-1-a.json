@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0025",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0025-lombscargle-floating-offset G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "90c3c78429ed648ce83dd86edb009f515a5a628ed5590ad7b27d47bf10a3bc16",
+      "evidence/G1-1.json": "493b8a5b1fa4a1ae2198311f87335daf48d0d95dd71449e6efb010d8cacf6bab"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0025/G2-a-codex-20261205T085815Z",
+    "packet_sha256": "64d028c679f44d2a2793efe77dd87cc38513bd18ef619ef4154888618e686b5a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "12178e127482f3ec8cf9be5d53ce7277a5db9ba7562aa52066530010cbe565cc",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "I used equal weights because the call supplies none. With floating_mean=True, I interpreted the documentation's reference model 'at zero' as zero in mean-centered coordinates, corresponding to the fitted constant in the original coordinates.",
+    "called_code_under_test": false,
+    "code": "import math\nimport mpmath as mp\n\nmp.mp.dps = 100\ntimes = [0, 1, 2, 3]\nomega = mp.mpf(math.pi / 2)\nobservations = [mp.mpf(2**30 + offset) for offset in (1, 0, -1, 0)]\n\nmean = mp.fsum(observations) / len(observations)\ncentered = mp.matrix([value - mean for value in observations])\ndesign = mp.matrix([\n    [mp.cos(omega * time), mp.sin(omega * time), 1]\n    for time in times\n])\ncoefficients, _ = mp.qr_solve(design, centered)\nresiduals = centered - design * coefficients\nrss_fit = mp.fsum(value**2 for value in residuals)\nrss_constant = mp.fsum(value**2 for value in centered)\npower = 1 - rss_fit / rss_constant\nprint(repr(float(power)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "1.0",
+    "method": "I used 100-digit mpmath arithmetic to fit the documented cosine, sine, and intercept model by QR least squares. I computed one minus the ratio of the harmonic fit's residual sum of squares to the constant fit's residual sum of squares. The result converts to the Python float 1.0.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T08:58:53Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

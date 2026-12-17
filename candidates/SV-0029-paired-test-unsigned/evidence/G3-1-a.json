@@ -1,0 +1,90 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0029",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0029-paired-test-unsigned G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6fee7caa6de1347b8287c83d785d500fb8376f6612749ce78319e40508c0f9c4",
+      "evidence/G1-1.json": "a43a92ed0e246eaf1d8557c8848409758b9ab0d0c2a7dd465840ca3d01e25dbd",
+      "reproduce.py": "494849f661d195fe563724f22b729fa38b8093a281828e70993a96c67f3cf201"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0029/G3-a-claude-20261205T090942Z",
+    "packet_sha256": "a113df554f1447221e300296b222d9d5aa4b71404229c884214a4b467cc2321a",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "be328e62370cf481607f127c207857f5081ec4e3ed3cae57f7b6eb312a389b82",
+  "result": {
+    "citations": [
+      {
+        "quote": "\"\"\"Calculate the t-test on TWO RELATED samples of scores, a and b.\n\n    This is a test for the null hypothesis that two related or\n    repeated samples have identical average (expected) values.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:6934-6937"
+      },
+      {
+        "quote": "a, b : array_like\n        The arrays must have the same shape.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:6941-6942"
+      },
+      {
+        "quote": "* 'less': the mean of the distribution underlying the first sample\n          is less than the mean of the distribution underlying the second\n          sample.\n        * 'greater': the mean of the distribution underlying the first\n          sample is greater than the mean of the distribution underlying\n          the second sample.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:6960-6965"
+      },
+      {
+        "quote": "confidence_interval(confidence_level=0.95)\n            Computes a confidence interval around the difference in\n            population means for the given confidence level.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:6987-6989"
+      },
+      {
+        "quote": "The t-statistic is calculated as ``np.mean(a - b)/se``, where ``se`` is the\nstandard error. Therefore, the t-statistic will be positive when the sample\nmean of ``a - b`` is greater than zero and negative when the sample mean of\n``a - b`` is less than zero.",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L7007-L7010"
+      },
+      {
+        "quote": "return ttest_1samp(a - b, popmean=0., axis=axis, alternative=alternative,\n                       _no_deco=True)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:7033-7034"
+      },
+      {
+        "quote": "a, popmean = xp_promote(a, popmean, force_floating=True, xp=xp)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:6269"
+      },
+      {
+        "quote": "a, b = xp_promote(a, b, force_floating=True, xp=xp)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:6787"
+      },
+      {
+        "quote": "For unsigned integer arrays, the results will also be unsigned.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1469 (numpy.diff Notes)"
+      },
+      {
+        "quote": "If this is not desirable, then the array should be cast to a larger",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:1479 (numpy.diff Notes)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The docstring gives the computation as the NumPy expression `np.mean(a - b)/se`, and the code does exactly that. For uint8 arrays, NumPy's modular subtraction makes a - b = [255, 254, 253], with mean 254. Evaluating the documented formula literally gives 439.9409051224949, the observed value. The next sentence, that t is positive when the sample mean of `a - b` is greater than zero, also holds under that reading. NumPy documents that unsigned differences stay unsigned (in the numpy.diff notes) and says to cast to a larger type if that is unwanted. A maintainer could therefore say that callers must cast unsigned data to a signed or float type before taking paired differences.",
+    "why": "I reproduced the result: uint8 inputs give t = 439.94, while float64, int64 and list inputs give -3.464. The cause is that `a - b` is computed at _stats_py.py:7033, before ttest_1samp converts to floating point.\n\nThe documentation supports the claimant's expectation in its description of the test. It says the function compares the average values of a and b, and 'less' and 'greater' refer to the first sample's mean against the second's. The confidence interval is said to surround the difference in population means. With uint8 input, every a is below its paired b, yet p('greater') is about 2.6e-6, p('less') is about 0.999997, and the interval is about [251.5, 256.5], although mean(a) - mean(b) = -2.\n\nThe inputs meet the only stated requirements (array_like, same shape). No SciPy text I read excludes unsigned integers, and none promises that they are promoted before subtraction.\n\nThe claimant's quoted formula does not by itself promise -2\u221a3. Read as NumPy code on these arrays, `np.mean(a - b)/se` yields the observed value. Their derivation, \"subtract as integers\", replaces NumPy's uint8 arithmetic with signed arithmetic. The semantic passages conflict with that literal reading, but none says which controls or whether the caller must cast. Preferring them is a judgment, not something a citation settles.\n\nThe float promotion in ttest_1samp (line 6269) and ttest_ind (line 6787) suggests the wraparound is an oversight, but that is code, not a documented promise for ttest_rel. This looks like a plausible real defect, but the documentation is ambiguous for unsigned input, so the gate's pass condition is not met."
+  },
+  "run_at": "2026-12-05T09:11:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

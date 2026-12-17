@@ -1,0 +1,268 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0012",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0012-wald-sample-support G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "7827b00b5c0757ec1399a63ee7b8e62ba795e6e3558be1643591859dae20f68e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0012/G4-a-codex-20261205T074816Z",
+    "packet_sha256": "7adca7cc98c34d6b98f7e4e58909e04f153dcd71d7348d2147f05d6cca5c9ab9",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "7444b916e7513449db52a62f07689a00f9eda549d64c6acf576b421707c018bb",
+  "result": {
+    "fixed_on_main": true,
+    "matches": [
+      {
+        "note": "Reports negative samples from seeded Generator.wald with positive mean and scale and identifies cancellation in the same expression present at the packet's pinned commit. Merged into main on October 10, 2025.",
+        "relation": "exact",
+        "url": "https://github.com/numpy/numpy/pull/29609"
+      },
+      {
+        "note": "Merged backport of the same Generator.wald fix. NumPy lists it in the [2.3.4 release notes](https://github.com/numpy/numpy/blob/main/doc/source/release/2.3.4-notes.rst#L81).",
+        "relation": "exact",
+        "url": "https://github.com/numpy/numpy/pull/29926"
+      },
+      {
+        "note": "An older Wald test failed a 15-decimal-place comparison on a 32-bit platform. The report concerns numerical agreement with expected samples.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/2361"
+      },
+      {
+        "note": "Changes static shape typing for Generator.wald. The sampling calculation is outside the scope of this PR.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33014"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "GET repos/numpy/numpy (connection error)",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "gh CLI"
+      },
+      {
+        "hits": -1,
+        "query": "GET repos/numpy/numpy/contents/numpy/random/src/distributions/distributions.c (connection error)",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "gh CLI"
+      },
+      {
+        "hits": 8,
+        "query": "repo:numpy/numpy is:issue wald",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy is:pr wald",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:issue wald negative samples",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy is:pr wald negative samples",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue wald cancellation",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:pr wald cancellation",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue \"inverse Gaussian\" sampling",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr \"inverse Gaussian\" sampling",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy is:issue wald overflow",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy is:pr wald overflow",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "site:github.com/numpy/numpy \"wald\" \"negative\" random",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 6,
+        "query": "site:github.com/numpy/numpy \"wald\" \"cancellation\" OR \"overflow\" OR \"inverse Gaussian\"",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 2,
+        "query": "Read numpy/numpy PRs #29609 and #29926",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub public PR pages"
+      },
+      {
+        "hits": 0,
+        "query": "numerically",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub PR #29609, page find"
+      },
+      {
+        "hits": 1,
+        "query": "sqrt(1 + 4 * scale / Y)",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub PR #29609, page find"
+      },
+      {
+        "hits": 1,
+        "query": "doc/source/release/2.3.4-notes.rst for Wald, #29609, or #29926",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release/2.4.0-notes.rst for Wald, #29609, or #29926",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub default-branch release notes"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/random/src/distributions/distributions.c, random_wald definition",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub Contents, pinned commit 9815c16f449e12915ef35a8255329ba26dacd5c0"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/random/src/distributions/distributions.c, random_wald definition",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub Contents, default branch main"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/random/_generator.pyx, Generator.wald dispatch to random_wald",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub Contents, default branch main"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/random/tests/test_generator_mt19937.py, test_wald_nonnegative",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub Contents, default branch main"
+      },
+      {
+        "hits": 3,
+        "query": "Read https://www.licklider.ai/engineering/, https://github.com/bahumanyarg11/ulpaudit, and https://github.com/1337isnot1337/scientific-correctness",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "External public pages"
+      },
+      {
+        "hits": 0,
+        "query": "Wald",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "Licklider Engineering, page find"
+      },
+      {
+        "hits": 0,
+        "query": "inverse Gaussian",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "Licklider Engineering, page find"
+      },
+      {
+        "hits": 0,
+        "query": "Wald",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "ulpaudit repository page, page find"
+      },
+      {
+        "hits": 0,
+        "query": "inverse Gaussian",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "ulpaudit repository page, page find"
+      },
+      {
+        "hits": 0,
+        "query": "Wald",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "Owner's scientific-correctness registry, page find"
+      },
+      {
+        "hits": 0,
+        "query": "wald",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub code search, bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 1,
+        "query": "wald",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "GitHub code search, 1337isnot1337/scientific-correctness"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering NumPy Wald \"inverse Gaussian\" cancellation",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 7,
+        "query": "site:github.com/bahumanyarg11/ulpaudit \"wald\" NumPy",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 8,
+        "query": "site:github.com/1337isnot1337/scientific-correctness \"wald\" NumPy",
+        "run_at": "2026-12-05T07:50:45Z",
+        "where": "Web search, results returned"
+      }
+    ],
+    "why": "The pinned sampler contains the cancellation-prone subtraction identified in the exact upstream report. Main uses a reformulation whose denominator is at least 2 for positive finite parameters, preventing that subtraction from producing a negative sample. Main also contains a seeded regression test for nonnegative Wald samples. The packet omits the seed and parameter values, so the fix was verified by source comparison. The GitHub connector supplied the source after the gh CLI connection failed. The three listed external efforts yielded no matching report. [Pinned sampler](https://github.com/numpy/numpy/blob/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/random/src/distributions/distributions.c#L839), [main sampler](https://github.com/numpy/numpy/blob/main/numpy/random/src/distributions/distributions.c#L932), [regression test](https://github.com/numpy/numpy/blob/main/numpy/random/tests/test_generator_mt19937.py#L1882)."
+  },
+  "run_at": "2026-12-05T07:50:45Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 34 queries, 4 matches, fixed on main=True.",
+  "verdict": "fail"
+}

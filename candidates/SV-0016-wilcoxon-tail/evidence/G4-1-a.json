@@ -1,0 +1,344 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0016",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0016-wilcoxon-tail G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/scipy-1.17.1/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "b4a6dadbb2a7e242138e2b31d6188557d7d7f6881398bd9eb17e27215c49d38c",
+      "evidence/G1-1.json": "37e151599c530766e2c4415fdf4034d7f1d27b222b048a2b89835a4030c970aa"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0016/G4-a-codex-20261205T084744Z",
+    "packet_sha256": "892a417e3030f2e01df849b9e6bf32ad25ace5cf91448a2f6f48f475c761f9e4",
+    "upstream_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae"
+  },
+  "lane": "a",
+  "record_sha256": "a978951fdc47fa1cf7e0a8c4cffaa3a3a3eef1a19039c08c91dca3d9ad750de4",
+  "result": {
+    "fixed_on_main": true,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "yes",
+        "note": "Reports the same two-sided exact test on 100 tie-free, zero-free differences, returning 0.0 where the exact reference rounds to 8.12511917099255e-17. The reproducer enters scipy/stats/_morestats.py::wilcoxon and runs scipy/stats/_wilcoxon.py::_wilcoxon_nd and WilcoxonDistribution.sf. The merged fix in #26027 changes that same WilcoxonDistribution.sf.",
+        "relation": "exact",
+        "url": "https://github.com/scipy/scipy/issues/26026"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "yes",
+        "note": "Merged as 6dbd21acb0ab2ad22a06b6351f83a47743d8b0b5. The diff changes scipy/stats/_wilcoxon.py::WilcoxonDistribution.sf to sum the upper tail directly when k exceeds the mean, avoiding cancellation in 1 - CDF. That is the SF used by scipy/stats/_wilcoxon.py::_wilcoxon_nd when called by scipy/stats/_morestats.py::wilcoxon. The PR adds the issue's input and exact reference in scipy/stats/tests/test_morestats.py::test_gh26026.",
+        "relation": "exact",
+        "url": "https://github.com/scipy/scipy/pull/26027"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "yes",
+        "note": "Reports a one-sided exact p-value slightly above 1 with zeros. The maintainer confirmed the example was resolved on main. Replaying the one-line #26027 change to scipy/stats/_wilcoxon.py::WilcoxonDistribution.sf changed this example from 1.0000000000000002 to 1.0 and fixed the tie-free candidate case. Both call scipy/stats/_morestats.py::wilcoxon and scipy/stats/_wilcoxon.py::_wilcoxon_nd, which uses that SF.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/26028"
+      },
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "The unmerged proposal addresses the #26028 example. Its diff edits only the docstring of scipy/stats/_morestats.py::wilcoxon. The reproducer runs that function, scipy/stats/_wilcoxon.py::_wilcoxon_nd and WilcoxonDistribution.sf. The proposed text leaves the incorrect SF branch in place.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26030"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Tied ranks can create a fractional statistic and inconsistent one-sided p-values when the inputs are swapped. The reported discrepancy comes from indexing an integer-valued distribution with fractional midranks.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/19872"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Duplicate of #19872 concerning symmetry when swapping inputs that produce tied ranks.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/20752"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Addresses #19872 and #20752 by rounding fractional rank statistics in conservative directions for the exact calculation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20765"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Roundoff in the input subtraction breaks ties before ranking and changes the test statistic.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17667"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes a two-sided p-value above 1 caused by counting probability mass at the center of the distribution twice.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/12223"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Vectorizes wilcoxon and adds permutation testing for ties and zeros.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/19770"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes exact versus asymptotic or permutation method selection around ties, zeros and sample size.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21567"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports that ties or zeros in one row can change the method selected for an unrelated row under method='auto'.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26705"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External write-up of the same result. It links directly to the verified SciPy issue #26026, PR #26027 and merged commit, and also links the separate report #26028.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/scipy-wilcoxon-exact-pvalue/"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Describes analogous exact signed-rank probability errors in other libraries and links to their respective reports. It supplies no additional SciPy report for this case.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/exact-wilcoxon-p-value-reports/"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy to identify the default branch",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "gh REST API, connection failed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy wilcoxon in:title",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST issue search, rejected with HTTP 422"
+      },
+      {
+        "hits": 5,
+        "query": "site:github.com/scipy/scipy wilcoxon exact p-value zero cancellation precision sf cdf | site:github.com/scipy/scipy wilcoxon \"1 -\" p-value gh- exact underflow | site:github.com/scipy/scipy wilcoxon survival function exact p-value | SciPy Wilcoxon exact p value zero scipy GitHub WilcoxonDistribution cancellation bug",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "Public web search, distinct results returned across the batch"
+      },
+      {
+        "hits": 30,
+        "query": "repo:scipy/scipy is:issue wilcoxon in:title",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 35,
+        "query": "repo:scipy/scipy is:pr wilcoxon in:title",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 16,
+        "query": "repo:scipy/scipy is:issue wilcoxon \"p-value\" \"zero\"",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 19,
+        "query": "repo:scipy/scipy is:pr wilcoxon \"p-value\" \"zero\"",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue wilcoxon \"cancellation\"",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr wilcoxon \"cancellation\"",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue wilcoxon \"underflow\"",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr wilcoxon \"underflow\"",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue wilcoxon \"survival function\"",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr wilcoxon \"survival function\"",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue wilcoxon \"wrong tail\"",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr wilcoxon \"wrong tail\"",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "GET repos/scipy/scipy",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST repository metadata"
+      },
+      {
+        "hits": 3,
+        "query": "Issue #26026, PR #26027, merge commit 6dbd21a",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST issue, PR and commit records"
+      },
+      {
+        "hits": 5,
+        "query": "#26026 comments and #26027 conversation, reviews, inline comments and changed files",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST discussion and diff"
+      },
+      {
+        "hits": 12,
+        "query": "Issues #26028, #19872, #17667, #26705, #17547, #20752 and PRs #26030, #20765, #12223, #21567, #4933, #19770",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST issue and PR records"
+      },
+      {
+        "hits": 3,
+        "query": "#26028 comments and #26030 and #21567 changed files",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST discussion and diff"
+      },
+      {
+        "hits": 4,
+        "query": "scipy/stats/_morestats.py, scipy/stats/_wilcoxon.py, scipy/stats/_hypotests.py and scipy/stats/tests/test_morestats.py",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub Contents API, scipy/scipy main"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/stats/_wilcoxon.py and scipy/stats/_hypotests.py",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub Contents API, pinned SciPy commit 527eb7f"
+      },
+      {
+        "hits": 0,
+        "query": "Find #26026, #26027 or the wrong-tail fix in doc/source/release/{1.18.0,1.18.1,2.0.0}-notes.rst",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub Contents API, scipy/scipy main release notes"
+      },
+      {
+        "hits": 4,
+        "query": "Licklider Engineering, Licklider SciPy exact Wilcoxon write-up, ulpaudit repository and scientific-correctness repository",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "Public web, pages opened"
+      },
+      {
+        "hits": 1,
+        "query": "Page find for Wilcoxon",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Page find for 26026",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 2,
+        "query": "SciPy exact Wilcoxon write-up and Six upstream reports on exact Wilcoxon p-values",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "Licklider Engineering, article pages read"
+      },
+      {
+        "hits": 0,
+        "query": "Wilcoxon, #26026 or #26027",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub ulpaudit README and recursive file tree"
+      },
+      {
+        "hits": 0,
+        "query": "Wilcoxon, #26026 or #26027",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub scientific-correctness README, screening index, default-branch index, audit index and recursive file tree"
+      },
+      {
+        "hits": 0,
+        "query": "repo:bahumanyarg11/ulpaudit is:issue wilcoxon",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:bahumanyarg11/ulpaudit is:pr wilcoxon",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:1337isnot1337/scientific-correctness is:issue wilcoxon",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:1337isnot1337/scientific-correctness is:pr wilcoxon",
+        "run_at": "2026-12-05T08:51:46Z",
+        "where": "GitHub REST search, open and closed"
+      }
+    ],
+    "why": "SciPy issue #26026 already reports the exact failure, and PR #26027 fixed it on main. The pinned source uses the wrong survival-function branch. Current main retains the corrected branch and the regression test. Using the packet's SciPy 1.17.1 interpreter, I replayed the upstream reproducer and obtained 0.0. Applying just the merged branch change in memory returned 8.12511917099255e-17, matching an independent integer sign-assignment count. This was a patch replay, with main verified from source. The main-branch release notes checked had no entry for this fix, and the packet listed no previous leads. The ulpaudit and scientific-correctness checks yielded no relevant entry. The GitHub connector provided the searches and source reads after the gh connection failed. [Current SF implementation](https://github.com/scipy/scipy/blob/main/scipy/stats/_wilcoxon.py#L52) and [regression test](https://github.com/scipy/scipy/blob/main/scipy/stats/tests/test_morestats.py#L2305)."
+  },
+  "run_at": "2026-12-05T08:51:46Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 33 queries, 4 blocking upstream matches, fixed on main=True.",
+  "verdict": "fail"
+}

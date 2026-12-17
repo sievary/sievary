@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0048",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0048-seuclidean-small-variance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "1476d54b3ee7fcd8431703f8cd077b77903817fd0fc9175184bd0abc20a15abe",
+      "evidence/G1-1.json": "56bc8dd98c8d79893d4d835efcc33a6eb35c6aba23bf41dc282ccde9eedafd83"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0048/G2-b-claude-20261205T095553Z",
+    "packet_sha256": "933ffd223418bda2a7ad651bd6acac8541b4ad85e00f10b41dc12ce4b1fb2e73",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "5347550da1c773a9e6e0bad166b242ca157b857274f1500f599180b9c747e10f",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documented formula is read as the exact mathematical value for the given binary64 inputs. V = 2^-1024 is a positive subnormal double that is exactly representable, and the documentation states no restriction on the magnitude of V. The inputs are 1-D with length 1, so the result is a scalar float. After the derivation, I ran call.py only to check the output. It printed inf with an \"overflow encountered in divide\" RuntimeWarning from computing 1/V, and this did not change the derived value.",
+    "called_code_under_test": false,
+    "code": "import math\nfrom fractions import Fraction as F\nfrom mpmath import mp, mpf, sqrt\nmp.dps=60\nu=math.ldexp(1.0,-512); v=0.0; V=math.ldexp(1.0,-1024)\nassert F(u)==F(1,2**512) and F(V)==F(1,2**1024)\ns=(F(u)-F(v))**2/F(V)\nprint(s, repr(float(sqrt(mpf(s.numerator)/s.denominator))))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "Exact rational arithmetic with fractions.Fraction on the documented formula sqrt(sum((u_i-v_i)^2 / V_i)). The sum is exactly 1, and its square root was taken with mpmath at 60 digits.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:56:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

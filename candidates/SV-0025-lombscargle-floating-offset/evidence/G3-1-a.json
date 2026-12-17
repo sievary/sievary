@@ -1,0 +1,86 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0025",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0025-lombscargle-floating-offset G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "90c3c78429ed648ce83dd86edb009f515a5a628ed5590ad7b27d47bf10a3bc16",
+      "evidence/G1-1.json": "493b8a5b1fa4a1ae2198311f87335daf48d0d95dd71449e6efb010d8cacf6bab",
+      "reproduce.py": "d96c6a494ddf41876479d610c4d9b85ce6b7320d88076afbf3405a40c6d6f374"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0025/G3-a-claude-20261205T085950Z",
+    "packet_sha256": "c9a5b50da425d1900dff1489ae6070a9ccd7b0d29e5096111a29c07eb2929140",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "b9a71fea88ba92f885c873b97f30fa564bbcde82814de4680996df48de5df9a8",
+  "result": {
+    "citations": [
+      {
+        "quote": "Determines a y offset for each frequency independently, if True.",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/signal/_spectral_py.py#L73-L77"
+      },
+      {
+        "quote": "here is based on a weighted least-squares fit of the form\n    ``y(\u03c9) = a*cos(\u03c9*x) + b*sin(\u03c9*x) + c``, where the fit is calculated for\n    each frequency independently.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:34-36"
+      },
+      {
+        "quote": "When *normalize* is True (or \"normalize\") the computed periodogram is normalized\n    by the residuals of the data around a constant reference model (at zero).",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:46-47"
+      },
+      {
+        "quote": "Input arrays should be 1-D of a real floating data type, which are converted into\n    float64 arrays before processing.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:52-53"
+      },
+      {
+        "quote": "Measurement values. Values are assumed to have a baseline of ``y = 0``. If\n        there is a possibility of a y offset, it is recommended to set `floating_mean`\n        to True.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:60-62"
+      },
+      {
+        "quote": "The legacy concept of \"pre-centering\" entails removing the mean from parameter `y`\n    before processing, i.e., passing ``y - y.mean()`` instead of setting the parameter\n    `floating_mean` to ``True``.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:107-109"
+      },
+      {
+        "quote": "# return the normalized power (power at current frequency wrt the entire signal)\n        # range will be [0, 1]",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:321-322"
+      },
+      {
+        "quote": "YY = np.dot(weights_y.T, y)  # Eq. 10\n        if floating_mean:\n            YY -= Y * Y  # Eq. 10",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/signal/_spectral_py.py:324-326"
+      },
+      {
+        "quote": "offset = 2.15  # Large offset",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/signal/tests/test_spectral.py:1270"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is a float64 precision limit at an extreme baseline-to-signal ratio, not a broken promise. The baseline is 2^30 against a unit amplitude. The code computes the cited Zechmeister & K\u00fcrster form YY = \u03a3w\u00b7y\u00b2 \u2212 Y\u00b2, and at this size the squared baseline absorbs the 0.5 variance, so YY rounds to 0. The docs promise no accuracy level and no invariance for offsets of any size. floating_mean is documented only as choosing which model is fitted, and the offset test covers just 2.15. A user with such a baseline can subtract it first. The only user-facing definition of the normalization also says the reference model is \"at zero\", which does not match the claimant's best-constant-fit derivation when floating_mean=True.",
+    "why": "Reproduced on the installed build (2.0.0.dev0+git20261201.9542bb9): the call returns inf with a divide-by-zero RuntimeWarning at _spectral_py.py:328. \u03a3w\u00b7y\u00b2 \u2212 Y\u00b2 evaluates to 0.0, while the centered sum \u03a3w\u00b7(y\u2212Y)\u00b2 is 0.5.\n\nInputs are supported. They are finite 1-D float64 arrays with a positive frequency, and using floating_mean=True on data with a y offset is the documented recommendation. No offset-size limit is stated.\n\ncontract_violated is false in the sense that I found no unambiguous documented promise of 1.0 here, not that inf is documented or intended. The cited floating_mean sentence describes the model and says nothing about numerical behavior. The normalization sentence says \"(at zero)\", while the code subtracts the weighted mean when floating_mean=True. Dividing the periodogram power by the residuals about zero would give about 4e-19, whereas the implemented best-constant reference gives 1.0 in exact arithmetic.\n\nThere is real evidence for a defect. The data are not constant, so no constant reference model has zero residual, and inf fits neither reading. A source comment says the range is [0, 1], although it is a developer comment rather than a user-facing guarantee. The docs also present floating_mean as the option used in place of manual pre-centering. On the same input, unnormalized power is about 1.00000013, and pre-centering gives a normalized value of 0.9999999999999998. In a separate random-sampling probe (200 points, noisy cosine), an offset of 1e8 gave normalized power of about -0.051 against 0.985 without the offset, so the loss of precision is not limited to the four-point example.\n\nNone of these citations states a precision or offset-magnitude guarantee that defeats the floating-point-limitation argument. The behavior is neither documented as intended nor clearly promised against, so the result is inconclusive rather than pass or fail. I left the session's inbox mail unread to keep this review independent."
+  },
+  "run_at": "2026-12-05T09:01:40Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,26 @@
+diff --git a/numpy/ma/tests/test_extras.py b/numpy/ma/tests/test_extras.py
+--- a/numpy/ma/tests/test_extras.py
++++ b/numpy/ma/tests/test_extras.py
+@@ -1340,6 +1340,22 @@
+             np.vstack((~mask, ~mask)),
+         )
+ 
++    @pytest.mark.parametrize("func", [cov, corrcoef])
++    @pytest.mark.parametrize("rowvar", [True, False])
++    def test_complex_covariance(self, func, rowvar):
++        x = np.array([[0, 1, 2], [0, 1j, 2j]])
++        expected = [[1, -1j], [1j, 1]]
++        result = func(x if rowvar else x.T, rowvar=rowvar)
++        assert not np.ma.getmaskarray(result).any()
++        np.testing.assert_allclose(result.data, expected)
++
++    def test_complex_covariance_separate_inputs(self):
++        # The three adjacent values remain distinct in the input precision.
++        offset = 2.0 ** (np.finfo(np.clongdouble).nmant - 1)
++        values = offset + np.arange(3, dtype=np.clongdouble)
++        result = cov(1j * values, (1 + 1j) * values)
++        np.testing.assert_allclose(result, [[1, 1+1j], [1-1j, 2]])
++
+     def test_1d_without_missing(self):
+         # Test cov on 1D variable w/o missing values
+         x = self._create_data()

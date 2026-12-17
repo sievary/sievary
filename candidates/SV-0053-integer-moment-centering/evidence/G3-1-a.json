@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0053",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0053-integer-moment-centering G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c08cc9b4386541c45790a8777d89c761d30f5f1971a6e7eaa9fad4389a7cac9e",
+      "evidence/G1-1.json": "712581264e9a194049651cba2d1b62fcdf3074d6fd6e04b17dbc1f303b7d7265",
+      "reproduce.py": "7b99f754dfab686471ee5fe09e58fdad8be0a3bb9872147578eba2b16beaae5e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0053/G3-a-claude-20261205T100250Z",
+    "packet_sha256": "e654a76e835cb085295fb8cdd3837ea4707e238a4780ce0d2247697137f3f2f2",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "f23fe5ceef89fa884f0c8d8005b981ac89b11025623723c4a29add707922b909",
+  "result": {
+    "citations": [
+      {
+        "quote": "Return unbiased variance over requested axis.\n\n        Normalized by N-1 by default. This can be changed using the ddof argument.",
+        "source": "https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/series.py#L9943-L9945 (installed pandas/core/series.py:9943-9945)"
+      },
+      {
+        "quote": "numpy.var : Equivalent function in NumPy.",
+        "source": "pandas/core/series.py:9976"
+      },
+      {
+        "quote": "Type to use in computing the variance.  For arrays of integer type\nthe default is `float64`; for arrays of float types it is the same as\nthe array type.",
+        "source": "numpy.var docstring (installed numpy), lines 19-20"
+      },
+      {
+        "quote": "if values.dtype != np.float64:\n        values = values.astype(np.float64, order=preferred_order)",
+        "source": "pandas/core/nanops.py:1352-1353"
+      },
+      {
+        "quote": "# GH#66551 float64 has a 53-bit mantissa, so accumulating i8 values there\n        #  silently rounds the result; sum in int64 instead.",
+        "source": "pandas/core/nanops.py:856-857"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "pandas deliberately computes the variance of integer data in float64: nanvar explicitly casts every non-float64 input before computing. This matches NumPy, which the Series.var docstring calls the equivalent function and which documents float64 as the default for integer input. np.var(a, ddof=1) on the same array also returns 0.0. Integers above 2**53 cannot all be represented in float64; near 2**62 these five values all round to the same number. The docstring promises an N-1 normalised variance, not exact integer arithmetic or any particular accuracy. Users who need precision can subtract an offset in int64 before calling var.",
+    "why": "The behaviour reproduces: Series.var returns 0.0, while the exact sample variance of the stored int64 values is 15.5. The input is ordinary int64 data within range, and nothing I read excludes it.\n\nThe cited docstring only says \"unbiased variance\", normalised by N-1. It says nothing about precision, the internal dtype, or integers above 2**53, either promising accuracy or disclaiming it.\n\nThe float64 cast is explicit in the code, and NumPy documents float64 as its default for integer input and gives the same 0.0 here. That is a strong case for accepted floating-point behaviour. However, the NumPy note is not a pandas statement about Series.var, so it does not settle intent.\n\nOn the other side, the pandas source comment for GH#66551 treats float64 rounding of int64 data as a problem for timedelta sums. That concerns a different operation with an exact integer result type, so it creates no promise for var and does not defeat the counterargument.\n\nI searched the installed source only in part and found no pandas reference documentation on precision for integer variance. The documentation is silent, so the verdict is inconclusive."
+  },
+  "run_at": "2026-12-05T10:03:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

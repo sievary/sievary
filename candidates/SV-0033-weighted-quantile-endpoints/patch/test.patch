@@ -1,0 +1,25 @@
+diff --git a/numpy/lib/tests/test_function_base.py b/numpy/lib/tests/test_function_base.py
+index a6835a1..63f7dfb 100644
+--- a/numpy/lib/tests/test_function_base.py
++++ b/numpy/lib/tests/test_function_base.py
+@@ -4699,6 +4699,20 @@ class TestQuantile:
+         assert y_min == y[2]  # == 2
+         assert y_max == y[4]  # == 4
+ 
++    @pytest.mark.parametrize("func, stop", [
++        (np.quantile, 1), (np.nanquantile, 1),
++        (np.percentile, 100), (np.nanpercentile, 100),
++    ])
++    @pytest.mark.parametrize("dtype, low, high", [
++        (np.float16, 1, 2**26),
++        (np.float64, 2.0**-600, 2.0**600),
++    ])
++    def test_weighted_endpoints_positive_support(self, func, stop, dtype, low, high):
++        q = np.array([stop, stop / 2, 0], dtype=dtype)
++        weights = [0, low, high, low, 0]
++        result = func(np.arange(5), q, weights=weights, method="inverted_cdf")
++        assert_array_equal(result, [3, 2, 1])
++
+     def test_quantile_weights_raises_negative_weights(self):
+         y = [1, 2]
+         w = [-0.5, 1]

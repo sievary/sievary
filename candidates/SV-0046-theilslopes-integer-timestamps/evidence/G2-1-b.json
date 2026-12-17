@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0046",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0046-theilslopes-integer-timestamps G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5c1420feecd31d44f527837f3029a3d4868ede87e2dab43d10108fc185d41ef1",
+      "evidence/G1-1.json": "f388d5893291a06c84e1778c6724d31a741f7d8011e21e7d36e6f2e872707196"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0046/G2-b-claude-20261205T095323Z",
+    "packet_sha256": "82b8ec4baafb02cfaf0d7af55aa725fae363a5d44c1550c56f5693705800a7f1",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "70d9751067d273a605dc5896790c0daa25577638f36e6aeaaa3d3e02315c5c37",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The int64 inputs are taken at their exact integer values. The documentation only says x and y are array_like and does not say whether they are converted to float64 before differencing. If x were first rounded to binary64, it would become 2**53 + [0,0,2,4]; the median over the pairs with distinct x would then be 3.5. That reflects an input-precision limit and is not the mathematical definition applied to the given data. Whether the library promises exact handling of large integers is a separate question that the documentation does not address. After the derivation, call.py's code was run only to check the return type (numpy.float64); the value was not printed.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nfrom itertools import combinations\n\ndef median(v):\n    v = sorted(v); n = len(v)\n    return v[n//2] if n % 2 else (v[n//2-1] + v[n//2]) / 2\n\ndef slope(x, y):\n    return median([Fraction(y[j]-y[i], x[j]-x[i]) for i, j in combinations(range(len(x)), 2) if x[j] != x[i]])\n\nticks = list(range(4))\nx = [2**53 + t for t in ticks]   # exact int64 values\ny = [7*t for t in ticks]\ns = slope(x, y)\nprint(\"exact\", s, repr(float(s)))\n# sensitivity: x rounded to binary64 before differencing\nxf = [int(float(v)) for v in x]\nprint(\"float64-rounded x\", [v-2**53 for v in xf], slope(xf, y))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "7.0",
+    "method": "Exact integer and rational arithmetic (fractions.Fraction), implemented independently from the documented definition: the median of the slopes over all pairs with distinct x. The inputs are x = 2**53 + [0,1,2,3] and y = [0,7,14,21], all exact in int64. The four x values are distinct and the data lie exactly on a line of slope 7, so all 6 pairwise slopes equal 7 and so does their median.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:53:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 7.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

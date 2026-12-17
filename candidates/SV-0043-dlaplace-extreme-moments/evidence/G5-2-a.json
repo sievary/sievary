@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-2-a.json",
+      "evidence/G2-2-b.json",
+      "evidence/G3-2-a.json",
+      "evidence/G3-2-refuter.json",
+      "evidence/G4-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e",
+      "evidence/G2-2-a.json": "730fd76ec7ef6c76fba454b22cc8188822071efeb4ee9c73e9f552ff28f96f55",
+      "evidence/G2-2-b.json": "d9c3aafa896b7c1e1ae620202affb00813e2bcac5eebb26089c128d99588ac18",
+      "evidence/G3-2-a.json": "f1d1cbb3841e20c5e60e76dbb5478d58831c313e61f5f46fbfdc1d0b1c94c715",
+      "evidence/G3-2-refuter.json": "4e216750116ab2b7a586ae8e414f85246a7072eb61ad9b44ed707e9a1b123cdf",
+      "evidence/G4-2-a.json": "5242e31bf15a51c7dfafcaf8f5f710ad4db06453790ee9b15cad26e47c3f031c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G5-a-claude-20261205T103028Z",
+    "packet_sha256": "f3968517333b108f0bab6838a0fca2e80fd7f1eb5ec399e18508de2948671773",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "c65ea0f23371ddf1caf141c584d8a052a8bfb24fe4e31a9f3761bcbfeb017faa",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "-3.0",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "diagnostics or intermediate values",
+        "score": 1,
+        "why": "The wrong value is a theoretical shape moment at a near-degenerate parameter, and nothing in the evidence shows it feeding a test, fit or published estimate."
+      },
+      "reach": {
+        "anchor": "contrived; no realistic data looks like this",
+        "score": 0,
+        "why": "At a = 180, P(k != 0) is about 1e-78, an effectively degenerate distribution that realistic data would not produce, even though a is in the documented domain; the latest release, 1.18.1, is affected."
+      },
+      "silence": {
+        "anchor": "warning emitted",
+        "score": 1,
+        "why": "NumPy emits 'RuntimeWarning: overflow encountered in power' from the dlaplace moment line, although the returned -3.0 is itself a finite number."
+      },
+      "wrongness": {
+        "anchor": "badly wrong value, NaN or inf where a finite answer exists, or an error raised on valid input",
+        "score": 2,
+        "why": "The result is -3.0 where the finite answer is about 7.4e77; it is also outside the valid range, so anchor 3 fits too, and the rubric says to take the lower of two fitting anchors."
+      }
+    },
+    "scores": {
+      "consequence": 1,
+      "reach": 0,
+      "silence": 1,
+      "wrongness": 2
+    },
+    "severity": "S3",
+    "total": 4,
+    "why": "The total is 4 (2+1+0+1), band S3: real but narrow, and worth only a short, low-priority report.\n\nI re-ran it locally on 2.0.0.dev0+git20261201.9542bb9:\n- Excess kurtosis matches 2 + cosh(a) up to rounding at the sampled values from a = 1 to 177.\n- It returns -3.0 at the sampled values from 178 to 236.\n- It returns nan at 237 and 360.\n\nThe cause is that (ea-1)**4 overflows in `dlaplace_gen._stats`, although the true result is representable.\n\nThe rubric's conditions for reporting are met:\n- **Bug fix:** the change needs no deprecation cycle. The kurtosis has the simple closed form 2 + cosh(a), so the fix should be small.\n- **Documented support:** a = 180 is within the documented a > 0 domain, and the G3 review found no documented limit on large a.\n- **Likely acceptance:** G4 lists upstream reports and patches for the same kind of intermediate overflow in other functions, some merged and some closed unmerged or still open. It found no upstream report of this case and no maintainer decision accepting the behaviour. I did not read the contributing guide or do further triage, so acceptance is a judgement from that evidence.\n\nThe report should say plainly that the input is extreme and that a RuntimeWarning is emitted, and should not claim practical impact. It could mention that nan appears at larger a from the same expressions. G4 also found an external registry entry documenting this exact a = 180 result with a draft patch, which the owner should know about for attribution.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T10:30:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S3 (total 4/12); worth reporting: True.",
+  "verdict": "pass"
+}

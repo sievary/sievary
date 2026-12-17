@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0049",
+  "command": "sievary --repo-root . reproduce candidates/SV-0049-binomial-variance-near-one --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "f10a09f9007ffb0d5e2893b27153bf50d5e6a21bd9a546fa33e4bf29f8f10e1c",
+      "reproduce.py": "3a0f6dd661840375683bdb9679773ccb5098c864891ced735ed39e8daf5188ed"
+    }
+  },
+  "record_sha256": "c62b77c3d14dc824ef8de29fe91a91c61aae63ccb3dacd08107b3b4e01272616",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "Exact enumeration over k = 0..5 with p = 1 - 2**-53; equals n*p*(1 - p) = 5*(1 - 2**-53)*2**-53.",
+      "expected": "5.551115123125782e-16",
+      "head_checked_at": "2026-12-05T09:39:55Z",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"5.551115123125782e-16\", \"detail\": \"Exact enumeration over k = 0..5 with p = 1 - 2**-53; equals n*p*(1 - p) = 5*(1 - 2**-53)*2**-53.\"}\n",
+      "stdout_sha256": "581e6a4118419a89468418f0fb0bcbc5c1950abc6902639275e0e0a8a98a6daf",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "Exact enumeration over k = 0..5 with p = 1 - 2**-53; equals n*p*(1 - p) = 5*(1 - 2**-53)*2**-53.",
+      "expected": "5.551115123125782e-16",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"5.551115123125782e-16\", \"detail\": \"Exact enumeration over k = 0..5 with p = 1 - 2**-53; equals n*p*(1 - p) = 5*(1 - 2**-53)*2**-53.\"}\n",
+      "stdout_sha256": "581e6a4118419a89468418f0fb0bcbc5c1950abc6902639275e0e0a8a98a6daf",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T09:39:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

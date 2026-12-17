@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0053",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0053-integer-moment-centering G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c08cc9b4386541c45790a8777d89c761d30f5f1971a6e7eaa9fad4389a7cac9e",
+      "evidence/G1-1.json": "712581264e9a194049651cba2d1b62fcdf3074d6fd6e04b17dbc1f303b7d7265",
+      "reproduce.py": "7b99f754dfab686471ee5fe09e58fdad8be0a3bb9872147578eba2b16beaae5e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0053/G3-refuter-codex-20261205T100316Z",
+    "packet_sha256": "c3cbb6fce5c960ccf5be5d714176b43ae20281140cd1289081a6e99f13cba6d4",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "refuter",
+  "record_sha256": "bef7e5872b3616a9dc6bae3e9b24637b1f11f541d2210dd0ef0f0ca962c4343d",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "numpy.var : Equivalent function in NumPy.",
+        "source": "pandas/core/series.py:9976"
+      },
+      {
+        "quote": "        self.check_funs(\n            nanops.nanvar,\n            np.var,",
+        "source": "pandas/tests/test_nanops.py:511\u2013513"
+      },
+      {
+        "quote": "Type to use in computing the variance.  For arrays of integer type\n    the default is `float64`; for arrays of float types it is the same as\n    the array type.",
+        "source": "Installed numpy.var docstring, dtype parameter"
+      },
+      {
+        "quote": "    if values.dtype != np.float64:\n        values = values.astype(np.float64, order=preferred_order)",
+        "source": "pandas/core/nanops.py:1352\u20131353"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "Pandas documents NumPy\u2019s `var` as the equivalent function and uses it as a reference in its variance tests. NumPy documents `float64` computation for integer arrays by default, and I verified that `np.var(s.to_numpy(), ddof=1)` also returns `0.0`. Preserving that agreement is the strongest reason to treat this as a shared numerical limitation.",
+    "why": "The sources establish agreement with NumPy for this input and leave open whether pandas accepts the loss. Casting the supported int64 values before computing deviations collapses all five observations to one value. Subtracting the common offset in int64 first gives the exact sample variance of 15.5, which float64 can represent exactly."
+  },
+  "run_at": "2026-12-05T10:04:12Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

@@ -1,0 +1,83 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0067",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0067-bradford-small-shape-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "0271e4c8a08d973a1cfe5994325d14ce3dd6eb0cf0895a3be772644b561a32ff",
+      "evidence/G6-3-script.json": "5a9ac6a565d223950abfd81dfdc18e97190fc3fa0f97302ae69a8250df12b5c7",
+      "patch/fix.patch": "51098472ff13fbcc329849b07d6ca8d3b45491a5bb64473fa428f024daba568f",
+      "patch/test.patch": "9d50fbaa9cc93af726eae33b0ccd3bf40a2a0dea6f9273b7126256145d1f8425"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0067/G6-review-claude-20261205T122630Z",
+    "packet_sha256": "d57fd43c7976a844fd825eb4a3e62fcf47a53779a0406bb362a87ed2aee505bc",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "779a0cf892b19b36a09b9609ce665101c829823ee1dc45c9e282ab5967c85283",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "bradford_gen._stats: new comment, plus promotion of c to at least binary64 via np.result_type.",
+        "why": "The same cancelling expressions run in the input's precision for float16/float32 c. Without promotion, narrow dtypes would stay inaccurate; the test's float32 and float16 cases cover this."
+      },
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "For c < 3, computes the central-moment terms from a 40-term series in h = c/(2+c). np.where substitutes safe placeholders so each branch is only evaluated on harmless values.",
+        "why": "This replaces the cancelling operation behind the claimed kurtosis, skewness and variance errors. The cancellation is also present at moderate c, so a cutoff of 3 is justified. r and the skewness are written to avoid underflow of h at subnormal c, which the test exercises."
+      },
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "Mean and variance use the series for c < 3 and the original closed forms otherwise.",
+        "why": "The claim states that the variance is -82 at c = 1e-6. The mean comes from the same cancelling difference (c-k)."
+      },
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "Skewness and excess kurtosis use the series for c < 3, still computed only when requested in moments.",
+        "why": "These are the claimed wrong results. Signature, None returns and the formulas for c >= 3 are unchanged."
+      },
+      {
+        "file": "scipy/stats/tests/test_distributions.py",
+        "needed": true,
+        "summary": "Adds parametrized test_stats_small_c checking mean, variance, skewness and kurtosis at six values of c (tiny, 1e-3, 2.5, float32, float16, subnormal) with rtol=1e-14.",
+        "why": "It tests the claim's example and the other inputs and dtypes the fix handles, and nothing unrelated."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "pyproject.toml requires Python >=3.12 and numpy >=2.0.0, and the patch uses only long-standing features (np.result_type, np.asarray, np.where, np.log1p, range loops).",
+    "minimal_alternative": "No unrelated changes, so no smaller patch is proposed. Dropping the float64 promotion or the underflow-safe ordering would leave narrow-dtype or subnormal c wrong.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Every changed line serves the cancellation in bradford_gen._stats. I applied the patched _stats to the installed SciPy and compared it with high-precision mpmath references. A sweep of 1,700 values of c from 1e-12 to 1e3, dense around the cutoff at 3, gave worst relative errors of about 3e-16 (mean), 2e-15 (variance), 3e-14 (skewness) and 4e-14 (kurtosis). Spot checks from subnormal c up to 1e100, and with int, bool, float16, float32 and uint8 inputs, were also accurate. Array input mixing small, large and invalid c behaved correctly.\n\nLarge-c failures remain: kurtosis is NaN at c=1e103, skewness is also NaN at 1e155, and all four moments are wrong near 1.7e308. The unpatched code does the same. These come from overflow in the closed forms, not small-c cancellation, so they are a separate report and are not counted as left unfixed. stats() with a longdouble scalar raises a TypeError both with and without the patch, in the distribution infrastructure; calling _stats directly with longdouble gives plausible values after the patch. The test_distributions.py suite was not run in this review."
+  },
+  "run_at": "2026-12-05T12:27:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 5 of 5 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

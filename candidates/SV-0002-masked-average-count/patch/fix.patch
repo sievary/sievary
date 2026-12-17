@@ -1,0 +1,14 @@
+diff --git a/numpy/ma/extras.py b/numpy/ma/extras.py
+index 78c7b0d..2005595 100644
+--- a/numpy/ma/extras.py
++++ b/numpy/ma/extras.py
+@@ -662,7 +662,8 @@ def average(a, axis=None, weights=None, returned=False, *,
+ 
+     if weights is None:
+         avg = a.mean(axis, **keepdims_kw)
+-        scl = avg.dtype.type(a.count(axis))
++        if returned:
++            scl = np.asarray(a.count(axis, **keepdims_kw), dtype=np.float64)[()]
+     else:
+         wgt = asarray(weights)
+ 

@@ -1,0 +1,491 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0064",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0064-xarray-weighted-quantile-overflow G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4d22dd200f33eec6e7d28af19ba6d4153f8d01da49e286daa0208ded59de7d2c",
+      "evidence/G1-1.json": "6159123e7c11c16a556477195e1f828f344a8afe7f9f62d1f82fef475fda7024"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0064/G4-a-codex-20261205T114712Z",
+    "packet_sha256": "cbe51f28e3070c39cc44b6e5c4426de5d8c2835c084d23bee7f5bf6a406430f1",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "a",
+  "record_sha256": "0dcf62bb0cc0fd83224406636df36619e8265b8ea00bac4b4dc5d09b34cccca2",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "yes",
+        "note": "Open PR reports the same weighted quantile failure for uint8 and extreme floating-point weights. Its diff changes xarray/computation/weighted.py, in Weighted._weighted_quantile's nested _weighted_quantile_1d, to promote and rescale weights before the Kish calculation. The reproducer calls DataArrayWeighted.quantile, which reaches that exact helper. Applying the proposed hunk in memory gave 2.0, 42/17 within floating-point tolerance, 2.0, and 2.0 for the four packet cases.",
+        "relation": "exact",
+        "url": "https://github.com/pydata/xarray/pull/11882"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Reports uint8 wraparound before promotion during weighted sums and means. The closing fix in #11868 changes Weighted._reduce in xarray/computation/weighted.py to promote before dot-product accumulation. The reproducer calls DataArrayWeighted.quantile and reaches Weighted._weighted_quantile's nested _weighted_quantile_1d, where the wraparound happens during squaring.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pydata/xarray/issues/11867"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged as f12ea29. In xarray/computation/weighted.py, the fix widens inputs in Weighted._reduce before calling dot. DataArrayWeighted.quantile reaches Weighted._weighted_quantile and its nested _weighted_quantile_1d in the same file, which squares weights independently of _reduce.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pydata/xarray/pull/11868"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the same public API with ordinary integer weights. The comments concern Type 7 endpoints and the interpretation of sampling versus frequency weights.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/9302"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduced the weighted quantile implementation and records the intended agreement with ordinary Type 7 quantiles for equal weights.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/6059"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Original weighted quantile feature discussion, including agreement with unweighted percentiles when weights are equal.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/1371"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Uses weighted quantile to illustrate dimension alignment and broadcasting with mismatched coordinates.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/6304"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses Kish's effective sample size in the context of broadcasting Dataset weights over missing dimensions.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/11895"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes a nullable-dtype regression in accumulator selection after #11868 and filters Dataset variables for arithmetic reductions.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/pull/11833"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a boolean dot product returning True where the weighted mean needs a count of 2. PR #4075 converts boolean weights to integers in _sum_of_weights.",
+        "relation": "related",
+        "url": "https://github.com/pydata/xarray/issues/4074"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External registry entry reproduces the packet cases and links the exact upstream PR #11882, the weighted arithmetic issue and fix in #11867 and #11868, and the original implementation PR #6059. The upstream links were checked independently.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/xarray/xarray-001-weighted-quantile-overflow/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 5,
+        "query": "repo:pydata/xarray is:issue \"weighted quantile\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 9,
+        "query": "repo:pydata/xarray is:pr \"weighted quantile\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:issue \"DataArrayWeighted.quantile\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pr \"DataArrayWeighted.quantile\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue quantile overflow",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:pr quantile overflow",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue quantile underflow",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pr quantile underflow",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue quantile uint8",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pr quantile uint8",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"effective sample size\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:pr \"effective sample size\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue Kish",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pydata/xarray is:pr Kish",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pydata/xarray is:issue weighted median",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:pr weighted median",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:issue weights overflow",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pydata/xarray is:pr weights overflow",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue quantile wraparound",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pr quantile wraparound",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue quantile weights dtype",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pydata/xarray is:pr quantile weights dtype",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"weighted quantile\" \"overflow\" in:title,body,comments",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pr \"weighted quantile\" \"overflow\" in:title,body,comments",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:issue \"squaring weights\" in:title,body,comments",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray is:pr \"squaring weights\" in:title,body,comments",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pr \"11867\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pydata/xarray is:issue \"4074\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pr \"4074\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:issue \"11882\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue search, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pydata/xarray is:pr \"11882\"",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR search, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pydata/xarray weighted quantile overflow",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub commit search"
+      },
+      {
+        "hits": 0,
+        "query": "Read doc/whats-new.rst and check for a weighted quantile overflow, underflow, or Kish calculation fix",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub default-branch changelog"
+      },
+      {
+        "hits": 2,
+        "query": "Entries for the weighted quantile addition and uint8 weighted reduction overflow",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub default-branch changelog"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/pydata/xarray/contents/xarray/computation/weighted.py (connection error)",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 0,
+        "query": "GET https://api.github.com/repos/pydata/xarray/contents/xarray/computation/weighted.py (unavailable through web reader)",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "Public web"
+      },
+      {
+        "hits": 1,
+        "query": "pydata/xarray default branch, xarray/computation/weighted.py",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub contents connector"
+      },
+      {
+        "hits": 1,
+        "query": "pydata/xarray at 3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da, xarray/computation/weighted.py",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub contents connector"
+      },
+      {
+        "hits": 2,
+        "query": "Open main source and changelog at the relevant lines",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub repository pages"
+      },
+      {
+        "hits": 8,
+        "query": "Issue #9302 comments",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue discussion"
+      },
+      {
+        "hits": 1,
+        "query": "Issue #11867 body and closing timeline",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue"
+      },
+      {
+        "hits": 1,
+        "query": "Issue #11867 comments",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue discussion"
+      },
+      {
+        "hits": 1,
+        "query": "Issue #4074 body",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue"
+      },
+      {
+        "hits": 0,
+        "query": "Issue #4074 comments",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub issue discussion"
+      },
+      {
+        "hits": 1,
+        "query": "PR #11882 description and state",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR conversation"
+      },
+      {
+        "hits": 2,
+        "query": "PR #11882 comments and reviews",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR review"
+      },
+      {
+        "hits": 9,
+        "query": "PR #11882 changed files",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR diff"
+      },
+      {
+        "hits": 2,
+        "query": "PR #11882 patches for xarray/computation/weighted.py and xarray/tests/test_weighted.py",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR diff"
+      },
+      {
+        "hits": 1,
+        "query": "PR #11868 description and merge event",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR conversation"
+      },
+      {
+        "hits": 3,
+        "query": "PR #11868 comments and reviews",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR review"
+      },
+      {
+        "hits": 3,
+        "query": "PR #11868 changed files",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR diff"
+      },
+      {
+        "hits": 1,
+        "query": "PR #11868 patch for xarray/computation/weighted.py",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR diff"
+      },
+      {
+        "hits": 1,
+        "query": "Merged commit f12ea29d55a6e3a8851a9490918c43d455e201cb and its diff",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub commit"
+      },
+      {
+        "hits": 117,
+        "query": "PR #6059 comments and reviews",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR review"
+      },
+      {
+        "hits": 3,
+        "query": "PR #4075 changed files",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR diff"
+      },
+      {
+        "hits": 1,
+        "query": "PR #4075 patch for xarray/core/weighted.py",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "GitHub PR diff"
+      },
+      {
+        "hits": 3,
+        "query": "Open Licklider Engineering, ulpaudit, and scientific-correctness repository index",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "External sources"
+      },
+      {
+        "hits": 12,
+        "query": "site:licklider.ai/engineering xarray weighted quantile Kish overflow | site:github.com/bahumanyarg11/ulpaudit xarray weighted quantile (combined returned results)",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "External web search"
+      },
+      {
+        "hits": 0,
+        "query": "Find xarray on the Engineering index",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find xarray on the repository page",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "ulpaudit"
+      },
+      {
+        "hits": 1,
+        "query": "Find the xarray weighted quantile entry and read XARRAY-001 for upstream links using the GitHub contents connector",
+        "run_at": "2026-12-05T11:51:30Z",
+        "where": "scientific-correctness"
+      }
+    ],
+    "why": "Open upstream PR #11882 already reports and proposes a fix for this exact defect. The default-branch weighted.py blob matches the pinned and installed source, and the packet's interpreter reproduced all four reported values on that source. The merged overflow fix documented in the changelog covers the dot-product reductions from #11867. The shell GitHub API request failed to connect, and the GitHub contents connector supplied the default-branch source. Licklider Engineering and ulpaudit yielded no matching xarray report. The packet supplied no previous leads. [Default-branch source](https://github.com/pydata/xarray/blob/main/xarray/computation/weighted.py#L380) [Changelog](https://github.com/pydata/xarray/blob/main/doc/whats-new.rst#L616)"
+  },
+  "run_at": "2026-12-05T11:51:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 61 queries, 1 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "fail"
+}

@@ -1,0 +1,16 @@
+diff --git a/numpy/lib/tests/test_function_base.py b/numpy/lib/tests/test_function_base.py
+index b0a62b8..d0d59a0 100644
+--- a/numpy/lib/tests/test_function_base.py
++++ b/numpy/lib/tests/test_function_base.py
+@@ -1404,6 +1404,11 @@ def test_integer_spacing_precision(self):
+ 
+         assert_array_equal(result, np.ones(4))
+ 
++    @pytest.mark.parametrize('dtype', [np.int64, np.uint64])
++    def test_integer_spacing_non_native(self, dtype):
++        x = np.arange(4).astype(np.dtype(dtype).newbyteorder('S'))
++        assert_array_equal(gradient([0., 1., 2., 3.], x), np.ones(4))
++
+     def test_return_type(self):
+         res = np.gradient(([1, 2], [2, 3]))
+         assert type(res) is tuple

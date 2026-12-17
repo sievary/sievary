@@ -1,0 +1,50 @@
+schema: sievary.candidate/v0
+id: SV-0065
+title: xarray.cov returns a variance of -0.5 for a two-value series with ddof=3
+target:
+  project: xarray
+  repo: https://github.com/pydata/xarray
+  pinned_commit: 3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da
+  api: xarray.cov
+  source_paths:
+  - xarray/computation/computation.py
+claim:
+  summary: xr.cov(s, s, dim="time", ddof=3) on s = [1.0, 2.0] returns -0.5, a negative variance; s.var(ddof=3)
+    returns NaN, because N - ddof is not positive. cov divides by N - ddof like var does, although its
+    docstring still says normalization is by N for any ddof other than 1; neither reading allows -0.5.
+  observed: '-0.5'
+  expected: nan
+  derivation: The series has N = 2 values with mean 1.5 and centred sum of squares 0.5. The documented
+    divisor for DataArray.var is N - ddof = -1, which is not positive, so the variance is undefined and
+    DataArray.var returns NaN for the same series. A variance, a mean of squares divided by a positive
+    count, is never negative.
+  contract:
+  - url: https://github.com/pydata/xarray/blob/3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/xarray/core/_aggregations.py#L3327-L3328
+    quote: '“Delta Degrees of Freedom”: the divisor used in the calculation is ``N - ddof``'
+  - url: https://github.com/pydata/xarray/blob/3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/xarray/computation/computation.py#L57-L59
+    quote: If ddof=1, covariance is normalized by N-1, giving an unbiased estimate, else normalization
+      is by N.
+  supported_input: A one-dimensional float64 DataArray and an integer ddof, both accepted by xr.cov without
+    error or warning.
+  call: |
+    import xarray as xr
+
+    s = xr.DataArray([1.0, 2.0], dims="time")
+    print(xr.cov(s, s, dim="time", ddof=3).item())
+  tolerance: missing versus finite
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: test_cov_insufficient_degrees_of_freedom
+  neighbor_selector: xarray/tests/test_computation.py
+provenance:
+  submitted_by: claude.lead
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry (XARRAY-002). The lead split the
+    registry patch into fix and test, reduced the claim to one series, and compared it with DataArray.var.
+  origin: XARRAY-002 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/xarray/xarray-002-covariance-degrees-of-freedom
+security: false

@@ -1,0 +1,51 @@
+schema: sievary.candidate/v0
+id: SV-0050
+title: betabinom.stats returns mean -17.86 for 10 trials when both shape parameters are int8 100
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.betabinom.stats
+  source_paths:
+  - scipy/stats/_discrete_distns.py
+claim:
+  summary: betabinom.stats(10, np.int8(100), np.int8(100)) returns mean -17.857142857142858 and variance
+    -41.604823747680896. The count lies in 0..10 and is symmetric about 5, so the mean is 5 and the variance
+    is 175/67.
+  observed: (-17.857142857142858, -41.604823747680896)
+  expected: (5.0, 2.611940298507463)
+  derivation: With a = b the pmf is symmetric under k -> n - k, so the mean is n/2 = 5. The beta-binomial
+    variance is n*a*b*(a + b + n) / ((a + b)**2 * (a + b + 1)) = 10*100*100*210 / (200**2 * 201) = 175/67,
+    which rounds to 2.611940298507463. Summing k and (k - 5)**2 against the exact rational pmf C(n, k)
+    (a)_k (b)_(n-k) / (a + b)_n over k = 0..10 gives the same two values.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_discrete_distns.py#L214-L217
+    quote: 'for :math:`k \in \{0, 1, \dots, n\}`, :math:`n \geq 0`, :math:`a > 0`, :math:`b > 0`, where
+      :math:`B(a, b)` is the beta function.'
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_distn_infrastructure.py#L1159-L1165
+    quote: '''m'' = mean, ''v'' = variance,'
+  supported_input: n = 10 and a = b = 100 satisfy n >= 0, a > 0 and b > 0, and 100 is exactly representable
+    in int8. Integer shape parameters are already covered by test_betabinom_stats_a_and_b_integers_gh18026.
+    The same wraparound occurs with int16 shapes of 20000 and with Python integer shapes of 2**62.
+  call: |
+    import numpy as np
+    from scipy.stats import betabinom
+
+    print(betabinom.stats(10, np.int8(100), np.int8(100)))
+  tolerance: correctly rounded binary64
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: narrow_integer_shapes
+  neighbor_selector: scipy/stats/tests/test_discrete_distns.py
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: SCIPY-023 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-023-betabinom-moments
+security: false

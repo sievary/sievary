@@ -1,0 +1,35 @@
+diff --git a/xarray/tests/test_weighted.py b/xarray/tests/test_weighted.py
+index e221233..76f1c7c 100644
+--- a/xarray/tests/test_weighted.py
++++ b/xarray/tests/test_weighted.py
+@@ -269,6 +269,30 @@ def test_weighted_quantile_no_nan(weights, expected):
+     assert_allclose(expected, result)
+ 
+ 
++@pytest.mark.parametrize(
++    ("values", "dtype", "expected"),
++    [
++        ([12, 20], "uint8", 42 / 17),
++        ([16, 16], "uint8", 2.0),
++        ([2**63, 2**63], "uint64", 2.0),
++        ([1e-200, 1e-200], "float64", 2.0),
++        ([1e308, 1e308], "float64", 2.0),
++    ],
++)
++def test_weighted_quantile_weight_scale(
++    values: list[float | int], dtype: str, expected: float, use_dask: bool
++) -> None:
++    data = DataArray([1, 3], dims="x")
++    weights = DataArray(np.array(values, dtype=dtype), dims="x")
++    if use_dask:
++        data = data.chunk()
++        weights = weights.chunk()
++
++    result = data.weighted(weights).quantile(0.5, dim="x")
++
++    assert_allclose(result, DataArray(expected, coords={"quantile": 0.5}))
++
++
+ def test_weighted_quantile_zero_weights():
+     da = DataArray([0, 1, 2, 3])
+     weights = DataArray([1, 0, 1, 0])

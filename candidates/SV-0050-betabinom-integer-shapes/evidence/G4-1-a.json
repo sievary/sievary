@@ -1,0 +1,268 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0050",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0050-betabinom-integer-shapes G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "e9f59360e03a1aff0c65c0a6c5cd73c82376a468ed9e9e0517cd112c5d33fba2",
+      "evidence/G1-1.json": "41c918eb9f92c0586b4298e8c833eb13595aa1bade9997227b5c9717df8a8c68"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0050/G4-a-codex-20261205T095948Z",
+    "packet_sha256": "c4ba95e6c2f1155fe83b9cf9d9aacd078937c212a39165ecccce436a9294f6a2",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/scipy/scipy/pull/18029#issuecomment-1442536921 (no)",
+  "record_sha256": "5994f8bdef5a38148843edda8d98d4356bd731d9b32ee0b1a17b0eb46cd9eabe",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": true,
+        "fix_covers_claim": "no",
+        "note": "A reviewer explicitly warned that intermediate integer operations could overflow while discussing betabinom.stats with integer shapes. Merged commit 6dbdd52d5ff64acc7ebc9fc46cdde686e3839c04 changes betabinom_gen._stats in scipy/stats/_discrete_distns.py only inside the kurtosis branch, casting its accumulator after computing a+b. The reproducer enters the same function through rv_generic.stats and runs the default mean and variance calculations, where a+b still wraps before division.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/18029#issuecomment-1442536921"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a UFuncTypeError from subtracting a float from an integer accumulator in betabinom.stats with moments='k'. The reported failure is an in-place casting exception. The intermediate overflow warning appears in the linked PR review.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/18026"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The binned median report shows the same int8 operands, 100 + 100, wrapping to -56 before division. Its proposed fix in PR #26891 promotes operands in scipy/stats/_binned_statistic.py::binned_statistic_dd. The reproducer uses scipy/stats/_discrete_distns.py::betabinom_gen._stats through rv_generic.stats.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/26839"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The open diff casts the two middle values before adding them in scipy/stats/_binned_statistic.py::binned_statistic_dd. The reproducer adds the two shape parameters in scipy/stats/_discrete_distns.py::betabinom_gen._stats through rv_generic.stats. The PR discussion concerns the binned median.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26891"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Another incorrect distribution mean caused by integer overflow. The underlying operation is multiplication of native C unsigned parameters in Boost's hypergeometric implementation.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/18511"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The Zipf PMF overflows during integer exponentiation in the same source file. The beta-binomial reproducer wraps during shape-parameter addition.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/20692"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces betabinom with the mean and variance formulas still used on main. The review discusses the original implementation and limiting cases.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/10876"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Lists the kurtosis casting issue #18026 and its fix #18029.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/blob/main/doc/source/release/1.11.0-notes.rst"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry gives the exact int8 reproducer and a registry draft patch. It links upstream to #18026 and the overflow warning in #18029. The exact mean and variance example appears in the registry.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-023-betabinom-moments/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy betabinom",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub issue and PR search API (HTTP 422, query required an issue or PR qualifier)"
+      },
+      {
+        "hits": 7,
+        "query": "repo:scipy/scipy is:issue betabinom",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 10,
+        "query": "repo:scipy/scipy is:pull-request betabinom",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 19,
+        "query": "repo:scipy/scipy is:issue \"beta-binomial\"",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy is:pull-request \"beta-binomial\"",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"betabinom.stats\"",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pull-request \"betabinom.stats\"",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 14,
+        "query": "repo:scipy/scipy is:issue \"integer overflow\" label:scipy.stats",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy is:pull-request \"integer overflow\" label:scipy.stats",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 14,
+        "query": "repo:scipy/scipy is:issue int8 stats",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 20,
+        "query": "repo:scipy/scipy is:pull-request int8 stats",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:issue overflow \"shape parameters\"",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 15,
+        "query": "repo:scipy/scipy is:pull-request overflow \"shape parameters\"",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:issue \"wraparound\" label:scipy.stats",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pull-request \"wraparound\" label:scipy.stats",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue betabinom overflow",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pull-request betabinom overflow",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub search API, open and closed"
+      },
+      {
+        "hits": 14,
+        "query": "betabinom | beta-binomial | integer overflow | wraparound | int8 | shape parameters",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "SciPy main, 45 release-note files covering 1.4.0 through 1.18.1 (matching lines)"
+      },
+      {
+        "hits": 2,
+        "query": "Compare betabinom_gen._stats on main and at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub Contents API, SciPy main and packet revision"
+      },
+      {
+        "hits": 1,
+        "query": "Trace rv_generic.stats and argsreduce in scipy/stats/_distn_infrastructure.py",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "GitHub Contents API, SciPy main"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai betabinom OR \"beta-binomial\"",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "Web search, results within licklider.ai"
+      },
+      {
+        "hits": 0,
+        "query": "betabinom | beta-binomial | integer overflow | int8 | overflow | Mann\u2013Whitney U: integer conversion",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "Licklider engineering index (claim-related hits)"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit betabinom OR \"beta-binomial\"",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "Web search, results within the ulpaudit repository"
+      },
+      {
+        "hits": 0,
+        "query": "betabinom | beta-binomial",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "ulpaudit README, ATLAS.md and STATUS.md"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/1337isnot1337/scientific-correctness betabinom OR \"beta-binomial\"",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "Web search, results within the scientific-correctness repository"
+      },
+      {
+        "hits": 1,
+        "query": "betabinom | beta-binomial",
+        "run_at": "2026-12-05T10:03:16Z",
+        "where": "scientific-correctness repository README via GitHub Contents API"
+      }
+    ],
+    "why": "SciPy PR #18029 already discusses intermediate integer overflow in betabinom.stats. Its merged fix covers the kurtosis casting exception and leaves the default mean and variance calculations untouched. At main commit 8eb5fdd42669e363b8c66ca89ef75a8235c13fe5, betabinom_gen._stats matches the packet revision. Running the fetched main method with the packet interpreter and int8 shapes gave a+b = -56 and reproduced both reported values. The upstream searches found no report of the exact mean and variance failure and no maintainer statement that it was intended. The registry gives the exact example and links to the earlier upstream warning. Licklider had no matching report. Ulpaudit links to SciPy #26423, which concerns floating-point betaln and is outside the stats calculation. The packet supplied no previous leads."
+  },
+  "run_at": "2026-12-05T10:03:16Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 26 queries, 1 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "inconclusive"
+}

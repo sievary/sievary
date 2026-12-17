@@ -1,0 +1,94 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0058",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0058-boltzmann-near-uniform-higher-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "8c76a5d245d2a18f073789f92a21941247abb21904f73b44cde13af8b4e41bcc",
+      "evidence/G6-2-script.json": "09471ad44895d4821bd121a5d6e8a6318c59a314bd8756765666d060f9247d1e",
+      "patch/fix.patch": "bd7851c0c29dd4ebb7662c315bc7620493c564cc800643b7f28e9205dc6ad15b",
+      "patch/test.patch": "3a274737ea1009e3b0552d22bd7624172def54afa05eef56d2e17a789073feba"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0058/G6-review-claude-20261205T114017Z",
+    "packet_sha256": "90522188dbb4c97ed789a013df5e42dc269e2040c3f9b22c86211f11f87f7da5",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "25879463656f60c7c86ffdaa34210714a5968ad4908fe50983ca9aad3fcbbadc",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": false,
+        "summary": "_stats gains a moments=\"mvsk\" argument, computes mu only when 'm' is requested, and returns early for moments=='m'. The mean formula itself is algebraically unchanged.",
+        "why": "The claimed variance, skew and kurtosis can be fixed without gating or an early return. This restructures the signature and control flow, and keeps the cancelling mean formula."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "Broadcasts and promotes the inputs to at least float64, preallocates a NaN output and sets variance to 0 for N=1.",
+        "why": "This is support code for the two masked branches, and it preserves the N=1 result (0 variance, NaN skew and kurtosis)."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "Near-uniform branch (rate*N <= 4.5): variance, skew and kurtosis from a zeta-coefficient series.",
+        "why": "This fixes the claimed cancellation. At rate 1e-12, N=4 it returns 1.25, 1.5205262e-12 and -1.36, and random sampling against high-precision references agreed to about 1e-14 or better."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "Far branch (rate*N > 4.5): rewrites the closed forms with expm1 and factored exponentials, under errstate suppression. This also changes results at very large or infinite rate.",
+        "why": "The expm1 form is needed for small rate with large N: the old code has about 2% skew and 8% kurtosis error at rate 1e-6, N=1e7. The large-rate overflow handling goes beyond the claim (e.g. skew at rate 800 changes from NaN to 5.2e173, and at rate=inf from NaN to inf) and the tests do not exercise it."
+      },
+      {
+        "file": "scipy/stats/tests/test_discrete_distns.py",
+        "needed": true,
+        "summary": "Adds two regression tests for variance, skew and kurtosis: near-uniform small rates, and large-N scaling including one far-branch case (0.025, 257).",
+        "why": "They check the claimed statistics. Neither tests the mean, large or infinite rates, or the moments='m' path."
+      }
+    ],
+    "left_unfixed": [
+      "Mean at rate=1e-12, N=4: patched stats and mean() return 27756036.26; the true value is 1.5. It is the same subtraction of nearly equal geometric tails, z/(1-z) - N*zN/(1-zN), in the same _stats method.",
+      "Mean at rate=1e-12, N=100000: returns 2.2e7; the true value is about 49999.5.",
+      "Mean at rate=1e-8: N=4 returns 1.6122 instead of 1.5 (7% error); N=100 returns 49.606 instead of 49.500 (0.2% error).",
+      "Mean at rate=1e-5, N=4: relative error about 1e-7. At rate=1e-3, N=4 it is about 2e-11.",
+      "Mean for small rate with large N: relative error 1.6e-11 at (1e-6, 1e7), 1.1e-9 at (1e-8, 1e9) and 2.2e-5 at (1e-12, 1e13).",
+      "Mean at rate=1e-17 or 1e-300, N=4: returns NaN instead of about 1.5.",
+      "float32 rate=1e-3, N=4: the mean comes out as 1.50616 instead of 1.49875, while the higher moments are now correct."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "With requires-python >=3.12 and numpy >=2.0.0, the code uses only long-available features (np.broadcast_arrays, np.result_type, np.polynomial.polynomial.polyval, scipy.special.zeta, expm1, np.errstate, starred return), and I found no newer ones.",
+    "minimal_alternative": "Keep the new variance, skew and kurtosis computation (near and far branches) and drop the moments argument and early return unless maintainers want them. Also fix the mean in the same method so it is stable. For rate*N below the threshold, use a series for 1/expm1(b) - N/expm1(N*b), which tends to (N-1)/2, for example the first cumulant from the same zeta-coefficient expansion. Elsewhere use 1/expm1(rate) - N*exp(-N*rate)/(-expm1(-N*rate)). Add mean assertions to the regression tests.",
+    "scope_ok": false,
+    "unrelated_changes": [
+      "New moments argument on boltzmann_gen._stats, with conditional mean computation and an early return for moments=='m'. This is a structural or efficiency change the fix does not require.",
+      "Changed behavior at extreme or infinite rate in the far branch (NaN or inf results become finite or inf values, and warnings are suppressed). The claim is about near-uniform small rates, and no test covers this. It is a by-product of the rewrite and minor."
+    ],
+    "why": "The patch fixes the claimed variance, skew and kurtosis accurately, but leaves the mean in the same _stats method wrong from the same cancellation on ordinary inputs. At the claim's own rate=1e-12, N=4, boltzmann.stats still returns a mean of 2.8e7 instead of 1.5, so the default moments='mv' output remains badly wrong. It also adds a moments argument and early return that the fix does not need. I checked this by running the patched class, extracted into the installed SciPy 2.0.0.dev0 build, against high-precision mpmath references."
+  },
+  "run_at": "2026-12-05T11:41:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 4 of 5 hunks needed; 2 unrelated changes; 7 inputs left wrong.",
+  "verdict": "fail"
+}

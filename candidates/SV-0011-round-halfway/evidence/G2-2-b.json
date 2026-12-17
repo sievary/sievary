@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0011",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0011-round-halfway G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c97fe8e05219afb6657b167ad9c38c041a05fc1416a9d243b411da536670a40a",
+      "evidence/G1-1.json": "c6b07e68cd4ec6d3e54a33c0aa9eecb91ef17c369058a1e4a571616b74117a21"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0011/G2-b-claude-20261205T082046Z",
+    "packet_sha256": "ebb9550e453d039335133b8f5db03d3662bd6de8128dc4268bc2cea437f7e01c",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "b",
+  "record_sha256": "025bec32980fb6205cb355dbb2b0a8262e3ceefdf4a848112efb35bd67ad2199",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "decimals takes its documented default of 0, and the half-to-even rule in the Notes applies to the exact tie at 4.5. A Python float input gives a floating-point result (a NumPy float64 scalar), not an integer. The documented inexactness from scaling by powers of ten does not arise here.",
+    "called_code_under_test": false,
+    "code": "\"\"\"Independent reference for np.round(4.5): round-half-even at decimals=0, exact arithmetic, no NumPy.\"\"\"\nimport math\nfrom decimal import Decimal, ROUND_HALF_EVEN\nfrom fractions import Fraction\n\n\ndef round_half_even(x: Fraction, decimals: int = 0) -> Fraction:\n    scale = Fraction(10) ** decimals\n    y = x * scale\n    lo = math.floor(y)\n    frac = y - lo\n    if frac < Fraction(1, 2):\n        n = lo\n    elif frac > Fraction(1, 2):\n        n = lo + 1\n    else:\n        n = lo if lo % 2 == 0 else lo + 1\n    return Fraction(n) / scale\n\n\na = 4.5\nx = Fraction(a)  # exact value of the IEEE double\nassert x == Fraction(9, 2), x  # exactly representable, so a true tie\nr = round_half_even(x, 0)\nd = Decimal(a).quantize(Decimal(1), rounding=ROUND_HALF_EVEN)  # cross-check\nassert r == Fraction(d)\nprint(\"exact input:\", x)\nprint(\"fraction result:\", r, \"| decimal result:\", d)\nprint(\"derived_expected:\", repr(float(r)))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "4.0",
+    "method": "Exact rational arithmetic. The double 4.5 is exactly 9/2, so at decimals=0 it is a true tie between 4 and 5, and the documented round-half-to-even rule selects 4. I implemented this with fractions.Fraction and cross-checked it with decimal's ROUND_HALF_EVEN. The docs example np.round([.5, 1.5, 2.5, 3.5, 4.5]) -> [0., 2., 2., 4., 4.] agrees. I ran call.py only after the derivation; it confirmed a zero-dimensional float64 scalar on NumPy 1.26.4. I did not read peer mail, to keep this review blind."
+  },
+  "run_at": "2026-12-05T08:21:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

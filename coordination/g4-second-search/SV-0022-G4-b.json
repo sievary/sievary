@@ -1,0 +1,331 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py /tmp/claude-1000/s/504240237900/scratchpad/g4audit/candidates/SV-0022-complex-sign-magnitude G4 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G1-1.json": "ad857fbfefc1dfacb713a15ca57d8460338b0009bee0050ef5053f46b834588c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G4-b-claude-20261205T104037Z",
+    "packet_sha256": "a2cd5e1e98e62953491ee10d50d4b98891e10fd44ec22effa08a2d39fd532c78",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "b8f82f81d14a3bf3c4afbe1299a177238b8869e584f866099d9f78d9066a39a0",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Merged change that defined complex sign as z/|z| and introduced the current hypot-based loop. Its discussion covers inf and NaN cases, not hypot overflow on finite components.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/25441"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Open issue about np.sign dropping the sign of zero. Same function, different branch and mechanism.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/29485"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Closed PR for #29485. It edits only the zero-magnitude branch of the complex sign loop, so the overflow path is unchanged.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/31887"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Second closed PR with the same signed-zero title. It touches loops.c.src for zero handling; I checked only its file list and title.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/31890"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Complex sqrt near-overflow rescaling bug in npymath. A different function and mechanism.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33122"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Old report of premature overflow in complex division. A similar class of intermediate overflow, but not in sign.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/1757"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The owner's external registry describes the same failure, plus a subnormal variant, with a draft patch. It is not upstream prior art and links no upstream report of this failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/tree/HEAD/findings/numpy/numpy-009-complex-sign-magnitude"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "sign complex overflow (phrase)",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "gh search issues numpy/numpy (incl. PRs)"
+      },
+      {
+        "hits": 3,
+        "query": "np.sign complex",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "gh search issues numpy/numpy (incl. PRs)"
+      },
+      {
+        "hits": 5,
+        "query": "sign complex",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "gh search issues numpy/numpy (incl. PRs)"
+      },
+      {
+        "hits": 0,
+        "query": "complex sign overflow",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "gh search issues numpy/numpy (incl. PRs)"
+      },
+      {
+        "hits": 0,
+        "query": "sign hypot overflow",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "gh search issues numpy/numpy (incl. PRs)"
+      },
+      {
+        "hits": 7,
+        "query": "np.sign in:title",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "numpy.sign overflow in:title",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 35,
+        "query": "sign complex overflow",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 16,
+        "query": "sign hypot",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 80,
+        "query": "sign large complex",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "npy_cabs sign",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 30,
+        "query": "complex sign inf nan",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "CDOUBLE_sign",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "complex sign 1j huge",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 68,
+        "query": "complex sign wrong result",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 4,
+        "query": "complex absolute overflow sign direction",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "unit_vector complex overflow",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "np.sign in:body complex overflow",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "sign 1e308 complex",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 8,
+        "query": "sign overflow is:issue complex128",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 11,
+        "query": "complex sign diagonal",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 9,
+        "query": "complex sign hypot in:comments",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "copysign complex overflow absolute large components",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 15,
+        "query": "sign returns 1j",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "sign complex scaling frexp",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 19,
+        "query": "array api sign complex overflow",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "hypot overflows complex direction",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 8,
+        "query": "sign in:title complex",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 37,
+        "query": "sign in:title created:>2024-01-01",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 7,
+        "query": "complex overflow in:title",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 5,
+        "query": "complex created:>2026-10-01 sign",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "complex abs overflow nan sign finite is:open",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/issues API, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "complex sign overflow",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "GitHub search/commits API, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "last 15 commits, checked for a complex sign fix",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "gh api commits on main for numpy/_core/src/umath/loops.c.src"
+      },
+      {
+        "hits": 1,
+        "query": "complex sign",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "numpy main doc/source/release/2.0.0-notes.rst"
+      },
+      {
+        "hits": 0,
+        "query": "sign / complex sign fix",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "numpy main doc/source/release/2.7.0-notes.rst and doc/release/upcoming_changes listing"
+      },
+      {
+        "hits": 0,
+        "query": "numpy / sign / complex in index links and text",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "https://www.licklider.ai/engineering/"
+      },
+      {
+        "hits": 1,
+        "query": "np.sign|numpy.sign|complex sign (the one file match is unrelated)",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "bahumanyarg11/ulpaudit tarball"
+      },
+      {
+        "hits": 1,
+        "query": "np.sign|numpy.sign|complex sign; finding numpy-009 matches",
+        "run_at": "2026-12-05T10:46:23Z",
+        "where": "1337isnot1337/scientific-correctness tarball"
+      }
+    ],
+    "why": "I found no upstream issue, PR, commit, release note or maintainer statement reporting complex sign losing direction on large finite components, or calling that behaviour intended.\n\nReproduced on the pinned build (2.6.0.dev0+git20261129.61ae52f): np.sign(1.5e308+1.5e308j) returns 1j, while 1e308+1e308j gives the correct 0.707+0.707j.\n\nNot fixed on main (c8fa8d8b9a, 2026-12-04). In numpy/_core/src/umath/loops.c.src, @TYPE@_sign still computes npy_hypot(in_r, in_i). When that overflows to inf and in_r is finite, it takes the infinite-input branch and writes (0, \u00b11). I read the source for this; I did not build main.\n\nThe nearest upstream items are the definition change (#25441) and the signed-zero issue and PRs (#29485, #31887, #31890). I read the #25441 body, comments and review comments: they discuss inf and NaN handling, not overflow of finite inputs. The 2.0.0 release note states the intended definition is z/|z|, which the observed result contradicts.\n\nExternal sources: the owner's registry (1337isnot1337/scientific-correctness, numpy-009) describes this same failure. It is not upstream, links no upstream report of it, and says its own 2026-12-04 search found none. The Licklider engineering index showed no entry about NumPy complex sign. In ulpaudit, the only text match was an unrelated use of np.sign on comparison arrays in metrics.py. previous_leads was empty.\n\nLimits: GitHub search hit a rate limit early on, and I reran searches after pausing. I did not search the mailing list."
+  },
+  "run_at": "2026-12-05T10:46:23Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 39 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

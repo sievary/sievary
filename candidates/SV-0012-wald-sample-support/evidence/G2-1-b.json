@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0012",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0012-wald-sample-support G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "7827b00b5c0757ec1399a63ee7b8e62ba795e6e3558be1643591859dae20f68e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0012/G2-b-claude-20261205T074549Z",
+    "packet_sha256": "67db866f56d41c543101e185644ec3bc26d998501cb6d0a96f0a1fd937dcbf14",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "b",
+  "record_sha256": "8cea2925b959d6f00b31f8dcaf99c62ed3f2b685031e79cec5abf4758e7f4b99",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The docs do not state the support in words. I took it to be x > 0, as implied by the documented density (x^3 under a square root in the denominator) and by the standard inverse Gaussian definition the docs cite. The docs do not specify the sampling algorithm or the random stream, so individual draws cannot be derived from them. The count of negative draws does not depend on either. The printed result should be the integer 0.\n\nProcess note: I did not read the pending agent mail, to keep this gate blind, and I made no Google Tasks changes.",
+    "called_code_under_test": false,
+    "code": "# Independent reference for: count of negative values among 1000 Wald(mean=1e9, scale=2.25) draws.\n# Uses only mpmath and the stdlib; no numpy.\nimport random\nfrom mpmath import mp, mpf, sqrt, exp, log, pi, quad, ncdf, inf\n\nmp.dps = 60\nmu, lam = mpf(10)**9, mpf(9)/4\n\n# Documented density; real-valued and defined only for x > 0 (support (0, inf)).\ndef pdf(x):\n    return sqrt(lam/(2*pi*x**3))*exp(-lam*(x-mu)**2/(2*mu**2*x))\n\n# 1) All probability mass lies on (0, inf): integrate in t = log(x).\npts = [-12, -5, -2, 0, 2, 5, 10, 15, 18, 21, 24, 28, 35, 45, 60, 90, 130]\nmass = quad(lambda t: pdf(exp(t))*exp(t), pts, maxdegree=9)\nprint(\"mass on (0,inf):\", mp.nstr(mass, 25))\n\n# 2) Closed-form CDF tends to 0 as x -> 0+, so P(X < 0) = 0.\ndef cdf(x):\n    r = sqrt(lam/x)\n    return ncdf(r*(x/mu-1)) + exp(2*lam/mu)*ncdf(-r*(x/mu+1))\nfor x in (\"1e-1\", \"1e-2\", \"1e-3\"):\n    print(\"F(%s) =\" % x, mp.nstr(cdf(mpf(x)), 8))\n\np_neg = mpf(0)                       # support is x > 0\nprint(\"P(no negative among 1000):\", (1-p_neg)**1000)\n\n# 3) Illustration: own Michael-Schucany-Haas sampler in the cancellation-free form.\n#    smaller root x1 = 2*mu/(2+w+sqrt(w^2+4w)), w = mu*Z^2/lam, which is > 0 for every w >= 0.\nr = random.Random(1)\nneg = 0\nsmallest = inf\nfor _ in range(1000):\n    w = mu*mpf(r.gauss(0, 1))**2/lam\n    x1 = 2*mu/(2+w+sqrt(w*w+4*w))\n    x = x1 if mpf(r.random()) <= mu/(mu+x1) else mu*mu/x1\n    neg += x < 0\n    smallest = min(smallest, x)\nprint(\"independent sampler negatives:\", neg, \"min draw:\", mp.nstr(smallest, 8))\nprint(\"expected count:\", 0)\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "0",
+    "method": "This follows from the support of the documented distribution. Wald, or inverse Gaussian, with mean=1e9 > 0 and scale=2.25 > 0 lives only on x > 0, because the density contains sqrt(scale/(2*pi*x^3)). So P(X < 0) = 0, and the number of negative values among 1000 draws is exactly 0 for any seed or bit generator.\n\nI checked this with 60-digit mpmath:\n- The documented density integrates to 1.0 over (0, inf).\n- The closed-form inverse Gaussian CDF goes to 0 as x goes to 0+. For example, F(1e-3) is about 4.4e-491.\n- As an illustration only, my own Michael-Schucany-Haas sampler, using the cancellation-free root and the stdlib RNG, gave 0 negatives in 1000 draws, with a minimum of about 0.224.\n\nI did not run call.py."
+  },
+  "run_at": "2026-12-05T07:46:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

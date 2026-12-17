@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G2-b-claude-20261205T101908Z",
+    "packet_sha256": "164fb3104dfbff2e1e4b885320ec9983db3935adfbd4f976cad1364abf8a2c2e",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "73cc081b9736fa02322694749d544ac009475b46e9824edf468c2caa8aaf11b3",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "moments=\"k\" means Fisher (excess) kurtosis, following the scipy.stats convention for stats(); the supplied docs only say \"kurtosis('k')\". loc=0 by default. The result is finite and representable in double precision (about 7.4e77). I ran call.py only after the derivation. It printed -3.0 with an overflow RuntimeWarning, and I did not adjust the derived value.",
+    "called_code_under_test": false,
+    "code": "from mpmath import mp, mpf, exp, tanh, cosh\nmp.dps = 400\na = mpf(180)\nq = exp(-a)\nt = tanh(a/2)\n# direct series over the documented pmf (symmetric, mean 0)\nm2 = 2*t*sum(mpf(k)**2*q**k for k in range(1, 40))\nm4 = 2*t*sum(mpf(k)**4*q**k for k in range(1, 40))\nexcess = m4/m2**2 - 3\nclosed = cosh(a) + 2\nprint(repr(float(excess)), repr(float(closed)), abs(excess/closed-1))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "7.446921003909191e+77",
+    "method": "I used high-precision mpmath (400 digits) to sum the documented pmf series for the 2nd and 4th central moments (the mean is 0 by symmetry), then took m4/m2^2 - 3. This agrees with the closed form for excess kurtosis, cosh(a) + 2, to a relative difference of about 1e-401.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:19:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 7.446921003909191e+77 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

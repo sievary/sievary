@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 8,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-script.json",
+      "evidence/G6-4-review.json",
+      "evidence/G7-8-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G6-3-script.json": "70be2bdebb3bdced822571ea7c9768fc5fd0031ac777c09fc19adb4ccb2fc05e",
+      "evidence/G6-4-review.json": "d74fc8e6c81914fe9df8c7c01990aea6b852c6b696f2b8a8df45b478762da0b6",
+      "evidence/G7-8-a.json": "27a2cfbc016f078377dc994d75b54d5cbbca1a97ffca092597a5c042fae68694",
+      "patch/fix.patch": "592cb5fdf97236bac4cc9b68501dd82ce8e91e87205a881dd01a2611c2776fb8",
+      "patch/test.patch": "f52d106a145f12b3505c53019769d9982557ea357139ef8e9a0347392da84c9b",
+      "report.md": "32d392bf04daf3c086bba32453eec73794502a19137febe7918893f6f76496d9"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G8-a-claude-20261205T111941Z",
+    "packet_sha256": "8dad0ab68dae13fa1eab5a7c998f74fec6ba3c6aa3d612b9ea9d54644c17183c",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "35aecae5921c2cb6910200a0d475223a0b9dd24c62042bbcda23cce8d34e7985",
+  "result": {
+    "confusions": [
+      "\"The submitted array example returned `1.0` throughout on NumPy 2.5.5\" is unclear. \"Submitted array example\" is never defined (presumably the first reproducer call). The sentence is the main evidence that this is a regression, yet it sits under Expected. Something like \"NumPy 2.5.5 returns [1.0, 1.0, 1.0, 1.0] for this reproducer\" would be clearer. I could not check it here.",
+      "\"Regression\" first appears in the Related list (\"introduced the view that causes this regression\"). The title and body never say plainly that this is a regression, or which releases are affected and which are not.",
+      "The \"From buffer\" line in the reproducer is redundant. It round-trips the same non-native array through tobytes/frombuffer and prints identical output. One case is enough.",
+      "The Cause section says non-native timedelta64[ns] coordinates also fail (confirmed: 1.39e-17 before the patch, 1.0 after), but neither the reproducer nor the regression test covers timedelta64. A third test case or a short example would support the claim.",
+      "\"The hunks apply with offsets at the tested commit. The patch pair applies to checked main c8fa8d8b...\" is confusing and mostly padding. It does not say which base the diff was generated against, and \"patch pair\" is meaningless next to a single combined diff. \"Applies to main at c8fa8d8b\" would be enough.",
+      "\"2**56\" as the misread unit spacing is correct (1/2**56 = 1.39e-17) but is not tied explicitly to the printed output.",
+      "The Related entry for #33255 (closed, unmerged alternative) adds little for judging this bug. I could not verify its claim, or those about #33173 and #33174, offline.",
+      "The footer states that the report \"was reviewed by a person before posting\". Nothing in the materials shows that this has happened, so confirm it is true before posting."
+    ],
+    "observed_output": "NumPy 2.6.0.dev0+git20261129.61ae52f, Python 3.14.10:\nActual: [1.3877787807814457e-17, 1.3877787807814457e-17, 1.3877787807814457e-17, 1.3877787807814457e-17]\nFrom buffer: [1.3877787807814457e-17, 1.3877787807814457e-17, 1.3877787807814457e-17, 1.3877787807814457e-17]\nExpected: [1.0, 1.0, 1.0, 1.0]\nThis is character for character the output in the report. Non-native uint64 and timedelta64[ns] coordinates gave the same wrong value. Native int64, uint64 and timedelta64[ns], and non-native int32, uint32 and int16, gave 1.0.",
+    "patch_check": "The upstream/ copy of _function_base_impl.py is identical to the installed one. I copied the installed numpy into scratch/p and applied patch/fix.patch and patch/test.patch with patch -p1. Both applied, with offsets of -1 and -18 lines. The diff embedded in report.md also passes a dry run on a clean copy with the same offsets. I put scratch/p on sys.path and confirmed from numpy.__file__ that the patched copy was imported.\n\nReproducer on the patched code: Actual and From buffer are both [1.0, 1.0, 1.0, 1.0]. Non-native int64, uint64 and timedelta64[ns] all give 1.0. Non-monotonic non-native int64 coordinates with f=x, and coordinates near 2**62, also give 1.0.\n\ntest_function_base.py with the patch: 1530 passed, 73 skipped (1528 existing plus 2 new). The same tests with the original implementation and the new test: 2 failed (test_integer_spacing_non_native[int64] and [uint64], ACTUAL 1.387779e-17), 1528 passed, 73 skipped.\n\nNot checked, because this gate does not allow network access: NumPy 2.5.5 behaviour, applicability to main c8fa8d8b, and the contents of the linked PRs and issue.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported wrong output on the named commit build. The cause matches the code: viewing non-native 8-byte data as native uint64 misreads the bytes. The one-line fix gives the correct result, and the regression test fails without it and passes with it, with no other failures in test_function_base.py. The report explains the problem, why it is a bug, and the fix without other material. The remaining issues are wording and minor padding, plus external claims (NumPy 2.5.5, main, linked PRs) that I could not check offline."
+  },
+  "run_at": "2026-12-05T11:20:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0023",
+  "command": "sievary gate candidates/SV-0023-spearman-mixed-ranks G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c55c3044f5ffc4e119dad8241363fb8a4ad7a996fbafb7fffd83edc071b4c7d5",
+      "reproduce.py": "204513f0e1eb2a10a592dd4480fd718cba8ea49cd8be89f73be3ff343bfe0b76"
+    }
+  },
+  "record_sha256": "b644be99dc79505bff643f1e854974315baf3bb8c730295867dc7e1e310881f4",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T08:15:33Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0031",
+  "command": "sievary reproduce candidates/SV-0031-expectile-small-coordinates --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "fdba97b1465285718576fa3d5f79791cf2edda3071f2e21cc714b59b143a76a8",
+      "reproduce.py": "4d31ef5da3a053be19df0d4ca7335c2160e8189b47d281cb1eaa81c7724c7442"
+    }
+  },
+  "record_sha256": "84d33118a95bd01c359cc0eecdae929d3d09fd6bd51d0c30a1b3ac242c95a3a7",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "Let h be the upper observation and t the expectile between zero and h. With equal weights, \u03b1(h-t)=(1-\u03b1)t, so t=\u03b1h. All inputs and the output are exact powers of two.",
+      "expected": "2.2250738585072014e-308",
+      "head_checked_at": "2026-12-05T08:32:34Z",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"2.2250738585072014e-308\", \"detail\": \"Let h be the upper observation and t the expectile between zero and h. With equal weights, \\u03b1(h-t)=(1-\\u03b1)t, so t=\\u03b1h. All inputs and the output are exact powers of two.\"}\n",
+      "stdout_sha256": "8b598cd583a57f0c252268a80fada3b0ceeb77776a0ab245ffdaaeabe3c7b070",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "Let h be the upper observation and t the expectile between zero and h. With equal weights, \u03b1(h-t)=(1-\u03b1)t, so t=\u03b1h. All inputs and the output are exact powers of two.",
+      "expected": "2.2250738585072014e-308",
+      "observed": "0.0",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.0\", \"expected\": \"2.2250738585072014e-308\", \"detail\": \"Let h be the upper observation and t the expectile between zero and h. With equal weights, \\u03b1(h-t)=(1-\\u03b1)t, so t=\\u03b1h. All inputs and the output are exact powers of two.\"}\n",
+      "stdout_sha256": "8b598cd583a57f0c252268a80fada3b0ceeb77776a0ab245ffdaaeabe3c7b070",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:32:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0060",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0060-weighted-window-zero-crash G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-2-a.json",
+      "evidence/G2-2-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "68edc789ad08994b1ac8388396c6b645eeeb49f66adc76e60cf334640e483f22",
+      "evidence/G1-1.json": "4ee586e8332837769ca10b162c19d7c564fd80610e67a8e9fa9b5f148382b942",
+      "evidence/G2-2-a.json": "53e234ed3a93ffcad73cf5c1a61b89634c8624a28d8e19577b061943a0fff814",
+      "evidence/G2-2-b.json": "3cc9c5d87f754544a2c78d35cc52f31142fba4249414bf3615f82274c9a913fc",
+      "evidence/G3-1-a.json": "66d176995c1d3044b1ed738ba8629eef69f850dc7f8f4950692c8d4e99d65ca4",
+      "evidence/G3-1-refuter.json": "b28efbac128b3bc6b802101bf35fc355f280358482bc72fbafca50c9f3ba763d",
+      "evidence/G4-1-a.json": "bfed8d23e1e0e5053690584480821eab75013b355b6d048391903c2846a45eaf"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0060/G5-a-claude-20261205T103444Z",
+    "packet_sha256": "f2d43c5a1e9a5e0a590d6adf4297e9884fbd3294b7524989f291cf075e17a644",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "8ad05b9e45662403492488b82ce5d4b552c5e944f15425fc1f01f70acab03b25",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "Process killed by SIGFPE (signal 8); no value is returned",
+      "project": "pandas",
+      "uploaded": "2026-11-30T17:13:53.491000Z",
+      "version": "3.1.2",
+      "wheel_sha256": "e197a15ffe7a712afedbbf28cd3d4149bbf1f08a2bfad48c86141fcf22ec5d01"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "diagnostics or intermediate values",
+        "score": 1,
+        "why": "The expected result is only an all-NaN intermediate, although the crash also takes down the whole process, which is more than a display problem but does not produce a wrong reported statistic or conclusion."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "A zero-width weighted window is degenerate but explicitly admitted by validation and could come from a computed window size, with ordinary finite data; the latest release, 3.1.2, is affected, as are the pinned and main revisions."
+      },
+      "silence": {
+        "anchor": "exception with a clear message",
+        "score": 0,
+        "why": "No anchor describes a process crash, but the failure cannot go unnoticed (it has no clear message, yet nothing silent or plausible is returned), so the lowest, loudest anchor is the closest."
+      },
+      "wrongness": {
+        "anchor": "badly wrong value, NaN or inf where a finite answer exists, or an error raised on valid input",
+        "score": 2,
+        "why": "An input that window validation explicitly accepts kills the interpreter with SIGFPE, a failure at least as bad as an error on valid input, and no wrong-side-of-decision value is produced that would justify 3."
+      }
+    },
+    "scores": {
+      "consequence": 1,
+      "reach": 1,
+      "silence": 0,
+      "wrongness": 2
+    },
+    "severity": "S3",
+    "total": 4,
+    "why": "The total is 4 (2+0+1+1), band S3: real but narrow, and worth a short report if the fix is small.\n\n- **Reproduction:** on the installed pinned build (3.2.0.dev0+814.g2e82c4e), `rolling(0, win_type=\"boxcar\")` returns all-NaN for `sum` and `mean`. `var` and `std` die with a floating point exception (exit 136). The packet shows the `var` crash on 3.1.2 and main too (G1 and the latest-release run).\n- **Bug fix, no deprecation:** replacing a process crash with NaN, or even with a clear exception, removes no working behaviour. The fix appears small: guard the `win_n == 0` case in `roll_weighted_var`. That root cause comes from the G4 source inspection.\n- **Likely acceptance:** G4 records that an earlier crash in the same kernel, for windows longer than the data (#46760), was fixed by merged PR #46772. G4 also found no upstream report of this crash and no statement that it is intended. I did not read the contributing guide or do further triage online, so acceptance is a judgement from those facts.\n- **Documented support:** the report does not rely on anything documented as unsupported. Validation accepts any integer window of 0 or greater.\n\n**Limits:** the trigger is a degenerate window that few users will hit, and S3 depends on counting a process kill as more than a display problem. The report should be short and lead with the crash. It should not insist on NaN as the only correct result, since no docstring specifies it. Open PRs #55153 and #70252 would, per G4, incidentally avoid the crash, so the report could mention them.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T10:35:14Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S3 (total 4/12); worth reporting: True.",
+  "verdict": "pass"
+}

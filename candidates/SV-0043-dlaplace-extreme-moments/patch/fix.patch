@@ -1,0 +1,18 @@
+diff --git a/scipy/stats/_discrete_distns.py b/scipy/stats/_discrete_distns.py
+index 32f01e3..90cf349 100644
+--- a/scipy/stats/_discrete_distns.py
++++ b/scipy/stats/_discrete_distns.py
+@@ -1537,8 +1537,11 @@ class dlaplace_gen(rv_discrete):
+     def _stats(self, a):
+         ea = exp(a)
+         mu2 = 2.*ea/(ea-1.)**2
+-        mu4 = 2.*ea*(ea**2+10.*ea+1.) / (ea-1.)**4
+-        return 0., mu2, 0., mu4/mu2**2 - 3.
++        # mu4/mu2**2 - 3 simplifies to 2 + cosh(a), which avoids the
++        # cancellation and overflow of the ratio.
++        with np.errstate(over='ignore'):
++            kurt = 2 + cosh(np.asarray(a, dtype=np.result_type(a, np.float64)))
++        return 0., mu2, 0., kurt
+ 
+     def _entropy(self, a):
+         return a / sinh(a) - log(tanh(a/2.0))

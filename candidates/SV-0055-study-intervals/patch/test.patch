@@ -1,0 +1,32 @@
+diff --git a/statsmodels/stats/tests/test_meta.py b/statsmodels/stats/tests/test_meta.py
+index b173bbf..51cbbed 100644
+--- a/statsmodels/stats/tests/test_meta.py
++++ b/statsmodels/stats/tests/test_meta.py
+@@ -520,3 +520,27 @@ def test_conf_int_samples():
+     ci_custom = res.conf_int_samples(alpha=0.2, ci_func=lambda alpha, **kw: sentinel)
+     assert ci_custom is sentinel
+     assert res.ci_sample_distr == "ci_func"
++
++
++def test_conf_int_samples_with_cached_fallback():
++    from scipy.stats import t
++
++    from statsmodels.tools.sm_exceptions import InvalidTestWarning
++
++    effect = np.array([0.2, 0.5, 0.8])
++    variance = np.full(3, 0.04)
++    res = combine_effects(effect, variance, use_t=True)
++    with pytest.warns(InvalidTestWarning, match="requires `nobs`"):
++        res.summary_frame(use_t=True)
++
++    for nobs in (np.array([8, 12, 20]), np.array([16, 24, 40])):
++        half_width = t.ppf(0.975, nobs - 1) * np.sqrt(variance)
++        expected = (effect - half_width, effect + half_width)
++        assert_allclose(res.conf_int_samples(use_t=True, nobs=nobs), expected)
++        assert res.ci_sample_distr == "t"
++
++    summary = res.summary_frame()
++    assert_allclose(summary.iloc[:3][["ci_low", "ci_upp"]].T, expected)
++
++    custom = (effect - 0.5, effect + 0.6)
++    assert res.conf_int_samples(use_t=True, ci_func=lambda **kw: custom) is custom

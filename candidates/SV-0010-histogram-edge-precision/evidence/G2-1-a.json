@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0010",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0010-histogram-edge-precision G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "42de71dcf63447e0c033e6288a382a485dd7466997630634d3465def2dd3cd95"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0010/G2-a-codex-20261205T074346Z",
+    "packet_sha256": "3d2517e69265ed50208005b2aa44161b20d77087d98ff843f652da494462c9e2",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "1ed3fa794a0bdafb3b9b6adeff345f3067841d91355bac637f8b1b13d490d118",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": false,
+    "assumptions": "Bin membership is determined with exact equal-width edges before rounding the edges to binary64 for return. The range endpoints are adjacent binary64 values, so rounding collapses all interior edges onto those endpoints. The documentation leaves the order of rounding and counting unspecified. Applying the interval rules to the rounded edges gives [0, 0, 0, 0, 0, 10, 0, 0, 0, 10].",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nvalues = [Fraction.from_float(x) for x in [1.0, 1.0 + 2e-16] * 10]\nbin_count = 10\nlower, upper = min(values), max(values)\nwidth = (upper - lower) / bin_count\nexact_edges = [lower + i * width for i in range(bin_count + 1)]\nfloat_edges = [float(edge) for edge in exact_edges]\n\ndef counts_for(edges):\n    counts = []\n    for i, (left, right) in enumerate(zip(edges, edges[1:])):\n        if i == bin_count - 1:\n            counts.append(sum(left <= x <= right for x in values))\n        else:\n            counts.append(sum(left <= x < right for x in values))\n    return counts\n\nprint((counts_for(exact_edges), float_edges))\nprint(counts_for(float_edges))\n",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "([10, 0, 0, 0, 0, 0, 0, 0, 0, 10], [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0000000000000002, 1.0000000000000002, 1.0000000000000002, 1.0000000000000002, 1.0000000000000002])",
+    "method": "Exact rational arithmetic on the binary64 input values. Divide the default range into ten equal-width bins, count samples using the documented half-open intervals and inclusive final endpoint, and convert the edges to floats for the returned representation."
+  },
+  "run_at": "2026-12-05T07:44:22Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived value matches neither the claim nor the library within tolerance (or could not be compared).",
+  "verdict": "inconclusive"
+}

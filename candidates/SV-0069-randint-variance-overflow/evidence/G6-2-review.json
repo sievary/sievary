@@ -1,0 +1,65 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0069",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0069-randint-variance-overflow G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-2-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "9401b3fddb9f01f1991cdcbf5aeea215f92e924c36ee198aa7cbb7f0bdb2f9cd",
+      "evidence/G6-2-script.json": "640b9d655cb16d403ce912c26928d524cabfd418e46c4a954fedc3b17664111a",
+      "patch/fix.patch": "7a7b753043ccf8e4fb4d4a8368e24985dd5effadbd2a6f446f80275ab254e995",
+      "patch/test.patch": "37c4559274f368d5bd52e461c9a4b1f5891be6d6610417e2d681f38fad864bd5"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0069/G6-review-claude-20261205T173408Z",
+    "packet_sha256": "ea45d952cc24fee1384630f9af3216508b56fd6db335898f6dc96299455380ad",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "162b5028c9d7bbd83ebd0ad2577d5f2bb82ddddb3f3db85502663e5125cc9155",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "randint_gen._stats converts high and low to float64 before computing mu, d, var and kurtosis, and adds a one-line comment.",
+        "why": "Integer wrap in d*d (and in high - low for narrow dtypes) causes the claimed wrong variance, so a change here is required. Converting the bounds before subtracting is wrong, though: above 2**53 it rounds the bounds and destroys a width that was previously exact, so variance, std and kurtosis regress."
+      }
+    ],
+    "left_unfixed": [
+      "Regression from the patch: randint.stats(2**62, 2**62+10, moments='v') gave 8.25 (correct) before and gives -0.08333333333333333 after; std() goes from 2.872 to nan, and kurtosis from -1.224 to +1.2.",
+      "Regression: randint(-2**62, -2**62+100) variance was 833.25 (correct) and becomes -0.0833, with std nan.",
+      "Regression: randint(10**17, 10**17+10) variance was 8.25 (correct) and becomes 21.25; std goes from 2.87 to 4.61.",
+      "Regression: randint(10**18, 10**18+1000) variance was 83333.25 (correct) and becomes 87381.25 (checked by evaluating the patched formula).",
+      "Regression just above 2**53: randint(2**53, 2**53+3) variance was 0.6667 (correct) and becomes 1.25; kurtosis goes from -1.5 to -1.36."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch only uses np.asarray with a positional dtype and np.float64, both available under requires-python >=3.12 and numpy>=2.0.0; no newer features were found.",
+    "minimal_alternative": "Compute the width exactly in integer arithmetic before converting to float, then derive the mean from it. Sketch for `_stats`: `m2, m1 = np.asarray(high), np.asarray(low)`; if both dtype kinds are in 'iu', `d = np.asarray(m2.astype(np.uint64) - m1.astype(np.uint64)).astype(np.float64)` (modular subtraction is exact because 0 < high - low < 2**64); otherwise `d = np.asarray(m2 - m1, np.float64)`; then `mu = np.asarray(m1, np.float64) + (d - 1) / 2`, leaving var and g2 computed from the float d. Tried by monkeypatching: it gives correct variances for the claim's ranges, int8(-100, 100) and the large-offset cases above. Add a large-offset, narrow-width case such as (2**62, 2**62+10) to the test.",
+    "scope_ok": false,
+    "unrelated_changes": [],
+    "why": "The single hunk is on topic and bundles nothing unrelated, and it fixes the claimed wide-range cases (0, 2**32), (0, 10**10), int32 and int8. But it casts the bounds to float64 before subtracting, so narrow ranges at large offsets, which were correct before, now give wrong or negative variance and nan std. I confirmed this through the public randint.stats and std() by replacing _stats in the installed scipy with the patched body. The regression test has no large-offset case, so it does not catch this."
+  },
+  "run_at": "2026-12-05T17:34:48Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 5 inputs left wrong.",
+  "verdict": "fail"
+}

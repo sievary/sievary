@@ -1,0 +1,524 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G4-a-codex-20261205T070213Z",
+    "packet_sha256": "bf5af1c00c592d11a26d2fd00f46212560ab998235cba0fd2a6d95843b678a13",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "5cefd8440b8018c27ead5ed3bff79742f5be34db76d937dd7dfe1e885295df20",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "note": "Merged the integer-timestamp precision fix that introduced the native uint64 view for 64-bit coordinates. The PR and its review discussion address timestamp rounding and performance. They contain no report or maintainer decision about the resulting byte-order-dependent slope.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33174"
+      },
+      {
+        "note": "Reports incorrect slopes for large integer timestamps because converting the absolute coordinates to float64 before differencing rounds away part of the spacing.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33173"
+      },
+      {
+        "note": "Closed without merging. This alternative for the timestamp issue converted coordinates to native-order integers before taking unsigned views. Its description and tests concern timestamp precision and integer wraparound.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33255"
+      },
+      {
+        "note": "Reports unsigned modular wraparound when differencing sample values in gradient.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/15207"
+      },
+      {
+        "note": "Reports small gradient values under SCOOP. The report and discussion give no evidence involving byte order, and the report predates the relevant uint64 view.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/10380"
+      },
+      {
+        "note": "Backport of #21041. Its Unicode comparison test constructs native-order views before casting fixtures to the desired byte order. The view correction concerns test-data construction for string comparisons.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/21716"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "GET repos/numpy/numpy",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "gh API"
+      },
+      {
+        "hits": -1,
+        "query": "GET repos/numpy/numpy/contents/numpy/lib/_function_base_impl.py?ref=main",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/numpy default branch",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub repository API"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/lib/_function_base_impl.py on the default branch, lines 1160\u20131320",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub Contents API"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/lib/_function_base_impl.py on main, lines 1040\u20131460 and 965\u20131420",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub Contents API"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/lib/_function_base_impl.py at 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb, lines 1258\u20131280",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub Contents API"
+      },
+      {
+        "hits": 30,
+        "query": "gradient in:title",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues, both states"
+      },
+      {
+        "hits": 6,
+        "query": "gradient in:title",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues, open"
+      },
+      {
+        "hits": 24,
+        "query": "gradient in:title",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues, closed"
+      },
+      {
+        "hits": 25,
+        "query": "gradient in:title",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs, both states"
+      },
+      {
+        "hits": 1,
+        "query": "gradient \"byte order\"",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 1,
+        "query": "gradient \"byte order\"",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 1,
+        "query": "gradient byteswap",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 0,
+        "query": "gradient byteswap",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 0,
+        "query": "gradient \"non-native\"",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 0,
+        "query": "gradient \"non-native\"",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 2,
+        "query": "gradient endian",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 0,
+        "query": "gradient endian",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 3,
+        "query": "gradient integer spacing",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 0,
+        "query": "gradient integer spacing",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 1,
+        "query": "\"view(np.uint64)\" endian",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 0,
+        "query": "\"view(np.uint64)\" endian",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 1,
+        "query": "gradient \"integer coordinates\"",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 2,
+        "query": "gradient \"integer coordinates\"",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 1,
+        "query": "gradient \"byte order\" in:title,body,comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 1,
+        "query": "gradient \"byte order\" in:title,body,comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 2,
+        "query": "gradient endian in:title,body,comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 0,
+        "query": "gradient endian in:title,body,comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 0,
+        "query": "gradient \"non-native\" in:title,body,comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 0,
+        "query": "gradient \"non-native\" in:title,body,comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 0,
+        "query": "gradient \"big-endian\" in:title,body,comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 0,
+        "query": "gradient \"big-endian\" in:title,body,comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 2,
+        "query": "gradient \"little-endian\" in:title,body,comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 0,
+        "query": "gradient \"little-endian\" in:title,body,comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 0,
+        "query": "\"non-native\" \"view\" in:title,body",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 2,
+        "query": "\"non-native\" \"view\" in:title,body",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 0,
+        "query": "\"byte-swapped\" \"view\" in:title,body",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 1,
+        "query": "\"byte-swapped\" \"view\" in:title,body",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 5,
+        "query": "\"byte order\" \"view\" in:title,body",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy issues"
+      },
+      {
+        "hits": 5,
+        "query": "\"byte order\" \"view\" in:title,body",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "numpy/numpy PRs"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/numpy #33173 comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub issue discussion"
+      },
+      {
+        "hits": 3,
+        "query": "numpy/numpy #10380 comments",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub issue discussion"
+      },
+      {
+        "hits": 20,
+        "query": "numpy/numpy #33174 conversation and merge status",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub PR discussion and status"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/numpy #33255 closure and merge status",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub PR discussion and status"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/numpy #33174 patch",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub PR diffs"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/numpy #33255 patch",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub PR diffs"
+      },
+      {
+        "hits": 19,
+        "query": "numpy/numpy #21041 patch",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub PR diffs"
+      },
+      {
+        "hits": 19,
+        "query": "numpy/numpy #21716 patch",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "GitHub PR diffs"
+      },
+      {
+        "hits": 1,
+        "query": "Open doc/source/release on main",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "NumPy default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "Find upcoming in the release-note directory listing",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "NumPy default-branch release notes"
+      },
+      {
+        "hits": 1,
+        "query": "Open release-note index",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "NumPy development documentation"
+      },
+      {
+        "hits": 0,
+        "query": "Find gradient in the release-note index",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "NumPy development documentation"
+      },
+      {
+        "hits": 0,
+        "query": "2.5.5-notes.rst for gradient, byte-order variants, #33173 and #33174",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "NumPy default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "2.6.0-notes.rst for gradient, byte-order variants, #33173 and #33174",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "NumPy default-branch release notes"
+      },
+      {
+        "hits": 0,
+        "query": "2.7.0-notes.rst for gradient, byte-order variants, #33173 and #33174",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "NumPy default-branch release notes"
+      },
+      {
+        "hits": 7,
+        "query": "gradient path:doc/source/release",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "NumPy default-branch code search"
+      },
+      {
+        "hits": 0,
+        "query": "33174 path:doc",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "NumPy default-branch code search"
+      },
+      {
+        "hits": 0,
+        "query": "gradient path:doc/release/upcoming_changes",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "NumPy default-branch code search"
+      },
+      {
+        "hits": 1,
+        "query": "Open engineering index",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find gradient",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find byte order",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 6,
+        "query": "Find NumPy, matching lines returned",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai \"numpy.gradient\" byte order endian",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 1,
+        "query": "Open repository and upstream report list",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "ulpaudit"
+      },
+      {
+        "hits": 0,
+        "query": "Find gradient",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "ulpaudit README"
+      },
+      {
+        "hits": -1,
+        "query": "Open STATUS.md",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "ulpaudit via GitHub web"
+      },
+      {
+        "hits": -1,
+        "query": "Open ATLAS.md",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "ulpaudit via GitHub web"
+      },
+      {
+        "hits": 0,
+        "query": "STATUS.md for gradient, endian, byte order and byteswap",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "ulpaudit via GitHub Contents API"
+      },
+      {
+        "hits": 0,
+        "query": "ATLAS.md for gradient, endian, byte order and byteswap",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "ulpaudit via GitHub Contents API"
+      },
+      {
+        "hits": 1,
+        "query": "Open public registry index",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "scientific-correctness owner registry"
+      },
+      {
+        "hits": 0,
+        "query": "Find gradient in the public index",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "scientific-correctness owner registry"
+      },
+      {
+        "hits": 0,
+        "query": "Find NumPy gradient reports in the public index",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "scientific-correctness owner registry"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/numpy/numpy \"gradient\" \"byteswapped\"",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "Web search, NumPy tracker results"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/numpy/numpy \"gradient\" \"byteorder\" int64",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "Web search, NumPy tracker results"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/numpy/numpy \"gradient\" \"1.3877787807814457e-17\"",
+        "run_at": "2026-12-05T07:06:24Z",
+        "where": "Web search, NumPy tracker results"
+      }
+    ],
+    "why": "The searches found no exact or same-mechanism report and no maintainer decision treating the byte-order-dependent slope as intended. The default branch still views opposite-endian 64-bit coordinates as native uint64 before differencing. Running the fetched function body with the packet's interpreter gave four 1.0 values for native-order coordinates and four 1.3877787807814457e-17 values for numerically identical opposite-order coordinates. The installed pinned API gave the same results. [Default-branch source](https://github.com/numpy/numpy/blob/main/numpy/lib/_function_base_impl.py#L1263-L1274). A hit count of -1 marks a failed read. The GitHub connector supplied the repository metadata, source, and audit files after those reads failed."
+  },
+  "run_at": "2026-12-05T07:06:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 75 queries, 6 matches, fixed on main=False.",
+  "verdict": "pass"
+}

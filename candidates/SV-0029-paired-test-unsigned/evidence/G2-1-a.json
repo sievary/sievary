@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0029",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0029-paired-test-unsigned G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6fee7caa6de1347b8287c83d785d500fb8376f6612749ce78319e40508c0f9c4",
+      "evidence/G1-1.json": "a43a92ed0e246eaf1d8557c8848409758b9ab0d0c2a7dd465840ca3d01e25dbd"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0029/G2-a-codex-20261205T090831Z",
+    "packet_sha256": "31c401de76ce9adad10094cb071912ce1193c4ea52a4151c8b80fc668fd83ed5",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "99c2878909c474659cca6af61843123ca48890a84c4069b59c8289b23af389e9",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The paired t-test uses ordinary signed differences between the scores. The documentation does not specify subtraction dtype, and evaluating its NumPy expression literally with these uint8 inputs would wrap the negative differences.",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\nfrom fractions import Fraction\n\na = [3, 5, 8]\nb = [4, 7, 11]\ndifferences = [first - second for first, second in zip(a, b)]\nn = len(differences)\nmean = Fraction(sum(differences), n)\nvariance = sum((difference - mean) ** 2 for difference in differences) / (n - 1)\nsquared_standard_error = variance / n\n\nwith localcontext() as context:\n    context.prec = 80\n    standard_error = (Decimal(squared_standard_error.numerator) / squared_standard_error.denominator).sqrt()\n    statistic = (Decimal(mean.numerator) / mean.denominator) / standard_error\n    print(repr(float(statistic)))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "-3.4641016151377544",
+    "method": "Computed the mean and sample variance of the paired differences with exact rational arithmetic. Evaluated the resulting statistic, \u2212\u221a12, with 80-digit Decimal arithmetic and printed its float repr.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:09:00Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived -3.4641016151377544 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

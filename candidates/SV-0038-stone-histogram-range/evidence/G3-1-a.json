@@ -1,0 +1,86 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0038",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0038-stone-histogram-range G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "65c7857723373e26584ad9e2e56c8236d0685ef35fbba5d1e8564c94d9f9dabb",
+      "evidence/G1-1.json": "f8d48d247deecb86635b01e3bcfaa0bf14d6134e35c5ef44f14c171402f58ec1",
+      "reproduce.py": "0b5527417ec5d0ab4614197aea6df695985ec4e4116020081e8ad320bd83a2bf"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0038/G3-a-claude-20261205T095009Z",
+    "packet_sha256": "238441998b7a723509ce21f461a9f96af354e568e34ea68abf514c4afc66916d",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "9d336aa55121eb306dd6df59790e299b88137dba790d381fd3efd852d6f73c9c",
+  "result": {
+    "citations": [
+      {
+        "quote": "If `bins` is a string from the list below, `histogram_bin_edges` will use the method chosen to calculate the optimal bin width and consequently the number of bins (see the Notes section for more detail on the estimators) from the data that falls within the requested range. While the bin width will be optimal for the actual data in the range, the number of bins will be computed to fill the entire range, including the empty portions.",
+        "source": "numpy/lib/_histograms_impl.py:500-506 (histogram_bin_edges docstring)"
+      },
+      {
+        "quote": "'stone' Estimator based on leave-one-out cross-validation estimate of the integrated squared error. Can be regarded as a generalization of Scott's rule.",
+        "source": "numpy/lib/_histograms_impl.py:526-529"
+      },
+      {
+        "quote": "`range` affects the automatic bin computation as well. While bin width is computed to be optimal based on the actual data within `range`, the bin count will fill the entire range including portions containing no data.",
+        "source": "numpy/lib/_histograms_impl.py:548-551 (range parameter)"
+      },
+      {
+        "quote": "The number of bins is chosen by minimizing the estimated ISE against the unknown true distribution.",
+        "source": "numpy/lib/_histograms_impl.py:127-128 (_hist_bin_stone docstring)"
+      },
+      {
+        "quote": "hh = ptp_x / nbins\n        p_k = np.histogram(x, bins=nbins, range=range)[0] / n\n        return (2 - (n + 1) * p_k.dot(p_k)) / hh",
+        "source": "numpy/lib/_histograms_impl.py:154-156"
+      },
+      {
+        "quote": "return ptp_x / nbins",
+        "source": "numpy/lib/_histograms_impl.py:163"
+      },
+      {
+        "quote": "In the equations below, :math:`h` is the binwidth and :math:`n_h` is the number of bins. All estimators that compute bin counts are recast to bin width using the `ptp` of the data. The final bin count is obtained from ``np.round(np.ceil(range / h))``. The final bin width is often less than what is returned by the estimators below.",
+        "source": "numpy/lib/_histograms_impl.py:576-580 (Notes; basis of the counterargument)"
+      },
+      {
+        "quote": "Adding in a 3rd mixture that will then be completely ignored. All test values have been precomputed and the shouldn't change.",
+        "source": "numpy/lib/tests/test_histograms.py:588-590 (test_simple_range docstring; basis of the counterargument)"
+      },
+      {
+        "quote": "500:  {'fd': 15, 'scott': 16, 'rice': 32,\n                             'sturges': 20, 'auto': 20, 'stone': 80},",
+        "source": "numpy/lib/tests/test_histograms.py:597-598"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "The Notes say \"All estimators that compute bin counts are recast to bin width using the `ptp` of the data\". Stone picks a bin count and returns ptp/nbins, then the count is ceil(range/h), so a maintainer could say the code follows the documented pipeline. The public docs give no stone formula and do not say which grid the loss is scored on. test_simple_range also pins the current stone counts with an explicit range (8, 80, 80), described as values that should not change, so changing them would alter long-standing output.",
+    "why": "Inputs are ordinary: five finite floats, all inside an explicit finite range, with a documented estimator string. I ran the reproducer on 2.6.0.dev0+git20261129.61ae52f and got edges [0, 0.5, 1, 1.5, 2].\n\nCause: `_hist_bin_stone` counts samples in nbins bins spanning `range` (line 155) but returns ptp_x/nbins (line 163). The extra ptp-versus-range factor in the loss does not depend on nbins, so the chosen count (2) is the minimizer on the range grid, where each bin is 1 wide. The returned width, 0.5, is not the width that was selected.\n\nContract: the docs promise a leave-one-out ISE estimator whose width is optimal for the data in the range, with the bin count then filling the range. Width 1 beats width 0.5 on the leave-one-out loss (-13/25 against -2/25). With the same data, the returned width also falls as empty range is added: 1 for range (0,1), 0.5 for (0,2), 0.33 for (0,4), and 0.11 (90 bins for 5 points) for (0,10).\n\nThe ptp sentence in the Notes does not rescue the output. If it is applied consistently, with the count chosen over the data span and converted using that span, I get 1 bin of width 1 and edges [0, 1, 2]. Scoring and converting both over `range` gives the same edges. The 0.5 arises only from choosing the count over one span and converting it over another, which no cited sentence describes. The Notes equations also contain no stone entry.\n\nThe test pins are the weakest point for the claim. I confirmed that current code reproduces 8, 80 and 80, and that either consistent variant would change them (to 4, 40, 40 when using the range width, or 4, 18, 40 when using the data span). They are precomputed regression values and do not state that the mismatch is intended. Any report should say a fix has to update them, and that the docs do not settle which of the two consistent variants is preferred.\n\nI did not search upstream for earlier reports or maintainer statements, which is outside what this gate permits."
+  },
+  "run_at": "2026-12-05T09:52:09Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

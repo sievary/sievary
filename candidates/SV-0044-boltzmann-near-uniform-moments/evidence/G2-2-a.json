@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G2-a-codex-20261205T102516Z",
+    "packet_sha256": "5b4bac92e95a4e39f6631291933a3dac7b9fc8324b2287e743276544bc0c794c",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "0edd82bd78313c0674c806852f7e847d2002544899d879d47ea69960527286d1",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\n\n\ndef reference_mean(rate, size, precision):\n    with localcontext() as context:\n        context.prec = precision\n        rate = Decimal.from_float(rate)\n        weights = [(-rate * k).exp() for k in range(size)]\n        return sum(k * weight for k, weight in enumerate(weights)) / sum(weights)\n\n\nmean = float(reference_mean(1e-12, 4, 60))\nassert mean == float(reference_mean(1e-12, 4, 100))\nprint(repr(mean))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.49999999999875",
+    "method": "With the default loc=0, the support is 0 through 3. The common factor in the documented PMF cancels when the exponential weights are normalized. The weighted mean computed at 60 and 100 decimal digits rounds to the same Python float.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T10:25:36Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.49999999999875 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

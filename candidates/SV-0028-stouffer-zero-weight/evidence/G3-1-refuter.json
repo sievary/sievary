@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0028",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0028-stouffer-zero-weight G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f015ff38db178f9564e6d032cfdb77fb7010e75e0a43fdd171bf7f3d41e6dc8a",
+      "evidence/G1-1.json": "1bedcc8ea3c99ab80c9440c54b121baf34c54e1ac507d7b140c428f9b21330b4",
+      "reproduce.py": "d8fab6f40c16a840832d8fbe05abb189790afab77b8448d19a937c5d4ebdc292"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0028/G3-refuter-codex-20261205T090736Z",
+    "packet_sha256": "a9b075ccbf91e8d04c24ce6ebb289867f44e4da97a2fb5c8ef13339d725e02af",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "c46a86510cffc34234ea5f13fb0167d123c391546184d3cb9b2e78ed749be808",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "Optional array of weights used only for Stouffer's Z-score method. Ignored by other methods.",
+        "source": "docs.txt:27\u201329"
+      },
+      {
+        "quote": "Zi = norm.isf(pvalues)\n        # Consider `vecdot` when data-apis/array-api#910 is resolved\n        statistic = (xp.sum(weights * Zi, axis=axis)\n                     / xp_vector_norm(weights, axis=axis))",
+        "source": "scipy/stats/_stats_py.py:9102\u20139106 (installed source)"
+      }
+    ],
+    "concede": false,
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "strength": "moderate",
+    "strongest_counterargument": "The weighted Stouffer formula is undefined at this combination of inputs. A p-value of zero produces an infinite Z-score, so its weighted term is 0 \u00d7 \u221e. The claimed 0.05 is the limit with the weight held at zero. If the weight instead approaches zero as the reciprocal of the Z-score, the combined p-value approaches about 0.00409. Returning 0.05 would adopt the convention that zero weight means omission.",
+    "why": "The supplied reproducer returned NaN. Holding the weight at zero and using positive interior p-values gave approximately 0.05, as did omitting the zero-weight entry. The docs describe the null model on [0, 1] and leave the interaction between endpoint p-values and zero weights unspecified. Omission is a reasonable convention, but the evidence establishes neither a contractual requirement for it nor an explicit exclusion of this input."
+  },
+  "run_at": "2026-12-05T09:08:21Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter's argument (unsupported_input) is moderate and not conceded; needs adjudication.",
+  "verdict": "inconclusive"
+}

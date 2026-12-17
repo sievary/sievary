@@ -1,0 +1,69 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0006-randint-variance G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bcaad0e842e9e91f910b7f23733d57d23fcd56687a0c2695b2d0991022ad0ab1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G5-a-claude-20261205T075726Z",
+    "packet_sha256": "e875f08859c466d92f2ebe01123c5b2a77e6b39e5cdb471cd2e95fd91528d815",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "200ffe72f012ae3bf0934575451ced25abd95a8af548356810705222a6aced15",
+  "result": {
+    "rationale": {
+      "consequence": {
+        "anchor": "diagnostics or intermediate values",
+        "score": 1,
+        "why": "A theoretical variance with known bounds could be either an intermediate or a reported statistic, and nothing in the packet shows it driving a conclusion, so I take the lower anchor, even though `std` also becomes NaN."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "The endpoints are valid and accepted, but passing NumPy int8 scalars as `randint` shape parameters is a narrow dtype-limit case, with no evidence in the packet that it is common."
+      },
+      "silence": {
+        "anchor": "plausible-looking but odd output (NaN, obvious overflow)",
+        "score": 2,
+        "why": "My rerun confirmed that `var` emits no warning, but a negative variance is visibly impossible, so it does not qualify as silent and plausible."
+      },
+      "wrongness": {
+        "anchor": "answer on the wrong side of a decision (sign flip, p-value across 0.05, estimate outside its valid range, probability outside [0, 1])",
+        "score": 3,
+        "why": "The call returns a variance of -0.0833 where the exact value is 21.25, which has the wrong sign and is outside the valid range of a variance, so this anchor describes it more specifically than the general 'badly wrong value' anchor."
+      }
+    },
+    "scores": {
+      "consequence": 1,
+      "reach": 1,
+      "silence": 2,
+      "wrongness": 3
+    },
+    "severity": "S2",
+    "total": 7,
+    "why": "Total is 7/12, band S2. It would be 6 (S3) if wrongness were scored 2, so the decision does not depend on that choice.\n\nConditions:\n- **Bug fix:** the repair is to widen the integers before the arithmetic in `randint._stats`. It restores the documented distribution and needs no deprecation cycle.\n- **Plausible acceptance:** per G4, the related overflow in `randint._pmf` (issue #19759) was addressed by PR #21353, which widens before subtracting and adds a regression test. G4 found no upstream report or fix for the variance path.\n- **Supported behavior:** per G3, the cited documentation places no dtype restriction on the shape parameters, and the inputs pass `_argcheck`.\n\nI reran the claim on the packet interpreter (SciPy 2.0.0.dev0+git20261201.9542bb9). It gave var = -0.0833, mean = -20.5 (outside the support 100 to 115) and std = NaN with a sqrt warning.\n\nThe same lines also fail beyond int8, so a short report should say so. These cases did not raise the scores above:\n\n| Inputs | Returned variance | Correct variance | Warning |\n|---|---|---|---|\n| int8, -100 to 100 | 5.25 | 3333.25 | none |\n| int16, 0 to 300 | 2038.58 | 7499.92 | none |\n| int32, 0 to 50000 | about -1.50e8 | about 2.08e8 | none |\n| Python ints, 0 to 2**32 | -0.0833 | about 1.54e18 | none |\n\nThe Python-int case weakens the likely objection that callers should simply avoid narrow dtypes. A fix should cover it too, and widening only to int64 would not, because the squared width would still overflow.\n\nLimits before filing:\n- G1 is inconclusive on current main because the runtime revision did not match. G4 reports the same `_discrete_distns.py` blob on main and at the pinned commit, but I did not run current main.\n- I did not check SciPy's contributing guide, since it is not in the packet and this gate does not permit reading public pages. The acceptance judgment rests on G4's precedent.\n- I did not read agent mail, to keep this review confined to the packet.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T07:58:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 7/12); worth reporting: True.",
+  "verdict": "pass"
+}

@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0066",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0066-xarray-trapezoid-integer-overflow G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "43e7a3ccbcadfa6a55a1af0b7db09c7ca29d2389b8bffe638d04dba471f8e072",
+      "evidence/G1-1.json": "88ecd5e0868ca5c33503d873af62ffb450f86c3cd80c22b2ddec69c4972e8973"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0066/G2-b-claude-20261205T114840Z",
+    "packet_sha256": "5d3d8a9b89ad7b7a4c116f5902c0a33b47a62abe5f42d3f24e207e7733c92480",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "b",
+  "record_sha256": "8c564551ad84d860f9dec9698649adbd313a098c8c495bba5ec92aba466e6033",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documented \"trapezoidal rule\" is read as the mathematical rule applied to the numeric values, not as fixed-width int16 arithmetic. The docs say nothing about integer dtypes or overflow. They point to numpy.trapz as the corresponding function, but I did not treat its dtype behaviour as part of the definition. The result is given as a float because the rule divides by 2. After the derivation I ran call.py to check the output shape and type: it printed -12768.0, a float scalar. That differs from the derived value, possibly because 20000+20000 wraps in int16, but I did not inspect the implementation. The derivation was not changed.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\ny=[20000,20000]; x=[0,1]\nr=sum((Fraction(x[i+1])-x[i])*(Fraction(y[i])+y[i+1])/2 for i in range(len(x)-1))\nprint(r, repr(float(r)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "20000.0",
+    "method": "Exact rational arithmetic with fractions.Fraction, applying the composite trapezoidal rule sum((x[i+1]-x[i])*(y[i]+y[i+1])/2) to y=[20000, 20000] and x=[0, 1]. By hand: 1*(20000+20000)/2 = 20000.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T11:48:52Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 20000.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0004",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0004-weighted-expectile-endpoints G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bef315d6223e18a796f4add917e111ca7bf7f6ef7aff8b804946b8bafcdbf5ba",
+      "reproduce.py": "4f50bcf2c452e31a559cee55135fe51ada97d858dda2455a3b2ec49e91d59569"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0004/G3-refuter-codex-20261205T071650Z",
+    "packet_sha256": "2b4e6f65692edd4f0a5b33e32a675e1fd1b1a92cc2f9c9a72508176a21b4ae66",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "080e0d967e53740d7d8fdb39af098dcbef6f3bd657f3706be639a93228f27f1e",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "\\alpha \\sum_{i=1}^n w_i (a_i - t)_+ =\n    (1 - \\alpha) \\sum_{i=1}^n w_i (t - a_i)_+ \\,,",
+        "source": "[Installed SciPy source, weighted expectile equation](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:10560)"
+      },
+      {
+        "quote": "x0 = xp.min(a, axis=-1)\n    x1 = xp.max(a, axis=-1)",
+        "source": "[Installed SciPy source, root bracket](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:10625)"
+      },
+      {
+        "quote": "An integer valued weight element acts like repeating the corresponding\n        observation in `a` that many times.",
+        "source": "[Installed SciPy docstring, integer weights](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:10515)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "At alpha = 0, any value at or below the minimum positive-weight observation solves the documented equation. At alpha = 1, any value at or above the maximum positive-weight observation solves it. The raw sample extrema are therefore valid roots and could be defended as an endpoint convention.",
+    "why": "The equation leaves the endpoint choice open, but the docstring promises integer-weight replication without an endpoint exception. The implementation accepts both endpoints and brackets the root with the raw sample extrema. I reproduced [0.0, 9.0] for the weighted call and verified that the same API returns [2.0, 5.0] at those levels for the expanded sample [2.0, 5.0, 5.0]. The weighted call therefore violates the documented replication rule."
+  },
+  "run_at": "2026-12-05T07:23:37Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (intended_design) is moderate.",
+  "verdict": "pass"
+}

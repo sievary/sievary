@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0014",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0014-g-test-zero-count G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-3.json"
+    ],
+    "files": {
+      "candidate.yaml": "ad20b1845156d17ed614675519c8722e3243d414c8cf6c7dbabec1a1339506e4",
+      "evidence/G1-3.json": "9396316a8c387930ae5347e7a54ce261b91b03b70fc5bed2f491c34579880c33"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0014/G2-a-codex-20261205T090644Z",
+    "packet_sha256": "cbf6270bb873c466218e3487cd87bb58b817d7c6ddd7a0295b0be99e7deb8582",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "14bb21bd2c5bfd2ba2b4d082f401037724087c52c5804a349c9e002483ce049f",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documented five-category example with lambd=0 uses four chi-square degrees of freedom, implying a default ddof of zero. The three-category input therefore uses two degrees of freedom.",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\nfrom fractions import Fraction\n\nobserved = (0, 15, 15)\nexpected = (10, 10, 10)\ndegrees_of_freedom = len(observed) - 1\n\n# A zero observed count contributes zero by continuity of x*log(x/e).\n# With two degrees of freedom, P(ChiSquare >= D) = exp(-D/2).\n# For the log-likelihood ratio this is the product of (e/o)**o.\nassert degrees_of_freedom == 2\nexact_pvalue = Fraction(1)\nfor count, mean in zip(observed, expected):\n    if count:\n        exact_pvalue *= Fraction(mean, count) ** count\n\nrounded_statistics = []\nfor precision in (80, 160):\n    with localcontext() as context:\n        context.prec = precision\n        statistic = 2 * sum(\n            count * (Decimal(count) / Decimal(mean)).ln()\n            for count, mean in zip(observed, expected)\n            if count\n        )\n        rounded_statistics.append(float(statistic))\n\nassert rounded_statistics[0] == rounded_statistics[1]\nprint(repr((rounded_statistics[-1], float(exact_pvalue))))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "(24.327906486489862, 5.2150950508465636e-06)",
+    "method": "For lambd=0, the log-likelihood-ratio statistic is 2 * sum(o * log(o/e)), with the zero-count term set to zero by continuity. This gives 60 * log(3/2), which produced the same float at 80 and 160 decimal digits. The chi-square survival probability with two degrees of freedom is exp(-D/2), which equals (2/3)**30 and was evaluated as an exact fraction before conversion to float.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:07:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived (24.327906486489862, 5.2150950508465636e-06) without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

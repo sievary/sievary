@@ -1,0 +1,501 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 3,
+  "candidate": "SV-0008",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0008-spearman-integer-ranks G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "036c0d281f8b234dbd806930551666b6095e539e5d3c09360550fc466726564e",
+      "evidence/G1-1.json": "aad47a55d84738ce9f70d3d089872ac5f10a904b72efdddb4cebd5eb64fc32b3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0008/G4-a-codex-20261205T084003Z",
+    "packet_sha256": "fb3fd5248b2bad29642b87f6a0a4b42ae93e2674fb11909fe752b8301d1f4c13",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report must cite it under Related: https://github.com/pandas-dev/pandas/pull/69136; https://github.com/pandas-dev/pandas/blob/main/doc/source/whatsnew/v3.2.0.rst#L73-L82; https://github.com/pandas-dev/pandas/issues/69923; https://github.com/pandas-dev/pandas/pull/69924; https://github.com/pandas-dev/pandas/issues/6620; https://github.com/pandas-dev/pandas/pull/9345; https://github.com/pandas-dev/pandas/issues/3707",
+  "record_sha256": "02877b1ad53fef2e757665abc2c87f7b8b35ecfa6c90f449904126ab60495554",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Distinct integers above 2**53 acquired false ties when DataFrame.rank cast a mixed frame to a common float64 dtype before ranking. Merged commit 333a4a29 changes NDFrame.rank in pandas/core/generic.py to rank columns in their own dtype. The candidate runs Series.corr in pandas/core/series.py and nancorr/get_corr_func in pandas/core/nanops.py, bypassing NDFrame.rank.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/69136"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The release notes document the same pre-ranking precision loss for DataFrame.rank and the per-column fix from #69136 in pandas/core/generic.py, NDFrame.rank. The candidate runs pandas/core/series.py, Series.corr, and pandas/core/nanops.py, nancorr/get_corr_func.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/blob/main/doc/source/whatsnew/v3.2.0.rst#L73-L82"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The original issue linked by #69136 shows Arrow dtype loss in DataFrame.rank using small integers. The linked PR separately documents and tests false ties for large integers.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/52829"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "GroupBy.rank rounded int64 encodings of datetimelike values after an early float64 cast with missing group keys. The linked fix #69924 changes WrappedCythonOp._get_cython_vals and _call_cython_op in pandas/core/groupby/ops.py. The candidate runs Series.corr in pandas/core/series.py and nancorr/get_corr_func in pandas/core/nanops.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/69923"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged commit a225a260 preserves the int64 representation of datetimelike values in GroupBy transforms, including rank. It changes WrappedCythonOp._get_cython_vals and _call_cython_op in pandas/core/groupby/ops.py. The candidate runs pandas/core/series.py, Series.corr, and pandas/core/nanops.py, nancorr/get_corr_func.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/69924"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "GroupBy.first rounded distinct offset int64 values during an internal float cast. PR #9345 closes the issue and changes groupby aggregate and _cython_agg_blocks in pandas/core/groupby.py and the generated groupby kernels in pandas/src/generated.pyx. The candidate runs Series.corr in pandas/core/series.py and nancorr/get_corr_func in pandas/core/nanops.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/6620"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged PR closes #6620 and keeps integer inputs in integer groupby aggregation kernels where supported. The PR diff and implementation commit 5f6cbf88 change aggregate and _cython_agg_blocks in pandas/core/groupby.py and generated groupby kernels in pandas/src/generated.pyx. The candidate runs pandas/core/series.py, Series.corr, and pandas/core/nanops.py, nancorr/get_corr_func.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/9345"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The duplicate discussion for #6620 identifies premature int-to-float conversion in resampling. PR #9345 removes the unconditional cast in pandas/core/groupby.py, _cython_agg_blocks, and changes aggregate dispatch there. The minimum-int sentinel case was tracked again in #16674. The candidate runs Series.corr in pandas/core/series.py and nancorr/get_corr_func in pandas/core/nanops.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/3707"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "DataFrame.corrwith regressed on inputs with existing ties and missing values after an argsort-based Spearman optimization. The actual resolution was the revert in #49140.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/48826"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The unmerged proposal changes how DataFrame.corrwith ranks existing ties and handles missing values. The candidate's ties are created by conversion before the Spearman calculation.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/49032"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reverts the DataFrame.corrwith optimization responsible for #48826's handling of existing ties.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/49140"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "DataFrame.corr fails on string categories and can ignore the declared ordering of numeric categories. The report concerns categorical ordering.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/60306"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed fix maps ordered categoricals to category codes for Spearman and Kendall, including in Series.corr. Ordinary int64 inputs still reach the same float conversion.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/62880"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Corrects rounding after mean-centering for Pearson correlation in pandas/core/nanops.py, _pearson_corr. The claimed Spearman failure happens during input conversion before ranking.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/69652"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes a matrix-product fast path for finite DataFrame.corr inputs and addresses numerical errors in Pearson correlation. The Spearman branch still receives data after the frame's float conversion.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/71928"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes new DataFrame.to_numpy defaults for extension columns. Its precision safeguards for internal callers, including row-wise rank, address conversions introduced by that proposal. Series.corr's explicit float conversion remains.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/72240"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry lists PANDAS-003 and links its own issue #18. The registry entry has no pandas issue or PR link for this claim.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry describes the same rank-correlation failure and links a registry-local draft patch and a pandas source revision. It links no pandas issue or PR reporting this case.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/issues/18"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The article URL was inaccessible directly. The Licklider engineering index describes premature conversion creating false ties in SciPy's Mann\u2013Whitney U test. The corresponding upstream report is SciPy #26658. No pandas report for this case appeared in the index.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/scipy-mannwhitneyu-integer-order-loss/"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "SciPy's Mann\u2013Whitney U input validation creates artificial ties by converting large int64 inputs to float before ranking. SciPy closed its own report as wontfix. The candidate loses precision in pandas before SciPy's Spearman function receives the inputs.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26658"
+      }
+    ],
+    "queries": [
+      {
+        "hits": -1,
+        "query": "repo:pandas-dev/pandas \"Series.corr\" Spearman (rejected because an issue or PR qualifier is required)",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 12,
+        "query": "repo:pandas-dev/pandas is:issue \"Series.corr\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 15,
+        "query": "repo:pandas-dev/pandas is:pull-request \"Series.corr\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue spearman \"precision\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pandas-dev/pandas is:pull-request spearman \"precision\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 7,
+        "query": "repo:pandas-dev/pandas is:issue spearman \"int64\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 22,
+        "query": "repo:pandas-dev/pandas is:pull-request spearman \"int64\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pandas-dev/pandas is:issue spearman \"ties\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pandas-dev/pandas is:pull-request spearman \"ties\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 97,
+        "query": "repo:pandas-dev/pandas is:issue \"int64\" \"float64\" \"precision\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 95,
+        "query": "repo:pandas-dev/pandas is:pull-request \"int64\" \"float64\" \"precision\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue \"large integers\" \"rank\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pull-request \"large integers\" \"rank\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:pandas-dev/pandas is:issue \"53\" spearman",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 16,
+        "query": "repo:pandas-dev/pandas is:pull-request \"53\" spearman",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue spearman \"constant\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 6,
+        "query": "repo:pandas-dev/pandas is:pull-request spearman \"constant\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 8,
+        "query": "repo:pandas-dev/pandas is:issue spearman in:title",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 12,
+        "query": "repo:pandas-dev/pandas is:pull-request spearman in:title",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"corr\" \"large integers\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pull-request \"corr\" \"large integers\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue \"corr\" \"loses precision\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pull-request \"corr\" \"loses precision\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"rank correlation\" \"float64\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pull-request \"rank correlation\" \"float64\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"correlation\" \"large offset\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pull-request \"correlation\" \"large offset\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"rank\" \"false ties\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pull-request \"rank\" \"false ties\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pandas-dev/pandas is:issue \"Series.corr\" spearman in:body,comments",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pandas-dev/pandas is:pull-request \"Series.corr\" spearman in:body,comments",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": -1,
+        "query": "GET repos/pandas-dev/pandas (connection error)",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "gh REST API"
+      },
+      {
+        "hits": 1,
+        "query": "GET repos/pandas-dev/pandas/branches/main",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST API"
+      },
+      {
+        "hits": 4,
+        "query": "pandas/core/series.py, pandas/core/nanops.py, pandas/core/frame.py, pandas/core/algorithms.py",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub default-branch contents"
+      },
+      {
+        "hits": 2,
+        "query": "pandas/core/series.py and pandas/core/nanops.py at 2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub pinned-commit contents"
+      },
+      {
+        "hits": 12,
+        "query": "v3.2.0.rst and v3.1.0.rst, including corr, corrwith, Spearman, Kendall, #52829 and #69923",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "pandas default-branch release notes"
+      },
+      {
+        "hits": 14,
+        "query": "Registry README and issue #18, pandas v3.2.0 release-note anchor, pandas issues #48826 #60306 #6620 #69923, pandas PRs #49032 #62880 #69136 #69652 #69924 #71928 #72240",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub supplied leads"
+      },
+      {
+        "hits": 3,
+        "query": "PR #69136 commit 333a4a29, PR #69924 commit a225a260, and PR #9345 implementation commit 5f6cbf88",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub fix commits"
+      },
+      {
+        "hits": -1,
+        "query": "PR #9345 merge SHA 2dfb242289fa5d910e67effebb869e7a46002f1b (API returned 422, PR diff and implementation commit retrieved)",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub fix commits"
+      },
+      {
+        "hits": 0,
+        "query": "pandas",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "Spearman",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "Mann\u2013Whitney U integer-conversion report",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": -1,
+        "query": "https://www.licklider.ai/engineering/scipy-mannwhitneyu-integer-order-loss/ (direct URL and alternate forms inaccessible)",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "Public web and shell fetch"
+      },
+      {
+        "hits": 1,
+        "query": "site:licklider.ai \"Mann\u2013Whitney U\" \"integer\" Licklider",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/pandas-dev/pandas spearman correlation distinct \"large integers\" float64 \"Series.corr\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 7,
+        "query": "site:github.com/pandas-dev/pandas spearman \"2**53\" correlation rank int64",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 3,
+        "query": "site:github.com/scipy/scipy mannwhitneyu \"integer\" exact ties 2**53 Licklider",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 1,
+        "query": "\"Large integers can change SciPy\u2019s Mann\u2013Whitney U decision\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 0,
+        "query": "\"scipy-mannwhitneyu-integer-order-loss\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy is:issue mannwhitneyu \"integer\"",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "GitHub REST search"
+      },
+      {
+        "hits": 0,
+        "query": "pandas or Spearman",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "ulpaudit README.md, ATLAS.md and STATUS.md"
+      },
+      {
+        "hits": 2,
+        "query": "PANDAS-003 and issue #18, including upstream report references",
+        "run_at": "2026-12-05T08:45:35Z",
+        "where": "scientific-correctness README.md and issue tracker"
+      }
+    ],
+    "why": "Pandas PR #69136 documented and fixed the same pre-ranking int64-to-float64 precision loss in DataFrame.rank. The gate fails on that same-mechanism report even though its fix bypasses Series.corr. I found no exact pandas report or maintainer decision about this Series.corr case. On main at 6a5ad6da25e7e16bc928db2102b9c5a2bae21275, Series.corr still converts both arrays to float before nanops dispatches to scipy.stats.spearmanr, matching the pinned path. A numerical check with the packet interpreter gave 1.0 on distinct int64 inputs and NaN after the float conversion. The GitHub connector supplied the upstream evidence after gh failed to connect. The Licklider article was inaccessible directly, so its classification uses the engineering index and the corresponding SciPy issue. ulpaudit covers special functions and yielded no pandas or Spearman match. A hit count of -1 marks an unavailable query or read."
+  },
+  "run_at": "2026-12-05T08:45:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 52 queries, 0 blocking upstream matches, 7 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

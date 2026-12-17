@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0041",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0041-slerp-coincident-off-sphere G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "evidence/G1-1.json": "14259e9c201ef4df470be0983ccdaaf40e56ac2c670c343ea371d03210a9ea3a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0041/G2-a-codex-20261205T100400Z",
+    "packet_sha256": "dc1fd3b2ca51552fa13e422bb37fea1e9a46558b3d5e28591ad4862fd69fc37c",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "18fb77870ea79746fac83081de3f68e6a841d02ddb934cb07da3bfb5d321ec84",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nstart = [2.0, 0.0]\nend = [2.0, 0.0]\n\ntry:\n    for endpoint in (start, end):\n        squared_norm = sum(Fraction(component) ** 2 for component in endpoint)\n        if squared_norm != 1:\n            raise ValueError(\"Endpoint is outside the unit sphere\")\nexcept ValueError as error:\n    print(repr((type(error).__name__,)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "('ValueError',)",
+    "method": "Exact rational arithmetic gives a squared norm of 4 for each endpoint. The documented unit-sphere requirement implies that the call raises ValueError. The tuple records the exception type.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:04:23Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived value matches neither the claim nor the library under 'exact'.",
+  "verdict": "inconclusive"
+}

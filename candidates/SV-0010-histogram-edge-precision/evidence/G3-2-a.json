@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0010",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0010-histogram-edge-precision G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "42de71dcf63447e0c033e6288a382a485dd7466997630634d3465def2dd3cd95",
+      "reproduce.py": "647c82a6db0b91bff035681c5042b2c1b5149f221200d31b07448cac63af7101"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0010/G3-a-claude-20261205T075041Z",
+    "packet_sha256": "9136a1be00a222a04599424fb6c960d7366f1c4af9b7c15002198b6675577895",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "a",
+  "record_sha256": "acacb98754655e28332dd3d4d6770ad92a066ef279fccca69ad9fa236e7282d3",
+  "result": {
+    "citations": [
+      {
+        "quote": "If `bins` is an int, it defines the number of equal-width\n    bins in the given range (10, by default).",
+        "source": "https://numpy.org/doc/1.26/reference/generated/numpy.histogram.html (claim contract; also docs.txt and numpy/lib/histograms.py:688-689)"
+      },
+      {
+        "quote": "If not provided, range\n    is simply ``(a.min(), a.max())``.",
+        "source": "docs.txt (parameter `range`)"
+      },
+      {
+        "quote": "sequence, it defines a monotonically increasing array of bin edges,\n        including the rightmost edge, allowing for non-uniform bin widths.",
+        "source": "numpy/lib/histograms.py:690-691"
+      },
+      {
+        "quote": "if np.any(bin_edges[:-1] > bin_edges[1:]):",
+        "source": "numpy/lib/histograms.py:430"
+      },
+      {
+        "quote": "All but the last (righthand-most) bin is half-open.  In other words,\n    if `bins` is::\n\n      [1, 2, 3, 4]\n\n    then the first bin is ``[1, 2)`` (including 1, but excluding 2) and\n    the second ``[2, 3)``.  The last bin, however, is ``[3, 4]``, which\n    *includes* 4.",
+        "source": "numpy/lib/histograms.py:735-742"
+      },
+      {
+        "quote": "# Fast algorithm for equal bins\n        # We now convert values of a to bin indices, under the assumption of\n        # equal bin widths (which is valid here).",
+        "source": "numpy/lib/histograms.py:801-803"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is a limit of float64, not a defect. The data span exactly one ULP, so no float64 array can hold 10 distinct equal-width bins. Each returned edge is the nearest float64 to the exact equal subdivision (checked with Fraction), the same rounding any linspace-based edge gets. \"Equal-width\" describes the requested subdivision up to rounding. The docstring promises neither strictly increasing edges nor a ValueError for ranges that are too narrow. Repeated edges are also tolerated for explicit bins, since line 430 rejects only decreasing edges. Asking for resolution finer than the dtype is the caller's responsibility.",
+    "why": "Reproduced on numpy 1.26.4: 20 finite float64 samples with bins=10 return 11 edges with only two distinct values, so 9 of the 10 widths are zero.\n\nContract: read literally, the returned widths (nine 0, one 2.2e-16) are not the documented \"equal-width bins\". The input uses documented types and arguments, and the docs state no minimum data span.\n\nCounterargument: it is not defeated for the claim as framed. No float64 result can satisfy \"equal-width\" within the data's range, and nothing in the supplied docstring or the 1.26.4 histogram source I read promises rejection or says what happens when the edges cannot be represented. The claimed remedy (\"reject\") is therefore undocumented. \"Valid widths\" cannot be achieved without changing the range or precision. The docs are silent on this case, so the verdict is inconclusive.\n\nA sharper defect that this claim and its reproducer do not state (verified here): np.histogram returns counts [0,10,0,0,0,0,0,0,0,10]. The first 10 are counted in bin 1, whose returned edges are [1.0, 1.0). Under the documented half-open rule that bin must be empty. Passing the same returned edges back as explicit bins gives [0,0,0,0,0,10,0,0,0,10]. The likely cause is that the fast path assumes usable equal-width bins (lines 801-803) and corrects an index by only one step upward (lines 849-851).\n\nThat miscount is a much stronger contract violation than the existence of zero-width edges. It does not by itself show that the request must be rejected, since correcting the count assignment would leave the zero-width edges in place. It should be restated as its own claim and re-gated.\n\nPossibly already addressed upstream: reproduce.py looks for a \"Too many bins for data range\" ValueError, which a search of the installed 1.26.4 source did not find. I did not check other versions or upstream, so confirm this before any report."
+  },
+  "run_at": "2026-12-05T07:52:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

@@ -1,0 +1,46 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 3,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-4.json"
+    ],
+    "files": {
+      "candidate.yaml": "52eae648c0c8724988e52198d6837201e87bc2bf664a3b95b92446d9a32e3d43",
+      "evidence/G1-4.json": "98aeba808784b683c8df28b053974e9d60e6da987e74640e790e320bb08644c3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G4-a-codex-20261205T083001Z",
+    "packet_sha256": "b1f1c5efc93bfbd17269ca469b7f27e2f10cdb901d8a5e5ce1c1ac19b823a467",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "9fbd1b542948b4314a9663a1e553c64745f6ef270cff128babdc0a53cad20ddf",
+  "result": {
+    "error": "output failed schema: G4 matches.14: 'discusses_this_api' is a required property",
+    "fixed_on_main": null,
+    "matches": null,
+    "queries": null
+  },
+  "run_at": "2026-12-05T08:35:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Agent run failed: output failed schema: G4 matches.14: 'discusses_this_api' is a required property",
+  "verdict": "inconclusive"
+}

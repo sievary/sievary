@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0008",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0008-spearman-integer-ranks G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "036c0d281f8b234dbd806930551666b6095e539e5d3c09360550fc466726564e",
+      "reproduce.py": "22a2b2816171f6c0d6a944607ae6ccd1b7c0addb16cae826b9bf4c7f28a77908"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0008/G3-a-claude-20261205T073526Z",
+    "packet_sha256": "14fa39302f3c6a4504c03572b4168d3bd595a80dc9143bdc0bf09ecad34b4503",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "5c8e0a7f88fea56151fa08aa40d0735754c8538b10f8a053c4316cb344f0c1e3",
+  "result": {
+    "citations": [
+      {
+        "quote": "- spearman : Spearman rank correlation",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/series.py:3089"
+      },
+      {
+        "quote": "* `Spearman's rank correlation coefficient <https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient>`_",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/series.py:3116"
+      },
+      {
+        "quote": "If the input is a constant array, the correlation is not defined in this case,\n        and ``np.nan`` is returned.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/series.py:3138-3139"
+      },
+      {
+        "quote": "this_values = this.to_numpy(dtype=float, na_value=np.nan, copy=False)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/series.py:3149"
+      },
+      {
+        "quote": "mat = data.to_numpy(dtype=float, na_value=np.nan, copy=False)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/frame.py:16683"
+      },
+      {
+        "quote": "# Integers with magnitude <= 2**53 are exactly representable as float64; above\n# this a 64-bit int cast to float64 may collide with a distinct value.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/algorithms.py:536-537"
+      },
+      {
+        "quote": "float64, losing precision for values above 2**53 and giving the wrong\n        # idxmin/idxmax/min/max (GH#64478).",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/nanops.py:218-220"
+      },
+      {
+        "quote": "np.quantile casts to float64, which loses precision for large int64 values",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/pandas/core/array_algos/quantile.py:251"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "pandas computes correlations in float64. Series.corr casts both inputs to float before any method runs (series.py:3149-3150), and DataFrame.corr does the same (frame.py:16683). int64 values above 2**53 are not all representable in float64, so 2**60, 2**60+1 and 2**60+2 become one value. The data being correlated is then constant, and NaN with a ConstantInputWarning is the expected result. A maintainer could call this an ordinary double-precision limit of a float-returning statistic. It affects Pearson, Kendall and DataFrame.corr too, and nothing promises exact integer arithmetic. Callers can subtract an offset or run x.rank().corr(y.rank()), and both approaches give 1.0 here.",
+    "why": "I reproduced the result on pandas 3.2.0.dev0+814.g2e82c4e: Spearman returns nan. The cause is the float cast at series.py:3149, which collapses the three integers into one float64 value before SciPy ranks them.\n\nContract: the docstring promises \"Spearman rank correlation\" and links its definition. By that definition, three distinct increasing values against 1, 2, 3 give 1.0. The input is not constant, so the documented NaN case does not literally cover it. This promise comes from the definition of the named statistic. The docstring says nothing either way about numeric precision or float64 conversion.\n\nInputs: an int64 Series with representable values is ordinary input, and I found no documented dtype or magnitude limit. Series.rank gives [1, 2, 3] on x. SciPy's spearmanr gives 1.0 when both raw arrays are int64, but nan when y is float64.\n\nCounterargument: no citation I found defeats the float64-computation argument. The installed source comments show pandas treating collisions above 2**53 as defects in other operations (idxmin/idxmax/min/max, quantile; algorithms.py also guards against them). Those are internal comments about other functions and do not set the contract for corr. The explicit cast could be deliberate, for example to handle missing values, but nothing I read documents that large integers are expected to lose their order in correlations. I searched only the installed package, which includes no .rst user guide, and opened no upstream pages.\n\nThe documentation is therefore silent on the deciding question, so the verdict is inconclusive. I did not read the Agent Mail inbox, to keep this review independent."
+  },
+  "run_at": "2026-12-05T07:36:58Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

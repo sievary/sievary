@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 6,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-5-review.json",
+      "evidence/G6-5-script.json",
+      "evidence/G7-6-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G6-5-review.json": "021779804efe1e7f38e8d0773b243af783f3bd93e6232487d5d19944cfbb302c",
+      "evidence/G6-5-script.json": "db8435a710190d445a22219a67471cfcd6e99545f2e04f2475e78200828a20ad",
+      "evidence/G7-6-a.json": "a76714c24e576c3e04c56a1c00078bd4add7a5bde06a049c0c936ac5b6ecb3f4",
+      "patch/fix.patch": "ffe3d5cb983e245b51658f0db3dfcd7b2453b252c4c7343d0f2a7272de88fd9d",
+      "patch/test.patch": "3eb8c96f544639739b945ba0f9f0723ccaa17d7d883c85095e4210402e249374",
+      "report.md": "b617387ae7567bc9e9cdf57a2f05347bff3eb1ee8cb0eadaae50435d09bcf5f2"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G8-a-claude-20261205T170414Z",
+    "packet_sha256": "50130a0a51a1198a76ed44b011143ae03b6c1942fc9ccf50c79593251c00b88b",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "dae86950ce13e780db0e7d9ccac40bdb54860029fb40ab91d207e651519436a1",
+  "result": {
+    "confusions": [
+      "np.ma.corrcoef is also affected and fixed: on the pristine code, corrcoef of [[0,1,2],[0,1j,2j]] gives [[1.0, --], [--, --]] with a ComplexWarning, while np.corrcoef gives [[1, -1j], [1j, 1]]. The title and text mention only cov, although the new tests parametrize over corrcoef.",
+      "'Without masked values' and 'unmasked complex128 arrays' may suggest masked complex input behaves differently. It is also wrong before the fix (a masked purely imaginary vector gave 0.0) and correct after it. No regression test covers masked complex data.",
+      "'Users analyzing complex signals get estimates based only on the real components' is accurate, but a mixed real x and complex y example would show more plainly that cross-covariances are lost too.",
+      "The sentence about the repeated masked-element UserWarning is terse. It does not say that this is the existing float-conversion warning emitted one extra time because np.iscomplexobj/np.asarray converts the list, or whether a maintainer should care.",
+      "'Both diffs apply to main' refers to two diffs, but the report shows one combined Patch block.",
+      "The claims about NumPy 2.5.5, applicability to main at c8fa8d8, and what #15601 and #26285 contain cannot be checked from the packet.",
+      "The footer says the report 'was reviewed by a person before posting'. Nothing in the packet shows that this has happened, so confirm it is true before posting.",
+      "Complex values in an object-dtype array still raise TypeError after the patch, as before. The report does not mention this limit; it is minor."
+    ],
+    "observed_output": "Report reproducer on the installed NumPy 2.6.0.dev0+git20261129.61ae52f (Python 3.14.10): \"Actual: 0.0 / Expected: (1+0j) / ComplexWarning\", matching the report exactly. On a patched copy: \"Actual: (1+0j) / Expected: (1+0j)\", with no warning.",
+    "patch_check": "I copied the installed numpy and numpy.libs into scratch/pristine and scratch/patched and put the upstream/ extras.py in each. I applied fix.patch and test.patch with `patch -p1` to the patched copy, and only test.patch to the pristine copy. Each ran with PYTHONPATH set to its copy, and the printed __file__ confirmed which one was imported. The reproducer was wrong on pristine and correct on patched. test_extras.py gave 5 failed and 146 passed on pristine (the 5 failures are the new tests), and 151 passed on patched. Extra checks on patched code: complex corrcoef, masked complex cov, and real x with complex y gave correct results. The diff embedded in the report is identical to fix.patch plus test.patch. The quoted docstring and the cited lines 1671, 1697 and 1728-1729 match upstream/extras.py. A list containing np.ma.masked passed as 2-D x gave 2 UserWarnings before and 3 after, consistent with the report's note about a repeated warning. Not checked: the NumPy 2.5.5 claim, applying to main at c8fa8d8, and the linked issue and PR.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported wrong output, and the patch corrects it. The new tests fail before the fix and pass after, with the existing test_extras.py tests still passing. The report explains the problem, the documented contract it breaks (parity with numpy.cov), the cause and the fix without needing other material. The remaining points are minor omissions, wording issues and claims that can't be checked from the packet; the most useful addition would be saying that corrcoef is affected too."
+  },
+  "run_at": "2026-12-05T17:04:59Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

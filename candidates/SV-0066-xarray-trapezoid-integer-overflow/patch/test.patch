@@ -1,0 +1,50 @@
+diff --git a/xarray/tests/test_dataset.py b/xarray/tests/test_dataset.py
+--- a/xarray/tests/test_dataset.py
++++ b/xarray/tests/test_dataset.py
+@@ -8743,6 +8743,46 @@
+         da.cumulative_integrate("x2d")
+ 
+ 
++@pytest.mark.parametrize(
++    "coord, values",
++    [
++        ([0, 1], [True, True]),
++        ([0, 1], np.array([20_000, 20_000], dtype="int16")),
++        ([0.0, 1.0], np.array([2**63 - 1, 2**63 - 1], dtype="int64")),
++        ([0.0, 1.0], np.array([2**64 - 1, 2**64 - 1], dtype="uint64")),
++        ([0.0, 1.0], np.array([-(2**63), 2**63 - 1], dtype="int64")),
++        (np.array([8, 7], dtype="uint8"), [1.0, 1.0]),
++        (np.array([2**63 + 7, 2**63 + 6], dtype="uint64"), [1.0, 1.0]),
++        (np.array([-(2**63), 2**63 - 1], dtype="int64"), [1.0, 1.0]),
++    ],
++    ids=[
++        "boolean",
++        "int16",
++        "int64",
++        "uint64",
++        "opposite-signs",
++        "descending-uint8",
++        "adjacent-uint64",
++        "wide-int64",
++    ],
++)
++def test_trapezoid_integral_inputs(
++    use_dask: bool, coord: ArrayLike, values: ArrayLike
++) -> None:
++    # Python integers preserve the coordinate difference and the sample sum.
++    x0, x1 = map(int, coord)
++    y0, y1 = map(int, values)
++    expected = (x1 - x0) * (y0 + y1) / 2
++    da = xr.DataArray(values, dims="x", coords={"x": coord})
++    if use_dask:
++        da = da.chunk({"x": 1})
++    assert_equal(da.integrate("x").compute(), xr.DataArray(expected))
++    assert_equal(
++        da.cumulative_integrate("x").compute(),
++        xr.DataArray([0.0, expected], dims="x", coords={"x": coord}),
++    )
++
++
+ def test_trapezoid_datetime(use_dask, use_cftime) -> None:
+     rs = np.random.default_rng(42)
+     coord: ArrayLike

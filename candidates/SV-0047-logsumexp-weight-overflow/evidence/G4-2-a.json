@@ -1,0 +1,343 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0047",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0047-logsumexp-weight-overflow G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "31a5e3a4caddda3108ca3249223897644d339fa5e74345ab7b982e698661547b",
+      "evidence/G1-1.json": "409eba79e2cab41043418215040e5a41c9545a3686c0b88307955665ca8a2b72"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0047/G4-a-codex-20261205T101815Z",
+    "packet_sha256": "374a9f7fccfac240397a9458390f7e113e6208da01172705275d26cc3a3ebedd",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "eacf8ffebc1c4ea7e7b341519dd61a21c9df2766494d6e48d0b06228fa84d6b4",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Equal exponents with opposite signed weights make the leading-weight sum exactly zero. The packet has a single leading exponent with a nonzero positive weight. Its mathematically defined ratio overflows in binary64.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26340"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The open proposal changes logsumexp and _logsumexp in scipy/special/_logsumexp.py to handle exactly cancelled leading terms. Running the proposal's source gave 999.0 for the cancellation report and inf for the packet inputs.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26342"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "This closed, unmerged alternative changes logsumexp and _logsumexp in scipy/special/_logsumexp.py to skip leading groups with exactly zero total weight. Running the proposal's source gave 999.0 for the cancellation report and inf for the packet inputs.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26468"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The reported unweighted call loses a small correction when adding it to 1. The example is logsumexp([0, -40]).",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/18295"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Superseded precision proposal for #18295. It separates the leading terms to preserve a small correction with log1p.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/18424"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged precision improvement for #18295 introduced the division by the leading weight sum in _logsumexp. Its source comment suggests incorporating weight magnitude into the shift as a possible enhancement. The report and review concern loss of small corrections and do not report overflow of the ratio with a positive nonzero leading weight.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21597"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The maximum exponent has a negative weight. The reported NaN came from taking a logarithm of a negative quantity with return_sign=False.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/22903"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The fix for #22903 separates sign and magnitude unconditionally in _logsumexp after the remainder has already been divided by the leading weight sum.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/22910"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a phase discrepancy for an explicitly infinite complex input and led to #22607.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/22601"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Added the direct exponential fallback to handle complex infinities. The packet's finite exponents overflow in that fallback after the scaled calculation has already overflowed.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/22607"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The NumPy performance proposal skips the fallback when the scaled output is finite. The packet's output is already infinite at that check.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/25348"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "An exactly zero weight allowed the largest exponent to set the shift and underflow the surviving term. Main now masks zero weights before selecting the maximum. The packet's two positive weights both survive that masking.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/4702"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry's SCIPY-019 write-up documents the same positive-weight overflow with return_sign=True. It links SciPy's precision, sign-handling, and exact-cancellation work. It supplies no upstream report of overflow with a nonzero leading weight.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness#readme"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 57,
+        "query": "repo:scipy/scipy is:issue logsumexp",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 89,
+        "query": "repo:scipy/scipy is:pr logsumexp",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy logsumexp overflow",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub REST search (HTTP 422, retried with separate issue and PR qualifiers)"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy is:issue logsumexp overflow",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy is:pr logsumexp overflow",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:issue logsumexp weighted",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr logsumexp weighted",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue logsumexp \"weight\" \"largest\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:pr logsumexp \"weight\" \"largest\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:issue logsumexp cancellation",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy is:pr logsumexp cancellation",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:issue logsumexp underflow",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:pr logsumexp underflow",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue logsumexp \"tiny weight\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr logsumexp \"tiny weight\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue logsumexp \"log of\" \"magnitude\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy is:pr logsumexp \"log of\" \"magnitude\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:issue logsumexp in:comments overflow",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue comment search"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:pr logsumexp in:comments overflow",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR comment search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue logsumexp \"weight magnitude\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr logsumexp \"weight magnitude\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue logsumexp \"1e250\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr logsumexp \"1e250\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue logsumexp \"scaling factor\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr logsumexp \"scaling factor\"",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 19,
+        "query": "Search 1.15.0 through 1.18.1 for logsumexp and the lead issue and PR numbers (matching lines)",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub Contents API, SciPy main release notes"
+      },
+      {
+        "hits": 1,
+        "query": "repos/scipy/scipy/contents/scipy/special/_logsumexp.py",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub Contents API, SciPy default branch"
+      },
+      {
+        "hits": 1,
+        "query": "repos/scipy/scipy/contents/scipy/special/_logsumexp.py?ref=9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub Contents API, pinned SciPy revision"
+      },
+      {
+        "hits": 7,
+        "query": "Read the listed upstream leads #18295, #22903, #26340, #21597, #22607, #26342, and #26468 and inspect their discussions and available patches",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "SciPy GitHub tracker"
+      },
+      {
+        "hits": 0,
+        "query": "logsumexp, log-sum-exp, weighted sum, cancellation, special.logsumexp",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "logsumexp",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "bahumanyarg11/ulpaudit README and upstream report table"
+      },
+      {
+        "hits": 1,
+        "query": "logsumexp",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "1337isnot1337/scientific-correctness README"
+      },
+      {
+        "hits": 0,
+        "query": "SV-0047",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "1337isnot1337/scientific-correctness README"
+      },
+      {
+        "hits": 1,
+        "query": "Read the linked SCIPY-019 write-up for links to the SciPy tracker",
+        "run_at": "2026-12-05T10:22:32Z",
+        "where": "GitHub Contents API, scientific-correctness registry"
+      }
+    ],
+    "why": "The upstream searches and main-branch release notes yielded no report of overflow from dividing by a finite, nonzero leading weight and no maintainer decision accepting that result. The cancellation reports concern division by zero from exact cancellation. Both proposed cancellation fixes still returned inf for this input. The default-branch file matched the pinned file byte for byte, and executing it with the packet interpreter returned inf instead of 1575.6462732485115. The CLI could not connect, so the source and searches were verified through the GitHub connector. The Licklider engineering index and ulpaudit report list had no matching logsumexp entry."
+  },
+  "run_at": "2026-12-05T10:22:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 34 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

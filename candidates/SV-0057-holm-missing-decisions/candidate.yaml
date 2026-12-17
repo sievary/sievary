@@ -1,0 +1,52 @@
+schema: sievary.candidate/v0
+id: SV-0057
+title: multipletests with method="holm" rejects the hypothesis whose p-value is NaN
+target:
+  project: statsmodels
+  repo: https://github.com/statsmodels/statsmodels
+  pinned_commit: 278ff9950636cdd4939b4055e339a8e681d79cab
+  api: statsmodels.stats.multitest.multipletests
+  source_paths:
+  - statsmodels/stats/multitest.py
+claim:
+  summary: For p-values [0.002, nan, 0.001] at alpha 0.05, Holm and Holm-Sidak return reject = [True, True,
+    True], although the corrected p-value of the middle test is NaN. Only the two finite hypotheses meet
+    their step-down thresholds, so the result should be [True, False, True].
+  observed: '[True, True, True]'
+  expected: '[True, False, True]'
+  derivation: Holm sorts the p-values and rejects while p_(k) <= alpha/(m - k + 1), with m = 3 counting
+    the missing test. 0.001 <= 0.05/3 and 0.002 <= 0.05/2, so both finite hypotheses are rejected. The
+    third hypothesis has no p-value, so it cannot satisfy p <= 0.05/1 and is not rejected. Its corrected
+    p-value, returned as NaN, is also not at or below alpha.
+  contract:
+  - url: https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/stats/multitest.py#L144-L145
+    quote: 'reject : ndarray, bool true for hypothesis that can be rejected for given alpha'
+  - url: https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/stats/multitest.py#L118
+    quote: '- `holm` : step-down method using Bonferroni adjustments'
+  supported_input: A one-dimensional float array of p-values in which one test is undefined. NaN p-values
+    arise in practice, for example when a t-test is run on a constant sample. The pinned docstring does
+    not mention NaN; in the same function the bonferroni and sidak methods do not reject the NaN hypothesis,
+    and Holm itself returns a NaN corrected p-value for it.
+  call: |
+    import numpy as np
+    from statsmodels.stats.multitest import multipletests
+
+    reject = multipletests([0.002, np.nan, 0.001], alpha=0.05, method="holm")[0]
+    print(reject.tolist())
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: holm_missing_pvalues_are_not_rejected
+  neighbor_selector: statsmodels/stats/tests/test_multi.py
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: STATSMODELS-004 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/statsmodels/statsmodels-004-holm-missing-decisions
+security: false

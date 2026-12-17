@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0036",
+  "command": "sievary --repo-root . gate candidates/SV-0036-nanvar-wider-dtype G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "4c16ab1bbff1a6c0f2bec0de05f2d16950fcdbd2c9044d6419863be3a991102b",
+      "reproduce.py": "f4e24f69a02a09fcc6624b0aca18e31828e90ed1307ec18f914257bf78f3c524"
+    }
+  },
+  "record_sha256": "9f96ee21bf6e1e0339ac049f349934b2e435563e4f94b797e1ac20f80ccc37f6",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:34:42Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

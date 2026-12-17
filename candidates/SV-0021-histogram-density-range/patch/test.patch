@@ -1,0 +1,23 @@
+diff --git a/numpy/lib/tests/test_histograms.py b/numpy/lib/tests/test_histograms.py
+--- a/numpy/lib/tests/test_histograms.py
++++ b/numpy/lib/tests/test_histograms.py
+@@ -831,6 +831,19 @@
+ 
+         assert_equal(hist[0, 0], 1)
+ 
++    @pytest.mark.parametrize("first_width_exp", [-700, 700])
++    def test_density_bin_volume_range(self, first_width_exp):
++        exponents = [first_width_exp] * 2 + [-first_width_exp] * 2
++        bins = np.array([[0., 2.**exp] for exp in exponents])
++        sample = np.zeros((1, 4))
++        # Both axis orders describe a single bin of exact volume one.
++        perm = [0, 2, 1, 3]
++        with np.errstate(over='ignore', under='ignore'):
++            hist, _ = histogramdd(sample, bins, density=True)
++        reference, _ = histogramdd(sample[:, perm], bins[perm], density=True)
++        assert_array_equal(reference, 1.)
++        assert_array_equal(hist, reference.transpose(perm))
++
+     def test_density_non_uniform_2d(self):
+         # Defines the following grid:
+         #

@@ -1,0 +1,89 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "hunks",
+    "unrelated_changes",
+    "left_unfixed",
+    "min_versions",
+    "minimal_alternative",
+    "why"
+  ],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "inconclusive"
+      ]
+    },
+    "hunks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "summary",
+          "needed",
+          "why"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "needed": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unrelated_changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "minimal_alternative": {
+      "type": "string"
+    },
+    "why": {
+      "type": "string"
+    },
+    "left_unfixed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "min_versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "why"
+      ],
+      "properties": {
+        "ok": {
+          "type": "string",
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "why": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0015",
+  "command": "sievary reproduce candidates/SV-0015-sobol-projection-balance --review-root ~/.cache/sievary-w5-20261205/historical/scipy-1.17.1 --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "1.17.1"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "1.17.1"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "527eb7fd7953a1de068f94bf8b322f249b9405ae",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "1.17.1"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "527eb7fd7953a1de068f94bf8b322f249b9405ae",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "1.17.1"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "b7f2d8603dafc30f95fc53c0250f13e5850c883c039984081e251136353050e5",
+      "reproduce.py": "58d9f27838121bba5be4bfe84c8658404e54238f06ce5403cf39dd933edb3267"
+    }
+  },
+  "record_sha256": "c6de781764871762e40776df5962559ae0ff45fd1cd22c153c17e8a1dd21d46d",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "Distinct occupied cells in the 4 \u00d7 8 partition of coordinates 0 and 2.",
+      "expected": "32",
+      "head_checked_at": "2026-12-05T08:28:37Z",
+      "observed": "16",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"16\", \"expected\": \"32\", \"detail\": \"Distinct occupied cells in the 4 \\u00d7 8 partition of coordinates 0 and 2.\"}\n",
+      "stdout_sha256": "cb2ccbb466281cf03d5bf71b569e3fa37f35d85da240daedd38b88315d7bee8a",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae",
+      "detail": "Distinct occupied cells in the 4 \u00d7 8 partition of coordinates 0 and 2.",
+      "expected": "32",
+      "observed": "16",
+      "protocol_valid": true,
+      "requested_commit": "527eb7fd7953a1de068f94bf8b322f249b9405ae",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"16\", \"expected\": \"32\", \"detail\": \"Distinct occupied cells in the 4 \\u00d7 8 partition of coordinates 0 and 2.\"}\n",
+      "stdout_sha256": "cb2ccbb466281cf03d5bf71b569e3fa37f35d85da240daedd38b88315d7bee8a",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T08:28:38Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

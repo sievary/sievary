@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0023",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0023-spearman-mixed-ranks G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c55c3044f5ffc4e119dad8241363fb8a4ad7a996fbafb7fffd83edc071b4c7d5",
+      "evidence/G1-1.json": "eaec83419393d2bdff028074e2412f769c7e2388123f224de1c5872eca7a8363",
+      "reproduce.py": "204513f0e1eb2a10a592dd4480fd718cba8ea49cd8be89f73be3ff343bfe0b76"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0023/G3-a-claude-20261205T085453Z",
+    "packet_sha256": "b37c62d713bf0f7d2ac958b36e40dcb87ad16bff269a854e8e29245dc78dc9a4",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "a478b1242c000e0ae59e7aaa8201b18638888dc38b57fefd473a399a630134be",
+  "result": {
+    "citations": [
+      {
+        "quote": "The Spearman rank-order correlation coefficient is a nonparametric measure\n    of the monotonicity of the relationship between two datasets.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_correlation.py:259-260 (docstring)"
+      },
+      {
+        "quote": "Coefficients of -1 or +1 are associated with an exact\n    monotonic relationship.",
+        "source": "https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_correlation.py#L259-L264 (installed copy, lines 262-263)"
+      },
+      {
+        "quote": "x, y : array-like\n        The samples: corresponding observations of the independent and\n        dependent variable. The (N-d) arrays must be broadcastable.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_correlation.py:271-273 (docstring)"
+      },
+      {
+        "quote": "rx = stats.rankdata(x, axis=axis)\n    ry = stats.rankdata(y, axis=axis)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_correlation.py:385-386 (implementation, not a documented promise)"
+      },
+      {
+        "quote": "samples = xp_promote(*samples, xp=xp)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_axis_nan_policy.py:529 (shared decorator, runs before the function body)"
+      },
+      {
+        "quote": "Promotes elements of *args to result dtype, ignoring `None`s.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/_lib/_array_api.py:498 (internal helper docstring)"
+      },
+      {
+        "quote": "# - integer arrays are converted to floating point, so some very large distinct\n        #   integers will no longer be distinct.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_stats_py.py:603-604 (code comment in a different function, `mode`, MArray branch)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary type promotion, not an error in the Spearman calculation. The shared `_axis_nan_policy` decorator deliberately promotes all samples to one result dtype, and NumPy's rule for int64 with float64 is float64. Near 1.7e18, float64 values are 256 apart, so offsets 0, 64 and 128 collapse into a tie. The returned 0.7746 (sqrt(0.6)) is the correct Spearman rho for the promoted data. SciPy statistics generally work in floating point and do not promise exact handling of integers beyond 2^53. The docstring says nothing about preserving dtype, and the quoted \u00b11 sentence describes the statistic rather than guaranteeing numerical behaviour. A user can subtract an origin from the timestamps before calling. `spearmanr` returns the same value, and a comment in `mode` shows that this kind of integer-to-float loss has been noted elsewhere as a downside of that code path.",
+    "why": "Reproduced on the installed 2.0.0.dev0+git20261201.9542bb9: `spearmanrho(int64 x, float y)` returns 0.7745966692414834, and `spearmanr` gives the same value to within rounding.\n\nCause: the decorator's `xp_promote` (`_axis_nan_policy.py:529`) converts int64 `x` to float64 because `y` is float. Ranking then sees three tied values. The function returns 1.0 when `y` is also int64, when called with `_no_deco=True`, or when `x` is ranked first. `rankdata(x)` alone gives [1,2,3,4]. So the loss comes from joint promotion, not from ranking or from Pearson's formula. Casting `x` to float beforehand also gives 0.7746.\n\nContract: by the documented statistic (a rank-order measure of monotonicity between the two samples), these inputs should give 1. The docstring accepts \"array-like\" samples and excludes no dtype, so int64 timestamps are not ruled out. I count the promise as coming from the definition of the named statistic. The quoted \u00b11 sentence alone is a general description and says nothing about dtypes or precision.\n\nCounterargument: I found no statement in the packet docs or the `spearmanrho` docstring that samples are ranked in their own dtypes, or that integers above 2^53 keep their precision next to a float sample. I also found none saying that such precision loss is an accepted limitation of `spearmanrho`. The separate `rankdata` calls and the int/int result suggest the loss is unintended, but that is code behaviour and inference, not a documented citation that defeats the type-promotion defence. The documentation is silent on this point, so the result is inconclusive rather than pass or fail. I did not consult upstream issues or online documentation."
+  },
+  "run_at": "2026-12-05T08:56:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

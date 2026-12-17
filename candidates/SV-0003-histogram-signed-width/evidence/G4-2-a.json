@@ -1,0 +1,306 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0003",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0003-histogram-signed-width G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "46ce616b68bce8b2e173ad937de92aff5605cf75c232a2e12a7e5e368aa41648",
+      "evidence/G1-1.json": "71c0f8714014e68ffc11532f9ef34b9678dec3a97e9be4749aaeac34d23eb272"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0003/G4-a-codex-20261205T081406Z",
+    "packet_sha256": "4150c6d80cd4b5636661e3ee76028f9df0a59569ea2339bdbaefe92486c095cf",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "6105ca5cb14aafd2472d7edfb3167253c5d40ad5267599700a51a548c89a51a5",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "fix_covers_claim": "yes",
+        "note": "Reports negative np.histogram density when the width of an explicit increasing signed integer bin wraps in np.diff. The proposed patch adds _bin_widths in numpy/lib/_histograms_impl.py and calls it from histogram and histogramdd. It replaces the bin-width calculation in the histogram density branch that the candidate exercises. The PR was closed without merging after a policy comment about the submission.",
+        "relation": "exact",
+        "url": "https://github.com/numpy/numpy/pull/33592"
+      },
+      {
+        "fix_covers_claim": "no",
+        "note": "Signed peak-to-peak subtraction wrapped during automatic bin selection. The merged fix in #14381 changes _ptp and the bin estimators in numpy/lib/histograms.py. The candidate supplies explicit edges and exercises density normalization in numpy/lib/_histograms_impl.py::histogram, which still subtracts those edges in their signed dtype.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/issues/14379"
+      },
+      {
+        "fix_covers_claim": "no",
+        "note": "The merged diff adds _ptp and uses it in _hist_bin_sqrt, _hist_bin_sturges, _hist_bin_rice, _hist_bin_stone and _hist_bin_doane in numpy/lib/histograms.py. The candidate bypasses those estimators and reaches the explicit-edge density calculation in numpy/lib/_histograms_impl.py::histogram.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/14381"
+      },
+      {
+        "fix_covers_claim": "no",
+        "note": "The merged diff adds _unsigned_subtract in numpy/lib/histograms.py and uses it for the range span in _get_bin_edges and the uniform-bin scaling and index calculations in histogram. The candidate takes the explicit-edge path in numpy/lib/_histograms_impl.py::histogram and still computes density with a signed np.diff.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/11778"
+      },
+      {
+        "fix_covers_claim": "no",
+        "note": "The merged 1.15 backport of #11778 adds _unsigned_subtract and changes _get_bin_edges and the uniform-bin calculations in histogram in numpy/lib/histograms.py. The candidate reaches the separate explicit-edge density calculation in numpy/lib/_histograms_impl.py::histogram.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/11781"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Decreasing unsigned edges slipped past the monotonicity check and yielded negative counts. PR #9294 changed edge validation to compare adjacent values directly.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/9222"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Floating-point range subtraction overflows during automatic edge generation. PR #33517 proposes a fix to edge generation.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33499"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Addresses distinct large integer edges collapsing when converted to floating point and changes rightmost-edge handling in histogramdd.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/11023"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Narrow integer weights overflow during count accumulation, producing negative weighted counts.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/23681"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the same case. It links NumPy #14379 and #14381 for signed subtraction in automatic bin selection, plus related work on unsigned edge validation, floating-point edge generation and integer-edge precision. The registry page contains no link to NumPy #33592.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-005-signed-bin-width/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "repos/numpy/numpy \u2014 connection failed",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "gh REST"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/numpy default branch",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub repository metadata"
+      },
+      {
+        "hits": 24,
+        "query": "repo:numpy/numpy histogram overflow",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 15,
+        "query": "repo:numpy/numpy histogram overflow",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 60,
+        "query": "repo:numpy/numpy histogram \u2014 capped at 60 returned results",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 60,
+        "query": "repo:numpy/numpy histogram \u2014 capped at 60 returned results",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogram \"negative density\"",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy histogram \"negative density\"",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy histogram \"bin width\" overflow",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy histogram \"bin width\" overflow",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "repo:numpy/numpy histogram density int8",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy histogram density int8",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 8,
+        "query": "repo:numpy/numpy histogram \"integer overflow\"",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "repo:numpy/numpy histogram \"integer overflow\"",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "repo:numpy/numpy histogram \"wraparound\"",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub issue search, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "repo:numpy/numpy histogram \"wraparound\"",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub PR search, open and closed"
+      },
+      {
+        "hits": 15,
+        "query": "numpy/numpy main \u2014 15 results returned, including maintenance branch names",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub branch search"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/lib/_histograms_impl.py at main and pinned commit 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub file contents"
+      },
+      {
+        "hits": 5,
+        "query": "numpy/numpy #9222, #13879, #23681, #11586 and #14379",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub issue reads"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/numpy #9222 and #33499 comment threads",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub issue discussions"
+      },
+      {
+        "hits": 7,
+        "query": "numpy/numpy #33592, #11778, #11781, #33517, #14381, #11023 and #9294",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub PR reads"
+      },
+      {
+        "hits": 4,
+        "query": "numpy/numpy #33592 changed files (2), implementation patch (1) and discussion comments (1)",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub PR files and discussion"
+      },
+      {
+        "hits": 3,
+        "query": "numpy/numpy merge commits for #11778, #11781 and #14381",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub commit reads"
+      },
+      {
+        "hits": 0,
+        "query": "Read doc/source/release.rst and searched the notes for 2.4.6, 2.5.0\u20132.5.5, 2.6.0 and 2.7.0 for histogram, #33592, signed bin widths and density normalization",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub release notes on main"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release/2.6.1-notes.rst \u2014 file returned 404",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub release notes on main"
+      },
+      {
+        "hits": 2,
+        "query": "Signed histogram overflow in the 1.15.1 release notes and 1.18.0 changelog",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub release notes and changelog on main"
+      },
+      {
+        "hits": 0,
+        "query": "histogram",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "GitHub upcoming release snippet directory on main"
+      },
+      {
+        "hits": 1,
+        "query": "site:licklider.ai/engineering NumPy histogram density bin width overflow",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "Public web search, results within each requested scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/bahumanyarg11/ulpaudit numpy histogram density bin width overflow",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "Public web search, results within each requested scope"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/1337isnot1337/scientific-correctness numpy histogram density bin width overflow",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "Public web search, results within each requested scope"
+      },
+      {
+        "hits": 0,
+        "query": "histogram",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "Licklider Engineering page"
+      },
+      {
+        "hits": 0,
+        "query": "Histogram or corresponding upstream report in README.md, STATUS.md and ATLAS.md",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "ulpaudit public repository"
+      },
+      {
+        "hits": 1,
+        "query": "Signed integer histogram bin widths in README.md, the NUMPY-005 finding and review issue #43",
+        "run_at": "2026-12-05T08:17:42Z",
+        "where": "scientific-correctness public registry"
+      }
+    ],
+    "why": "NumPy PR #33592 already reports this exact failure and contains a covering patch. It was closed without merging. Running the fetched main implementation with two in-bin int8 samples and explicit int8 edges [-100, 100] produced -0.017857142857142856. Applying the PR's implementation diff to that source produced 0.005 and an integral of 1. The GitHub connector supplied the repository reads after gh could not connect. [Upstream PR #33592](https://github.com/numpy/numpy/pull/33592) \u00b7 [NumPy main density calculation](https://github.com/numpy/numpy/blob/main/numpy/lib/_histograms_impl.py#L906-L908)"
+  },
+  "run_at": "2026-12-05T08:17:42Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 33 queries, 5 upstream matches (0 elsewhere), fixed on main=False.",
+  "verdict": "fail"
+}

@@ -1,0 +1,101 @@
+---
+import { GATES, STATUS_LABEL, candidates as all } from "../lib/data";
+import Grain from "./Grain.astro";
+
+const candidates = all.filter((c) => !c.calibration);
+const total = candidates.length;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const rows = GATES.map((g, i) => {
+  const resting = candidates.filter((c) => c.restsAt === i);
+  const through = candidates.filter((c) => GATES.slice(0, i + 1).every((h) => c.gates[h.code]?.status === "pass")).length;
+  return { ...g, i, resting, through, pitch: +(30 - i * 2.6).toFixed(1), wire: +(3.1 - i * 0.2).toFixed(2) };
+});
+const pan = candidates.filter((c) => c.restsAt >= GATES.length);
+const verdictWord: Record<string, string> = { fail: "Retained", inconclusive: "Unresolved", pending: "Waiting", stale: "Stale", pass: "Through" };
+
+---
+<figure class="stack-figure" aria-labelledby="stack-caption">
+  <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      {rows.map((r) => (
+        <pattern id={`wire-${r.code}`} width={r.pitch} height="12" patternUnits="userSpaceOnUse">
+          <circle cx={r.pitch / 4} cy="6" r={r.wire} />
+          <circle cx={(3 * r.pitch) / 4} cy="6" r={r.wire} />
+          <path d={`M0 6 C ${r.pitch / 8} 6 ${r.pitch / 8} ${6 - r.wire - 0.9} ${r.pitch / 4} ${6 - r.wire - 0.9} S ${(3 * r.pitch) / 8} 6 ${r.pitch / 2} 6 S ${(5 * r.pitch) / 8} ${6 + r.wire + 0.9} ${(3 * r.pitch) / 4} ${6 + r.wire + 0.9} S ${(7 * r.pitch) / 8} 6 ${r.pitch} 6`} />
+        </pattern>
+      ))}
+    </defs>
+  </svg>
+
+  <figcaption id="stack-caption">
+    <span>Each shape links to a submission at the gate where it stopped. The bars count submissions that passed every gate through that row. The <a href={`${base}/process/`}>{all.length - total} calibration cases</a> are counted separately.</span>
+    <span class="key"><Grain sample verdict="fail" /> Rejected</span>
+    <span class="key"><Grain sample verdict="inconclusive" /> Unresolved</span>
+    <span class="key"><Grain sample verdict="pending" /> Waiting</span>
+  </figcaption>
+  <div class="stack" role="list">
+    <div class="lid" aria-hidden="true"><span class="knob"></span></div>
+    {rows.map((r) => (
+      <div class="sieve" role="listitem"  data-gate={r.code}>
+        <div class="tag"><span class="code">{r.code}</span> <span class="name">{r.name}</span></div>
+        <div class="frame">
+          <span class="wall hatch" aria-hidden="true"></span>
+          <div class="bed">
+            <div class="grains">
+              {r.resting.map((c) => (
+                <Grain
+                  href={`${base}/candidates/${c.slug}/`}
+                  id={c.id}
+                  title={c.title}
+                  verdict={c.restVerdict}
+                  drop={r.i}
+                  note={`${verdictWord[c.restVerdict] ?? c.restVerdict} at ${r.code} ${r.name.toLowerCase()}. ${STATUS_LABEL[c.status] ?? c.status}.`}
+                />
+              ))}
+            </div>
+            <svg class="wire" aria-hidden="true" focusable="false"><rect width="100%" height="11" fill={`url(#wire-${r.code})`} /><line x1="0" y1="12" x2="100%" y2="12" /></svg>
+          </div>
+          <span class="wall hatch" aria-hidden="true"></span>
+        </div>
+        <div class="tally">
+          <span class="bar" style={`--share:${total ? r.through / total : 0}`}></span>
+          <span class="num"><span class="long">{r.through} of {total} through</span><span class="short" aria-hidden="true">{r.through}/{total}</span></span>
+        </div>
+      </div>
+    ))}
+    <div class="sieve pan" role="listitem" style={`--i:${GATES.length}`}>
+      <div class="tag"><span class="code">Pan</span> <span class="name">Sent upstream</span></div>
+      <div class="frame">
+        <span class="wall hatch" aria-hidden="true"></span>
+        <div class="bed">
+          <span class="floor" aria-hidden="true"></span>
+          <div class="grains">
+            {pan.length === 0 ? <span class="empty">Empty until a claim passes all ten gates.</span> : pan.map((c) => (
+              <Grain href={`${base}/candidates/${c.slug}/`} id={c.id} title={c.title} verdict="pass" drop={GATES.length} note={`${STATUS_LABEL[c.status] ?? c.status}.`} />
+            ))}
+          </div>
+        </div>
+        <span class="wall hatch" aria-hidden="true"></span>
+      </div>
+      <div class="tally"><span class="num">{pan.length} sent</span></div>
+    </div>
+  </div>
+</figure>
+
+<script>
+  import { animate } from "motion";
+  // The one motion: on the first visit of a session, grains fall from the lid to the gate where they rest
+  // while the stack shakes once, like a sieve shaker. The page is complete without it.
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stack = document.querySelector<HTMLElement>(".stack");
+  if (stack && !reduce && !sessionStorage.getItem("sv-dropped")) {
+    sessionStorage.setItem("sv-dropped", "1");
+    const row = stack.querySelector<HTMLElement>(".sieve")?.offsetHeight ?? 40;
+    const grains = [...stack.querySelectorAll<HTMLElement>(".grain:not(.sample)")];
+    for (const g of grains) g.style.transform = `translateY(${-(Number(g.dataset.drop) + 1) * row}px)`;
+    animate(stack, { x: [0, -3, 3, -2, 2, -1, 0] }, { duration: 1.1, ease: "easeInOut" });
+    grains.forEach((g, k) =>
+      animate(g, { y: [-(Number(g.dataset.drop) + 1) * row, 0] }, { type: "spring", stiffness: 120, damping: 13, delay: k * 0.008 }),
+    );
+  }
+</script>

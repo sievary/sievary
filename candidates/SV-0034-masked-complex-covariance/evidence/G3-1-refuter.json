@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0034",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0034-masked-complex-covariance G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "3d6e1fd38b41231e87b9b40d07da8663595ee4dbf06a6bffef16e3914a6eaa59",
+      "evidence/G1-1.json": "066f98195881c32f9a362a62bdd45eb8e8b4c206dc2bef10dc1ab270f787f32a",
+      "reproduce.py": "4d9faaed34d60aa7491d9a0f42aac14d26dcc9c149f3964c231b2544b774ad29"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0034/G3-refuter-codex-20261205T094441Z",
+    "packet_sha256": "a128afe760c31a959d479e2ec623c072b4fe8d80261f37d481e13d3ee9139196",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "c809433892e1cdf2473b234930d28900415a2c51ba626607cf43771c3a107692",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "x = ma.array(x, ndmin=2, copy=True, dtype=float)",
+        "source": "Installed numpy/ma/extras.py:1671"
+      },
+      {
+        "quote": "The warning raised when casting a complex dtype to a real dtype.",
+        "source": "Installed numpy/exceptions.py:49"
+      },
+      {
+        "quote": "Except for the handling of missing data this function does the same as\n    `numpy.cov`. For more details and examples, see `numpy.cov`.",
+        "source": "Installed numpy/ma/extras.py:1728"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The shared masked covariance helper explicitly converts both inputs to float. That makes a real-valued-only implementation the strongest defense, and the observed ComplexWarning is consistent with NumPy's documented casting behavior.",
+    "why": "The explicit cast explains the result, but the public docstring identifies missing-data handling as the only exception to parity with numpy.cov and gives no real-only input restriction. On the packet's interpreter, numpy.ma.cov returned 0.0 with ComplexWarning for the unmasked observations 0, i, and 2i. Both numpy.cov and the independent sample variance calculation gave 1."
+  },
+  "run_at": "2026-12-05T09:45:21Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

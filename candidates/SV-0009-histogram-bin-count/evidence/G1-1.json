@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0009",
+  "command": "sievary reproduce candidates/SV-0009-histogram-bin-count --review-root ~/.cache/sievary-w5-20261205/historical/numpy-1.26.4 --main-review-root ~/.cache/sievary-w5-20261205/envs/numpy",
+  "env": {
+    "packages": {
+      "numpy": "1.26.4"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "numpy": "2.7.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/numpy/__init__.py",
+          "version": "2.7.0.dev0+git20261204.c8fa8d8"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "numpy": "1.26.4"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.12.15",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.12/site-packages/numpy/__init__.py",
+          "version": "1.26.4"
+        }
+      }
+    },
+    "python": "3.12.15",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.12/site-packages/numpy/__init__.py",
+      "version": "1.26.4"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "38c06e2ddd452a9d09dd1d2c1a520a3c8398e4ebbba462f7d43fa6963b6c9507",
+      "reproduce.py": "d5daab47f57369711f7d754d7e7e27dfc87fcc6e3af823699c3698488708c2e2"
+    }
+  },
+  "record_sha256": "43b8a458e92d614263968d91e1dfdecc56979e9f2bfcab774427079ea88a9c6c",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "detail": "The proposed reference counts the four integer categories.",
+      "expected": "[1, 2, 2, 2]",
+      "head_checked_at": "2026-12-05T07:06:45Z",
+      "observed": "[1, 2, 4]",
+      "protocol_valid": true,
+      "requested_commit": "c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"[1, 2, 4]\", \"expected\": \"[1, 2, 2, 2]\", \"detail\": \"The proposed reference counts the four integer categories.\"}\n",
+      "stdout_sha256": "c3bad763ddecceadea3402b7092cd6ac9752d24e91cc337984c7f887bc0e42d3",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+      "detail": "The proposed reference counts the four integer categories.",
+      "expected": "[1, 2, 2, 2]",
+      "observed": "[1, 2, 4]",
+      "protocol_valid": true,
+      "requested_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"[1, 2, 4]\", \"expected\": \"[1, 2, 2, 2]\", \"detail\": \"The proposed reference counts the four integer categories.\"}\n",
+      "stdout_sha256": "c3bad763ddecceadea3402b7092cd6ac9752d24e91cc337984c7f887bc0e42d3",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T07:06:46Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

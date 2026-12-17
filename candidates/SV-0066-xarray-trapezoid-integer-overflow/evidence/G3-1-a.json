@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0066",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0066-xarray-trapezoid-integer-overflow G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/xarray-3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "43e7a3ccbcadfa6a55a1af0b7db09c7ca29d2389b8bffe638d04dba471f8e072",
+      "evidence/G1-1.json": "88ecd5e0868ca5c33503d873af62ffb450f86c3cd80c22b2ddec69c4972e8973",
+      "reproduce.py": "3233fbc75180844f27e9feff2623bad8004587ffbcacbd32522fb9fba9b4ed3f"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0066/G3-a-claude-20261205T114840Z",
+    "packet_sha256": "4a85884128edd44be7880399d88062fb134368eaf4c70a23c638abe295c9c677",
+    "upstream_commit": "3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da"
+  },
+  "lane": "a",
+  "record_sha256": "66845e620ac16df48d9c6d154d4921a9ab16ab8e0da108a974b8f371f228e16e",
+  "result": {
+    "citations": [
+      {
+        "quote": "\"\"\"Integrate along the given coordinate using the trapezoidal rule.",
+        "source": "xarray/core/dataarray.py:5831"
+      },
+      {
+        "quote": "numpy.trapz : corresponding numpy function",
+        "source": "xarray/core/dataarray.py:5852"
+      },
+      {
+        "quote": ">>> da = xr.DataArray(\n        ...     np.arange(12).reshape(4, 3),\n        ...     dims=[\"x\", \"y\"],\n        ...     coords={\"x\": [0, 0.1, 1.1, 1.2]},",
+        "source": "xarray/core/dataarray.py:5856-5859"
+      },
+      {
+        "quote": "integrand = dx * 0.5 * (y[tuple(slice1)] + y[tuple(slice2)])",
+        "source": "xarray/core/duck_array_ops.py:228"
+      },
+      {
+        "quote": "ret = (d * (y[tuple(slice1)] + y[tuple(slice2)]) / 2.0).sum(axis)",
+        "source": "numpy/lib/_function_base_impl.py:5049 (numpy 2.5.5, installed)"
+      },
+      {
+        "quote": "Arithmetic is modular when using integer types, and no error is\n    raised on overflow.",
+        "source": "numpy/_core/fromnumeric.py:2404-2405 (numpy 2.5.5, installed; Notes of a summation-type function, not of integrate or trapezoid)"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary NumPy fixed-width integer arithmetic. integrate applies the trapezoidal formula to the array in its own dtype, and integer overflow wraps silently by NumPy convention. The docstring names numpy.trapz as the corresponding NumPy function, and numpy.trapezoid in the installed 2.5.5 returns the same -12768.0. The docstring names the quadrature method but promises no dtype promotion or overflow safety, so callers with narrow integer data near the dtype limit should cast first.",
+    "why": "I reproduced the behaviour: int16 [20000, 20000] at x = [0, 1] gives -12768.0, and cumulative_integrate shows the same wrapped value. The cause is that duck_array_ops.trapz adds neighbouring samples in their own dtype before multiplying by the float factor.\n\nInteger input appears to be supported: the docstring's own example integrates integer data, and I saw no dtype restriction or warning in the docstring.\n\nThe only cited promise is \"using the trapezoidal rule\". This names the method and says nothing about the intermediate precision, integer promotion or overflow. A negative integral of two positive samples is clearly numerically wrong, and the float64 output gives users little reason to expect int16 wrapping. That makes a good case for a robustness fix, but it rests on expectation rather than a documented guarantee.\n\nOn the other side, I found no xarray documentation saying that integrate wraps or that callers must upcast. The overflow search covered only the installed package's Python source, not the hosted user guide. The NumPy modular-arithmetic note cited here belongs to a different function. The \"corresponding numpy function\" reference suggests parity, but does not state that overflow behaviour is intended. The documentation is therefore silent on this point, and no citation defeats the NumPy-parity counterargument. I did not check the status of the NumPy PR mentioned in the claim."
+  },
+  "run_at": "2026-12-05T11:49:07Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

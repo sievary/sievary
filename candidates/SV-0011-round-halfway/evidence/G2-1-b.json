@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0011",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0011-round-halfway G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "c97fe8e05219afb6657b167ad9c38c041a05fc1416a9d243b411da536670a40a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0011/G2-b-claude-20261205T074144Z",
+    "packet_sha256": "492d154135f6cbace22c0e4bdf0815a3d7644cd6bfd8358b3322cf3152ca642f",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "b",
+  "record_sha256": "c71da9cc6c612aedeb870007a8a1c2877d3ae3b1a290f9396aa3de2e7d69683e",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "No material ambiguity: decimals defaults to 0, the documented half-to-even rule applies to this exact tie, and a float input gives a float result. The derivation did not use numpy. Only after it, I ran call.py and one extra np.round(4.5) type/shape check, which showed a float64 scalar with shape (). I did not read the agent-mail inbox announced at session start, to keep this review blind.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nimport math\n\nx = Fraction(4.5)                      # exact binary value of the input double\nassert x == Fraction(9, 2)             # 4.5 is exactly representable\ndecimals = 0                           # documented default\nscale = Fraction(10) ** decimals\ny = x * scale\nlo = math.floor(y)\nfrac = y - lo\nif frac < Fraction(1, 2):\n    n = lo\nelif frac > Fraction(1, 2):\n    n = lo + 1\nelse:                                  # exact tie: documented round-half-to-even\n    n = lo if lo % 2 == 0 else lo + 1\nres = Fraction(n) / scale\nprint(\"lo\", lo, \"frac\", frac, \"result\", res, repr(float(res)))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "4.0",
+    "method": "Exact rational arithmetic with fractions.Fraction. The double 4.5 is exactly 9/2, so with the default decimals=0 it is an exact tie between 4 and 5. The documented rule rounds ties to the nearest even value, giving 4, returned as a float (4.0)."
+  },
+  "run_at": "2026-12-05T07:42:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

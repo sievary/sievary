@@ -1,0 +1,93 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json",
+      "evidence/G2-1-a.json",
+      "evidence/G2-1-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G1-2.json": "5f4d82465aba63220c714618c209bfb6cce3307d41f75dbe3fec177a717f85fb",
+      "evidence/G2-1-a.json": "44810eb0c1929f4a8c6ddc7e8116e0ecd1ea5d99fac31d930b4b769b41d3099e",
+      "evidence/G2-1-b.json": "411e74e44e59ab41015aed0b2fc6fcbbfe98fff5e238e2a7a04b6cf67692a1d4",
+      "evidence/G3-1-a.json": "6006f6b1e5ad0fea2d93bf4a10e58aaf3accf8b39d8e1634ed95cc3243487937",
+      "evidence/G3-1-refuter.json": "987e5a203627a4af2985b972a434f0ce40989b7e0dc87c1fa444ff630c238b5d",
+      "evidence/G4-1-a.json": "a5741934e360c58515f469dcb0149c70fb44423707f67c438bf9a44ec394d2b6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G5-a-claude-20261205T173106Z",
+    "packet_sha256": "0e0f6559c6c324b84c6ccff19642f7d94bb3b4290f235d3b29a803f454df4910",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "867199c4ee4b7745cae8dfb719ea82847d4548d653d4c4a6307b81ca21b6ce64",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "installed_record_sha256": "f46960f43df46744869c4fd33074400aa84791517c26a20d2836bf95375ecfa1",
+      "observed": "1.0",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "a reported statistic or estimate",
+        "score": 2,
+        "why": "sf and isf values are survival probabilities and quantiles that users report directly in reliability or survival work, though nothing shows that published conclusions or model fits are affected."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "The latest release (1.18.1) is affected, but the large error needs a small shape a with x**c near or below machine epsilon (about 1% relative error at the lower 1% quantile for a=0.1, c=5, and only about 5e-9 or less at the quantiles tried for a=0.3, c=3), which is a documented but unusual parameter region."
+      },
+      "silence": {
+        "anchor": "silent, plausible, wrong",
+        "score": 3,
+        "why": "No warning or exception appears, and a survival probability of exactly 1.0 at a small x looks believable unless it is compared with cdf."
+      },
+      "wrongness": {
+        "anchor": "badly wrong value, NaN or inf where a finite answer exists, or an error raised on valid input",
+        "score": 2,
+        "why": "sf returns 1.0 where the answer is 0.4988 and isf(0.5) returns 0.0 instead of about 0.000977, but both outputs stay within their valid ranges, so I did not choose the higher anchor."
+      }
+    },
+    "scores": {
+      "consequence": 2,
+      "reach": 1,
+      "silence": 3,
+      "wrongness": 2
+    },
+    "severity": "S2",
+    "total": 8,
+    "why": "Total is 8 of 12 (band S2), with reach the weakest score because a=0.01, c=10 is an unusual parameter choice.\n\n- **Bug fix, not a behavior change:** the sf and isf results contradict the documented CDF and the inverse relationship between them, so correcting them needs no deprecation cycle.\n- **Likely to be accepted:** SciPy has merged fixes for the same rounding mechanism, including in other exponweib methods (#3508/#3510). PR #18269 added these overrides specifically to improve accuracy, and G4 found that the earlier generic fallback gave the right values on these inputs. I did not check the contributing guide or recent maintainer triage beyond the G4 record.\n- **Small fix:** in a local check, computing sf as -expm1(a*log(1-exp(-x**c))), with a branch-stable log1mexp, gave 0.4988127663727277. It matched the current sf on the two right-tail points I tried. isf needs the same kind of stable log1mexp step.\n- **Supported input:** the inputs lie in the documented domain x>0, a>0, c>0.\n- **Reproduction here:** I reproduced sf=1.0 and isf=0.0 on 2.0.0.dev0 (9542bb9). The packet shows sf=1.0 on the latest release, 1.18.1.\n\nThe report should state plainly that the large errors are confined to small a combined with very small x**c. At the quantiles tried for a of 0.3 or more, relative errors were about 5e-9 or smaller.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T17:31:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 8/12); worth reporting: True.",
+  "verdict": "pass"
+}

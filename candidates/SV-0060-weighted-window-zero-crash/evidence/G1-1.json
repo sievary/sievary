@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0060",
+  "command": "sievary --repo-root . reproduce candidates/SV-0060-weighted-window-zero-crash --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/envs/pandas",
+  "env": {
+    "packages": {
+      "pandas": "3.2.0.dev0+814.g2e82c4e"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "pandas": "0+untagged.1.g6a5ad6d"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+          "version": "0+untagged.1.g6a5ad6d"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "pandas": "3.2.0.dev0+814.g2e82c4e"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+          "version": "3.2.0.dev0+814.g2e82c4e"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/pandas/__init__.py",
+      "version": "3.2.0.dev0+814.g2e82c4e"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "68edc789ad08994b1ac8388396c6b645eeeb49f66adc76e60cf334640e483f22",
+      "reproduce.py": "dd5f11be5b329b3aa32eda6f0f5f869319185ef8a41c1afe39afc354cf217ac7"
+    }
+  },
+  "record_sha256": "9f26079b692eee27d9f2255e37b0f0e9f0095e663ee21a2b1c8223bf3faeb368",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+      "detail": "rolling(0, win_type='boxcar').var() should return NaN at every label; the child process exit code was -8.",
+      "expected": "nan",
+      "head_checked_at": "2026-12-05T10:26:50Z",
+      "observed": "Process killed by SIGFPE (signal 8); no value is returned",
+      "protocol_valid": true,
+      "requested_commit": "6a5ad6da25e7e16bc928db2102b9c5a2bae21275",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"Process killed by SIGFPE (signal 8); no value is returned\", \"expected\": \"nan\", \"detail\": \"rolling(0, win_type='boxcar').var() should return NaN at every label; the child process exit code was -8.\"}\n",
+      "stdout_sha256": "f9783873da2264401c31897be6c1bd7b0f8156755e64ddcce27bdeff035132af",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "detail": "rolling(0, win_type='boxcar').var() should return NaN at every label; the child process exit code was -8.",
+      "expected": "nan",
+      "observed": "Process killed by SIGFPE (signal 8); no value is returned",
+      "protocol_valid": true,
+      "requested_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"Process killed by SIGFPE (signal 8); no value is returned\", \"expected\": \"nan\", \"detail\": \"rolling(0, win_type='boxcar').var() should return NaN at every label; the child process exit code was -8.\"}\n",
+      "stdout_sha256": "f9783873da2264401c31897be6c1bd7b0f8156755e64ddcce27bdeff035132af",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T10:26:52Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

@@ -1,0 +1,368 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0029",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0029-paired-test-unsigned G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6fee7caa6de1347b8287c83d785d500fb8376f6612749ce78319e40508c0f9c4",
+      "evidence/G1-1.json": "a43a92ed0e246eaf1d8557c8848409758b9ab0d0c2a7dd465840ca3d01e25dbd"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0029/G4-a-codex-20261205T091134Z",
+    "packet_sha256": "772da2b751388a58c21c2019ad618f800402326f926e1937e278c5cca5a19a5c",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/issues/19678; https://github.com/scipy/scipy/pull/19679",
+  "record_sha256": "0b72475c96a813a85e81a9a515570818849b2ead7dc8a4de6f4212520f18239f",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Negative differences between uint8 observations wrapped in theilslopes because it subtracted before promotion. The merged fix in #19679 changes theilslopes in scipy/stats/_stats_mstats_common.py. The reproducer runs ttest_rel and then ttest_1samp in scipy/stats/_stats_py.py. The fix leaves that call path unchanged.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/19678"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged as d41a74b73691bf1188f45d73322f4a9c60e3c4b9 and recorded in the SciPy 1.13.0 release notes. The patch converts y to float before computing differences in scipy/stats/_stats_mstats_common.py::theilslopes. The reproducer runs scipy/stats/_stats_py.py::ttest_rel, which still subtracts before calling ttest_1samp. The PR and review discussion contain no mention of ttest_rel.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/19679"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports float64 variance underflow and overflow after the paired differences have already been computed.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26113"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposed a change to the variance calculation in ttest_1samp for rescaled floating-point inputs. The paired subtraction precedes that code.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26114"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposed a scaled residual calculation in ttest_1samp for the floating-point variance problem in #26113. The paired subtraction precedes that code.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26135"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Rewrote ttest_rel to call ttest_1samp. The diff retains subtraction in the input dtype, and the discussion does not report unsigned wraparound.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20883"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Changed _ttest_finish in scipy/stats/_mstats_basic.py to call the underlying stdtr ufunc for masked-array dispatch. The subtraction happens earlier.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/20922"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Concerns paired t-tests with a zero numerator and denominator. The uint8 reproducer has nonzero variance and wraps during subtraction.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/20179"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Concerns empty inputs and the return value of ttest_rel and ttest_ind.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/11892"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Tracks dtype consistency across scipy.stats. Its general guidance on dtype preservation does not decide the behavior of negative uint8 paired differences.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/14651"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports uint8 wraparound from exponentiation in kstat power sums, addressed by proposed PR #27013 in scipy/stats/_morestats.py.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/27002"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External write-up about floating-point variance range loss. It links upstream issue #26113 and PRs #26114 and #26135, which were checked separately.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/scipy-ttest-scale-range-loss/"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry describes the same failure and a draft fix. Its cited upstream links cover floating-point variance, implementation history, and masked dispatch. It supplies no upstream report of the uint8 paired-subtraction failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-011-ttest-rel-integer-difference/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 22,
+        "query": "ttest_rel",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 27,
+        "query": "ttest_rel",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "ttest_rel uint8",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "ttest_rel uint8",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "ttest_rel integer",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "ttest_rel integer",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "ttest_rel unsigned",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "ttest_rel unsigned",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "ttest_rel overflow",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "ttest_rel overflow",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"unsigned\" \"subtraction\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"unsigned\" \"subtraction\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"integer subtraction\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"integer subtraction\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "\"unsigned integer\" label:scipy.stats",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "\"unsigned integer\" label:scipy.stats",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 14,
+        "query": "\"integer overflow\" label:scipy.stats",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 13,
+        "query": "\"integer overflow\" label:scipy.stats",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 20,
+        "query": "\"unsigned\" \"overflow\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 18,
+        "query": "\"unsigned\" \"overflow\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 29,
+        "query": "\"wraparound\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Issues, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 23,
+        "query": "\"wraparound\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub PRs, scipy/scipy, open and closed"
+      },
+      {
+        "hits": 15,
+        "query": "ttest_rel",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub commit search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "\"unsigned\" \"subtraction\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub commit search, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/scipy/scipy \"ttest_rel\" \"unsigned\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 5,
+        "query": "site:github.com/scipy/scipy \"ttest_rel\" \"overflow\"",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 19,
+        "query": "SciPy ttest_rel uint8 unsigned integer wraparound integer subtraction issue GitHub",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/scipy/scipy and repos/scipy/scipy/contents/scipy/stats/_stats_py.py (connection failed)",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/stats/_stats_py.py and scipy/stats/_mstats_basic.py at the default branch",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Contents API via connector, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/stats/_stats_py.py and scipy/stats/_mstats_basic.py at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Contents API via connector, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_axis_nan_policy.py, input dtype handling before ttest_rel",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Contents API via connector, scipy/scipy default branch"
+      },
+      {
+        "hits": 6,
+        "query": "ttest_rel, integer subtraction, wraparound, #19678, #19679, #20883, or #20922 in 1.13.0, 1.15.0, 1.18.0, and 2.0.0 notes (matching lines)",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "SciPy release notes on main"
+      },
+      {
+        "hits": 0,
+        "query": "doc/source/release/1.19.0-notes.rst (404)",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub Contents API via connector, scipy/scipy default branch"
+      },
+      {
+        "hits": 2,
+        "query": "#19678 report and comments, #19679 metadata, patch and review discussion, and merged theilslopes implementation",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub issue and PR records, scipy/scipy"
+      },
+      {
+        "hits": 12,
+        "query": "#14651, #11816, #11823, #15303, #20762, #20883, #20922, #26113, #26114, #26135, #27003, #27013 (distinct records checked)",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "GitHub issue and PR records, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "SciPy paired t-test reports and mentions of unsigned or wraparound",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "ttest_rel or SciPy unsigned paired subtraction",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "ulpaudit README and upstream report list"
+      },
+      {
+        "hits": 1,
+        "query": "SCIPY-011 and its cited upstream reports",
+        "run_at": "2026-12-05T09:15:41Z",
+        "where": "scientific-correctness registry"
+      }
+    ],
+    "why": "SciPy already recorded the same unsigned-subtraction mechanism in theilslopes. Its merged fix is specific to that function, and the report and review do not mention ttest_rel. Searches turned up no exact upstream report or maintainer decision on the paired t-test case. The GitHub connector recovered the source check after gh could not connect. Both listed source files had identical blob IDs on main and at the pinned revision. The standard implementation still evaluates a - b before calling ttest_1samp, and the masked implementation still casts after subtracting. The packet interpreter reproduced 439.9409051224949 at the pinned revision and about -3.464101615137755 after promotion before subtraction. The ulpaudit SciPy entry links a betaln special-function report unrelated to paired subtraction. The packet supplied no previous leads."
+  },
+  "run_at": "2026-12-05T09:15:41Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 38 queries, 0 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

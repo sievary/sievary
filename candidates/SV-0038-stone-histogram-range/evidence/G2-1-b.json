@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0038",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0038-stone-histogram-range G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "65c7857723373e26584ad9e2e56c8236d0685ef35fbba5d1e8564c94d9f9dabb",
+      "evidence/G1-1.json": "f8d48d247deecb86635b01e3bcfaa0bf14d6134e35c5ef44f14c171402f58ec1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0038/G2-b-claude-20261205T094956Z",
+    "packet_sha256": "a1070ea41e778ef91f150a8945c54f642b12c8f345a2235e5a4a5148deae8c89",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "c545f3b5aed3ed39a63ed166d33487b411c403d45a74cbc765ced5d6c146095d",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "- docs.txt gives no formula for 'stone'; it only calls it a leave-one-out cross-validation estimate of integrated squared error that generalizes Scott's rule. I used the standard histogram LOOCV criterion from the literature, from my own background knowledge; I did not read library source.\n- Candidate widths are an interval divided by an integer k, with half-open bins and the last bin closed. The docs state no upper limit on k; any limit of at least 2 gives the same result under both readings.\n- The width in the criterion must be the actual width of the bins whose counts are used. I excluded any hybrid that counts over the requested range but takes the width as ptp(data)/k, because that is not a cross-validation estimate for any actual histogram.\n- Both consistent readings (candidates over the data span, or over the requested range) give h = 1.\n- The final bin count is ceil(range width / h), with equally spaced edges spanning (0, 2), returned as a 1-D float array.\n- I did not run call.py.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nimport math\n\nx = [F(0), F(1,4), F(1,2), F(3,4), F(1)]\nlo, hi = F(0), F(2)                                   # requested range\nd = [v for v in x if lo <= v <= hi]                   # data within range\nn = len(d)\nptp = max(d) - min(d)\n\ndef counts(data, a, b, k):\n    c = [0]*k\n    for v in data:\n        i = math.floor((v - a) * k / (b - a))\n        c[min(i, k-1)] += 1                           # last bin is closed\n    return c\n\ndef J(a, b, k):\n    \"\"\"Leave-one-out CV estimate of ISE (constant term dropped):\n       int f^2 - (2/n) sum_i f_{-i}(x_i), evaluated from its definition.\"\"\"\n    h = (b - a) / k\n    c = counts(d, a, b, k)\n    int_f2 = sum((F(nj, n) / h)**2 * h for nj in c)\n    loo = sum(nj * (F(nj - 1, n - 1) / h) for nj in c)\n    val = int_f2 - F(2, n) * loo\n    closed = (2 - (n + 1) * sum(F(nj, n)**2 for nj in c)) / ((n - 1) * h)\n    assert val == closed\n    return val\n\ndef solve(a, b, K=400):\n    vals = {k: J(a, b, k) for k in range(1, K+1)}\n    best = min(vals, key=lambda k: (vals[k], k))\n    ties = [k for k in vals if vals[k] == vals[best]]\n    return best, (b - a)/best, vals, ties\n\ndef edges_from_width(h):\n    nb = math.ceil((hi - lo) / h)                     # fill the whole requested range\n    return [lo + (hi - lo) * F(i, nb) for i in range(nb+1)]\n\n# Reading A (primary): width optimised on the data's own span, then fill range\nkA, hA, vA, tA = solve(min(d), max(d))\n# Reading B (cross-check): candidate histograms laid over the requested range itself\nkB, hB, vB, tB = solve(lo, hi)\n\nfor name, k, h, v, t in ((\"A\", kA, hA, vA, tA), (\"B\", kB, hB, vB, tB)):\n    print(name, \"best k\", k, \"h\", h, \"ties\", t)\n    print(\"  J(k=1..9):\", [str(v[i]) for i in range(1, 10)])\n    e = edges_from_width(h)\n    print(\"  edges:\", [str(z) for z in e], [float(z) for z in e])\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "[0.0, 1.0, 2.0]",
+    "method": "Exact rational arithmetic (fractions.Fraction) using an independent implementation of Stone's leave-one-out cross-validation rule.\n\n1. All 5 points lie within range=(0, 2).\n2. The criterion is J(h) = int f_h^2 - (2/n) * sum_i f_{h,-i}(x_i), which equals (2 - (n+1) * sum p_k^2) / ((n-1) h). The script computes it both ways and asserts they are equal.\n3. Primary reading: the width is optimised on the data in range, with candidates h = ptp/k = 1/k. J(1..5) = -1, -14/25, -3/25, 8/25, 1, so the minimum is at k=1, h=1.\n4. As the docs describe, the bins then fill the whole requested range: ceil((2-0)/1) = 2 equal bins, giving edges 0, 1, 2.\n5. Cross-check: laying the k candidate bins over (0, 2) itself, with width 2/k, gives a minimum at k=2, again h=1 and the same edges.\n\nCandidates k = 1..400 were searched. For larger k every point sits in its own bin and J is positive and increasing, so the search limit does not affect the result.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:53:11Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived [0.0, 1.0, 2.0] without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

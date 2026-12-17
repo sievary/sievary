@@ -1,0 +1,23 @@
+diff --git a/pandas/core/window/ewm.py b/pandas/core/window/ewm.py
+index bd983b5..1c0b759 100644
+--- a/pandas/core/window/ewm.py
++++ b/pandas/core/window/ewm.py
+@@ -118,9 +118,16 @@ def _calculate_deltas(
+     unit = cast("TimeUnit", unit)
+     if isinstance(times, ABCSeries):
+         times = times._values
+-    _times = np.asarray(times.view(np.int64), dtype=np.float64)
++    ticks = np.asarray(times.view(np.int64))
++    tick_deltas = np.diff(ticks)
++    deltas = tick_deltas.astype(np.float64)
++    # Subtract before converting to float to keep short intervals exact.
++    # A wrapped difference has the opposite sign to the timestamp order.
++    overflow = (tick_deltas < 0) != (ticks[1:] < ticks[:-1])
++    if overflow.any():
++        deltas[overflow] = ticks[1:][overflow].astype(np.float64) - ticks[:-1][overflow]
+     _halflife = float(Timedelta(halflife).as_unit(unit)._value)
+-    return np.diff(_times) / _halflife
++    return deltas / _halflife
+ 
+ 
+ @set_module("pandas.api.typing")

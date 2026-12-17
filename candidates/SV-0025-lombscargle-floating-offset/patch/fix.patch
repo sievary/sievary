@@ -1,0 +1,22 @@
+diff --git a/scipy/signal/_spectral_py.py b/scipy/signal/_spectral_py.py
+index 5d749dd..d839a7b 100644
+--- a/scipy/signal/_spectral_py.py
++++ b/scipy/signal/_spectral_py.py
+@@ -246,6 +246,17 @@ def lombscargle(
+     # weight vector must sum to 1
+     weights = weights * (1.0 / weights.sum())
+ 
++    if floating_mean:
++        # Shift away a common offset before calculating differences of moments.
++        # Limit the shift so subtracting it from finite data cannot overflow.
++        selected = weights > 0
++        lower = np.min(y, where=selected, initial=np.inf)
++        upper = np.max(y, where=selected, initial=-np.inf)
++        limit = np.finfo(y.dtype).max
++        offset = np.clip(np.dot(weights, y), max(0.0, upper) - limit,
++                         min(0.0, lower) + limit)
++        y = np.subtract(y, offset, out=y.copy(), where=selected)
++
+     # transform arrays
+     # row vector
+     freqs = freqs.reshape(1, -1)

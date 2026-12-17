@@ -1,0 +1,15 @@
+diff --git a/numpy/polynomial/polyutils.py b/numpy/polynomial/polyutils.py
+index db53303..30fb0ca 100644
+--- a/numpy/polynomial/polyutils.py
++++ b/numpy/polynomial/polyutils.py
+@@ -234,7 +234,9 @@ def getdomain(x):
+     if x.dtype.char in np.typecodes['Complex']:
+         rmin, rmax = np.minmax(x.real)
+         imin, imax = np.minmax(x.imag)
+-        return np.array((complex(rmin, imin), complex(rmax, imax)))
++        domain = np.array([rmin, rmax], dtype=np.result_type(x.dtype, np.complex128))
++        domain.imag = imin, imax
++        return domain
+     else:
+         return np.array(np.minmax(x))
+ 

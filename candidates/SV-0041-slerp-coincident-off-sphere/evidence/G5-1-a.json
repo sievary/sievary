@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0041",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0041-slerp-coincident-off-sphere G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-3-a.json",
+      "evidence/G2-3-b.json",
+      "evidence/G3-2-a.json",
+      "evidence/G3-2-refuter.json",
+      "evidence/G4-2-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "evidence/G1-1.json": "14259e9c201ef4df470be0983ccdaaf40e56ac2c670c343ea371d03210a9ea3a",
+      "evidence/G2-3-a.json": "9bc162f7735b4f34f063ce8fac90a3259ec56401925d27a2c6aaf0d83033e050",
+      "evidence/G2-3-b.json": "40a33481d60935dfc3fdd092820660f8b2130a268f56ac182790ed7c3fc9bb92",
+      "evidence/G3-2-a.json": "ffb3cc09c64234467ac892e25f9635e066513756b35b84e112ad7a7ede7ffe7c",
+      "evidence/G3-2-refuter.json": "f77669d8f25bcff30ba9025de9a1062864b9e9e4978919af72d180e185fa4a86",
+      "evidence/G4-2-a.json": "9ac733f5c9564db55a17b6335f452efb26b5771ea2cecfda8032fb0e91d87083"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0041/G5-a-claude-20261205T104804Z",
+    "packet_sha256": "093227082e77af39b93022994e3d0fe42f2d13322ec7d30c74a20849e215ed5d",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "7e448acf0bac90f0307dd73cb46ac1adec6fadc70f492320deb75a848ae5c9e1",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "[[2.0, 0.0], [2.0, 0.0], [2.0, 0.0]]",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "nothing beyond a display",
+        "score": 0,
+        "why": "The call hands back copies of the input without computing any new quantity, and no realistic downstream statistic or conclusion has been shown to depend on getting an exception for this case."
+      },
+      "reach": {
+        "anchor": "contrived; no realistic data looks like this",
+        "score": 0,
+        "why": "It needs endpoints that are both off the unit sphere (invalid per the docs) and exactly equal, since unequal or even nearly equal off-sphere pairs such as (2,0) and (2.0000001,0) raise correctly; the latest release 1.18.1 is affected, as are the pinned and main commits."
+      },
+      "silence": {
+        "anchor": "plausible-looking but odd output (NaN, obvious overflow)",
+        "score": 2,
+        "why": "No exception or warning is raised, but the output visibly echoes the off-sphere input (radius 2), so I take the lower of this and 'silent, plausible, wrong'."
+      },
+      "wrongness": {
+        "anchor": "precision loss beyond documented tolerance, result still usable",
+        "score": 1,
+        "why": "No anchor fits a skipped validation exactly, and between this and 'badly wrong value' I take the lower: the documented ValueError is missing, but the returned array is just the caller's own point repeated, which is the natural constant path with no numerical corruption (this is not literally precision loss)."
+      }
+    },
+    "scores": {
+      "consequence": 0,
+      "reach": 0,
+      "silence": 2,
+      "wrongness": 1
+    },
+    "severity": "S4",
+    "total": 3,
+    "why": "Total 3/12, band S4 (cosmetic or contrived), which the rubric does not forward by default, so the first condition for worth_reporting fails.\n\nThe discrepancy is real. I reran it with the packet's interpreter on the pinned build: equal endpoints (2,0), (0,0) and (inf,0) are returned as constant paths, while (2,0) with (1,0) or (2.0000001,0) raises. The source shows the np.array_equal early return comes before the unit-norm check.\n\nThe other conditions do not count against it. The fix would likely be a small reordering of the two blocks, with no apparent need for a deprecation cycle, although code that passes identical off-sphere points would start raising. The report does not rely on behavior documented as unsupported being computed; it asks for the documented rejection. I did not check the contributing guide or recent triage, so I make no claim about whether maintainers would accept it.\n\nThe practical harm is too small to justify a standalone report. It could be mentioned as a minor note if the owner is already proposing other geometric_slerp changes.",
+    "worth_reporting": false
+  },
+  "run_at": "2026-12-05T10:48:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S4 (total 3/12); worth reporting: False.",
+  "verdict": "fail"
+}

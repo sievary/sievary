@@ -1,0 +1,38 @@
+schema: sievary.candidate/v0
+id: SV-0012
+title: NumPy Wald samples can fall outside the positive support
+target:
+  project: numpy
+  repo: https://github.com/numpy/numpy
+  pinned_commit: 9815c16f449e12915ef35a8255329ba26dacd5c0
+  api: numpy.random.Generator.wald
+claim:
+  summary: The seeded sampler generates negative values for a Wald distribution with positive mean and
+    scale.
+  call: |
+    import numpy as np
+    rng = np.random.Generator(np.random.MT19937(1234567890))
+    print(int((rng.wald(mean=1e9, scale=2.25, size=1000) < 0).sum()))
+  tolerance: exact
+  observed: '3'
+  expected: '0'
+  derivation: A Wald random variable with positive parameters has support on positive real numbers. The
+    count of samples below zero must consequently be zero for every seed.
+  contract:
+  - url: https://numpy.org/doc/1.26/reference/random/generated/numpy.random.Generator.wald.html
+    quote: Draw samples from a Wald, or inverse Gaussian, distribution.
+  supported_input: The mean and scale are finite positive real values. The deterministic generator uses
+    a public bit generator and a positive sample count.
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Codex reconstructed a published report and measured this input on the named build. The expected
+    result records the original claim for blind review.
+  origin: https://github.com/numpy/numpy/pull/29609
+security: false
+calibration:
+  known_outcome: real_bug
+  source: https://github.com/numpy/numpy/pull/29609

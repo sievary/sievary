@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-5.json",
+      "evidence/G2-3-a.json",
+      "evidence/G2-3-b.json",
+      "evidence/G3-3-a.json",
+      "evidence/G3-3-refuter.json",
+      "evidence/G4-5-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "92daaa351ab0d809d3bb514978709adcba1a7ba8c9dc7ad42e54363dc444fc80",
+      "evidence/G1-5.json": "7ef2a18972831b38025c0faff5ea5a381aabe3630c375a81a5d0876c961e64d9",
+      "evidence/G2-3-a.json": "e3de7f1763df46500f3c361278156b3c3dc54b889a9594b8c3fc17d5164e3b49",
+      "evidence/G2-3-b.json": "f1b3b6926c0f869be0a8b3b88e2372056020a3fe2776c8572a0753fd027354ba",
+      "evidence/G3-3-a.json": "4f38c313f9e79a854c751f915634ee80d6cfe037a46cb7a43906c6354c737641",
+      "evidence/G3-3-refuter.json": "03f810a87280a57183751b830a59deb6acf7a213738adf646b6db6a984dee087",
+      "evidence/G4-5-a.json": "35761dedd837f125e55b62b06040f27d2493691421051f5ac1a1e06522590f8a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G5-a-claude-20261205T085327Z",
+    "packet_sha256": "90a87ed304444d30beee4ad7deb84d4eeaa53ac9d92d077d8f82f1aea83e2555",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "d3fa50a9862113129b332b761c4878ee99e12c37827a9db00d021321c80e757f",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "-0.08333333333333333",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "diagnostics or intermediate values",
+        "score": 1,
+        "why": "The value is a theoretical property of a distribution that would mostly feed std or later calculations, and no effect on a test result, fitted model or published number has been shown, so I took the lower of this anchor and 'a reported statistic or estimate'."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "With the default int64 endpoints, the failure needs a range width of about 3.04e9 or more, where the squared width exceeds the int64 limit, and the latest release, 1.18.1, is affected."
+      },
+      "silence": {
+        "anchor": "plausible-looking but odd output (NaN, obvious overflow)",
+        "score": 2,
+        "why": "In my run on the pinned build, the var call gave no warning but its negative result is visibly impossible (std gives NaN with a sqrt warning); some nearby widths, such as 2**32+1, give a wrong positive value silently, but I scored the claimed call."
+      },
+      "wrongness": {
+        "anchor": "answer on the wrong side of a decision (sign flip, p-value across 0.05, estimate outside its valid range, probability outside [0, 1])",
+        "score": 3,
+        "why": "randint.var(0, 2**32) returns -0.0833 where the variance is about 1.537e18, which flips the sign and puts a variance outside its valid range."
+      }
+    },
+    "scores": {
+      "consequence": 1,
+      "reach": 1,
+      "silence": 2,
+      "wrongness": 3
+    },
+    "severity": "S2",
+    "total": 7,
+    "why": "Total is 7/12, band S2 (at the bottom of the band). The trigger for the claimed call is narrow, so the report should be short and not overstate impact.\n\nConditions:\n- **Band:** S2 is within S1\u2013S3.\n- **Bug fix:** Only wrong results would change, so no deprecation cycle is needed. An in-memory patch that subtracts the endpoints as int64 and then converts the width to float64 before squaring gave the correct variance for widths 10, 100000 (int32 endpoints), 3037000500 and 2**32. It also kept width 10 correct at endpoints near 2**62. I did not run SciPy's test suite.\n- **Plausible acceptance:** G4 records a merged fix for a separate int32 overflow in the same distribution's PMF (#19759, #21353), a merged overflow fix in kruskal (#7763), and open PRs for similar integer wraparound (#27013, #27009). It found no upstream report of this variance failure and no fix on main. I did not read the contributing guide or any public page, so this rests on G4's record.\n- **Documented support:** G3 found no documented limit on range width, and the argument check accepts these endpoints. Float endpoints work around the bug, but that does not make integer endpoints unsupported.\n\nFor the report writer, from my own probes on the pinned build (2.0.0.dev0+git20261201.9542bb9), not checked by earlier gates or run on 1.18.1:\n- With NumPy int32 endpoints, `randint.var(np.int32(0), np.int32(100000))` returns 117505450.58 instead of 833333333.25, with no warning. This is a much more ordinary width and a plausible-looking wrong answer. It is worth including after verification. I did not use it to raise any score.\n- The same squared width affects excess kurtosis: at width 2**32 it returns +1.2 instead of -1.2.\n- Width 3037000500 gives a negative variance. Width 2**32+1 gives 715827882.67, which is wrong but positive.\n\nThe report must cite under Related the URLs listed in the G4 notes. A fix should not convert the endpoints to float before subtracting, because large endpoints with a small width would lose precision.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T08:54:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 7/12); worth reporting: True.",
+  "verdict": "pass"
+}

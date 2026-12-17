@@ -1,0 +1,77 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G6-1-script.json": "8eeb4f0eea92dbfa60ba4cd5071188efc8c6e35b0a375c45e837529a7a3d77d2",
+      "patch/fix.patch": "39972141bcb990677f6915d72fceae21fff62474681f5a861631e52451d17d7b",
+      "patch/test.patch": "633579251a080976932fe99aedad40a2f41d2989be5a50055afe05432040d24d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G6-review-claude-20261205T092720Z",
+    "packet_sha256": "97253af2c9d0812a3d5302d58391a858f8be3138df52e018afd74ba143f9e3fc",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "review",
+  "record_sha256": "1420954028e7ab7eccb58b3ecdfb72d540479e41e90377fc640627bdffd415d6",
+  "result": {
+    "hunks": [
+      {
+        "file": "pandas/core/window/ewm.py",
+        "needed": true,
+        "summary": "`_calculate_deltas`, part 1 of the single diff hunk: keep timestamps as int64 ticks, run np.diff on the integers, then convert the differences to float64.",
+        "why": "This is the root cause. In 2026, epoch nanoseconds converted to float64 before subtraction lose the 1 ns gap. The original code gives mean [0, 0.5]. With this change and the original half-life line restored, it gives [0, 2/3]."
+      },
+      {
+        "file": "pandas/core/window/ewm.py",
+        "needed": true,
+        "summary": "Part 2: detect int64 wraparound in the differences and recompute only those entries by subtracting in float64.",
+        "why": "Subtracting integers first could wrap for gaps larger than int64, which the old float path handled, so this prevents a regression caused by part 1. A random comparison against exact Python integer arithmetic, including wrapping and unsorted pairs, gave a worst relative error of about 2.2e-16."
+      },
+      {
+        "file": "pandas/core/window/ewm.py",
+        "needed": false,
+        "summary": "Part 3: replace `float(Timedelta(halflife).as_unit(unit)._value)` with `Timedelta(halflife).total_seconds() * ticks_per_second`, where ticks_per_second comes from np.timedelta64 division.",
+        "why": "The claim (ns times, 1 ns half-life) is fixed without it, because the old line gives exactly 1.0 there. It addresses a separate operation, truncation of a half-life finer than the times' unit, and changes other behavior. It also makes some previously exact half-lives inexact: 15 ns on ns times becomes 14.999999999999998, and 1001 ms on ms times becomes 1000.9999999999999, so a gap equal to the half-life now gives 1.0000000000000002 instead of 1.0."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only long-standing NumPy operations (diff, astype, boolean indexing, timedelta64 division), pandas' own Timedelta.total_seconds and ordinary Python syntax, all compatible with requires-python >=3.11 and numpy >=2.0.2 (>=2.3.3 on 3.14), though I did not run it on those minimum versions.",
+    "minimal_alternative": "Keep the integer-tick subtraction and the overflow guard, and leave the half-life conversion as it was:\n\n    ticks = np.asarray(times.view(np.int64))\n    tick_deltas = np.diff(ticks)\n    deltas = tick_deltas.astype(np.float64)\n    overflow = (tick_deltas < 0) != (ticks[1:] < ticks[:-1])\n    if overflow.any():\n        deltas[overflow] = ticks[1:][overflow].astype(np.float64) - ticks[:-1][overflow]\n    _halflife = float(Timedelta(halflife).as_unit(unit)._value)\n    return deltas / _halflife\n\nDrop the ('us', '1us', '500ns') test case, so the parametrization reduces to the 1 ns case, and keep the overflow test as a regression guard. Report half-life truncation separately.",
+    "scope_ok": false,
+    "unrelated_changes": [
+      "Half-life finer than the times' resolution is no longer truncated. With 's' times 1 s apart, halflife='1500ms' changes the scaled delta from 1.0 to 0.667, and '500ms' changes it from inf (divide-by-zero warning) to 2.0. This is a separate bug from the lost timestamp precision.",
+      "Raw NumPy `times` in datetime64 D, h, m, W, ps or fs units used to raise NotImplementedError or OutOfBoundsTimedelta and are now accepted. For D this was confirmed end to end through Series.ewm(...).mean().",
+      "Error behavior changes for other inputs: M and Y units go from ValueError to a NumPy TypeError, and 'as' from OutOfBoundsTimedelta to OverflowError. A 200000-day half-life with ns times no longer raises OutOfBoundsTimedelta.",
+      "The half-life now makes a float round trip through seconds, adding rounding error to many integer-tick half-lives that were exact before (8332 of the roughly 200000 ns values probed, and 1935 of the 99999 ms values).",
+      "test.patch: the parametrized case ('us', '1us', '500ns', 4/5) tests half-life truncation, not the claim. It still fails with a fix limited to the claimed bug (result 1.0)."
+    ],
+    "why": "The patch bundles a second behavior change with the fix. Rewriting the half-life conversion is not needed for the claimed 0.5 vs 2/3 result. It changes results for half-lives finer than the times' unit, newly accepts some datetime64 units, changes some error types, and adds 1-ulp error to some half-lives that were exact before. One regression test case exists only to cover that extra change.\n\nThe timestamp-subtraction part and its overflow guard are in scope. With only those, the claim's example gives 2/3 and the overflow test passes. One-tick gaps came out exact for s, ms, us and ns units, naive and tz-aware, as Index, Series and array. I found no ordinary input still wrong from the claimed root cause.\n\nTesting method: I swapped the patched or minimal `_calculate_deltas` into the installed pandas, whose ewm.py is identical to the unpatched upstream copy. The installed ewm tests in test_ewm.py and test_groupby.py (filtered with -k 'ewm or ewma') gave 309 passed and 28 skipped on the original code, and the same pass and skip counts with the full patch's function."
+  },
+  "run_at": "2026-12-05T09:29:29Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 3 hunks needed; 5 unrelated changes; 0 inputs left wrong.",
+  "verdict": "fail"
+}

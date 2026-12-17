@@ -1,0 +1,373 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0063",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0063-networkx-multigraph-neighbor-degree G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d2f1790474cb8b0f7787c3fa697239ba39cf97d22929b7a7b90923f870030c68",
+      "evidence/G1-1.json": "afb74d03cdb22ce3d9a81e0c5ec3b16a19e176cfcf64e7ac4d9f7d1d4460d770"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0063/G4-a-codex-20261205T114509Z",
+    "packet_sha256": "23e2f03516563f5f102d2ce37aa18932835d2f3aa40facfb9222040345967c80",
+    "upstream_commit": "ca5b71c1ae9cc146dc0f16b3e796769da6502f06"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/networkx/networkx/issues/598; https://github.com/networkx/networkx/pull/9011; https://github.com/networkx/networkx/pull/6557",
+  "record_sha256": "612af4b276aaad60e39656cf074d8684b3f584959bda16940cc9f414c7d9b987",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The report identifies the same wrong-level attribute lookup. The flow code looks for capacity in G[r][v], which is an edge-key map on a MultiDiGraph, and overlooks per-edge capacities. Commit 45dc1ee099eeea0937ffe8398930ccfa7ed539ca added a MultiDiGraph rejection in networkx/algorithms/flow/mincost.py::network_simplex. The reproducer runs networkx/algorithms/assortativity/neighbor_degree.py::average_neighbor_degree and still reads weight from the edge-key map.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/networkx/networkx/issues/598"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The closed, unmerged diff changes networkx/algorithms/minors/contraction.py::_quotient_graph to consume each crossing edge's own attributes. The old multigraph branch passed the whole edge-key map from G.get_edge_data(u, v) as one edge's attributes and lost parallel edges. The reproducer runs networkx/algorithms/assortativity/neighbor_degree.py::average_neighbor_degree, where the same map is read as one edge's attributes.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/networkx/networkx/pull/9011"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The open proposal replaces the default path through networkx/algorithms/minors/contraction.py::quotient_graph and _quotient_graph with _map_edges, which yields each edge and its data. This avoids passing an edge-key map as one edge's data in the default multigraph quotient. The reproducer runs networkx/algorithms/assortativity/neighbor_degree.py::average_neighbor_degree, outside the proposed changes.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/networkx/networkx/pull/6557"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a simple DiGraph case where the function sums over outgoing neighbors while normalizing by incoming degree. The issue discussion identifies predecessor selection as the source of that failure.",
+        "relation": "related",
+        "url": "https://github.com/networkx/networkx/issues/5383"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged fix selects predecessors and successors from the source argument. The review mentions MultiDiGraph when discussing which classes expose pred and succ. The weighted loop still treats each neighbor entry as a single edge's attributes.",
+        "relation": "related",
+        "url": "https://github.com/networkx/networkx/pull/5404"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Earlier directed-graph changes inline the degree calculation and update source and target handling. The diff retains one weight lookup per distinct neighbor.",
+        "relation": "related",
+        "url": "https://github.com/networkx/networkx/pull/4948"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Older directed-neighbor and normalization report involving predecessor versus successor selection and division by zero.",
+        "relation": "related",
+        "url": "https://github.com/networkx/networkx/issues/627"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The maintainer decision to count node pairs applies to edge_connectivity. The auxiliary simple graph collapses parallel edges as it inserts arcs.",
+        "relation": "related",
+        "url": "https://github.com/networkx/networkx/issues/9051"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The proposed edge_connectivity change increments capacity in the auxiliary digraph. Its original loop already visits every parallel edge, and repeated writes to the same auxiliary arc account for the undercount.",
+        "relation": "related",
+        "url": "https://github.com/networkx/networkx/pull/9053"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The Dijkstra code reached the individual edge-attribute dictionaries but selected their minimum before extracting the named weight. The merged fix extracts each weight before taking the minimum.",
+        "relation": "related",
+        "url": "https://github.com/networkx/networkx/issues/376"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Maintainer explains the extra edge-key layer in MultiDiGraph.get_edge_data and adjacency indexing. The decision concerns the shape of those accessors.",
+        "relation": "related",
+        "url": "https://github.com/networkx/networkx/issues/3582"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry reproduces this exact case and supplies a draft patch. It links upstream issue #5383 and PRs #5404 and #4948 for the separate directed-graph problem. It cites no upstream report for the parallel-edge failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/networkx/networkx-001-average-neighbor-degree-multigraph/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "repo:networkx/networkx \"average_neighbor_degree\" (HTTP 422, retried with separate issue and PR filters)",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:networkx/networkx is:issue \"average_neighbor_degree\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:networkx/networkx is:pr \"average_neighbor_degree\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 6,
+        "query": "repo:networkx/networkx is:issue \"average_degree_connectivity\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:networkx/networkx is:pr \"average_degree_connectivity\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 10,
+        "query": "repo:networkx/networkx is:issue \"multigraph\" \"parallel edges\" \"weight\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 13,
+        "query": "repo:networkx/networkx is:pr \"multigraph\" \"parallel edges\" \"weight\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 8,
+        "query": "repo:networkx/networkx is:issue \"neighbor degree\" \"multigraph\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:networkx/networkx is:pr \"neighbor degree\" \"multigraph\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:networkx/networkx is:issue \"multigraph\" \"degree connectivity\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:networkx/networkx is:pr \"multigraph\" \"degree connectivity\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 20,
+        "query": "repo:networkx/networkx is:issue \"multigraph\" \"adjacency\" \"weight\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 27,
+        "query": "repo:networkx/networkx is:pr \"multigraph\" \"adjacency\" \"weight\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:networkx/networkx is:issue \"average_neighbor_degree\" in:comments",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 3,
+        "query": "repo:networkx/networkx is:pr \"average_neighbor_degree\" in:comments",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:networkx/networkx is:issue \"parallel edges\" \"ignored\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 10,
+        "query": "repo:networkx/networkx is:pr \"parallel edges\" \"ignored\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:networkx/networkx is:issue \"multigraph\" \"edge weights\" \"ignored\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:networkx/networkx is:pr \"multigraph\" \"edge weights\" \"ignored\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 20,
+        "query": "repo:networkx/networkx is:issue \"multigraph\" \"edge keys\" \"weight\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 17,
+        "query": "repo:networkx/networkx is:pr \"multigraph\" \"edge keys\" \"weight\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:networkx/networkx is:issue \"parallel edges\" \"assortativity\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:networkx/networkx is:pr \"parallel edges\" \"assortativity\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 6,
+        "query": "repo:networkx/networkx is:issue \"average neighbor degree\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:networkx/networkx is:pr \"average neighbor degree\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:networkx/networkx is:issue \"quotient_graph\" \"parallel edges\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:networkx/networkx is:pr \"quotient_graph\" \"parallel edges\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 9,
+        "query": "repo:networkx/networkx is:issue \"multigraph\" \"edge attributes\" \"incorrect\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:networkx/networkx is:pr \"multigraph\" \"edge attributes\" \"incorrect\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream issue and PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:networkx/networkx \"Fix multigraph weight handling\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream commit search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:networkx/networkx \"neighbor degree\" \"multigraph\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream commit search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:networkx/networkx \"neighbor degree\" \"parallel edges\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream commit search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:networkx/networkx \"network_simplex\" \"MultiDiGraph\"",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream commit search"
+      },
+      {
+        "hits": 25,
+        "query": "GET repos/networkx/networkx/commits?path=networkx/algorithms/assortativity/neighbor_degree.py",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream file history"
+      },
+      {
+        "hits": 84,
+        "query": "Search 41 doc/release files for average_neighbor_degree, neighbor degree, average_degree_connectivity, degree connectivity, multigraph, parallel edges, multi-edges, assortativity, #4948, #5404, and #9053 (matching lines)",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "NetworkX main release notes and API history"
+      },
+      {
+        "hits": 1,
+        "query": "GET repos/networkx/networkx/contents/networkx/algorithms/assortativity/neighbor_degree.py on default branch main",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream contents API"
+      },
+      {
+        "hits": 1,
+        "query": "GET repos/networkx/networkx/contents/networkx/algorithms/assortativity/neighbor_degree.py?ref=ca5b71c1ae9cc146dc0f16b3e796769da6502f06",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "GitHub upstream contents API"
+      },
+      {
+        "hits": 0,
+        "query": "Find NetworkX, average_neighbor_degree, and parallel edges on the engineering index",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find NetworkX, average_neighbor_degree, parallel edges, or multigraph in README.md, STATUS.md, and ATLAS.md",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "ulpaudit"
+      },
+      {
+        "hits": 1,
+        "query": "Find NetworkX in README.md and read the matching NETWORKX-001 report and review issue #12",
+        "run_at": "2026-12-05T11:49:57Z",
+        "where": "scientific-correctness registry"
+      }
+    ],
+    "why": "Upstream issue #598 and the quotient-graph proposals document the same confusion between an edge-key map and a single edge's attributes. Their fixes touch other code, and their discussions do not name average_neighbor_degree. I found no exact upstream report or maintainer decision for this weighted MultiGraph case. The 2.6 and 2.8 release notes cover the separate directed-graph fixes. The main source is byte-identical to the pinned file. The packet interpreter returned 0.42857142857142855 on the pinned build, and the identical main implementation still divides the fallback-weight numerator of 3 by the actual weighted degree of 7. Licklider and ulpaudit had no matching entry. The packet listed no previous leads."
+  },
+  "run_at": "2026-12-05T11:49:57Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 40 queries, 0 blocking upstream matches, 3 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

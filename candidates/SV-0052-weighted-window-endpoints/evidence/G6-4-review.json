@@ -1,0 +1,77 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G6-4-script.json": "146a911c9f0fdf34a4fda667dadcb120811495403467769ce019a2703ced295c",
+      "patch/fix.patch": "8abce5f2581f19f08e8d50039ca918edbe0e51054203833cac54a0f33ba06910",
+      "patch/test.patch": "4c88291cdd7c33c6a91bbf9f76466d382d16c55a95c43312afd7b2c7cbf3c65c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G6-review-claude-20261205T111311Z",
+    "packet_sha256": "c9483be79274be9c1e089232332ba4bf1956835ec5edbab51e505e5728a70165",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "review",
+  "record_sha256": "3a9924f6fcbe1bf2b16b96f7d1d64c8370316070404105b5ffd4c9e3c706b746",
+  "result": {
+    "hunks": [
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "Computes start, end and offset of the weighted window from window, center and closed, mirroring FixedWindowIndexer, and generates max(end-start, 0) weights instead of always `window` weights.",
+        "why": "The original _apply ignores closed, which is the root cause (label 2 gives 102 instead of 3). The both/neither length changes fix the same operation. The `self.window == 0` term copies the indexer; as a side effect, window=0 with center=True now returns NaN instead of raising 'negative dimensions are not allowed'."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "The default min_periods becomes self.window instead of len(window).",
+        "why": "Once the weight count can be window+1 or window-1, this keeps the default threshold equal to `window`, as before. It makes no difference for the claimed closed='left' case, and the regression test (min_periods=1) does not exercise it."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "Returns all NaN when there are no weight positions (len(window) == 0).",
+        "why": "With the new length calculation, window=1 with closed='neither' yields empty weights, which previously could not happen for window=1. The patch comment says the kernels index weights modulo their length. The regression test does not exercise this path."
+      },
+      {
+        "file": "pandas/core/window/rolling.py",
+        "needed": true,
+        "summary": "Pads with max(offset, 0) NaNs; for a negative offset, shifts results later and truncates; otherwise always calls _center_window, which does nothing when offset is 0.",
+        "why": "closed='left' or 'neither' without centering gives offset -1, so this shift is what produces the claimed correct value 3. Positive offsets arise from centering as before."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only built-in max/len and long-standing NumPy functions (np.full, np.full_like, np.concatenate), all available with Python >=3.11 and numpy >=2.0.2; no newer features were found.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Every hunk serves one fix: making weighted windows cover the positions that closed and center select. I ran a brute-force comparison on a scratch copy of the patched _apply, covering window 0-10, all closed values, center, several min_periods and step values, series of length 1-8 with and without NaN, and boxcar, triang and gaussian weights. All sum and mean results and all boxcar results (including var and std) matched, and window bounds agreed with FixedWindowIndexer. int64, uint8, float32, Int64, bool, DataFrame, agg, step and empty inputs behaved as expected on the claim-style example.\n\nThe only mismatches were var and std with non-uniform (triang, gaussian) weights. For default closed, all 7024 mismatching cases gave the same output as the unpatched code, and a direct unpatched run with triang shows the same disagreement. This points to a separate, pre-existing roll_weighted_var issue, not this root cause.\n\nThere is no refactor, signature change or new message. Notes for the submitter: window=0 with center=True changes from a ValueError to NaN as a side effect. The test compares boxcar with unweighted rolling for sum, mean, var and std across closed and center, but does not cover default min_periods, window=0, or window=1 with closed='neither'. For closed='both' or 'neither', tapered windows are now generated with window+1 or window-1 weights, a design choice a maintainer may want to confirm. With window=0, weighted sums still return NaN where unweighted rolling returns 0; the unpatched default also returned NaN there."
+  },
+  "run_at": "2026-12-05T11:16:27Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 4 of 4 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

@@ -1,0 +1,65 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-5-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G6-5-script.json": "30591912dcf2656d8b72ff3e81f396669fce1b5d7e3e4cc4392ff477995c0646",
+      "patch/fix.patch": "86c1d42ebaa65781a70a4a53a62f7a56ecd8353cfea1b8e42ef781a14ff3a09f",
+      "patch/test.patch": "c4582c357c3b92198e3d7dfd30dcca391925bead6a948bf18a2a858019f6ff39"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G6-review-claude-20261205T104459Z",
+    "packet_sha256": "6c3d4623b4bad404aaa14ba4d4dccb4a39c40f18d3a5df2475ea31b5e9f65727",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "aeea31542acdb263706248a352d9ede2d8dd9989d18d76024a6c28efc9d7bf35",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In boltzmann_gen._stats, the direct mean formula now computes its denominators as -expm1(-lambda_) and -expm1(-lambda_*N) instead of 1-z and 1-zN, inside np.errstate(all='ignore').",
+        "why": "1-z loses precision for small lambda even when lambda*N>=1, where the series is not used: the unpatched mean has relative error 3.2e-5 at (1e-12, 2e12) and the patched one about 1e-18. errstate keeps the discarded direct branch quiet when lambda*N is tiny."
+      },
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "For lambda*N<1, replaces the mean with a 12-term Bernoulli-number series of the difference, using np.where and a zeroed lambda outside that region.",
+        "why": "The two terms of the mean nearly cancel there, which is the cause of the claimed 27756036 result, and expm1 alone would not remove that cancellation. The patched claim case gives 1.49999999999875."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "With requires-python >=3.12 and numpy>=2.0.0, the patch uses only long-standing features (np.errstate, np.where, np.asarray, numpy expm1, scipy's own special.bernoulli and special.factorial), and I found no newer ones.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Both changes in the single fix hunk serve the mean: no signatures, messages or other statistics are changed, and the test checks only the mean (1e-17, 1e-12, and 0.25, where lambda*N=1 uses the direct branch). The large-N, small-lambda direct case is not in the test, but it is the same cancellation.\n\nI ran the patched _stats in place of the installed method and compared it with high-precision mpmath values. For float64 lambda, N from 1 to 1e18 and lambda from 1e-320 to 800, the mean was accurate for ordinary inputs. The flagged lambda=800 cases are true values that underflow double precision. The one nan, integer lambda=30 with N=1e18, is an extreme case (float lambda=30.0 is correct) that most likely comes from integer overflow in lambda_*N.\n\nfloat16 and float32 lambda at large lambda*N lose precision, including a tiny negative result for float16(25), N=4. The unpatched code gives identical values at the points compared, because exp runs in the input's precision, so this is not the claimed cancellation. N=inf returns nan both before and after.\n\nVariance, skew and kurtosis in the same method still suffer from cancellation (var(1e-12, 4) is about 5.55e19). These are other statistics outside this claim and would be a separate report, although a maintainer may ask about them. pmf also returns nan at lambda=1e-17, which is a different method."
+  },
+  "run_at": "2026-12-05T10:47:21Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 2 of 2 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

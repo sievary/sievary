@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0054",
+  "command": "sievary --repo-root . gate candidates/SV-0054-kaplan-meier-zero G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "ce3d8a7a480121a07539d6d9a2223ad917ef560f1d1362bfa053376c7d0cdbb3",
+      "reproduce.py": "ee9cd83bef4ea33edf254a4d7ee0e54a972c744a65e566026421e8bb22a9ea66"
+    }
+  },
+  "record_sha256": "c0f20c7320af6cd3e1fa70612e0014f820ed9ba1efe38fa29178157ed62eb326",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:35:32Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

@@ -1,0 +1,426 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0020",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0020-cov-weight-mutation G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2ec05cc1e902b0cbc91c590a6ea47cd3b7166fa04c3f67d59488d49d70b4abe0",
+      "evidence/G1-1.json": "92d815d05f63f484e0be6f5ff19923c58374dd7ba521f86738261a46a08281fd"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0020/G4-a-codex-20261205T082104Z",
+    "packet_sha256": "60e31139b4154244a7b76180bf6c86b91c12843113cb5056f1509ab37e6efea5",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "1527bcb0b92326aa6135dfbf0c36193c2fd935a763f6c25b9fea4758c03084ea",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The owner's registry reproduces the exact shared-buffer mutation and wrong first result. Its out-of-place multiplication patch is a registry draft. It links NumPy PRs #4960 and #33023 for implementation history and explicitly records that no upstream report or patch for the overwrite was found.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-007-cov-weight-mutation/README.md"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "External registry report on overflow and underflow in analytical-weight normalization. Its NumPy links lead to feature proposal #3864 and the object-dtype issue #23527. It supplies no upstream report of shared-weight mutation.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-002-cov-weight-scaling/README.md"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged feature introduced both weight arguments and the in-place product in numpy/lib/function_base.py, cov, now in numpy/lib/_function_base_impl.py. The review suggested a no-copy conversion where possible. It did not discuss caller mutation, shared weight storage, or the resulting wrong normalization.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/4960"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "An earlier unmerged one-weight proposal. Review suggested pairing a no-copy conversion with out-of-place division. The PR diff normalizes a copied weight array, so it does not expose or report the shared-buffer overwrite in the later two-weight implementation.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/3864"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The unmerged weighted-variance proposal moved the existing covariance weight code into a helper and carried the same in-place multiply forward. The discussion concerns adding weight support to variance and does not report or address the aliasing bug.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/5930"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposed forwarding the two weight arguments from corrcoef to cov. The proposal did not alter how cov combines weights.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/11078"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposed a NaN-aware covariance API supporting both weight arguments. Its review discussed sharing code with cov and did not report aliased-weight mutation.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/5698"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Requests that corrcoef and var support the two weight arguments already available in cov.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/8581"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the memory cost of centering observations and mentions weighted covariance as an extension. The weight buffers are not the subject of the report.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/31292"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports excessive copying of observations and loss of precision when they have a large offset. The reproducer does not supply weights.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33022"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposed a blocked algorithm for unweighted covariance. The diff retains the existing in-place multiply on the weighted path.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33023"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes conversion of a complex normalization factor in weighted covariance by changing the final division. The weight-array product is unchanged.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/10666"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a shape exception in average called by unweighted cov on object data. The weight multiply appears only as nearby traceback context.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/23527"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Reproduces the object-dtype shape exception in average with returned=True and in unweighted cov.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33487"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes shape handling in average for the object-dtype exception. The covariance weight product is outside the change.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/33490"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Announces the two weighting modes. It does not describe input mutation or give semantics for shared storage.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/blob/main/doc/source/release/1.10.0-notes.rst"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "GET /repos/numpy/numpy (connection failed)",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "gh CLI"
+      },
+      {
+        "hits": 0,
+        "query": "GET /repos/numpy/numpy/contents/numpy/lib/_function_base_impl.py (connection failed)",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "gh CLI"
+      },
+      {
+        "hits": 15,
+        "query": "repo:numpy/numpy is:issue \"numpy.cov\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 15,
+        "query": "repo:numpy/numpy is:pr \"numpy.cov\" (endpoint returned issue results, so the query was repeated on PR search)",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 4,
+        "query": "repo:numpy/numpy fweights aweights",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 2,
+        "query": "\"numpy.cov\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 4,
+        "query": "\"np.cov\" fweights",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 8,
+        "query": "fweights aweights",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "cov \"frequency weights\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 5,
+        "query": "cov \"same array\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov aweights \"in-place\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov fweights mutation",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov \"weights\" aliasing",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 8,
+        "query": "cov \"same array\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 6,
+        "query": "cov fweights",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 3,
+        "query": "cov aweights \"in-place\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov weights mutation",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "cov aliasing",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 5,
+        "query": "\"np.cov\" aweights",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "fweights \"modifies\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "aweights \"mutates\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "cov weighted normalization",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "\"cov\" \"fweights\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub commit search, numpy/numpy"
+      },
+      {
+        "hits": 4,
+        "query": "fweights",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 5,
+        "query": "aweights",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 11,
+        "query": "aweights",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov \"weights\" \"in place\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 4,
+        "query": "cov \"weights\" \"in place\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 1,
+        "query": "\"weighted covariance\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub commit search, numpy/numpy"
+      },
+      {
+        "hits": 3,
+        "query": "aweights",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub commit search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov \"output array is read-only\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov \"output array is read-only\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov weights \"read-only\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov weights \"read-only\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov \"modifies\" \"weights\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "cov \"modifies\" \"weights\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "\"cov\" \"weights\" overwrite",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 0,
+        "query": "\"cov\" \"weights\" overwrite",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 2,
+        "query": "\"cov\" \"fweights\" \"copy\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Issues search, numpy/numpy"
+      },
+      {
+        "hits": 4,
+        "query": "\"cov\" \"fweights\" \"copy\"",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub PR search, numpy/numpy"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/lib/_function_base_impl.py on the default branch and at 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Contents, numpy/numpy"
+      },
+      {
+        "hits": 2,
+        "query": "Release index and notes for 2.7.0, 2.6.0, 2.5.0 through 2.5.5, 2.4.6, 2.4.0, 1.15.0, 1.14.3, and 1.10.0. Scanned notes for cov, covariance, fweights, and aweights. Two files had matching text.",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Contents, numpy/numpy default branch"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/numpy/numpy (\"fweights\" OR \"aweights\") \"cov\" (\"mutated\" OR \"mutation\" OR \"in-place\" OR \"aliased\" OR \"modifies\"); site:github.com/numpy/numpy \"cov\" \"weights\" \"same array\" fweights aweights (4 combined results, all outside NumPy)",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering NumPy \"covariance\" OR \"fweights\" OR \"aweights\"; site:github.com/bahumanyarg11/ulpaudit \"covariance\" OR \"fweights\" OR \"aweights\" (7 combined results, none about this failure in either effort)",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "Find covariance and fweights in the engineering report index",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find covariance, fweights, and aweights in README.md, ATLAS.md, and STATUS.md",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub Contents, bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 2,
+        "query": "Review weighted covariance entries in the findings index and read their linked reports",
+        "run_at": "2026-12-05T08:26:31Z",
+        "where": "GitHub, 1337isnot1337/scientific-correctness"
+      }
+    ],
+    "why": "Open and closed NumPy issues and PRs, commit results, and the default-branch release notes reviewed yielded no upstream report of the shared-weight failure or maintainer decision accepting it. The GitHub connector supplied the repository search and source reads after gh failed to connect. The pinned and default-branch implementations of cov in numpy/lib/_function_base_impl.py both assign w to the converted fweights, multiply in place, and then reuse aweights for normalization. Running the extracted main function with the packet's Python returned 2.4444444444444446 and changed the shared weights to [4.0, 1.0, 1.0]. Separate arrays returned 1.6923076923076925. The owner's registry documents the exact case and a draft patch with no corresponding upstream report. Licklider Engineering and ulpaudit had no matching finding. The packet supplied no previous leads."
+  },
+  "run_at": "2026-12-05T08:26:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 47 queries, 0 upstream matches (0 elsewhere), fixed on main=False.",
+  "verdict": "pass"
+}

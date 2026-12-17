@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0015",
+  "command": "sievary gate candidates/SV-0015-sobol-projection-balance G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "b7f2d8603dafc30f95fc53c0250f13e5850c883c039984081e251136353050e5",
+      "reproduce.py": "58d9f27838121bba5be4bfe84c8658404e54238f06ce5403cf39dd933edb3267"
+    }
+  },
+  "record_sha256": "ada328f3f8ce155943dac0b58ac0b63add38117ca9192ed725db87f1f6be3468",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T08:18:44Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

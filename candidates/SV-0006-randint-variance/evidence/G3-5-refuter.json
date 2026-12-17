@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 5,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-6.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G1-6.json": "17c4ca035c54225a207e65eaa067c84399531ffaf1799e961fd90002b31ecf66",
+      "reproduce.py": "dd008d84fd769164f35ded96e99193059a602da725b59da7de0402a6410126e4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G3-refuter-codex-20261205T100059Z",
+    "packet_sha256": "7fb02c74837271c719216e3ef139e85f67cb2ba3ab3cbc4320628c5867a24a49",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "582ac3e19651d44ee2367cee5e6bac3df3115425a60807973a8c8321128ced7f",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": "d = m2 - m1\n        var = (d*d - 1) / 12.0",
+        "source": "[randint variance calculation](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1275)"
+      },
+      {
+        "quote": "return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "[randint argument validation](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_discrete_distns.py:1252)"
+      },
+      {
+        "quote": "the variance of the distribution",
+        "source": "[Variance return contract](~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_distn_infrastructure.py:1441)"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "The strongest defense is to treat the largest width whose square fits in a signed 64-bit integer, 3,037,000,499, as an implicit input limit. The installed implementation squares the support width before converting the result to floating point.",
+    "why": "The argument check accepts these endpoints, and the docstring gives no maximum width. I reproduced \u22120.08333333333333333 and verified that the integer square wraps to zero. Passing the same endpoints as exactly representable floats returns the expected 1.5372286728091292e+18. The ceiling comes from an overflowing intermediate calculation."
+  },
+  "run_at": "2026-12-05T10:01:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

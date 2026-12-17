@@ -1,0 +1,47 @@
+schema: sievary.candidate/v0
+id: SV-0029
+title: A paired t-test gives a large positive statistic for three decreases
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.ttest_rel
+  source_paths:
+  - scipy/stats/_mstats_basic.py
+  - scipy/stats/_stats_py.py
+claim:
+  summary: Every first observation is smaller than its paired second observation, but ttest_rel reports
+    a positive t-statistic of about 440 for uint8 inputs.
+  observed: '439.9409051224949'
+  expected: '-3.4641016151377544'
+  derivation: Subtract as integers to obtain -1, -2 and -3. The mean difference is -2, the sample standard
+    deviation is 1, and the standard error is 1/√3. The paired t-statistic is -2√3.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L7007-L7010
+    quote: The t-statistic is calculated as ``np.mean(a - b)/se``
+  supported_input: Each matching sample has three nonconstant counts between 3 and 11, including both
+    endpoints. All six input counts are exactly representable as uint8.
+  call: |
+    import numpy as np
+    from scipy.stats import ttest_rel
+
+    a = np.array([3, 5, 8], dtype=np.uint8)
+    b = np.array([4, 7, 11], dtype=np.uint8)
+    print(ttest_rel(a, b).statistic)
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: integer_differences
+  neighbor_selector: scipy/stats/tests/test_stats.py::TestTTestRel
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry. Codex adapted the public-API
+    example and replayed it on the pinned development wheel.
+  origin: SCIPY-011 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-011-ttest-rel-integer-difference
+security: false

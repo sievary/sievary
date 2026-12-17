@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bcaad0e842e9e91f910b7f23733d57d23fcd56687a0c2695b2d0991022ad0ab1"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G2-a-codex-20261205T072427Z",
+    "packet_sha256": "5e4a030ac479de5eebd5a811d9f091d94f2cf7565ee73b8f4faddadb299185f7",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "c28d956eabfbb472d6dff8a360a8469c51dc4729e3e38270d999285cb6216dbd",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The supplied method documentation delegates the shape parameter definitions to the distribution's docstring. I used the standard randint convention of equal probability on integers from low inclusive to high exclusive, with the documented loc=0 default.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nlow, high = 100, 116\nloc = 0\nsupport = range(low + loc, high + loc)\ncount = len(support)\nmean = Fraction(sum(support), count)\nvariance = sum((value - mean) ** 2 for value in support) / count\nprint(repr(float(variance)))\n",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "21.25",
+    "method": "Computed the mean and the average squared deviation over the 16 equally likely integers using exact rational arithmetic. The result, 85/4, is exactly representable as a float."
+  },
+  "run_at": "2026-12-05T07:24:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 21.25 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

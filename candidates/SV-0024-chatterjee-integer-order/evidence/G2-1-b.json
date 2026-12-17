@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0024",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0024-chatterjee-integer-order G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a38d9192171562c3bdd04daaafd383f8d2883759a409aeb67c95bde826e9bd18",
+      "evidence/G1-1.json": "aca98267ee4f4384af89eaa072c0484521cff3a78aa133a4750a7248e8b7b9f0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0024/G2-b-claude-20261205T085627Z",
+    "packet_sha256": "a4af7f555fde73c9142b59e079bd07a1719aed2f88b507f67cea4af5208ce684",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "a5ce2990d532129f93b73b6416f0d4c6abff4756aa430b754f7d117040ec429a",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "1) The int64 samples are taken at their exact integer values, so 2**60+256, +128, +64 and +0 are four distinct observations with no ties in x. The documentation says only \"array-like\" and does not say whether integer input is converted to float64 or what precision is kept. 2) If x were rounded to binary64, the offsets would become [256, 0, 0, 0]. That creates a three-way tie in x, which the documentation says is broken arbitrarily, so the result would depend on tie order. I did not use that reading, because the ties are not present in the supplied data. 3) The defaults (axis=0, y_continuous=False, nan_policy='propagate') apply. The p-value method does not affect the statistic, and only the statistic is printed.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\n# Inputs from call.py, held as exact Python integers (no float conversion).\nx = [2**60 + d for d in (256, 128, 64, 0)]\ny = [4, 3, 2, 1]\nn = len(x)\nassert len(set(x)) == n and len(set(y)) == n   # no ties in x or y\nassert all(-2**63 <= v < 2**63 for v in x)     # exactly representable in int64\n\n# Chatterjee (2021): order pairs by increasing x, r_i = #{j: y_j <= y_(i)},\n# l_i = #{j: y_j >= y_(i)}.\nys = [b for _, b in sorted(zip(x, y))]\nr = [sum(v <= u for v in ys) for u in ys]\nl = [sum(v >= u for v in ys) for u in ys]\ns = sum(abs(r[i + 1] - r[i]) for i in range(n - 1))\n\nxi_general = 1 - Fraction(n * s, 2 * sum(li * (n - li) for li in l))  # ties in y allowed\nxi_noties = 1 - Fraction(3 * s, n * n - 1)                            # no ties in y\nassert xi_general == xi_noties\nprint(\"ys\", ys, \"r\", r, \"l\", l, \"sum|dr|\", s)\nprint(\"xi exact\", xi_general, \"float\", repr(float(xi_general)))\n\n# Sensitivity note only: which x values stay distinct after rounding to binary64.\nprint(\"x as binary64 offsets from 2**60:\", [int(float(v)) - 2**60 for v in x])\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.4",
+    "method": "Exact integer and fraction arithmetic from Chatterjee's (2021) definition, using Python integers for x so that no float conversion occurs. All four x values are distinct, as are all y values. Ordering by increasing x gives y = [1, 2, 3, 4], ranks r = [1, 2, 3, 4] and sum |r[i+1] - r[i]| = 3. The tie-aware formula, 1 - n*S / (2 * sum l_i(n - l_i)), and the no-ties formula, 1 - 3S / (n^2 - 1), both give exactly 2/5. I did not run call.py or any SciPy function.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T08:57:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.4 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

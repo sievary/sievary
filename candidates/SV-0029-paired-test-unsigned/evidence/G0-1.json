@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0029",
+  "command": "sievary gate candidates/SV-0029-paired-test-unsigned G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "6fee7caa6de1347b8287c83d785d500fb8376f6612749ce78319e40508c0f9c4",
+      "reproduce.py": "494849f661d195fe563724f22b729fa38b8093a281828e70993a96c67f3cf201"
+    }
+  },
+  "record_sha256": "86304d6190539bf9401707d1be662fcb6fa35b5c1113e83899b776c9a33494f5",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T08:32:26Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

@@ -1,0 +1,46 @@
+schema: sievary.candidate/v0
+id: SV-0030
+title: A small nonzero exponent removes the power divergence between unequal counts
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.stats.power_divergence
+  source_paths:
+  - scipy/stats/_stats_py.py
+claim:
+  summary: Observed counts [23, 17] differ from [20, 20], but the Cressie–Read statistic is zero for the
+    positive exponent 2**-60.
+  observed: '0.0'
+  expected: '0.903405746332953'
+  derivation: For exponent λ, each count O contributes 2*O*((O/E)**λ - 1)/(λ*(1 + λ)). Evaluating both
+    contributions with 100 decimal digits preserves their difference from zero.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_stats_py.py#L7083-L7086
+    quote: The power in the Cressie-Read power divergence statistic.
+  supported_input: The two frequency vectors are strictly positive, total 40 and have expected counts
+    above five. The exponent is finite and exactly representable in binary64.
+  call: |
+    from scipy.stats import power_divergence
+
+    counts = [23, 17]
+    frequencies = [20, 20]
+    exponent = 2.0**-60
+    print(power_divergence(counts, f_exp=frequencies, lambda_=exponent).statistic)
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: power_divergence_near_log_likelihood_limits
+  neighbor_selector: scipy/stats/tests/test_stats.py::TestPowerDivergence
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry. Codex adapted the public-API
+    example and replayed it on the pinned development wheel.
+  origin: SCIPY-013 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-013-power-divergence-limits
+security: false

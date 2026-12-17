@@ -1,0 +1,424 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0046",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0046-theilslopes-integer-timestamps G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5c1420feecd31d44f527837f3029a3d4868ede87e2dab43d10108fc185d41ef1",
+      "evidence/G1-1.json": "f388d5893291a06c84e1778c6724d31a741f7d8011e21e7d36e6f2e872707196"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0046/G4-a-codex-20261205T101625Z",
+    "packet_sha256": "9d976d6e2fbf23e723e9321b2bda7420a576979ad9973e96972331a823059b43",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/issues/26658; https://github.com/scipy/scipy/pull/26667",
+  "record_sha256": "5bca7c31f5d1b15ac8fef0584fe9461c03bdd64b49c3b441417e7381cb1db4c8",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Mann\u2013Whitney U calls xp_promote with force_floating=True before ranking. Distinct int64 values near 2**53 become false ties, just as they do before subtraction in the candidate. The issue was closed as not planned. Its proposed fix in #26667 changes _mwu_input_validation and mannwhitneyu in scipy/stats/_mannwhitneyu.py. The reproducer runs theilslopes and _robust_slopes in scipy/stats/_correlation.py, so it would still fail. The discussion addresses Mann\u2013Whitney U.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/26658"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The closed, unmerged diff removes forced floating-point promotion from _mwu_input_validation and chooses a floating output dtype after ranking in mannwhitneyu, both in scipy/stats/_mannwhitneyu.py. The reproducer runs theilslopes and _robust_slopes in scipy/stats/_correlation.py, where the promotion before subtraction remains. The PR and review discuss Mann\u2013Whitney U.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26667"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry's SCIPY-018 entry documents the four-point reproducer and a draft patch. It links SciPy's earlier uint8 wraparound report, dtype-policy discussion, and refactor PRs. It supplies no upstream report of the large-int64 slope failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The notes record Theil\u2013Sen vectorization in #23830 and Array API support in #24443. Both changes retain floating-point promotion before pairwise differences.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/blob/main/doc/source/release/1.18.0-notes.rst"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The issue concerns choosing an intercept formula after the slope has been computed. PR #14380 added the intercept method option.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/14324"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The earlier wrong slope came from subtraction wrapping in a uint8 response array. The candidate loses precision when int64 x coordinates are converted before subtraction.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/19678"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged fix for #19678 changed the historical theilslopes in scipy/stats/_stats_mstats_common.py to cast y to float before subtraction. The x cast already existed. The fix prevents uint8 wraparound and leaves large-int64 x rounding possible.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/19679"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The tmin/tmax example loses large-integer precision when result selection with a NaN branch promotes already-reduced extrema to float64 and casts them back. The reproducer for this candidate rounds input coordinates before forming the differences.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/22626"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged patch changes tmin, tmax, and _put_val_to_limits in scipy/stats/_stats_py.py. It uses integer sentinels and avoids NaN result selection when every slice has a result. The candidate's _robust_slopes uses a separate input-promotion path.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/22628"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The vectorized implementation sets force_floating=True before pairwise subtraction. Its report and review concern vectorization and do not identify the large-integer precision failure.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/23830"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The Array API port uses the selected namespace for input promotion in _robust_slopes and keeps force_floating=True. Its discussion does not identify the large-int64 slope failure.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/24443"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The tracker discusses general dtype preservation, axis handling, and missing-value policy. It contains no decision about the large-int64 theilslopes result.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/14651"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Sparse matrix construction lost uint64 precision when a requested dtype was dropped and a Python list was inferred as floating point. The merged sparse-constructor fix, #13403, propagates the requested dtype through COO construction. The candidate starts with an int64 array and explicitly promotes it before slope arithmetic.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/13329"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The index links the Mann\u2013Whitney U write-up and its upstream issue #26658 and PR #26667. It also links the linregress offset report, SciPy #26905. No Theil\u2013Sen or Siegel report was found there.",
+        "relation": "related",
+        "url": "https://www.licklider.ai/engineering/"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The linregress p-value and standard error change after a floating-point shift because the mean rounds before demeaning. The slope stays the same and the observations remain distinct.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/26905"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 26,
+        "query": "repo:scipy/scipy is:issue theilslopes",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 20,
+        "query": "repo:scipy/scipy is:pr theilslopes",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"theil-sen\" \"precision\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"theil-sen\" \"precision\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:issue \"integer precision\" stats",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:pr \"integer precision\" stats",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:issue \"large integers\" stats",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr \"large integers\" stats",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy is:issue \"loss of precision\" \"float64\" stats",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy is:pr \"loss of precision\" \"float64\" stats",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"2**53\" theilslopes",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"2**53\" theilslopes",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue theilslopes int64",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr theilslopes int64",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue theilslopes overflow",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr theilslopes overflow",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"force_floating\" \"artificial ties\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr \"force_floating\" \"artificial ties\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"premature float conversion\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"premature float conversion\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue \"float64\" \"2**53\" \"ties\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"float64\" \"2**53\" \"ties\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"timestamp\" \"slope\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"timestamp\" \"slope\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"siegelslopes\" \"precision\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"siegelslopes\" \"precision\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 9,
+        "query": "repo:scipy/scipy is:issue \"large integers\" \"float64\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 5,
+        "query": "repo:scipy/scipy is:pr \"large integers\" \"float64\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue \"integer\" \"float\" \"theilslopes\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 4,
+        "query": "repo:scipy/scipy is:pr \"integer\" \"float\" \"theilslopes\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"theil-sen\" \"slope\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr \"theil-sen\" \"slope\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue theilslopes in:comments \"precision\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr theilslopes in:comments \"precision\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue theilslopes in:comments \"int64\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr theilslopes in:comments \"int64\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"robust regression\" \"float64\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub issue search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"robust regression\" \"float64\"",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "GitHub PR search"
+      },
+      {
+        "hits": 5,
+        "query": "Default-branch release notes for 1.13.0, 1.16.0, 1.18.0, 1.18.1, and 2.0.0",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "SciPy GitHub contents API"
+      },
+      {
+        "hits": 1,
+        "query": "Default-branch scipy/stats/_correlation.py",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "SciPy GitHub contents API"
+      },
+      {
+        "hits": 25,
+        "query": "main commits touching scipy/stats/_correlation.py",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "SciPy GitHub commit API"
+      },
+      {
+        "hits": 0,
+        "query": "Theil and Siegel slope reports",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 2,
+        "query": "Linked Mann\u2013Whitney U integer-conversion and linregress offset reports",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Theil\u2013Sen, Siegel, and large-integer regression findings",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "ulpaudit README, STATUS, and ATLAS"
+      },
+      {
+        "hits": 1,
+        "query": "Theil\u2013Sen and Siegel slope findings in the registry index",
+        "run_at": "2026-12-05T10:21:18Z",
+        "where": "scientific-correctness registry"
+      }
+    ],
+    "why": "SciPy #26658 and #26667 establish the same root cause in Mann\u2013Whitney U. Their proposed patch leaves the candidate's code path unchanged, and neither discussion names theilslopes. I found no exact upstream report or maintainer decision on this slope result. The pinned build returned 3.5 for the shifted data and 7.0 for the unshifted data. On main at 8eb5fdd42669e363b8c66ca89ef75a8235c13fe5, _robust_slopes still forces float64 before subtraction, rounding relative x offsets from [0, 1, 2, 3] to [0, 0, 2, 4]. It discards the resulting zero denominator and takes the median of the remaining slopes, which is 3.5. I checked ulpaudit as well. Its linked SciPy finding concerns betaln at large floating-point inputs and does not cover robust regression. [SciPy main source](https://github.com/scipy/scipy/blob/8eb5fdd42669e363b8c66ca89ef75a8235c13fe5/scipy/stats/_correlation.py#L625-L684)"
+  },
+  "run_at": "2026-12-05T10:21:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 45 queries, 0 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

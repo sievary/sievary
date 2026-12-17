@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0054",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0054-kaplan-meier-zero G3 --lane a --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ce3d8a7a480121a07539d6d9a2223ad917ef560f1d1362bfa053376c7d0cdbb3",
+      "evidence/G1-1.json": "2557a00e761a67ef97f0c596b06223d705ff0e0be800f21aa880ec023faf3c5e",
+      "reproduce.py": "ee9cd83bef4ea33edf254a4d7ee0e54a972c744a65e566026421e8bb22a9ea66"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0054/G3-a-claude-20261205T100412Z",
+    "packet_sha256": "a15a8250b3b3c0f0ff5bf1b9a6cb53ede54026691dcd69373474854c7f05efac",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "a",
+  "record_sha256": "c3ba0c09aa534d5e05035c8e0b14726eebbefc4fbf6154dd188a1ef318e94441",
+  "result": {
+    "citations": [
+      {
+        "quote": "If exog is None, the standard Kaplan-Meier estimator is used.  If",
+        "source": "statsmodels/duration/survfunc.py:390"
+      },
+      {
+        "quote": "The survival function S(t) = P(T > t) is the probability that an\n    event time T is greater than t.",
+        "source": "statsmodels/duration/survfunc.py:342-343"
+      },
+      {
+        "quote": "entry : array_like, optional\n        An array of entry times for handling left truncation (the\n        subject is not in the risk set on or before the entry time)",
+        "source": "statsmodels/duration/survfunc.py:357-359"
+      },
+      {
+        "quote": "if entry is not None and np.any(entry >= time):\n        msg = \"Entry times must not occur on or after event times\"\n        raise ValueError(msg)",
+        "source": "statsmodels/duration/survfunc.py:212-214"
+      },
+      {
+        "quote": "# The survival function probabilities.\n    sp = 1 - d / n.astype(np.float64)\n    ii = sp < 1e-16\n    sp[ii] = 1e-16\n    sp = np.log(sp)\n    sp = np.cumsum(sp)\n    sp = np.exp(sp)\n    sp[ii] = 0",
+        "source": "statsmodels/duration/survfunc.py:95-102"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "The error is an absolute 5e-17, below double-precision machine epsilon, and comes from a deliberate guard that clamps zero factors to 1e-16 to avoid log(0) in the log-space cumulative product. The docs promise the standard Kaplan-Meier estimator, not bit-exact zeros, and any leaked value is bounded by about 1e-16. It only arises when left truncation empties the risk set through events and later subjects enter, a degenerate case where the product-limit estimate is of little statistical use. In the reproduced case, standard errors are already NaN, and quantile(0.5) and quantile(0.999999) correctly return time 1.",
+    "why": "The inputs are supported: every entry time precedes its exit time, passing the check at survfunc.py:212, and entry is the documented argument for left truncation. I reproduced the output [0.0, 5e-17].\n\nMathematically, the product-limit estimate is 0 at both times. The returned sequence also rises from 0 to 5e-17, which is at odds with S(t) = P(T > t) being non-increasing. The code resets only the zero-factor positions to 0 (line 102), so later positions keep the 1e-16 placeholder. This looks like an unintended leak rather than a documented choice.\n\nHowever, the documentation says nothing about numerical precision or about exact zeros after the risk set is exhausted. The promise of the 'standard Kaplan-Meier estimator' does not rule out a deviation of 5e-17, and I found no citation that defeats the floating-point tolerance argument. I only grepped the survfunc tests for entry and 1e-16 usage and saw no test of this case in the matched lines. The result is therefore inconclusive: a real but negligible numerical artifact, with no clear documented contract broken."
+  },
+  "run_at": "2026-12-05T10:04:44Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

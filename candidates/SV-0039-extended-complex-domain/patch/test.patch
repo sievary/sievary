@@ -1,0 +1,21 @@
+diff --git a/numpy/polynomial/tests/test_classes.py b/numpy/polynomial/tests/test_classes.py
+index 8342c66..8454e7d 100644
+--- a/numpy/polynomial/tests/test_classes.py
++++ b/numpy/polynomial/tests/test_classes.py
+@@ -117,6 +117,16 @@ def test_basis(Poly):
+     assert_equal(p.coef, [0] * 5 + [1])
+ 
+ 
++@pytest.mark.skipif(np.finfo(np.longdouble).nmant < 56,
++                    reason="requires excess precision over binary64")
++def test_fromroots_distinct_clongdouble_coordinates():
++    base = np.longdouble(2)**57
++    roots = np.zeros(2, dtype=np.clongdouble)
++    roots.real = base, base + 4
++    p = Polynomial.fromroots(roots, domain=None)
++    assert_equal(p(base + 2), -4)
++
++
+ def test_fromroots(Poly):
+     # check that requested roots are zeros of a polynomial
+     # of correct degree, domain, and window.

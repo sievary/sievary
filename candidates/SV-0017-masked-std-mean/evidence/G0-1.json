@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0017",
+  "command": "sievary gate candidates/SV-0017-masked-std-mean G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "67b7029ef41f50c2fe56f64334dd26eb80df9e2aa5f3c870090da75f2ac3c74a",
+      "reproduce.py": "abbaec5da39cd1a041d28ba64bc2d89b1b876ee9fe3a966f1a1931ab43be36b0"
+    }
+  },
+  "record_sha256": "b7feef926712258d36e26c9bb20a7f5c790f693f6bec57d1ec72132f3e87ec88",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T08:09:42Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

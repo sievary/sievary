@@ -1,0 +1,49 @@
+schema: sievary.candidate/v0
+id: SV-0047
+title: logsumexp returns infinity for a finite weighted sum when the largest exponent has a tiny weight
+target:
+  project: scipy
+  repo: https://github.com/scipy/scipy
+  pinned_commit: 9542bb9269102777b3498661380d3b7dc3ab591c
+  api: scipy.special.logsumexp
+  source_paths:
+  - scipy/special/_logsumexp.py
+claim:
+  summary: logsumexp([1001.0, 1000.0], b=[1e-250, 1e250]) returns inf. The weighted sum 1e-250*e**1001
+    + 1e250*e**1000 is about e**1575.65, so its logarithm is about 1575.6462732485115.
+  observed: inf
+  expected: '1575.6462732485115'
+  derivation: The result is log(1e-250*exp(1001) + 1e250*exp(1000)), where 1e-250 and 1e250 are the binary64
+    weights. Factoring out 1e250*exp(1000) gives 1000 + log(1e250) + log1p(1e-500*e), and the last term
+    is far below one unit in the last place. Evaluating the sum and its logarithm with 90-digit decimal
+    arithmetic from the exact binary64 inputs gives 1575.6462732485115 after rounding to binary64.
+  contract:
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/special/_logsumexp.py#L49-L53
+    quote: The result, ``np.log(np.sum(np.exp(a)))`` calculated in a numerically more stable way. If `b`
+      is given then ``np.log(np.sum(b*np.exp(a)))`` is returned.
+  - url: https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/special/_logsumexp.py#L28-L31
+    quote: Scaling factor for exp(`a`) must be of the same shape as `a` or broadcastable to `a`.
+  supported_input: a and b are float64 lists of the same shape, as the b parameter requires. Both weights
+    are finite, positive, normal binary64 values, and the exact result is a finite number far inside the
+    float64 range.
+  call: |
+    from scipy.special import logsumexp
+
+    print(logsumexp([1001.0, 1000.0], b=[1e-250, 1e250]))
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: finite_weight_ratio_overflow
+  neighbor_selector: scipy/special/tests/test_logsumexp.py::TestLogSumExp
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: SCIPY-019 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/scipy/scipy-019-logsumexp-weight-range
+security: false

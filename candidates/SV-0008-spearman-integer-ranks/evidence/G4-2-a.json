@@ -1,0 +1,361 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0008",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0008-spearman-integer-ranks G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "036c0d281f8b234dbd806930551666b6095e539e5d3c09360550fc466726564e",
+      "evidence/G1-1.json": "aad47a55d84738ce9f70d3d089872ac5f10a904b72efdddb4cebd5eb64fc32b3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0008/G4-a-codex-20261205T081515Z",
+    "packet_sha256": "b7b55f461fae3f8fe12da515c38079fe5a2cacc8ed6a5e542d856954d1f95787",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "notes": "Upstream has a report with the same root cause, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/pandas-dev/pandas/issues/69923 (no); https://github.com/pandas-dev/pandas/pull/69924 (no)",
+  "record_sha256": "16b15d77141d39239ffc177cf0f2307be1a213464eb29aeaf6a6320dd44f7524",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "fix_covers_claim": "no",
+        "note": "GroupBy.rank used a path that converted int64-backed datetimelike values to float64 when a group key was missing, losing distinctions before ranking. Merged PR #69924 modifies WrappedCythonOp._get_cython_vals and WrappedCythonOp._call_cython_op in pandas/core/groupby/ops.py. The candidate runs Series.corr in pandas/core/series.py and nancorr and get_corr_func in pandas/core/nanops.py, which dispatch to scipy.stats.spearmanr after the Series have already been cast. The pinned build contains the GroupBy fix and still reproduces the candidate failure.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/69923"
+      },
+      {
+        "fix_covers_claim": "no",
+        "note": "Merged commit a225a2608425982a5af908d1bced45f8f10eca5a preserves int64 datetimelike values in WrappedCythonOp._get_cython_vals and adjusts missing-output initialization in WrappedCythonOp._call_cython_op in pandas/core/groupby/ops.py. The reproducer runs pandas/core/series.py Series.corr and pandas/core/nanops.py nancorr and get_corr_func. Those functions bypass the GroupBy code.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/69924"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "This open DataFrame.to_numpy proposal includes a regression guard for distinct large nullable integers in DataFrame.rank(axis=1). The rank change preserves the existing object-valued path while the PR changes default DataFrame conversion.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/72240"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposed a change to DataFrame.corrwith for assigning ranks to genuinely tied inputs. PR #49140 reverted the optimization that introduced that regression.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/49032"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes cancellation from mean subtraction in pandas/core/nanops.py _pearson_corr on constant or nearly constant floating-point data.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/69652"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "Proposes using category order for Spearman and Kendall correlation on ordered categoricals.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/62880"
+      },
+      {
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents this failure and links a local draft. Its report links adjacent pandas work, including PR #49032 and issue #59652. It provides no link to an exact pandas report.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/issues/18"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "GET repos/pandas-dev/pandas",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 0,
+        "query": "GET search/issues q=repo:pandas-dev/pandas is:issue \"Series.corr\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/pandas-dev/pandas/contents/pandas/core/series.py",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/pandas-dev/pandas/contents/pandas/core/nanops.py",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "gh API"
+      },
+      {
+        "hits": 12,
+        "query": "repo:pandas-dev/pandas is:issue \"Series.corr\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 15,
+        "query": "repo:pandas-dev/pandas is:pr \"Series.corr\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 25,
+        "query": "repo:pandas-dev/pandas is:issue spearman",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 53,
+        "query": "repo:pandas-dev/pandas is:pr spearman",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:pandas-dev/pandas is:issue spearman int64",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 22,
+        "query": "repo:pandas-dev/pandas is:pr spearman int64",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue spearman precision",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pandas-dev/pandas is:pr spearman precision",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 13,
+        "query": "repo:pandas-dev/pandas is:issue spearman nan",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 26,
+        "query": "repo:pandas-dev/pandas is:pr spearman nan",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"correlation\" \"large integers\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr \"correlation\" \"large integers\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pandas-dev/pandas is:issue rank \"float64\" precision",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 13,
+        "query": "repo:pandas-dev/pandas is:pr rank \"float64\" precision",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue correlation \"loss of precision\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr correlation \"loss of precision\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"9007199254740992\" rank",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr \"9007199254740992\" rank",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue \"large integers\" rank",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr \"large integers\" rank",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue \"rank correlation\" dtype",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr \"rank correlation\" dtype",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 7,
+        "query": "repo:pandas-dev/pandas is:issue \"float64\" \"ties\" rank",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 23,
+        "query": "repo:pandas-dev/pandas is:pr \"float64\" \"ties\" rank",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 14,
+        "query": "repo:pandas-dev/pandas is:issue \"float64\" corr int64",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 22,
+        "query": "repo:pandas-dev/pandas is:pr \"float64\" corr int64",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue \"loss of precision\" \"rank\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr \"loss of precision\" \"rank\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"9007199254740992\" corr",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr \"9007199254740992\" corr",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:pandas-dev/pandas spearman",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, commits"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas \"rank\" \"precision\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, commits"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas \"rank correlation\"",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "GitHub connector, commits"
+      },
+      {
+        "hits": 4,
+        "query": "pandas/core/series.py, pandas/core/nanops.py, pandas/core/frame.py, pandas/core/algorithms.py",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "pandas-dev/pandas default-branch source via GitHub connector"
+      },
+      {
+        "hits": 2,
+        "query": "2e82c4ed4bdeec5ed13253a20421e25b8571955d: pandas/core/series.py and pandas/core/nanops.py",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "pandas-dev/pandas pinned source via GitHub connector"
+      },
+      {
+        "hits": 13,
+        "query": "Read doc/source/whatsnew/index.rst and scan 26 release-note files for Spearman, Kendall, Series.corr, DataFrame.corr, rank correlation, and GH 69923",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "pandas-dev/pandas default-branch release notes via GitHub connector"
+      },
+      {
+        "hits": 17,
+        "query": "Issues #32593, #32859, #28329, #59652 and comments on #69923. Diffs for PRs #22375, #38744, #41931, #43608, #49032, #49140, #60493, #62880, #67061, #69652, #69924, #72240.",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "pandas-dev/pandas issue and PR lookups via GitHub connector"
+      },
+      {
+        "hits": 2,
+        "query": "Read commit a225a2608425982a5af908d1bced45f8f10eca5a and compare it with pinned commit 2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "pandas-dev/pandas merged fix via GitHub connector"
+      },
+      {
+        "hits": 0,
+        "query": "Find Spearman and pandas in the engineering reports index",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "https://www.licklider.ai/engineering/"
+      },
+      {
+        "hits": 0,
+        "query": "Find Spearman and pandas in the README, STATUS.md, and ATLAS.md",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "https://github.com/bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 1,
+        "query": "Find pandas rank correlation in the registry index and check PANDAS-003 and issue #18 for upstream report links",
+        "run_at": "2026-12-05T08:20:19Z",
+        "where": "https://github.com/1337isnot1337/scientific-correctness"
+      }
+    ],
+    "why": "Pandas #69923 and merged PR #69924 establish the same loss of integer distinctions before ranking through a different entry point. The GroupBy fix is already an ancestor of the pinned build, where two strictly increasing int64 Series shifted by 2**60 still returned NaN. The default branch has the same Series.corr implementation and identical nanops source as the pin. It still casts both arrays to float64 before calling SciPy. The gh requests failed to connect, and the GitHub connector supplied the issue and PR searches, diffs, release notes, and source comparison. [Default-branch Series.corr](https://github.com/pandas-dev/pandas/blob/main/pandas/core/series.py#L3177-L3188) \u00b7 [Merged GroupBy fix](https://github.com/pandas-dev/pandas/commit/a225a2608425982a5af908d1bced45f8f10eca5a)"
+  },
+  "run_at": "2026-12-05T08:20:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 45 queries, 2 upstream matches (0 elsewhere), fixed on main=False.",
+  "verdict": "inconclusive"
+}

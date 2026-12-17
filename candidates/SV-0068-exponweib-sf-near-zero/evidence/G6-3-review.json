@@ -1,0 +1,80 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-3-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G6-3-script.json": "8976f323493f128406af82e5dc4c080f3fdfdd93c1425b2085e05c7338130942",
+      "patch/fix.patch": "f52479afb75f8bb7bb80d1b7fa871101e9a4c2dc44fc40554a933149d7a83ace",
+      "patch/test.patch": "661b06eb06a86717861e323fe98985e14840e0118678c4de12049fdd32a88a63"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G6-review-claude-20261205T174213Z",
+    "packet_sha256": "690c085225a99e20477966df1bedf3df9222f4c90ad38b3470ca24209e85e781",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "f07ff6b7e3b7f70cac8a632ebc2b40a689b2c964ae6c919cd4ca5be1418fce7b",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "exponweib_gen._sf: for x**c < log 2, computes L = log(1-exp(-x**c)) as log(-expm1(-x**c)), or as c*log(x) when x**c < 1e-16, and returns -expm1(a*L). Other inputs keep the old _pow1pm1 expression. A comment explains the branches.",
+        "why": "This repairs the claimed sf(0.001, 0.01, 10) = 1.0. The c*log(x) sub-branch covers the same cancellation when x**c underflows, which the new row (1e-33, 0.01, 10) exercises."
+      },
+      {
+        "file": "scipy/stats/_continuous_distns.py",
+        "needed": true,
+        "summary": "exponweib_gen._isf: computes u = log1p(-p)/a, takes x**c = -log1p(-exp(u)) for u < -log 2 and keeps the old expression otherwise. For u < -37 it returns exp(u/c). A comment explains the branches.",
+        "why": "The claim names isf(0.5, 0.01, 10) = 0.0, which is the same loss in the inverse. The exp(u/c) path covers exp(u) underflow (row p=0.9995), and the middle branch fixes the same operation for -37 <= u < -log 2."
+      },
+      {
+        "file": "scipy/stats/tests/test_distributions.py",
+        "needed": true,
+        "summary": "test.patch adds three rows to the exponweib test_sf parametrization.",
+        "why": "They check the claimed sf value and the small-x**c and underflow cases, with no unrelated assertions."
+      },
+      {
+        "file": "scipy/stats/tests/test_distributions.py",
+        "needed": true,
+        "summary": "test.patch adds two rows to the exponweib test_isf parametrization.",
+        "why": "They check the claimed isf failure and the case where exp(u) underflows. Neither new row reaches the middle branch (-37 <= u < -log 2)."
+      }
+    ],
+    "left_unfixed": [
+      "Not ordinary input: isf with subnormal p and a > 1 (e.g. isf(5e-324, 2.5, 1)) still returns inf instead of about 745.36, because log1p(-p)/a underflows to -0. The unpatched code does the same.",
+      "Not ordinary input: when log1p(-p)/a is subnormal, isf loses precision (e.g. isf(1e-320, 10, 1) gives 739.1318 against a reference of 739.1298; isf(1e-300, 1e18, 1) has relative error about 2e-9). The patched and unpatched values are identical."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only np.log, np.exp, np.where, scipy.special log1p and expm1, and the vendored xpx.apply_where already imported and used in this file, so nothing is newer than Python 3.12 or NumPy 2.0.",
+    "minimal_alternative": "No smaller patch is proposed: both _sf and _isf changes, including the underflow branches, are needed to fix the claimed fault across ordinary inputs.",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "Both source hunks serve the claimed cancellation in sf and isf, with no signature, warning-handling or other-method changes and no unrelated refactor. I ran the patched class against mpmath references. On a grid of x or p with a and c (skipping references outside about 1e-300 to 1e300), sf had no relative error above 1e-9. isf's errors above 1e-9 in the displayed worst cases were at subnormal or near-subnormal intermediate values, matching the old code; the listing was truncated to the worst 60 of 58 hits, so all were shown. On 3000 random samples the maximum relative error was about 4e-15 for sf and 1e-13 for isf. float32, float16 and integer inputs that I tried work; longdouble raises TypeError both before and after the patch. One minor gap is that the new test rows do not reach the middle isf branch, so a maintainer might ask for one more row."
+  },
+  "run_at": "2026-12-05T17:53:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 4 of 4 hunks needed; 0 unrelated changes; 2 inputs left wrong.",
+  "verdict": "pass"
+}

@@ -1,0 +1,299 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0068",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0068-exponweib-sf-near-zero G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "72397158337e5776f9afd26eb9c17e866c9eb1cd2dbf80138cef2872d3be3c72",
+      "evidence/G1-2.json": "5f4d82465aba63220c714618c209bfb6cce3307d41f75dbe3fec177a717f85fb"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0068/G4-a-codex-20261205T172654Z",
+    "packet_sha256": "b451d102d7fd2f2e7c6df30899fa0b462dbbab695a7b319d3983627e7bc9c73c",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/issues/3508; https://github.com/scipy/scipy/pull/3510; https://github.com/scipy/scipy/commit/d422fc4c77f6051b86d9664764e31d5a2562cec8; https://github.com/scipy/scipy/issues/1334; https://github.com/scipy/scipy/issues/19021; https://github.com/scipy/scipy/pull/4425; https://github.com/scipy/scipy/pull/4407",
+  "record_sha256": "a0d478c1d464087f98c1116f0af5d2dea17869d942c13eb7cb8afb1e59dd12ce",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The report exposes the same loss of the positive 1 - exp(-x**c) term when exp rounds to 1. The merged fix in #3510 changes exponweib_gen._pdf and _logpdf in scipy/stats/_continuous_distns.py. The packet runs exponweib_gen._sf and _isf via _pow1pm1 in that file. Discussion concerns the density methods.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/3508"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged diff replaces 1 - exp(-x**c) with -expm1(-x**c) in exponweib_gen._logpdf and routes _pdf through _logpdf in scipy/stats/_continuous_distns.py. Its _cdf edit removes redundant parentheses. The packet exercises _sf and _isf via _pow1pm1 in the same file.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/3510"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "This commit stabilized the same exponentiated-Weibull complement in exponweib_gen._cdf with expm1 and the inverse complement in _ppf with log1p in the former scipy/stats/distributions.py. Today's reproducer calls the dedicated exponweib_gen._sf and _isf via _pow1pm1 in scipy/stats/_continuous_distns.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/commit/d422fc4c77f6051b86d9664764e31d5a2562cec8"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The lower-tail part of this report shows the same 1 - exp(-x) rounding loss. Commit e39f1bc changes _cdf, _sf and _isf for expon_gen and exponpow_gen in scipy/stats/distributions.py. Follow-up d422fc4 also changes exponweib_gen._cdf and _ppf there. The packet runs exponweib_gen._sf and _isf via _pow1pm1 in scipy/stats/_continuous_distns.py.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/1334"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The issue explicitly describes exp(x) rounding to 1 before taking its complement. Its merged fix #22439 adds xsf::log1mexp in scipy/special/xsf/log_exp.h and exposes _log1mexp through scipy/special/_special_ufuncs.cpp. The packet runs exponweib_gen._sf and _isf via _pow1pm1 in scipy/stats/_continuous_distns.py, which do not call that ufunc.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/19021"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The diff for #4035 fixes the same exponential-complement loss for small inputs in truncexpon_gen._pdf, _logpdf, _cdf and _ppf in scipy/stats/_continuous_distns.py. The packet runs exponweib_gen._sf and _isf via _pow1pm1 in that file.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/4425"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The proposed diff for #4031 avoids exp(x) rounding to 1 before subtraction in gompertz_gen._logpdf and _cdf and stabilizes _ppf in scipy/stats/_continuous_distns.py. The packet runs exponweib_gen._sf and _isf via _pow1pm1 in that file.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/4407"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "This merged PR, listed in the SciPy 1.11.0 release notes, introduced the exact exponweib_gen._sf, _isf and _pow1pm1 formulas exercised by the packet. It addressed precision loss in the old generic right-tail fallbacks. On the packet inputs, the old fallback expressions give approximately 0.4988127664 and 0.0009765625. The newly introduced formulas give 1.0 and 0.0.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/18269"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The tracker discusses cancellation in the generic survival fallback and lists exponweib's existing overrides. Licklider links to this tracker for a Studentized-range reproducer involving numerical integration. The tracker does not report the packet's failure in the exponweib override.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17832"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The PR changes rv_continuous._logcdf and _logsf in scipy/stats/_distn_infrastructure.py and includes exponweib log-probability tests. The packet exercises the distribution's probability and inverse-probability overrides.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21301"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 16,
+        "query": "exponweib",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub issues, all states"
+      },
+      {
+        "hits": 15,
+        "query": "exponweib",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"exponentiated Weibull\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"exponentiated Weibull\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "\"exponweib\" \"sf\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub issues, all states"
+      },
+      {
+        "hits": 8,
+        "query": "\"exponweib\" \"sf\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "exponweib \"0.001\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "exponweib \"0.001\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub PRs, all states"
+      },
+      {
+        "hits": 16,
+        "query": "exponweib cancellation OR rounding OR expm1",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub issues, all states"
+      },
+      {
+        "hits": 15,
+        "query": "exponweib cancellation OR rounding OR expm1",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub PRs, all states"
+      },
+      {
+        "hits": 19,
+        "query": "\"1 - exp\" \"expm1\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub issues, all states"
+      },
+      {
+        "hits": 23,
+        "query": "\"1 - exp\" \"expm1\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub PRs, all states"
+      },
+      {
+        "hits": 6,
+        "query": "\"survival function\" cancellation",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub issues, all states"
+      },
+      {
+        "hits": 8,
+        "query": "\"survival function\" cancellation",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"_pow1pm1\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"_pow1pm1\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub PRs, all states"
+      },
+      {
+        "hits": 9,
+        "query": "19021 OR log1mexp",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub PRs, all states"
+      },
+      {
+        "hits": 10,
+        "query": "exponweib",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "repos/scipy/scipy/contents/scipy/stats/_continuous_distns.py",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "GitHub Contents API via gh, connection failed and escalation request was rejected"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_continuous_distns.py on the default branch",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "GitHub Contents API via connector"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_continuous_distns.py at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "GitHub Contents API via connector"
+      },
+      {
+        "hits": 2,
+        "query": "exponweib or 18269",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy release notes on main, 1.11.0"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy release notes on main, 1.18.0"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy release notes on main, 2.0.0 draft"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib or 3508 or 3510",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scipy/scipy release notes on main, 0.14.0"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib or Weibull",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib or exponentiated Weibull",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "ulpaudit README, ATLAS.md and STATUS.md"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scientific-correctness README"
+      },
+      {
+        "hits": 1,
+        "query": "Weibull",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "scientific-correctness README"
+      },
+      {
+        "hits": 0,
+        "query": "exponweib OR \"exponentiated Weibull\"",
+        "run_at": "2026-12-05T17:31:05Z",
+        "where": "1337isnot1337/scientific-correctness GitHub issues, all states"
+      }
+    ],
+    "why": "SciPy previously fixed the same exponential-complement rounding mechanism in other exponweib methods, including issue #3508 and PR #3510. Those fixes leave the packet's survival and inverse-survival paths unchanged. I found no report of the specific median-region failure or maintainer decision accepting it. The default-branch source and pinned source have the same file blob. Running the fetched class and helper with the packet's Python environment reproduced SF 1.0, CDF 0.5011872336272722, and ISF 0.0. The GitHub connector provided the source after gh access failed. The 1.11.0 notes record the original right-tail overrides. The 1.18.0 and 2.0.0 draft notes contain no exponweib entry. Licklider's closest item links to the upstream Studentized-range discussion in #17832. Ulpaudit links to SciPy #26423 for a betaln failure with a different cause. The scientific-correctness registry's Weibull result concerns PyTorch variance. None of the external sources led to an upstream report of this case. The packet supplied no previous leads."
+  },
+  "run_at": "2026-12-05T17:31:05Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 30 queries, 0 blocking upstream matches, 7 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

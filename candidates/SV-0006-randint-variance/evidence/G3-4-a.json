@@ -1,0 +1,86 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 4,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-6.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G1-6.json": "17c4ca035c54225a207e65eaa067c84399531ffaf1799e961fd90002b31ecf66",
+      "reproduce.py": "dd008d84fd769164f35ded96e99193059a602da725b59da7de0402a6410126e4"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G3-a-claude-20261205T091834Z",
+    "packet_sha256": "1e04466f99d63bb75309ffe5360be220ba758a8514cedccb529af52b3709b4a6",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "56eb51e9d88927de8a2187d96499447847872c09cc9a213b5ce3e0aa52f5f43f",
+  "result": {
+    "citations": [
+      {
+        "quote": "for :math:`k \\in \\{\\texttt{low}, \\dots, \\texttt{high} - 1\\}`.",
+        "source": "scipy/stats/_discrete_distns.py:1196 (https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_discrete_distns.py#L1190-L1199)"
+      },
+      {
+        "quote": "`randint` takes :math:`\\texttt{low}` and :math:`\\texttt{high}` as shape\n    parameters.",
+        "source": "scipy/stats/_discrete_distns.py:1198-1199"
+      },
+      {
+        "quote": "var : float\n            the variance of the distribution",
+        "source": "scipy/stats/_distn_infrastructure.py:1440-1441 (https://github.com/scipy/scipy/blob/9542bb9269102777b3498661380d3b7dc3ab591c/scipy/stats/_distn_infrastructure.py#L1426-L1441)"
+      },
+      {
+        "quote": "return (high > low) & _isintegral(low) & _isintegral(high)",
+        "source": "scipy/stats/_discrete_distns.py:1252"
+      },
+      {
+        "quote": "return [_ShapeInfo(\"low\", True, (-np.inf, np.inf), (False, False)),\n                _ShapeInfo(\"high\", True, (-np.inf, np.inf), (False, False))]",
+        "source": "scipy/stats/_discrete_distns.py:1248-1249"
+      },
+      {
+        "quote": "# test zero PMF values within the support reported by gh-19759",
+        "source": "scipy/stats/tests/test_discrete_distns.py:740"
+      },
+      {
+        "quote": "all_b_1 = [a + 2 ** 31 + i for i in range(max_range)]\n        res = randint.pmf(325, a, all_b_1)\n        assert (res > 0).all()",
+        "source": "scipy/stats/tests/test_discrete_distns.py:743-745"
+      },
+      {
+        "quote": "p = np.ones_like(k) / (np.asarray(high, dtype=np.int64) - low)",
+        "source": "scipy/stats/_discrete_distns.py:1259"
+      },
+      {
+        "quote": "d = m2 - m1\n        var = (d*d - 1) / 12.0",
+        "source": "scipy/stats/_discrete_distns.py:1275-1276 (cause of the wrong value)"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "inputs_supported": true,
+    "strongest_counterargument": "The error is int64 wraparound in `d*d` inside randint._stats and only appears once high - low exceeds about 3.04e9. A maintainer could call this an ordinary fixed-width integer limit at extreme parameters: no document promises accuracy there, such ranges are uncommon, and passing floats (randint.var(0.0, float(2**32))) already returns the right value.",
+    "why": "Reproduced on the installed SciPy 2.0.0.dev0+git20261201.9542bb9, which matches the cited commit. randint.var(0, 2**32) returns -0.0833; the exact value (2**64 - 1)/12 is about 1.537e18.\n\nContract: the randint docstring defines a uniform distribution on {low, ..., high-1}, and var promises \"the variance of the distribution\". A negative number cannot be that, and the gap is far beyond any floating-point tolerance.\n\nInputs: the endpoints are Python integers with low < high that fit in int64. I found no upper bound, dtype restriction or overflow caveat in the randint, rv_discrete or var docstrings, and _argcheck accepts the input. At the same arguments, mean returns the correct value, and pmf, ppf, sf and rvs return plausible results.\n\nCounterargument: SciPy's own regression test for gh-19759 uses randint ranges just above 2**31 and requires correct PMF values there, and _pmf casts to int64. So the project has treated large randint ranges as supported and a wrong result there as something to fix. That test covers pmf, not var, so it is evidence about the supported range rather than a var-specific promise. No documentation tells callers to pass floats for large ranges.\n\nFurther checks: var is correct at high - low = 3037000499 and negative at 3037000500. At 2**32 + 1 it is positive but badly wrong (about 7.16e8). std returns nan with a RuntimeWarning.\n\nThis gate covers only the contract question. I did not check upstream for an existing report."
+  },
+  "run_at": "2026-12-05T09:19:59Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=True.",
+  "verdict": "pass"
+}

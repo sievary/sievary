@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-4.json",
+      "evidence/G2-2-a.json",
+      "evidence/G2-2-b.json",
+      "evidence/G3-2-a.json",
+      "evidence/G3-2-refuter.json",
+      "evidence/G4-4-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "52eae648c0c8724988e52198d6837201e87bc2bf664a3b95b92446d9a32e3d43",
+      "evidence/G1-4.json": "98aeba808784b683c8df28b053974e9d60e6da987e74640e790e320bb08644c3",
+      "evidence/G2-2-a.json": "1e6e736c2285923627a2a89ffb0066c95d2aa224f08f11a735c70a5779e6e085",
+      "evidence/G2-2-b.json": "5f77f9ab3049340f63f6d1cd2d1bd93443c51b8ac20fc0b042756b7101eff402",
+      "evidence/G3-2-a.json": "731235b360dcd624d8b5c392f497053d8257b3af44ffa332c5ec03ddfc4bb54d",
+      "evidence/G3-2-refuter.json": "318546b83bcbecf90aeb2e35c39f4342f473c3023d176b954adada7c324058d8",
+      "evidence/G4-4-a.json": "f7b3a3362797e5494780e7c33e7eec851502e4a1fb6e97b77d85dedcf34b645d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G5-a-claude-20261205T084414Z",
+    "packet_sha256": "affc8623452d14bcd5b374659ff1a657ec4590b56d91c38d5855d5cc29bc769c",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "43ab45b3d6fcfdf9d42eb5903f4a047caef4b6e6c16b76a00f208efd96d450c2",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "-0.08333333333333333",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "a reported statistic or estimate",
+        "score": 2,
+        "why": "The wrong number is the distribution variance the user asked for, and on the pinned build the same overflow makes `std` NaN (with a sqrt warning) and flips the excess kurtosis from -1.2 to 1.2, with no evidence here of effects on tests or fitted models."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "The failure needs an integer span of at least 3037000500, where the width squared exceeds the int64 limit (the full 32-bit range is a natural but uncommon example), and the latest stable release, SciPy 1.18.1, is affected."
+      },
+      "silence": {
+        "anchor": "plausible-looking but odd output (NaN, obvious overflow)",
+        "score": 2,
+        "why": "`randint.var(0, 2**32)` raised nothing with warnings turned into errors, but a negative variance is visibly impossible, so I take this anchor over \"silent, plausible, wrong\" even though some other wide spans (for example n = 10**10) return positive wrong values."
+      },
+      "wrongness": {
+        "anchor": "answer on the wrong side of a decision (sign flip, p-value across 0.05, estimate outside its valid range, probability outside [0, 1])",
+        "score": 3,
+        "why": "The call returns a variance of -0.0833 where the correct value is about 1.537e18, so the estimate has the wrong sign and lies outside the valid range of a variance."
+      }
+    },
+    "scores": {
+      "consequence": 2,
+      "reach": 1,
+      "silence": 2,
+      "wrongness": 3
+    },
+    "severity": "S2",
+    "total": 8,
+    "why": "Total 8 of 12, band S2. The narrow reach is the main limit on severity.\n\n- **Bug:** valid integer endpoints give an impossible variance because `d*d` in `randint_gen._stats` wraps in int64. G1 reproduced it on the pinned and main commits, and the latest release, 1.18.1, also shows it. On the pinned build, spans from 3037000500 upward among those I tried gave negative or wrong positive values, while 3037000499 was correct.\n- **Bug fix, not a behavior change:** I patched the method in memory to convert the width to float64 before squaring. This corrected variance and kurtosis for the large spans tried (3037000500, 2**32, 2**32+1, 10**10). Mean, variance, skew and kurtosis were unchanged on three small ranges. No deprecation cycle is needed. I did not run SciPy's test suite or test endpoints near the int64 limits.\n- **Likely to be accepted:** per G4, SciPy merged PR #21353 for a wide-range integer overflow in `randint`'s PMF. A related integer-power wraparound in `kstat` has an open issue and PR (#27002, #27013). G4 found no upstream report or maintainer decision on `randint.var`, and no fix on main.\n- **Supported input:** G3 found that the endpoints pass SciPy's argument check and that no magnitude limit is documented in the docstrings it read.\n- **For the report:** keep it short. Cite under Related the six links G4 listed: #27002, #27013, #19759, #21353, #1596 and #18511. Mention the threshold and the affected `std` and kurtosis.\n- **Limits:** I did not read SciPy's contributing guide, because this gate's instructions do not authorize web access. The acceptance judgment rests on G4's triage record. I also left the session's agent mail unread to keep the review independent.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T08:45:16Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 8/12); worth reporting: True.",
+  "verdict": "pass"
+}

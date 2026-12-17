@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0063",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0063-networkx-multigraph-neighbor-degree G2 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/networkx-ca5b71c1ae9cc146dc0f16b3e796769da6502f06/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "d2f1790474cb8b0f7787c3fa697239ba39cf97d22929b7a7b90923f870030c68",
+      "evidence/G1-1.json": "afb74d03cdb22ce3d9a81e0c5ec3b16a19e176cfcf64e7ac4d9f7d1d4460d770"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0063/G2-a-codex-20261205T114447Z",
+    "packet_sha256": "9315f90488f7794b65213e794c7e121c3a3ccc6af5d4f8406936c6da057f3a6d",
+    "upstream_commit": "ca5b71c1ae9cc146dc0f16b3e796769da6502f06"
+  },
+  "lane": "a",
+  "record_sha256": "4f3e2cfa112bd9a9efb561ff4c2469d26554093321555beed3fc0abf9813d98e",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documentation defines w_ij as the weight of the edge linking i and j and leaves parallel edges unspecified. I interpret w_ij as the sum of the weights of all parallel edges and count each edge separately in the neighbor's unweighted degree.",
+    "called_code_under_test": false,
+    "code": "from collections import Counter\nfrom fractions import Fraction\n\nedges = [(0, 1, 4), (0, 1, 1), (0, 2, 2)]\nsource_node = 0\ndegrees = Counter(node for u, v, _ in edges for node in (u, v))\nneighbor_weights = Counter()\nfor u, v, weight in edges:\n    if u == source_node:\n        neighbor_weights[v] += weight\n    if v == source_node:\n        neighbor_weights[u] += weight\n\nnumerator = sum(weight * degrees[node] for node, weight in neighbor_weights.items())\nstrength = sum(neighbor_weights.values())\nexpected = Fraction(numerator, strength)\nprint(repr(float(expected)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "medium",
+    "derived_expected": "1.7142857142857142",
+    "method": "Independent edge counting and exact rational arithmetic give (5 \u00d7 2 + 2 \u00d7 1) / 7 = 12/7. The reported value is repr(float(Fraction(12, 7))).",
+    "tolerance": "correctly rounded binary64"
+  },
+  "run_at": "2026-12-05T11:45:09Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.7142857142857142 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

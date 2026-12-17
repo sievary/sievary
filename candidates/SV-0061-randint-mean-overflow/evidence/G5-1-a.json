@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0061",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0061-randint-mean-overflow G5 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G5",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json",
+      "evidence/G2-1-a.json",
+      "evidence/G2-1-b.json",
+      "evidence/G3-1-a.json",
+      "evidence/G3-1-refuter.json",
+      "evidence/G4-1-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "6378f5cd9cbf3d365f13800751a61f535e384a0f419292f02ca3af553f9b38e0",
+      "evidence/G1-1.json": "87e1daa7008c5858a3a41291b59b5c461d61b9f8a6e111e592655c8914405426",
+      "evidence/G2-1-a.json": "38542ac7c77542748ee71b9128abd3d7998635ff8f00a94a751bdccc66a12561",
+      "evidence/G2-1-b.json": "8f226a66bc3b9da0027b093d42416c01ddb8a98841ed5a40f9b9e527e4a77d25",
+      "evidence/G3-1-a.json": "e4e2c5c58df93ae8da87b346eafaae365fac14e4103c1e238260b1896bc35477",
+      "evidence/G3-1-refuter.json": "c786bc6afe8317554bc67ab7b4be98c226f31e7223f431527c5993190e3e4af2",
+      "evidence/G4-1-a.json": "7e356a4fb0927aa5ffc9b198e713419eb87e9b0d2ee41797bd9eb8368d3d4e71"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0061/G5-a-claude-20261205T111156Z",
+    "packet_sha256": "74c561ca7e46a8b15bb610abdded2c085740db5a70385961cac02bfe372d7fa1",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "8f4c5597498052271cbc8ca89361b1aae543f33c10f810bdc1503311710d5cb5",
+  "result": {
+    "latest_release": {
+      "bug_present": true,
+      "checked": true,
+      "observed": "-4.611686018427388e+18",
+      "project": "scipy",
+      "uploaded": "2026-08-21T23:25:53.522633Z",
+      "version": "1.18.1",
+      "wheel_sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    "rationale": {
+      "consequence": {
+        "anchor": "a reported statistic or estimate",
+        "score": 2,
+        "why": "The wrong value is the distribution's mean as returned by mean() and stats(), while var, median and sampling at the claimed endpoints behaved correctly where checked."
+      },
+      "reach": {
+        "anchor": "supported edge case (extreme dtype limit, subnormals)",
+        "score": 1,
+        "why": "The claimed input needs low + high to pass the int64 limit (nanosecond timestamps near 1.7e18 are still correct), although both endpoints are accepted integers; the latest release, 1.18.1, is affected."
+      },
+      "silence": {
+        "anchor": "plausible-looking but odd output (NaN, obvious overflow)",
+        "score": 2,
+        "why": "No overflow warning or exception appeared even with warnings and NumPy errors enabled, but a negative mean for positive endpoints is visibly an overflow, so the lower anchor than \"silent, plausible, wrong\" applies."
+      },
+      "wrongness": {
+        "anchor": "answer on the wrong side of a decision (sign flip, p-value across 0.05, estimate outside its valid range, probability outside [0, 1])",
+        "score": 3,
+        "why": "The mean of a strictly positive support comes back as -4.611686018427388e+18, a sign flip that puts the estimate far outside [low, high-1]."
+      }
+    },
+    "scores": {
+      "consequence": 2,
+      "reach": 1,
+      "silence": 2,
+      "wrongness": 3
+    },
+    "severity": "S2",
+    "total": 8,
+    "why": "Total is 3+2+1+2 = 8, band S2. The band is driven by the sign flip, but the trigger is narrow, so the report should present this as an edge-case integer overflow and not overstate it.\n\n- **Bug fix:** `randint_gen._stats` adds the endpoints in integer arithmetic (`mu = (m2 + m1 - 1.0) / 2`). Converting them to float before adding is a small change that needs no deprecation cycle.\n- **Likely acceptance:** SciPy already merged a fix for fixed-width endpoint arithmetic in the same distribution's PMF (#21353, for #19759). I did not re-read the contributing guide; this rests on that precedent from G4.\n- **Supported input:** The randint docs state no magnitude limit, and the argument check accepts these integers. G4 found no matching upstream report or fix on main.\n- **Narrower dtypes:** In a local run on the pinned build, the same overflow gave negative means for NumPy endpoints `int32(2000000000)` to `int32(2000000010)` (-147483643.5), and likewise for int16 and int8 pairs. These are worth including in the report, since int32 endpoints are more ordinary than 2**62. They did not raise the reach score, and I ran them only on the pinned build, not on 1.18.1.\n- **Workaround:** `randint.mean(0, 10, loc=2**62)` returns the correct value.\n- **Related work:** G4 notes that an external, non-SciPy registry already documents the int8 case with a draft patch. It found no SciPy issue or PR linked from it.",
+    "worth_reporting": true
+  },
+  "run_at": "2026-12-05T11:12:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Severity S2 (total 8/12); worth reporting: True.",
+  "verdict": "pass"
+}

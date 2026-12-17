@@ -1,0 +1,49 @@
+schema: sievary.candidate/v0
+id: SV-0053
+title: Series.var returns 0 for int64 values near 2**62 that differ by up to 9
+target:
+  project: pandas
+  repo: https://github.com/pandas-dev/pandas
+  pinned_commit: 2e82c4ed4bdeec5ed13253a20421e25b8571955d
+  api: pandas.Series.var
+  source_paths:
+  - pandas/core/nanops.py
+  - pandas/core/array_algos/masked_reductions.py
+claim:
+  summary: For the int64 values 2**62 + [1, 1, 2, 6, 10], Series.var returns 0.0 because the values are
+    converted to float64 before their differences are taken. The sample variance of those integers is
+    15.5.
+  observed: '0.0'
+  expected: '15.5'
+  derivation: Adding a constant does not change a variance, so the result equals the sample variance
+    of [1, 1, 2, 6, 10]. Their mean is 4, the deviations are -3, -3, -2, 2 and 6, and the squared deviations
+    sum to 62. Dividing by N - 1 = 4 gives 15.5.
+  contract:
+  - url: https://github.com/pandas-dev/pandas/blob/2e82c4ed4bdeec5ed13253a20421e25b8571955d/pandas/core/series.py#L9943-L9945
+    quote: Return unbiased variance over requested axis. Normalized by N-1 by default. This can be changed
+      using the ddof argument.
+  supported_input: The Series has int64 dtype and every value lies inside the int64 range. Integer data
+    is a documented input for numeric reductions, and int64 values of this size are common, for example
+    nanosecond epoch timestamps. There are no missing values.
+  call: |
+    import pandas as pd
+
+    s = pd.Series([2**62 + v for v in [1, 1, 2, 6, 10]])
+    print(s.var())
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: integer_stat_reductions_preserve_small_intervals
+  neighbor_selector: pandas/tests/reductions/test_stat_reductions.py
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: PANDAS-006 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/pandas/pandas-006-integer-moment-centering
+security: false

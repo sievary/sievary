@@ -1,0 +1,541 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G1-1.json": "73686bc330bcbb56b4dbe8b59fc10b3b18c87dabacc23f4a4a721569e8777cad"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G4-a-codex-20261205T100941Z",
+    "packet_sha256": "a03dbad6f2525e7c6d25855c0412a6b785b29492fe3a877b3f34b470e2ea0e57",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "notes": "Upstream work with the same root cause discusses this function, but its fix does not cover this reproducer, or it has no fix. Whether that blocks a separate report is the owner's decision: https://github.com/pandas-dev/pandas/issues/3707 (unknown)",
+  "record_sha256": "8cc0ab218e57331fbb10edbb83ed8bd021b46fb269328f6077c61c3154de2a57",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Absolute nanosecond timestamps are converted to float64 before interpolation measures their spacing. The merged fix in #70989 changes pandas/core/missing.py::_index_to_interp_indices and interpolate_2d_inplace. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas via Series.ewm().mean().",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/34601"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged fix centers int64 interpolation coordinates before casting in pandas/core/missing.py::_index_to_interp_indices, called by interpolate_2d_inplace. Series.ewm().mean() computes its gaps separately in pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/70989"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Closed, unmerged interpolation proposal for #34601. It subtracts an integer offset in pandas/core/missing.py::_index_to_interp_indices. The reproducer computes its gaps in pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/64800"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Conversion of absolute timestamp ticks corrupts datetime quantiles. Merged PR #71823 fixes pandas/core/array_algos/quantile.py::_nanquantile and _nanquantile_i8_exact and pandas/core/arrays/arrow/array.py::ArrowExtensionArray._quantile. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/49110"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Closed, unmerged quantile proposal subtracts a baseline before float conversion in pandas/core/array_algos/quantile.py::_nanquantile and pandas/core/arrays/arrow/array.py::ArrowExtensionArray._quantile. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/64855"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged quantile fix computes the gap between exact integer neighbors in pandas/core/array_algos/quantile.py::_nanquantile_i8_exact, called by _nanquantile and pandas/core/arrays/arrow/array.py::ArrowExtensionArray._quantile. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/71823"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Float64 conversion of large absolute timedelta endpoints can erase short spacing. The proposal in #72501 changes pandas/core/arrays/timedeltas.py::TimedeltaArray._generate_range. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/72490"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Open proposal spaces offsets from the start in pandas/core/arrays/timedeltas.py::TimedeltaArray._generate_range. The reproducer generates a DatetimeIndex and computes its gaps in pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/72501"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Item 2b includes an exact 1 ns residual erased by converting large signed timedelta ticks to float64 before reduction. The merged #66582 changes pandas/core/nanops.py::nansum and _sum_timedelta_i8. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/66551"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged fix keeps the timedelta sum in integer arithmetic in pandas/core/nanops.py::nansum and _sum_timedelta_i8. The reproducer converts absolute timestamps in pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/66582"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged fix avoids premature float64 rounding of elapsed-time ticks when dividing by an integer in pandas/_libs/tslibs/timedeltas.pyx::Timedelta.__truediv__. The reproducer converts timestamp ticks in pandas/core/window/ewm.py::_calculate_deltas and divides the resulting NumPy gaps.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/66585"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged fix routes integral float operands to exact arithmetic in pandas/_libs/tslibs/timedeltas.pyx::Timedelta.__mul__, __truediv__, and __floordiv__, and in pandas/core/arrays/timedeltas.py::TimedeltaArray.__mul__ and _scalar_divlike_op. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/66640"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "A tolerance check rounds large integer epoch timestamps before subtraction. The discussion reproduces distinct timestamp integers rounding to the same float64. Merged #66696 changes pandas/_libs/testing.pyx::assert_almost_equal. The reproducer subtracts timestamps in pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/66400"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Closed, unmerged proposal to subtract large integers exactly in pandas/_libs/testing.pyx::assert_almost_equal. The reproducer computes gaps in pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/66405"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged fix compares Python integers directly in pandas/_libs/testing.pyx::assert_almost_equal, preserving differences lost when two integers round to the same float64. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/66696"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "unknown",
+        "note": "Resample summed large integer data after a lossy cast in pandas/core/groupby.py::NDFrameGroupBy._cython_agg_blocks. The old sum now gives the expected result on the pinned build. The linked #9345 diff fixed grouped selectors and the #16674 follow-up records the sum's recovery without identifying the landed patch. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/3707"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "GroupBy.first changed absolute datetime ticks by casting them to float64. Merged #9345 changed pandas/core/groupby.py::aggregate and _cython_agg_blocks and the integer group-selection kernels in pandas/src/generated.pyx. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/9311"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "GroupBy.first erased differences between large int64 inputs through a float conversion. Merged #9345 changed pandas/core/groupby.py::aggregate and _cython_agg_blocks and the integer group-selection kernels in pandas/src/generated.pyx. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/6620"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged fix preserves integer precision for grouped selectors through pandas/core/groupby.py::aggregate and _cython_agg_blocks and the integer group-selection kernels in pandas/src/generated.pyx. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/9345"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "GroupBy.last rounded absolute timestamp ticks when a group was missing. The #19530 patch preserves the integer path for datetimelike results in pandas/core/groupby.py::_cython_operation. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/19526"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The patch keeps datetime ticks in integer form when handling missing group results in pandas/core/groupby.py::_cython_operation. The reproducer uses pandas/core/window/ewm.py::_calculate_deltas.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/19530"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "A maintainer confirmed unit weights for genuinely identical timestamps. The claim concerns distinct input timestamps whose computed difference rounds to zero.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/40099"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Time-based EWM results differed after column selection and grouping. The examples use whole seconds and the closure cites the attribute-retention test.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/40966"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Grouped and direct standard deviation differed by about 2.5e-16 relative. The thread attributed the difference to Welford versus two-pass rounding, and the reported integer input round-trips through float64 exactly on the pinned build.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/51332"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses weighting by sampling interval and support for adjust=False. PR #59142 implemented the latter. The discussion addresses the weighting formula for irregular sampling.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/54328"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Time-based weights skip an elapsed daily interval when ignore_na=True skips a missing observation.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/54604"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the recurrence for adjust=False across NaN observations at daily intervals. Its discussion names _calculate_deltas to trace the decay calculation.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/66523"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Performance change for time-weighted EWM. Its diff passes float64 timestamps to the Cython loop for subtraction. The discussion covers execution speed.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/40072"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes grouped timestamp alignment and engine handling from #40951. The diff extracts _calculate_deltas while retaining conversion to float64 before subtraction.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/40952"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds support for non-nanosecond times in _calculate_deltas by using the input resolution for half-life conversion. The timestamp cast and subtraction order stay the same.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/56262"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Variance accumulator refactor, continued in #66302. The #51332 discussion concerns rounding in the variance algorithm.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/64848"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes Bottleneck dispatch for variance and standard deviation because it accumulates float32 samples in float32.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/70945"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Online EWM lost decay for one-column DataFrames because the implementation used the column count and column index for row deltas.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/66522"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Feature request for irregular-time exponential smoothing that mentions nanosecond units. The discussion concerns the smoothing formula.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/10579"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry records the identical reproducer and a local draft patch. Its upstream tracker links are #56262, #40952, and #66523, which address other EWM behavior. It links no upstream report of the one-nanosecond failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/pandas/pandas-001-ewm-time-precision/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry describes premature float64 conversion in direct moment reductions. It links upstream #51332, #64848, and #70945 and supplies no upstream report of the EWM failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/pandas/pandas-006-integer-moment-centering/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 2,
+        "query": "Issues: \"Series.ewm\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 5,
+        "query": "PRs: \"Series.ewm\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 13,
+        "query": "Issues: ewm times halflife",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 10,
+        "query": "PRs: ewm times halflife",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "Issues: ewm nanosecond",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "PRs: ewm nanosecond",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "Issues: ewma nanosecond",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "PRs: ewma nanosecond",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "Issues: ewm timestamp precision",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "PRs: ewm timestamp precision",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 30,
+        "query": "Issues: ewm \"float64\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 17,
+        "query": "PRs: ewm \"float64\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "Issues: \"_calculate_deltas\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "PRs: \"_calculate_deltas\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "Issues: ewm \"1ns\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "PRs: ewm \"1ns\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "Issues: ewm \"precision loss\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "PRs: ewm \"precision loss\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "Issues: ewm \"small intervals\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "PRs: ewm \"small intervals\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "Issues: ewm \"_times\" in:comments",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "PRs: ewm \"_times\" in:comments",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "Issues: timestamp \"float64\" \"precision loss\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 6,
+        "query": "PRs: timestamp \"float64\" \"precision loss\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 21,
+        "query": "Issues: timedelta \"float64\" precision",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 27,
+        "query": "PRs: timedelta \"float64\" precision",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas issues and PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"49110\" quantile",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas PRs"
+      },
+      {
+        "hits": 1,
+        "query": "\"3707\" resample",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas PRs"
+      },
+      {
+        "hits": 3,
+        "query": "\"16674\" groupby",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas PRs"
+      },
+      {
+        "hits": 6,
+        "query": "\"66551\" \"float64\"",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas PRs"
+      },
+      {
+        "hits": 0,
+        "query": "ewm precision",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas commits"
+      },
+      {
+        "hits": 0,
+        "query": "ewm deltas",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub pandas-dev/pandas commits"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/pandas-dev/pandas/contents/pandas/core/window/ewm.py",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "gh api, connection failed and escalation could not launch"
+      },
+      {
+        "hits": 5,
+        "query": "Confirm default branch and read pandas/core/window/ewm.py on main and at 2e82c4ed4bdeec5ed13253a20421e25b8571955d, plus the main Cython EWM kernel and generic API file",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub connector, repository metadata and contents API"
+      },
+      {
+        "hits": 15,
+        "query": "Read doc/source/whatsnew/index.rst and notes for 1.3.0, 2.2.0, 3.0.0 through 3.0.6, 3.1.0 through 3.1.3, and 3.2.0. Check EWM, timestamp precision, and linked changes.",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub connector, pandas-dev/pandas main release notes"
+      },
+      {
+        "hits": 14,
+        "query": "Read the 14 upstream previous_leads and available discussions. Check PR diffs for #40072, #40952, #56262, #64848, #66582, and #70945.",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub connector, pandas-dev/pandas"
+      },
+      {
+        "hits": 3,
+        "query": "Read the registry README and both listed findings, PANDAS-001 and PANDAS-006",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "GitHub connector, scientific-correctness"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find nanosecond",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas",
+        "run_at": "2026-12-05T10:14:46Z",
+        "where": "bahumanyarg11/ulpaudit README and upstream-report list"
+      }
+    ],
+    "why": "Upstream #34601 and merged #70989 establish the same mechanism in interpolation. Large absolute nanosecond ticks round before their spacing is calculated. The fix is confined to interpolation, and the report and review do not name Series.ewm. Other upstream patches preserve integer precision in their own paths. I found no upstream report of the exact EWM failure. The pinned build reproduced 0.5 with an integer gap of 1 ns and a float64 gap of zero. The default-branch source still casts the absolute ticks before np.diff in _calculate_deltas, and the Cython mean uses the resulting zero as the decay exponent. The default-branch release notes document the interpolation fix and other EWM changes. The GitHub connector supplied the source after gh could not connect. The Licklider Engineering index and ulpaudit report list had no pandas match."
+  },
+  "run_at": "2026-12-05T10:14:46Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 40 queries, 1 blocking upstream matches, 20 in other code to cite, fixed on main=False.",
+  "verdict": "inconclusive"
+}

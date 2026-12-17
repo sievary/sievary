@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G1-1.json": "8c515afd92272aed7ce6dea799512c8ae51996aa1f56c307a44292ae193ee270"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G2-a-codex-20261205T100054Z",
+    "packet_sha256": "08a1ff5fdbcbc694ae209c861ddb3f4eea4875bba946de6dfb9488b2b2f45e59",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "0c007dcf56a8bd6e64d9d76d450f5b369c6f3775ef4b8955f66101b7799ae019",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "values = [1, 2, 100, 4]\nwidth = 2\nright = 2\nleft = right - width\nmin_periods = 1\nboxcar_weights = [1] * width\n\nterms = [\n    values[position] * weight\n    for position, weight in zip(range(left, right), boxcar_weights)\n    if 0 <= position < len(values)\n]\nresult = float(sum(terms)) if len(terms) >= min_periods else float(\"nan\")\nprint(repr(result))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "3.0",
+    "method": "Exact integer arithmetic. At position 2, the documented left-closed window is [0, 2). It contains 1 and 2, which meet min_periods=1 and each have unit boxcar weight.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:01:18Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 3.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

@@ -1,0 +1,54 @@
+schema: sievary.candidate/v0
+id: SV-0055
+title: CombineResults.conf_int_samples ignores nobs and returns cached normal intervals after summary_frame
+target:
+  project: statsmodels
+  repo: https://github.com/statsmodels/statsmodels
+  pinned_commit: 278ff9950636cdd4939b4055e339a8e681d79cab
+  api: statsmodels.stats.meta_analysis.CombineResults.conf_int_samples
+  source_paths:
+  - statsmodels/stats/meta_analysis.py
+claim:
+  summary: After summary_frame(use_t=True) has warned and cached normal intervals, conf_int_samples(use_t=True,
+    nobs=8) returns those cached normal intervals. The first study's interval should use the t quantile
+    with 7 degrees of freedom.
+  observed: (-0.1919927969080109, 0.591992796908011)
+  expected: (-0.2729248503185568, 0.6729248503185568)
+  derivation: The first study has effect 0.2 and variance 0.04, so its standard error is 0.2. With nobs
+    = 8 the Student t quantile t_{0.975, 7} is about 2.36462425159278, and the interval is 0.2 -/+ 0.2
+    * t_{0.975, 7}. The observed interval is 0.2 -/+ 0.2 * 1.95996398454005, the normal quantile.
+  contract:
+  - url: https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/stats/meta_analysis.py#L97-L99
+    quote: If use_t is false, then confidence intervals are based on the normal distribution. If it is
+      true, then the t-distribution is used.
+  - url: https://github.com/statsmodels/statsmodels/blob/278ff9950636cdd4939b4055e339a8e681d79cab/statsmodels/stats/meta_analysis.py#L100-L102
+    quote: 'nobs : None or float, optional Number of observations used for degrees of freedom computation.
+      Only used if use_t is true.'
+  supported_input: Three effect sizes with positive variances passed to combine_effects with use_t=True.
+    summary_frame and conf_int_samples are public methods of the returned results, and nobs is a single
+    number as the docstring states. Calling summary_frame first is ordinary use.
+  call: |
+    import numpy as np
+    from statsmodels.stats.meta_analysis import combine_effects
+
+    res = combine_effects(np.array([0.2, 0.5, 0.8]), np.full(3, 0.04), use_t=True)
+    res.summary_frame(use_t=True)
+    low, high = res.conf_int_samples(use_t=True, nobs=8)
+    print(low[0], high[0])
+  tolerance: rtol=1e-12, atol=0
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: conf_int_samples_with_cached_fallback
+  neighbor_selector: statsmodels/stats/tests/test_meta.py
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: STATSMODELS-002 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/statsmodels/statsmodels-002-study-intervals
+security: false

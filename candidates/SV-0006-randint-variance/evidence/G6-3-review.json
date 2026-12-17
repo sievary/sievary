@@ -1,0 +1,61 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-8-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G6-8-script.json": "a76bb5fb6fa0c4de1df2e3f66ffdcb91fdd1ff0f52d97500affc60d2888c88a4",
+      "patch/fix.patch": "c595e6db4cb735eece986e209f50c135dd2a0db9a1c0318656e81144e206eb02",
+      "patch/test.patch": "53a1b59141541ecfe984a2c15631273829949f228c27725fe6a96f09c7b46f16"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G6-review-claude-20261205T093935Z",
+    "packet_sha256": "7c0df8486331f5af4ef5f21cad2453a11c52a85bd0804008e73c91cb2a2a8080",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "a88d6661f9288543e72a2ab1c972c9d31070f2398e1a60b2602f416f3456523e",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_discrete_distns.py",
+        "needed": true,
+        "summary": "In randint_gen._stats, replaces `d = m2 - m1` with a subtraction of the endpoints as Python objects, converted to float64, and adds a two-line comment. The later `d*d` terms in var and g2 are then computed in float64.",
+        "why": "Without it, randint.var(0, 2**32) stays at -1/12 because d*d wraps in int64. The same change corrects variance where the width itself overflows (full int64 or int8 ranges), rounds (int64 low with uint64 high near 2**63) or loses precision (float16, float32). The excess-kurtosis change comes from the same shared d and d*d, and matched exact rational arithmetic on the wide ranges probed."
+      }
+    ],
+    "left_unfixed": [
+      "Contrived, not ordinary input: mixed int and float endpoints above 2**53. randint.var(2**53+1, float(2**53+4)) returns 1.25 both before and after the patch; the exact value is 2/3. Python float - int rounds the integer endpoint to float before subtracting."
+    ],
+    "min_versions_ok": true,
+    "min_versions_why": "The fix uses only ndarray.astype(object) and np.asarray(..., dtype=np.float64), which introduce nothing newer than the minimums in pyproject.toml (Python >=3.12, numpy >=2.0.0).",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The fix is a single hunk that targets the faulty width and square operation, with no refactor, signature change or message change.\n\nI applied it to a scratch copy and swapped the patched _stats into the installed SciPy, whose _discrete_distns.py is identical to upstream/. Variance matched exact rational arithmetic (rtol 1e-14) for the full, 0..max, top-10 and bottom-10 ranges of int8 through int64 and uint8 through uint64. It also matched for the claim's input, Python ints near 2**63, and the float16, float32 and float64 cases tried. Arrays, broadcasting with invalid entries, loc, std and frozen distributions behaved correctly on the cases tried. inf and nan inputs behaved as before. Endpoints of 2**64 and beyond, or -2**64, raise the same TypeError before and after.\n\nIn random int64 sweeps with endpoint magnitudes and widths up to about 2**31, the only difference from the old stats was about 3e-16 relative in variance. Incidental effects: bool and longdouble endpoints, which raised TypeError in stats before, now give a variance (0.0 for (False, True), 8.25 for longdouble (0, 10)). Spurious divide-by-zero warnings on some wrapped full-width ranges also disappear.\n\nThe regression test asserts only variance. It does not assert the kurtosis that the same line also corrects.\n\nSeparate bugs, outside this claim and unchanged by the patch:\n- The mean's `m2 + m1` in _stats still overflows in the endpoint dtype. randint.mean(np.int8(100), np.int8(116)) returns -20.5 instead of 107.5, and randint.mean(2**62, 2**63-1) is negative. This is a different operation and statistic, though a maintainer may notice it because the new test uses the same int8 endpoints.\n- randint.entropy(np.int8(-100), np.int8(100)) also overflows on subtraction. It is a different method.\n\nI did not rerun the regression test or the existing test suite; the before/after test check belongs to the script lane."
+  },
+  "run_at": "2026-12-05T09:41:49Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 1 inputs left wrong.",
+  "verdict": "pass"
+}

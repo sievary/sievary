@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0042",
+  "command": "sievary --repo-root . gate candidates/SV-0042-circular-large-offset G0",
+  "gate": "G0",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "606ff75ff0a7cf585694f48be702f2116261cbd2abaeaa2ff66919f0c5ff49ae",
+      "reproduce.py": "afed1e4da1adb0ba8444f489b8ff90de0c4e8da224ef2b4e1ded2275bb522f03"
+    }
+  },
+  "record_sha256": "9024bc46113dc366bcf2f267fb0bc3c64926d7de9fa8bf19d37860ec6c9d4996",
+  "result": {
+    "checks": {
+      "candidate_directory": true,
+      "contract_cited": true,
+      "listed_target": true,
+      "non_security": true,
+      "public_api_name": true,
+      "reproducer_file": true,
+      "schema": true,
+      "target_review_allowed": true
+    }
+  },
+  "run_at": "2026-12-05T09:33:25Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Intake checks passed.",
+  "verdict": "pass"
+}

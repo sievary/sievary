@@ -1,0 +1,74 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0049",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0049-binomial-variance-near-one G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f10a09f9007ffb0d5e2893b27153bf50d5e6a21bd9a546fa33e4bf29f8f10e1c",
+      "evidence/G1-1.json": "b25f817915cacc32ffc65a97feb00f46b3fc73ab77d8c252d2703a8f4cb58aa4",
+      "reproduce.py": "3a0f6dd661840375683bdb9679773ccb5098c864891ced735ed39e8daf5188ed"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0049/G3-a-claude-20261205T095733Z",
+    "packet_sha256": "61cd07425b7860005cdd2284b0df6bfaefafbc1463059358298dba643ab8674d",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "4a9228623424e2fed2e212c804abaa8d7c2e943a3ab089749078272a0c29eea5",
+  "result": {
+    "citations": [
+      {
+        "quote": "f(k) = \\binom{n}{k} p^k (1-p)^{n-k}",
+        "source": "scipy/stats/_discrete_distns.py:47"
+      },
+      {
+        "quote": "for :math:`k \\in \\{0, 1, \\dots, n\\}`, :math:`0 \\leq p \\leq 1`",
+        "source": "scipy/stats/_discrete_distns.py:49"
+      },
+      {
+        "quote": "return (n >= 0) & _isintegral(n) & (p >= 0) & (p <= 1)",
+        "source": "scipy/stats/_discrete_distns.py:77"
+      },
+      {
+        "quote": "var : float\n            the variance of the distribution",
+        "source": "scipy/stats/_distn_infrastructure.py:1440-1441 (var docstring)"
+      },
+      {
+        "quote": "This distribution uses routines from the Boost Math C++ library for\n    the computation of the ``pmf``, ``cdf``, ``sf``, ``ppf`` and ``isf``\n    methods. [1]_",
+        "source": "scipy/stats/_discrete_distns.py:55-57"
+      },
+      {
+        "quote": "var = mu - n * np.square(p)",
+        "source": "scipy/stats/_discrete_distns.py:107"
+      }
+    ],
+    "contract_violated": true,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary double-precision round-off at the most extreme representable p below 1. _stats evaluates var = mu - n*p**2, and the absolute error (about 5.6e-16 on terms of size 5) is at machine-epsilon level relative to the mean. SciPy documents no relative-accuracy or ulp guarantee for var. The Boost accuracy-related note for binom lists pmf, cdf, sf, ppf and isf, not stats. A maintainer could treat a tiny variance flushing to 0 for p within 1.1e-16 of 1 as accepted floating-point behaviour, with the option of computing the failure count (p = 2**-53) instead, which returns the correct value.",
+    "why": "The behaviour reproduces: binom.var(5, nextafter(1, 0)) returns 0.0, while exact rational arithmetic gives 5.551115123125782e-16. The input is within the documented domain (integer n, 0 <= p <= 1) and passes _argcheck.\n\nThe documentation defines the pmf and says var returns the variance of the distribution, so the mathematical target is clear. The contract_violated=true finding rests only on that definition. The documentation says nothing about numerical accuracy, relative error or cancellation near p = 1.\n\nThe cause is cancellation in `mu - n * np.square(p)`. It also affects nearby inputs: for p = 1-1e-15 with n = 5 the relative error is about -11%, and for n = 3 with p = nextafter(1, 0) it is about +33%. The same count with p = 2**-53 gives the exact value. This suggests a real and easily avoidable precision weakness, probably fixable with n*p*(1-p).\n\nThat is an engineering argument, not a documented promise. No citation found in the packet or the searched source defeats the accepted-round-off counterargument. I did not do an exhaustive review of SciPy's reference docs or any public pages. The verdict is therefore inconclusive."
+  },
+  "run_at": "2026-12-05T09:58:06Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=True, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

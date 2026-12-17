@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0009",
+  "command": "pipeline/agents/run_gate.py candidates/SV-0009-histogram-bin-count G2 --lane b --agent claude",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/historical/numpy-1.26.4/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "38c06e2ddd452a9d09dd1d2c1a520a3c8398e4ebbba462f7d43fa6963b6c9507",
+      "evidence/G1-1.json": "c2709d76834ce00ece123566a408def7e3b2e6cdfd100dcc6ac02e1daa2371ca"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0009/G2-b-claude-20261205T082025Z",
+    "packet_sha256": "83e6abb600554e0e07b26249954ab22e85dedd406fc40f97c969333ead76d266",
+    "upstream_commit": "9815c16f449e12915ef35a8255329ba26dacd5c0"
+  },
+  "lane": "b",
+  "record_sha256": "2874bbb46a57efa3e09412c158531ec68e108076918c2e5a1375d536ccaef84c",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\ndata  = [1, 2, 2, 3, 3, 4, 4]\nedges = [1, 2, 3, 4]\n\na = [Fraction(x) for x in data]\ne = [Fraction(x) for x in edges]\nassert all(l < r for l, r in zip(e, e[1:]))\n\nn = len(e) - 1\ncounts = []\nfor i in range(n):\n    lo, hi = e[i], e[i + 1]\n    last = (i == n - 1)\n    # documented: every bin is [lo, hi) except the last, which is [lo, hi]\n    counts.append(sum(1 for x in a if lo <= x and (x <= hi if last else x < hi)))\n\nassert sum(counts) == sum(1 for x in a if e[0] <= x <= e[-1])\nprint(counts)\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "[1, 2, 4]",
+    "method": "Independent pure-Python implementation of the documented binning rule, using exact rational arithmetic (fractions.Fraction). Bins are [1,2), [2,3) and [3,4], with only the last bin closed on the right. The data 1 | 2,2 | 3,3,4,4 give counts 1, 2, 4, which account for all 7 samples. call.py was run only after the derivation, to check output shape and type: it prints a length-3 integer array. The agent mail inbox was deliberately not read, to keep the review blind."
+  },
+  "run_at": "2026-12-05T08:20:44Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

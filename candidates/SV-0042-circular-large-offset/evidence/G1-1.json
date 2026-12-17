@@ -1,0 +1,99 @@
+{
+  "agent": {
+    "id": "sievary-cli",
+    "kind": "script"
+  },
+  "attempt": 1,
+  "candidate": "SV-0042",
+  "command": "sievary --repo-root . reproduce candidates/SV-0042-circular-large-offset --review-root ~/sc-review --main-review-root ~/.cache/sievary-w5-20261205/snapshots/scipy-8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+  "env": {
+    "packages": {
+      "scipy": "2.0.0.dev0"
+    },
+    "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+    "provenance": {
+      "kind": "runtime_git_metadata",
+      "main": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261205.8eb5fdd"
+        }
+      },
+      "pinned": {
+        "packages": {
+          "scipy": "2.0.0.dev0"
+        },
+        "platform": "Linux-7.3.4-arch1-2-x86_64-with-glibc2.44",
+        "python": "3.14.10",
+        "runner_env": "sp",
+        "runtime": {
+          "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+          "in_review_environment": true,
+          "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+          "version": "2.0.0.dev0+git20261201.9542bb9"
+        }
+      }
+    },
+    "python": "3.14.10",
+    "runner_env": "sp",
+    "runtime": {
+      "git_revision": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "in_review_environment": true,
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    }
+  },
+  "gate": "G1",
+  "inputs": {
+    "files": {
+      "candidate.yaml": "606ff75ff0a7cf585694f48be702f2116261cbd2abaeaa2ff66919f0c5ff49ae",
+      "reproduce.py": "afed1e4da1adb0ba8444f489b8ff90de0c4e8da224ef2b4e1ded2275bb522f03"
+    }
+  },
+  "record_sha256": "58e866f9e60d4628aa62309e5bb91a2cf7850c4ba60f8826b7037e850117d5cf",
+  "result": {
+    "main": {
+      "bug_present": true,
+      "commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "detail": "With a full angle of 8 units, the observations 2**52 + 2 and 2**52 + 4 lie a quarter turn apart. The mean of two unit vectors a quarter turn apart has length sqrt(1/2), so the circular variance is 1 - sqrt(1/2).",
+      "expected": "0.2928932188134525",
+      "head_checked_at": "2026-12-05T09:33:29Z",
+      "observed": "0.2683111311261791",
+      "protocol_valid": true,
+      "requested_commit": "8eb5fdd42669e363b8c66ca89ef75a8235c13fe5",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.2683111311261791\", \"expected\": \"0.2928932188134525\", \"detail\": \"With a full angle of 8 units, the observations 2**52 + 2 and 2**52 + 4 lie a quarter turn apart. The mean of two unit vectors a quarter turn apart has length sqrt(1/2), so the circular variance is 1 - sqrt(1/2).\"}\n",
+      "stdout_sha256": "f669c5f02d78b5dbe14e52053bab56b1a95e98ff1915d4706919c88cdfadef62",
+      "transcript_excerpt": false
+    },
+    "pinned": {
+      "bug_present": true,
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "detail": "With a full angle of 8 units, the observations 2**52 + 2 and 2**52 + 4 lie a quarter turn apart. The mean of two unit vectors a quarter turn apart has length sqrt(1/2), so the circular variance is 1 - sqrt(1/2).",
+      "expected": "0.2928932188134525",
+      "observed": "0.2683111311261791",
+      "protocol_valid": true,
+      "requested_commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "returncode": 0,
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "SIEVARY_RESULT {\"bug_present\": true, \"observed\": \"0.2683111311261791\", \"expected\": \"0.2928932188134525\", \"detail\": \"With a full angle of 8 units, the observations 2**52 + 2 and 2**52 + 4 lie a quarter turn apart. The mean of two unit vectors a quarter turn apart has length sqrt(1/2), so the circular variance is 1 - sqrt(1/2).\"}\n",
+      "stdout_sha256": "f669c5f02d78b5dbe14e52053bab56b1a95e98ff1915d4706919c88cdfadef62",
+      "transcript_excerpt": false
+    }
+  },
+  "run_at": "2026-12-05T09:33:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Both verified runtime revisions reproduced the claimed discrepancy.",
+  "verdict": "pass"
+}

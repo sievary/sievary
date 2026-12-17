@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G1-1.json": "058cc134682017fea4321f9af5bb16dcb62d12f7eb06a7901a6bb6723f49b7df",
+      "reproduce.py": "54b155987670abd5409f467d8f6c2d77413bb8b3e2b7acf7eb04a823b4d5318b"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G3-refuter-codex-20261205T102529Z",
+    "packet_sha256": "7cb498bfe84f9b9085c6a5eccad688e9d604b147eb76ce620460bb57a58655f3",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "964ee0612376d673393a96c25e007f1ae429a48cfa1ea85bb3ff0974a8b57ac5",
+  "result": {
+    "argument_type": "none_found",
+    "citations": [
+      {
+        "quote": "for :math:`k = 0,..., N-1`.\n\n    `boltzmann` takes :math:`\\lambda > 0` and :math:`N > 0` as shape parameters.",
+        "source": "scipy/stats/_discrete_distns.py:1129"
+      },
+      {
+        "quote": "mu = z/(1.0-z)-N*zN/(1-zN)",
+        "source": "scipy/stats/_discrete_distns.py:1168"
+      },
+      {
+        "quote": "mean : float\n            the mean of the distribution",
+        "source": "scipy/stats/_distn_infrastructure.py:1414"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "SciPy uses a mathematically valid closed-form mean whose cost is independent of N. At very small positive rates, rounding in the denominators is amplified when the formula subtracts two terms near 10^12. That explains the result, but the source gives no indication that SciPy accepts this loss of accuracy.",
+    "why": "The documented domain includes these inputs, and SciPy reports support from 0 to 3. The supplied reproducer returned 27756036.256835938, while direct summation in 100-digit arithmetic gave 1.49999999999875. The support bound alone establishes a numerical correctness bug without requiring any particular floating-point tolerance."
+  },
+  "run_at": "2026-12-05T10:26:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (none_found) is weak.",
+  "verdict": "pass"
+}

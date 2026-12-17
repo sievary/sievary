@@ -1,0 +1,126 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 2,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/g6.py candidates/SV-0043-dlaplace-extreme-moments",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e",
+      "patch/fix.patch": "557e9b13bed2c2bbbeccbde951f1f0ce7702957d817ef2b9c6e74ed3e17e4214",
+      "patch/test.patch": "69df0afe186f892bd548f4d0d6b90d72e02ddbad206c07302e6eb7fcfb1430b4",
+      "reproduce.py": "9544298057dbcde6d723a24feae04f00439c501e9c4437ce667379e42f69bca3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G6-script-20261205T103055907424Z",
+    "packet_sha256": "c798e03497b0aa14061c6cfb5cd0872473bc51cdbf1f95b533ac8d96e81eb9f6",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "script",
+  "record_sha256": "533a2bd891d8f14a92dc761d1b4c6348798cb97f9b0eeaa5753972b2b98427db",
+  "result": {
+    "diff_stats": {
+      "fix": {
+        "added": 5,
+        "files": [
+          "scipy/stats/_discrete_distns.py"
+        ],
+        "removed": 2
+      },
+      "test": {
+        "added": 11,
+        "files": [
+          "scipy/stats/tests/test_distributions.py"
+        ],
+        "removed": 0
+      }
+    },
+    "junit_sha256": {
+      "after.xml": "124d993ae5fd9fe2401e040b125d94f72e0e1a90a9f9d7044ed01de43b8442d5",
+      "before.xml": "331bcc14a7792a3b7c9e36dea7a3e68db1d93d4a30c915a24a7772b7bf5c6de3",
+      "neighbors-base.xml": "eac15d006de5ffd5394128372bce005b12c08c38ef8cabfe9e35d5782faa739b",
+      "neighbors-full.xml": "dccf1e1a93a896c5336c9fa9c7e19d73a31bd2b935e6600ebd70c1d5662b06de"
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 3
+      },
+      "baseline_failures": [],
+      "command": "/opt/env/bin/python -I -B -m pytest -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/opt/env/lib/python3.14/site-packages/scipy -q -rf -o addopts= /opt/env/lib/python3.14/site-packages/scipy/stats/tests/test_distributions.py::TestDLaplace",
+      "lost_tests": [],
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 7
+      },
+      "patched_failures": []
+    },
+    "regression_test": {
+      "after": {
+        "command": "/opt/env/bin/python -I -B -m pytest -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/opt/env/lib/python3.14/site-packages/scipy -q -rf -o addopts= /opt/env/lib/python3.14/site-packages/scipy/stats/tests/test_distributions.py::TestDLaplace -k stats_extreme_shape",
+        "counts": {
+          "passed": 4
+        },
+        "exit": 0,
+        "failed": []
+      },
+      "before": {
+        "command": "/opt/env/bin/python -I -B -m pytest -p no:cacheprovider --junitxml=/out/results.xml --confcutdir=/opt/env/lib/python3.14/site-packages/scipy -q -rf -o addopts= /opt/env/lib/python3.14/site-packages/scipy/stats/tests/test_distributions.py::TestDLaplace -k stats_extreme_shape",
+        "counts": {
+          "failed": 4
+        },
+        "exit": 1,
+        "failed": [
+          "test_distributions.TestDLaplace::test_stats_extreme_shape[180.0-7.446921003909191e+77]",
+          "test_distributions.TestDLaplace::test_stats_extreme_shape[710.0-1.1169973830808555e+308]",
+          "test_distributions.TestDLaplace::test_stats_extreme_shape[a1-7.446921003909191e+77]",
+          "test_distributions.TestDLaplace::test_stats_extreme_shape[a2-2.610734844882072e+173]"
+        ]
+      }
+    },
+    "runner_sha256": {
+      "g6.py": "aee4e0c576ce3e1f9c9f3977938dc67114f827b1d02a35935bcb5181351d12ca",
+      "native_g6.py": "4096cf8da5276c1254b09d584712dbd6d15f5618d7ff89e6ddfa7ee23923f787",
+      "python_g6.py": "b4446cff6f38dce87a25c0f87365586a54548134856783b7d91eccc9af7dd272"
+    },
+    "runtime": {
+      "commit": "9542bb9269102777b3498661380d3b7dc3ab591c",
+      "env": "sp",
+      "origin": "/opt/env/lib/python3.14/site-packages/scipy/__init__.py",
+      "package": "scipy",
+      "python": "~/sc-review/sp/bin/python",
+      "version": "2.0.0.dev0+git20261201.9542bb9"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        7,
+        60
+      ],
+      "test_lines": [
+        11,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0043/G6-script-20261205T103055907424Z/upstream"
+  },
+  "run_at": "2026-12-05T10:31:02Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "4 selected regression cases failed before and passed after. All 3 passing baseline neighbors still pass.",
+  "verdict": "pass"
+}

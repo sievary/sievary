@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0004",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0004-weighted-expectile-endpoints G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "bef315d6223e18a796f4add917e111ca7bf7f6ef7aff8b804946b8bafcdbf5ba"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0004/G2-a-codex-20261205T071428Z",
+    "packet_sha256": "2221f0fb2f3ae3f4a57f5f5fd05ce23e9e021dba415ff46b61c1dbf12a21a5d5",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "055f58bda8ad1ff0320414a6f9d49289d351313f685104c3c86c8032a8c96082",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The documentation gives no endpoint selection rule. The balance equation admits every t <= 2 at alpha=0 and every t >= 5 at alpha=1. The reported values use the continuous extension from 0 < alpha < 1.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\nvalues = (0, 2, 5, 9)\nweights = (0, 1, 2, 0)\n(lower, lower_weight), (upper, upper_weight) = [\n    (value, weight) for value, weight in zip(values, weights) if weight > 0\n]\n\n# For 0 < alpha < 1 the unique root lies between lower and upper.\n# The denominator stays positive at both endpoints, so direct\n# substitution in the closed form gives the one-sided limits.\ndef continuous_expectile(alpha):\n    left_weight = (1 - alpha) * lower_weight\n    right_weight = alpha * upper_weight\n    return (left_weight * lower + right_weight * upper) / (left_weight + right_weight)\n\nexpected = [continuous_expectile(Fraction(level)) for level in (0, 1)]\nprint([float(value) for value in expected])",
+    "code_path": "out.json:code",
+    "confidence": "medium",
+    "derived_expected": "[2.0, 5.0]",
+    "method": "Solved the documented weighted balance equation in closed form for interior levels using exact rational arithmetic, then evaluated its one-sided limits at 0 and 1."
+  },
+  "run_at": "2026-12-05T07:15:01Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation (Solved the documented weighted balance equation in closed form for interior leve) agrees with the claim, not the library.",
+  "verdict": "pass"
+}

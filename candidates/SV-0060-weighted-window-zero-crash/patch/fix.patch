@@ -1,0 +1,15 @@
+diff --git a/pandas/core/window/rolling.py b/pandas/core/window/rolling.py
+index 4167d83..449c87f 100644
+--- a/pandas/core/window/rolling.py
++++ b/pandas/core/window/rolling.py
+@@ -1207,6 +1207,10 @@ class Window(BaseWindow):
+ 
+             if values.size == 0:
+                 return values.copy()
++            if len(window) == 0:
++                # window=0 holds no observations. The weighted kernels index
++                # the weights modulo their length, so do not call them.
++                return np.full_like(values, np.nan)
+ 
+             def calc(x):
+                 additional_nans = np.full(offset, np.nan)

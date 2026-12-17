@@ -1,0 +1,469 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0062",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0062-dask-corrcoef-bounds G4 --lane a --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/snapshots/dask-62beea4a7024b1ff384ddd8901c14463de45288d/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6ffd16408b3de1b3288ca276ed2336c82325b79b68c98602c7b5492aae542efa",
+      "evidence/G1-1.json": "86e0478c4e11c0a3c34b47b84867494fc734a8657436c4dd508cd5d3850f618e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0062/G4-a-codex-20261205T114347Z",
+    "packet_sha256": "02f05454d66d594e73091e6117042db30eb801c6bedc3d3fa76c7e3cdea26c33",
+    "upstream_commit": "62beea4a7024b1ff384ddd8901c14463de45288d"
+  },
+  "lane": "a",
+  "record_sha256": "1d497c056348faba1ee029aa9d4bdac7b01699d48de9feca46f77531067ae68b",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "A single-row input with rowvar=False produced a scalar instead of a NaN matrix. The report concerns input orientation and output shape.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/issues/12066"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged patch changes rowvar handling and adds other covariance support in dask/array/routines.py::cov. The array reproducer uses cov with the default row orientation, then corrcoef returns the same two unclipped divisions.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/pull/12079"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The discussion mentions out-of-range intermediate values in DataFrame autocorrelation. Its printed values are covariances, which pandas nightly mistakenly clipped in covariance mode. The merged patch marks DataFrame tests as expected failures. The array claim concerns the final normalized coefficient from dask/array/routines.py::corrcoef.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/pull/11857"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "CI report for the pandas-driven DataFrame covariance and correlation failures addressed by #11857.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/issues/11852"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Tracks restoring the DataFrame tests after pandas corrected clipping in covariance mode. Dask PR #11873 removes the expected-failure markers.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/issues/11858"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Clips Pearson correlation results in pandas/_libs/algos.pyx::nancorr. Its discussion links Dask's DataFrame CI issue #11852 and PR #11857.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/61154"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces array corrcoef and diagonal extraction. The discussion contains no decision about coefficient bounds or clipping.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/pull/981"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduces the two sequential divisions in the original dask/array/core.py::corrcoef to reduce intermediate expression size. The commit message records that optimization and does not discuss endpoint overshoot.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/commit/2016afbd74762b63687f16a39b9fe2f60d95a012"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Moves the diag and sqrt imports to module scope in dask/array/routines.py. Coefficient arithmetic is unchanged.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/pull/4030"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Lists corrcoef in the NumPy compatibility checklist. The entry tracks API availability.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/issues/2911"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a sparse-array diag dispatch error while evaluating corrcoef.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/issues/9021"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports GPU memory exhaustion when computing a large corrcoef matrix.",
+        "relation": "related",
+        "url": "https://github.com/dask/dask/issues/10202"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry records the same input and endpoint overshoot and contains a draft patch. Its upstream tracker links lead to the compatibility checklist, import refactor, and single-row shape bug. It links no Dask report of the endpoint overshoot.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/dask/dask-001-corrcoef-bounds/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 7,
+        "query": "repo:dask/dask is:issue corrcoef",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 5,
+        "query": "repo:dask/dask is:pr corrcoef",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask \"correlation coefficient\" \"rounding\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask \"correlation\" \"out of bounds\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask \"correlation\" \"clip\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:issue \"correlation coefficient\" \"rounding\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:pr \"correlation coefficient\" \"rounding\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:issue \"correlation\" \"out of bounds\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:pr \"correlation\" \"out of bounds\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:issue \"correlation\" \"clip\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:dask/dask is:pr \"correlation\" \"clip\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask \"1.0000000000000002\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:pr \"1.0000000000000002\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:dask/dask \"correlation\" \"greater than 1\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:dask/dask is:issue \"correlation\" \"greater than 1\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:pr \"correlation\" \"greater than 1\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:dask/dask is:issue \"correlation\" \"precision\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:pr \"correlation\" \"precision\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:issue \"correlation\" \"roundoff\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:pr \"correlation\" \"roundoff\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:issue \"corrcoef\" \"clipping\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:pr \"corrcoef\" \"clipping\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:issue \"corrcoef\" \"rounding\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:pr \"corrcoef\" \"rounding\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:issue anticorrelated",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:pr anticorrelated",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:issue \"pearson\" \"bounds\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask is:pr \"pearson\" \"bounds\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:dask/dask is:pr 12066",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:dask/dask is:pr 11858",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "repo:dask/dask corrcoef",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask correlation stability",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "repo:dask/dask correlation clip",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/dask/dask \"corrcoef\" \"clipping\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "Web search, Dask repository results"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/dask/dask \"corrcoef\" \"rounding\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "Web search, Dask repository results"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/dask/dask \"correlation\" \"outside\" \"clip\"",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "Web search, Dask repository results"
+      },
+      {
+        "hits": 1,
+        "query": "dask/dask main",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub branches"
+      },
+      {
+        "hits": 0,
+        "query": "gh api repos/dask/dask/contents/dask/array/routines.py",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub CLI, connection failed and escalation request rejected"
+      },
+      {
+        "hits": 2,
+        "query": "dask/dask dask/array/routines.py on the default branch and at 62beea4a7024b1ff384ddd8901c14463de45288d",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub connector, repository contents"
+      },
+      {
+        "hits": 3,
+        "query": "dask/dask main: dask/dataframe/core.py, dask/dataframe/methods.py, dask/dataframe/dask_expr/_reductions.py",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub connector, repository contents"
+      },
+      {
+        "hits": 2,
+        "query": "corrcoef",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "Dask main, docs/source/changelog.rst"
+      },
+      {
+        "hits": 7,
+        "query": "correlat",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "Dask main, docs/source/changelog.rst"
+      },
+      {
+        "hits": 4,
+        "query": "clip",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "Dask main, docs/source/changelog.rst"
+      },
+      {
+        "hits": 2,
+        "query": "rounding|out.of.bounds",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "Dask main, docs/source/changelog.rst"
+      },
+      {
+        "hits": 1,
+        "query": "12079|12066",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "Dask main, docs/source/changelog.rst"
+      },
+      {
+        "hits": 1,
+        "query": "dask.array.corrcoef: clipped",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "Dask API documentation"
+      },
+      {
+        "hits": 0,
+        "query": "Dask or corrcoef",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "Dask or corrcoef",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "ulpaudit README and upstream-report table"
+      },
+      {
+        "hits": 0,
+        "query": "repo:1337isnot1337/scientific-correctness corrcoef",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub issues, external registry"
+      },
+      {
+        "hits": 1,
+        "query": "Dask corrcoef bounds",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "External registry README and linked finding"
+      },
+      {
+        "hits": 7,
+        "query": "#981, #4030, #12079, #11857, #11873, #1758 and commit 2016afbd74762b63687f16a39b9fe2f60d95a012",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub connector, Dask PR patches and commit"
+      },
+      {
+        "hits": 31,
+        "query": "#981, #2911, #9021, #10202, #11852, #11857, #12066 and #12079",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub connector, Dask issue and PR comments"
+      },
+      {
+        "hits": 0,
+        "query": "#11857",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub connector, Dask PR review threads"
+      },
+      {
+        "hits": 2,
+        "query": "#11852 and #11858",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub connector, Dask issue records"
+      },
+      {
+        "hits": 1,
+        "query": "pandas-dev/pandas #61154 and pandas/_libs/algos.pyx",
+        "run_at": "2026-12-05T11:47:54Z",
+        "where": "GitHub, linked pandas PR and patch"
+      }
+    ],
+    "why": "I found no Dask upstream report of the array clipping omission and no maintainer decision endorsing it. The supplied snapshot reproduced the off-diagonal value of -1.0000000000000002. On main, dask/array/routines.py defines corrcoef and cov identically to the pinned revision, and corrcoef still returns the two divisions without clipping. The changelog contains no clipping fix for this API. The GitHub connector retrieved the default-branch source after the CLI could not connect and the escalation request was rejected. Licklider and ulpaudit yielded no Dask corrcoef findings. The packet contained no previous leads."
+  },
+  "run_at": "2026-12-05T11:47:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 55 queries, 0 blocking upstream matches, fixed on main=False.",
+  "verdict": "pass"
+}

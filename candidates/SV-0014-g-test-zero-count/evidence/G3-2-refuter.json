@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0014",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0014-g-test-zero-count G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-3.json"
+    ],
+    "files": {
+      "candidate.yaml": "ad20b1845156d17ed614675519c8722e3243d414c8cf6c7dbabec1a1339506e4",
+      "evidence/G1-3.json": "9396316a8c387930ae5347e7a54ce261b91b03b70fc5bed2f491c34579880c33",
+      "reproduce.py": "ecc1630882873847fe498994b6d31d46aa15d9876484f40987ab16e4d6f726d3"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0014/G3-refuter-codex-20261205T090736Z",
+    "packet_sha256": "b2b39893af0c32dfd2e3815b946ee9f6a27269c32c67469bac89e76732c154d3",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "refuter",
+  "record_sha256": "5f461857f3cfbf02e0f5224047f9372f81af8562828ffe36c22d030f7ab55a48",
+  "result": {
+    "argument_type": "unsupported_input",
+    "citations": [
+      {
+        "quote": ">>> observed = np.array([ 2.,  4.,  2.,  1.,  1.])\n>>> expected = np.array([ 0.2,  0.2,  0.2,  0.2,  0.2])",
+        "source": "Installed statsmodels/stats/gof.py:87\u201388"
+      },
+      {
+        "quote": "if a == 0:   # log likelihood ratio\n        D_obs = 2*n * np.sum(o/(1.0*nt) * np.log(o/e), axis=axis)",
+        "source": "Installed statsmodels/stats/gof.py:176\u2013177"
+      },
+      {
+        "quote": "* 'loglikeratio': a = 0",
+        "source": "Installed statsmodels/stats/gof.py:52"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "weak",
+    "strongest_counterargument": "Strictly positive observed counts could be an implicit precondition for the likelihood-ratio mode. The docstring examples use positive counts throughout, and the implementation evaluates the logarithm directly.",
+    "why": "The docstring specifies the likelihood-ratio mode and describes its inputs simply as observed and expected values. Positive examples alone do not establish a restriction. With positive expectations, a zero observed count contributes zero by the limit of x log(x/e). The pinned implementation evaluates 0 times negative infinity and returns (nan, nan) for both lambd=0 and lambd='loglikeratio'. An independent SciPy calculation returned (24.327906486489862, 5.215095050846569e-06)."
+  },
+  "run_at": "2026-12-05T09:08:28Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (unsupported_input) is weak.",
+  "verdict": "pass"
+}

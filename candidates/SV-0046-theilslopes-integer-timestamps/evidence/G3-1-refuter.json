@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0046",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0046-theilslopes-integer-timestamps G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5c1420feecd31d44f527837f3029a3d4868ede87e2dab43d10108fc185d41ef1",
+      "evidence/G1-1.json": "f388d5893291a06c84e1778c6724d31a741f7d8011e21e7d36e6f2e872707196",
+      "reproduce.py": "2eb8efbc2810e3a658a50f1d97119fb120e27949444e3b3a14ed4436f82339f6"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0046/G3-refuter-codex-20261205T095343Z",
+    "packet_sha256": "b86188e805a4b2ecf8253de8601c364bbba32b57dba4da84c5003ada7d2ca766",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "f3102abc165c24c100af7fa7639a9d89d63b2ccbb36a04ac6ea9113abd616706",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "y, x = xp_promote(y, x, force_floating=True, xp=xp)",
+        "source": "scipy/stats/_correlation.py:632"
+      },
+      {
+        "quote": "x = np.array(x, dtype=float, copy=True).ravel()",
+        "source": "scipy/stats/_mstats_basic.py:1298"
+      },
+      {
+        "quote": "computes the slope as the median of all slopes between paired values.\n\nx : array_like or None, optional\n    Independent variable. If None, use ``arange(len(y))`` instead.",
+        "source": "scipy/stats/_correlation.py:403,409\u2013410"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The strongest defense is compatibility with SciPy\u2019s existing floating-point computation. Both the current and legacy implementations convert integer coordinates to floating point before taking pairwise differences, and both return 3.5 for these inputs.",
+    "why": "The public docstring accepts array-like coordinates and gives no precision restriction for integers. I reproduced the 50% slope error and verified that conversion to float64 changes the offsets from [0, 1, 2, 3] to [0, 0, 2, 4], introducing a false tie and changing other pairwise differences. Subtracting the common offset in int64 preserves all six differences and restores the slope of 7.0."
+  },
+  "run_at": "2026-12-05T09:54:37Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

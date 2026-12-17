@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G1-1.json": "73686bc330bcbb56b4dbe8b59fc10b3b18c87dabacc23f4a4a721569e8777cad"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G2-b-claude-20261205T091724Z",
+    "packet_sha256": "47f07d8c24db6434870614748479dbee8db0033962dcf7c5f58c0644a29f50e0",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "b",
+  "record_sha256": "b7623a029f0b614b252d32ff67e7f441b687ad424ef4b8e0b822bae5a96861ef",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "With `times` and a timedelta `halflife`, an observation of age dt gets weight (1/2)^(dt/halflife), measured from the exact nanosecond timestamps. No com, span or alpha is given, so no extra decay applies. The default adjust=True gives the normalized weighted average. ignore_na and min_periods have no effect on two non-missing values. The output is a single float scalar, read from the code (.iloc[-1] of the mean Series). I did not run call.py. I also did not read the session's agent-mail inbox, to keep the review blind.",
+    "called_code_under_test": false,
+    "code": "\"\"\"Blind reference for call.py, from the documented definition only (no ewm calls).\n\ntimes given, halflife=\"1ns\", adjust=True (default), ignore_na=False, min_periods=0:\nan observation of age dt carries weight (1/2)**(dt/halflife);\nthe mean is sum(w_i*x_i)/sum(w_i).\n\"\"\"\nimport calendar\nfrom fractions import Fraction\n\nimport mpmath as mp\nimport pandas as pd  # input construction check only\n\n# Timestamps as exact integer nanoseconds since the epoch.\nt0 = calendar.timegm((2026, 1, 1, 0, 0, 0)) * 10**9\ntimes_ns = [t0, t0 + 1]\nbuilt = pd.date_range(\"2026-01-01\", periods=2, freq=\"ns\", unit=\"ns\")\nassert [int(v) for v in built.asi8] == times_ns and str(built.dtype) == \"datetime64[ns]\"\n\nx = [Fraction(0), Fraction(1)]\nhalflife_ns = 1\n\nages = [Fraction(times_ns[-1] - t, halflife_ns) for t in times_ns]\nassert all(a.denominator == 1 for a in ages)  # integer exponents: exact rationals\nw = [Fraction(1, 2) ** a.numerator for a in ages]\ny = sum(wi * xi for wi, xi in zip(w, x)) / sum(w)\n\n# High-precision cross-check.\nmp.mp.dps = 60\nwm = [mp.power(2, -mp.mpf(times_ns[-1] - t) / halflife_ns) for t in times_ns]\nym = sum(wi * int(xi) for wi, xi in zip(wm, x)) / sum(wm)\nassert abs(ym - mp.mpf(y.numerator) / y.denominator) < mp.mpf(\"1e-55\")\n\nprint(\"times_ns:\", times_ns)\nprint(\"ages (halflives):\", ages)\nprint(\"weights:\", w)\nprint(\"exact:\", y)\nprint(\"float repr:\", repr(float(y)))\nprint(\"mpmath:\", ym)\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "0.6666666666666666",
+    "method": "Exact rational arithmetic from the documented definition. The two timestamps are exactly 1 ns apart (differenced as integer nanoseconds) and halflife is 1 ns, so with the default adjust=True the weights are 1/2 for x0 and 1 for x1. The mean is (0*1/2 + 1*1)/(3/2) = 2/3. A 60-digit mpmath calculation agrees.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:18:03Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 0.6666666666666666 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

@@ -1,0 +1,54 @@
+schema: sievary.candidate/v0
+id: SV-0035
+title: NumPy isclose reports two distant finite complex values as close
+target:
+  project: numpy
+  repo: https://github.com/numpy/numpy
+  pinned_commit: 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb
+  api: numpy.isclose
+  source_paths:
+  - numpy/_core/numeric.py
+claim:
+  summary: np.isclose returns True for the complex128 values 1.25e308+1.25e308j and 1.4e308+1.4e308j
+    with default tolerances. Their distance is about 2.1e307, roughly 10,700 times the documented
+    tolerance of about 1.98e303, so the result should be False.
+  observed: 'True'
+  expected: 'False'
+  derivation: Each operand has equal real and imaginary parts, so its magnitude is the component times
+    sqrt(2). The distance is (1.4e308 - 1.25e308) * sqrt(2), about 2.1213e307. The tolerance is
+    1e-8 + 1e-5 * 1.4e308 * sqrt(2), about 1.9799e303. Evaluating both in 90-digit decimal arithmetic
+    from the exact binary64 components gives distance > tolerance, so the documented test is False.
+    NumPy computes absolute(b) first, which overflows to infinity although the tolerance itself is
+    finite.
+  supported_input: Two one-element complex128 arrays whose components are finite and below the binary64
+    maximum, compared with the default rtol and atol. The documented equation applies to finite values;
+    every input, the distance, and the tolerance are finite binary64 numbers.
+  call: |
+    import numpy as np
+
+    a = np.array([complex(1.25e308, 1.25e308)])
+    b = np.array([complex(1.4e308, 1.4e308)])
+    print(bool(np.isclose(a, b)[0]))
+  contract:
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/_core/numeric.py#L2387-L2390
+    quote: 'For finite values, isclose uses the following equation to test whether two floating point
+      values are equivalent.:: absolute(a - b) <= (atol + rtol * absolute(b))'
+  - url: https://github.com/numpy/numpy/blob/61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb/numpy/_core/numeric.py#L2375-L2377
+    quote: Returns a boolean array of where `a` and `b` are equal within the given tolerance.
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: test_finite_complex_overflow
+  neighbor_selector: numpy/_core/tests/test_numeric.py::TestIsclose
+provenance:
+  submitted_by: claude.lead-import
+  submitted_at: '2026-12-05'
+  found_with: Imported from the scientific-correctness registry. Claude adapted the public-API example
+    and replayed it on the pinned build.
+  origin: NUMPY-011 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/numpy/numpy-011-isclose-finite-complex
+security: false

@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0055",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0055-study-intervals G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/.cache/sievary-w5-20261205/verified/statsmodels-pinned/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "85f0d5fff61711f9cfe1e8136cde7766aa67be0d8a698960936683d7f87dfb10",
+      "evidence/G1-1.json": "f63cc5dbffdaf2173b76096c9a910fee9fdec880cf8dd4d3bd7eb9e4ca863de6",
+      "reproduce.py": "f28c5667a1610974a4da58bd77d0bd381f37365ef09c33778969357bff5ddf4e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0055/G3-refuter-codex-20261205T100538Z",
+    "packet_sha256": "b2338edfa8bc74b569b8496ee8aee399b980ab40814fd7c8c9ccb24a742f582e",
+    "upstream_commit": "278ff9950636cdd4939b4055e339a8e681d79cab"
+  },
+  "lane": "refuter",
+  "record_sha256": "005f56b6d156fd6a8c225986411f6cc83c51c2ddcf761198424d15608a8a66b2",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "# cached: a second call with the same (alpha, use_t) returns the\n    # exact cached arrays rather than recomputing",
+        "source": "statsmodels/stats/tests/test_meta.py:498"
+      },
+      {
+        "quote": "if (alpha, use_t) in self.cache_ci:\n            return self.cache_ci[(alpha, use_t)]",
+        "source": "statsmodels/stats/meta_analysis.py:122"
+      },
+      {
+        "quote": "nobs : None or float, optional\n            Number of observations used for degrees of freedom computation.\n            Only used if use_t is true.",
+        "source": "statsmodels/stats/meta_analysis.py:100"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The cache may be intended to keep sample intervals stable for the lifetime of a results object at a given `(alpha, use_t)`. The installed test explicitly describes reuse by that pair and asserts that a repeat call returns the same arrays.",
+    "why": "The cache test repeats an identical call with `use_t=False`, where `nobs` is irrelevant. The reported sequence supplies `nobs` after the summary has cached a normal fallback. I reproduced the normal interval after the summary and verified that the same explicit `nobs=8` call on a fresh result returns the expected t interval with seven degrees of freedom. The cache lookup runs before the method can use the documented degrees-of-freedom input."
+  },
+  "run_at": "2026-12-05T10:06:34Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (intended_design) is moderate.",
+  "verdict": "pass"
+}

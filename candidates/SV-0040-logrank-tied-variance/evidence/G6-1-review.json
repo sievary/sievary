@@ -1,0 +1,59 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0040",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0040-logrank-tied-variance G6 --lane review --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-1-script.json"
+    ],
+    "files": {
+      "candidate.yaml": "3ae1d04e6978c5908d535e262a1f9cef35f072f81e51989a32344cb74b1078b4",
+      "evidence/G6-1-script.json": "349d8b7c53539b1a3fe7cf852891bf47a1e0981036d0dd592fee4c546b62e7d1",
+      "patch/fix.patch": "9d502de8a308927bf9aa28a2c00396d2309675d0e0fa160a04027d01f5a3eed4",
+      "patch/test.patch": "8f7c510286bfb9d8bab765a3b9ddd97f4bd1a457acd1f5397d1f3dd764ba5688"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0040/G6-review-claude-20261205T095540Z",
+    "packet_sha256": "951321192073a0f5281082458be3e6bebcaf4845349371cf8663e3ef026d7e98",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "review",
+  "record_sha256": "2619f13a059595e4ddd71fd4430fb106680385c504b3da557cb874440b56462b",
+  "result": {
+    "hunks": [
+      {
+        "file": "scipy/stats/_survival.py",
+        "needed": true,
+        "summary": "Computes the variance numerator and denominator in float64 (np.multiply and np.square with dtype=np.float64) instead of integer arithmetic, and updates the comment to say why.",
+        "why": "With integer counts, at_risk_x*at_risk_y*deaths*(n-d) and n**2*(n-1) overflow, which produces the claimed wrong statistic; both expressions are the same faulty operation, and nothing else changes."
+      }
+    ],
+    "left_unfixed": [],
+    "min_versions_ok": true,
+    "min_versions_why": "The patch uses only the long-standing ufunc dtype= argument of np.multiply and np.square, and the test uses math.erfc and math.sqrt, all available with requires-python >=3.12 and numpy >=2.0.0.",
+    "minimal_alternative": "",
+    "scope_ok": true,
+    "unrelated_changes": [],
+    "why": "The single fix hunk addresses only the integer overflow in the variance computation. It has no signature, message, refactor or other behaviour changes.\n\nI applied it to a scratch copy of the upstream file and compared it with an independent per-event-time reference (integer counts, summed with math.fsum):\n- **Claim example:** the patched statistic is 0.699997812496582, matching the expected value, while the unpatched code gives 2.2216.\n- **Large samples:** random tied and censored data (up to 300,000 per group), continuous data (150,000 per group) and a tie with about 6 million per group all agree to about 1e-12 relative or better. The unpatched code was badly wrong on several of these, e.g. -312 instead of -0.404.\n- **Unbalanced groups:** with 10 against 4 million subjects, the patched code gives the correct 0, while the unpatched code gives nan.\n- **Small int8 and float32 inputs:** these also match the reference.\n\nThe other arithmetic in the function that uses these counts (expected deaths) divides before multiplying, so it does not share the overflow. The regression test adds one focused case checking the statistic and p-value, plus the `import math` it needs."
+  },
+  "run_at": "2026-12-05T10:06:31Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Patch scope: 1 of 1 hunks needed; 0 unrelated changes; 0 inputs left wrong.",
+  "verdict": "pass"
+}

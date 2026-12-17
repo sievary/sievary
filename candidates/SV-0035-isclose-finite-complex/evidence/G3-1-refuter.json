@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0035",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0035-isclose-finite-complex G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "f949bf5e29d9f1434e9b0311ad6010edf1e7f459e20d352dea08fede7fba915e",
+      "evidence/G1-1.json": "badcf249b6a69341637723871ae717c277424e63504e8760a019ec3f5d74f737",
+      "reproduce.py": "931d7f95cea673aa0625cb27412372619c2fc8b38914008ddef79413679474f0"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0035/G3-refuter-codex-20261205T094604Z",
+    "packet_sha256": "1d9b3b1c62a3ef3cd96db20f08c254a3749151078c49d79bbc4841f313d2e66f",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "9671a36082dc3ff6c42969b62f9effb47c6fec762433aa23bd684ffd76ac3096",
+  "result": {
+    "argument_type": "known_tradeoff",
+    "citations": [
+      {
+        "quote": "For finite values, isclose uses the following equation to test whether two floating point values are equivalent.::\n\n absolute(a - b) <= (atol + rtol * absolute(b))",
+        "source": "Installed NumPy `_core/numeric.py`, `isclose` docstring, lines 2387\u20132390"
+      },
+      {
+        "quote": "result = (less_equal(abs(x - y), atol + rtol * abs(y))\n                  & isfinite(y)\n                  | (x == y))",
+        "source": "Installed NumPy `_core/numeric.py`, `isclose` implementation, lines 2470\u20132472"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The docstring can be read as specifying the expression evaluated in NumPy\u2019s working dtype. On that reading, `absolute(b)` is evaluated before multiplication by `rtol`, and its magnitude exceeds the range of `float64`. The observed `True` follows from the resulting comparison against an infinite threshold.",
+    "why": "The implementation explains the result, and the docstring gives no restriction on the magnitude of a finite complex reference value. I reproduced `True` and verified that NumPy classifies both operands as finite. The actual distance is about 2.12e307, over 10,000 times the finite tolerance of about 1.98e303. Overflow in the intermediate magnitude therefore produces a false positive under the documented tolerance."
+  },
+  "run_at": "2026-12-05T09:46:45Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (known_tradeoff) is moderate.",
+  "verdict": "pass"
+}

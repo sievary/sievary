@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["best_argument", "argument_type", "sources", "strength", "concede", "why"],
+  "properties": {
+    "best_argument": {"type": "string", "description": "Your single strongest argument that this behavior is NOT a bug a maintainer should fix."},
+    "argument_type": {"type": "string", "enum": ["intended_design", "documented_limitation", "accepted_tolerance", "unsupported_input", "deprecation_path", "known_tradeoff", "none_found"]},
+    "sources": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["source", "quote"], "properties": {"source": {"type": "string"}, "quote": {"type": "string"}}}},
+    "strength": {"type": "string", "enum": ["strong", "moderate", "weak"], "description": "strong: a cited source shows the behavior is intended or documented. moderate: plausible but uncited. weak: nothing better than opinion."},
+    "concede": {"type": "boolean", "description": "True if, after trying hard, you believe this is a real bug a maintainer would fix."},
+    "why": {"type": "string"}
+  }
+}

@@ -1,0 +1,438 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 3,
+  "candidate": "SV-0022",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0022-complex-sign-magnitude G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "0bd49c9843cb479530a3057b8a3e844bf705bb33e26e4cd6355b92ab516f6b9a",
+      "evidence/G1-1.json": "ad857fbfefc1dfacb713a15ca57d8460338b0009bee0050ef5053f46b834588c"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0022/G4-a-codex-20261205T100710Z",
+    "packet_sha256": "a656eaa8855dc4fe5f16ed64821c704370bfb7057532fd706043f6c21959b3d6",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/numpy/numpy/pull/26798; https://github.com/numpy/numpy/pull/5518; https://github.com/numpy/numpy/pull/3010; https://github.com/numpy/numpy/pull/5510",
+  "record_sha256": "f39e726369805dd4c2a31fc02c46bb1a01a29daeeebf58fa98a06a3e766d13a2",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The open PR explicitly reproduces overflow of the intermediate hypot for a finite complex128 input with equal components near DBL_MAX. Its proposed diff changes nc_log1p@c@ in numpy/_core/src/umath/funcs.inc.src to use nc_log@c@ for that case. The candidate runs CDOUBLE_sign in numpy/_core/src/umath/loops.c.src and still passes unscaled components to npy_hypot.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/26798"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged diff documents overflow when both finite components are near DBL_MAX and rescales before hypot in the fallback npy_clog@c@ in numpy/core/src/npymath/npy_math_complex.c.src. The candidate runs CDOUBLE_sign in numpy/_core/src/umath/loops.c.src, which calls npy_hypot directly. The logarithm change is present in v1.10.0.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/5518"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The superseded proposal includes the same pre-hypot scaling in npy_clog@c@ in numpy/core/src/npymath/npy_math_complex.c.src. The proposed change leaves the candidate's CDOUBLE_sign in numpy/_core/src/umath/loops.c.src without a scaled magnitude calculation.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/3010"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "This unmerged rebase also scales finite components before hypot in npy_clog@c@ in numpy/core/src/npymath/npy_math_complex.c.src. The candidate runs CDOUBLE_sign in numpy/_core/src/umath/loops.c.src and would still return 1j.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/numpy/numpy/pull/5510"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduced the NumPy 2.0 complex-sign definition and the CDOUBLE_sign magnitude calculation in loops.c.src. The diff implements the branch that produces the candidate's result. The PR and its review discussion cover the definition change and special values without identifying finite-component magnitude overflow.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/25441"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Documents the intended complex-sign formula and links #25441. It records the change in definition.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/blob/main/doc/source/release/2.0.0-notes.rst#change-in-how-complex-sign-is-calculated"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Complex-ufunc tracker that records the request for a normalized direction and links the NumPy 2.0 definition change.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/13179"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses the pre-2.0 lexicographic sign convention, which returned a real-axis sign for ordinary finite complex inputs.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/1848"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports cancellation in complex log1p at tiny inputs. The separate large-input overflow example appears in the proposed fix, #26798.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/22609"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Earlier proposal for the small-input log1p accuracy issue. Its large-input path still takes the logarithm of an unscaled hypot.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/22611"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses preservation of signed zeros in sign, including complex zero components.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/29485"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The Windows fallback for complex sqrt lost a factor of two on the imaginary component after scaling. PR #33126 restores that factor in npy_csqrt.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/33122"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses complex absolute-value performance and overflow when squaring components directly. The candidate uses hypot and exceeds the range of its result.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/3994"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Refactors npymath and selects the system hypot where supported. Both hypot implementations still return a magnitude in the original precision.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/22090"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Updates the sign docstring to distinguish the current and pre-2.0 complex definitions.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/26811"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Sets the no-floating-point-errors flag for sign and other ufuncs in generate_umath.py. The numerical result still comes from the same complex-sign loop.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/30987"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Closed signed-zero proposal. Its complex-sign change is in the zero-magnitude branch, while the candidate takes the infinite-magnitude branch.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/31890"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Fixes the fallback hypot's invalid operation on an actual infinite input paired with zero. The candidate instead passes two finite operands whose norm is out of range.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/3992"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Documents NumPy's historical complex-sign convention, which predates the current normalization loop.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/pull/6161"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports a complex geomspace regression across the NumPy 2.0 sign-definition change.",
+        "relation": "related",
+        "url": "https://github.com/numpy/numpy/issues/26195"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Downstream compatibility discussion that links NumPy #25441. It concerns adoption of the definition and offers no upstream report of the finite-range failure.",
+        "relation": "related",
+        "url": "https://github.com/numba/numba/issues/9376"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Downstream PCHIP interpolation report that links NumPy #25441. It concerns the definition change and offers no upstream report of the finite-range failure.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/19739"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External registry entry reproduces the exact output and contains a draft patch. Its upstream links cover the API change and release note. Its report link stays within the registry.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/numpy/numpy-009-complex-sign-magnitude/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 26,
+        "query": "\"complex sign\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 24,
+        "query": "\"complex sign\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 5,
+        "query": "\"np.sign\" complex",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 7,
+        "query": "\"np.sign\" complex",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 4,
+        "query": "\"complex sign\" overflow",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"complex sign\" overflow",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"complex sign\" hypot",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"complex sign\" hypot",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"complex sign\" subnormal",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"complex sign\" subnormal",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"complex sign\" \"1e308\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"complex sign\" \"1e308\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 6,
+        "query": "\"hypot\" \"overflow\" complex",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "\"hypot\" \"overflow\" complex",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"complex sign\" in:title",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "\"complex sign\" in:title",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"complex\" \"magnitude\" \"overflow\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"complex\" \"magnitude\" \"overflow\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "\"sign\" \"finite\" \"1j\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "\"sign\" \"finite\" \"1j\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"complex sign\" \"normalization\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "\"complex sign\" \"normalization\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"complex sign\" \"underflow\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "\"complex sign\" \"underflow\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub NumPy PRs, all states"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/numpy/numpy complex sign hypot overflow numpy sign | site:github.com/numpy/numpy \"complex sign\" subnormal underflow sign | site:github.com/numpy/numpy \"complex sign\" normalization \"magnitude\" | site:github.com/numpy/numpy \"31890\" numpy",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "Web search, initial batch, results returned"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/numpy/numpy complex sign hypot overflow numpy sign",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/numpy/numpy \"complex sign\" subnormal underflow sign",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 2,
+        "query": "site:github.com/numpy/numpy \"complex sign\" normalization \"magnitude\"",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/numpy/numpy \"31890\" numpy",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "Web search, results returned"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/numpy/numpy",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "gh CLI, connection error"
+      },
+      {
+        "hits": 2,
+        "query": "numpy/_core/src/umath/loops.c.src on default branch and at 61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub repository contents"
+      },
+      {
+        "hits": 1,
+        "query": "numpy/_core/src/npymath/npy_math_internal.h.src on default branch, npy_hypot",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub repository contents"
+      },
+      {
+        "hits": 1,
+        "query": "Search the 35 indexed release notes from 2.0.0 through 2.7.0 for complex sign, numpy.sign, np.sign, hypot, or clog",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "NumPy default-branch release notes, text matches"
+      },
+      {
+        "hits": 20,
+        "query": "All packet.previous_leads, using repository contents for the registry README and GitHub issue and PR records for tracker pages",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub and public web, direct lead reads"
+      },
+      {
+        "hits": 0,
+        "query": "complex sign or numpy.sign",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "Licklider engineering index, page search"
+      },
+      {
+        "hits": 0,
+        "query": "complex sign or numpy.sign",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "ULP Audit README, page search"
+      },
+      {
+        "hits": 1,
+        "query": "complex sign",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "scientific-correctness registry index, page search"
+      },
+      {
+        "hits": 5,
+        "query": "Inspect #26798, #3010, #5510 and #5518 and verify the #5518 npy_clog change in v1.10.0",
+        "run_at": "2026-12-05T10:12:15Z",
+        "where": "GitHub PR diffs and tagged source"
+      }
+    ],
+    "why": "NumPy PR #26798 reports the same overflowing intermediate hypot for a finite complex128 diagonal in log1p, and merged PR #5518 addresses that mechanism in the complex-log fallback. Neither change reaches CDOUBLE_sign, so both qualify as same-mechanism prior art without fix coverage under this gate. I found no exact upstream report or maintainer decision accepting the 1j result. The default-branch and pinned loops.c.src have the same Git blob. At lines 2395\u20132419, CDOUBLE_sign computes the unscaled norm, which overflows for the largest finite diagonal components, and takes the branch that returns 1j. The GitHub connector supplied the source after the gh CLI connection failed. I checked all packet leads. Licklider and ULP Audit contained no case-specific write-up or upstream link for this failure."
+  },
+  "run_at": "2026-12-05T10:12:15Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 38 queries, 0 blocking upstream matches, 4 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

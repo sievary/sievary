@@ -1,0 +1,53 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0020",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0020-cov-weight-mutation G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "2ec05cc1e902b0cbc91c590a6ea47cd3b7166fa04c3f67d59488d49d70b4abe0",
+      "evidence/G1-1.json": "92d815d05f63f484e0be6f5ff19923c58374dd7ba521f86738261a46a08281fd"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0020/G2-b-claude-20261205T081924Z",
+    "packet_sha256": "72f4aa7db7515636a11228eb061f803e55e3d40314af8a8d04625a85f9897662",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "b",
+  "record_sha256": "c89a03afc62e5c9e690b1bcf53bcbdfda356d0a5226e15094046369181cbd9e5",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "The defaults rowvar=True, bias=False and ddof=None mean the 1-D input is one variable with three observations and the effective ddof is 1. fweights is documented as int but is passed as a float array; its values are exactly integral, so I read them as frequencies 2, 1, 1. The same array object is passed as both fweights and aweights. I treated these as two independent weight vectors with equal values, [2,1,1], because the documentation gives no indication that sharing an object changes the result or that inputs are modified. float() of the single-variable result is a scalar variance.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction as F\nfrom decimal import Decimal, getcontext\n\nx = [F(0), F(1), F(3)]\nf = [F(2), F(1), F(1)]   # fweights\na = [F(2), F(1), F(1)]   # aweights\nddof = 1                 # ddof=None and bias=False\n\n# Route 1: the documented algorithm (Notes section)\nw = [fi * ai for fi, ai in zip(f, a)]\nv1 = sum(w)\nv2 = sum(wi * ai for wi, ai in zip(w, a))\nmean = sum(xi * wi for xi, wi in zip(x, w)) / v1\nS = sum(wi * (xi - mean) ** 2 for xi, wi in zip(x, w))\ncov1 = S * v1 / (v1 ** 2 - ddof * v2)\n\n# Route 2: from the meaning of fweights: repeat each observation f times,\n# then apply the reliability-weight estimator S / (V1 - ddof*V2/V1)\nex = [(xi, ai) for xi, fi, ai in zip(x, f, a) for _ in range(int(fi))]\nV1 = sum(ai for _, ai in ex)\nV2 = sum(ai ** 2 for _, ai in ex)\nmu = sum(xi * ai for xi, ai in ex) / V1\nSS = sum(ai * (xi - mu) ** 2 for xi, ai in ex)\ncov2 = SS / (V1 - ddof * V2 / V1)\n\nprint(\"w\", w, \"v1\", v1, \"v2\", v2, \"mean\", mean, \"S\", S)\nprint(\"route1\", cov1)\nprint(\"expanded\", ex, \"V1\", V1, \"V2\", V2, \"mean\", mu, \"S\", SS)\nprint(\"route2\", cov2)\nassert cov1 == cov2\ngetcontext().prec = 25\nprint(Decimal(cov1.numerator) / Decimal(cov1.denominator), float(cov1))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "1.6923076923076923",
+    "method": "Exact rational arithmetic with fractions.Fraction; the exact value is 22/13. Route 1 follows the documented Notes algorithm: w = f*a = [4,1,1], v1 = 6, v2 = sum(w*a) = 10, weighted mean = 2/3, weighted sum of squares = 22/3, result = (22/3)*6/(36-10) = 22/13. Route 2 repeats each observation fweights times and applies the reliability-weight estimator S/(V1 - ddof*V2/V1), which also gives 22/13. I did not run call.py. I also skipped the session's agent-mail check so the reference would stay blind."
+  },
+  "run_at": "2026-12-05T08:19:58Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.6923076923076923 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

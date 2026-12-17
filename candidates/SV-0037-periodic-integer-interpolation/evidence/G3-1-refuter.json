@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0037",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0037-periodic-integer-interpolation G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "c92853328ddb81606b2d5b113a63a2da2be2c44cf390dcf9e6d54b93b02ee0f7",
+      "evidence/G1-1.json": "176740a727178a6d523427d67cfa4f196eb952e31537e5aa49f7ef27b09316bb",
+      "reproduce.py": "c835b78ca7953dd20a605f9693fed91d127fff306ad2517237503b783e160f40"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0037/G3-refuter-codex-20261205T094838Z",
+    "packet_sha256": "074ec9d59a547be26e509d5fe17f590f7c07ceab808acd8af7320e9f8a5f230e",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "refuter",
+  "record_sha256": "b3fe1a0c52c3d09ebf534d54d601f3e3bd52603d38965f8202c08d6794cbe762",
+  "result": {
+    "argument_type": "intended_design",
+    "citations": [
+      {
+        "quote": "x = np.asarray(x, dtype=np.float64)",
+        "source": "Installed numpy/lib/_function_base_impl.py:1679"
+      },
+      {
+        "quote": "x = x % period",
+        "source": "Installed numpy/lib/_function_base_impl.py:1688"
+      },
+      {
+        "quote": "x : array_like\n        The x-coordinates at which to evaluate the interpolated values.",
+        "source": "Installed numpy/lib/_function_base_impl.py:1569"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "The periodic path explicitly converts both query and sample coordinates to float64 before taking the remainder. If this conversion defines the intended precision of the coordinate inputs, the four queries are identical at the point where interpolation begins, and four zeros are the expected result.",
+    "why": "The cast explains the result, but the docstring accepts array-like query coordinates and gives no precision restriction or warning about conversion before periodic reduction. The supplied reproducer returned four zeros. Reducing the same int64 queries modulo 4 before calling interp returned [0.0, 1.0, 2.0, 3.0]. All four phases are exactly representable in float64, so the discrepancy comes from the order of conversion and reduction."
+  },
+  "run_at": "2026-12-05T09:49:23Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (intended_design) is moderate.",
+  "verdict": "pass"
+}

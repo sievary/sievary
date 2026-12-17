@@ -1,0 +1,473 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0061",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0061-randint-mean-overflow G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "6378f5cd9cbf3d365f13800751a61f535e384a0f419292f02ca3af553f9b38e0",
+      "evidence/G1-1.json": "87e1daa7008c5858a3a41291b59b5c461d61b9f8a6e111e592655c8914405426"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0061/G4-a-codex-20261205T110550Z",
+    "packet_sha256": "f46a448b4050b025c4ff9ac4c7d7f29e893f5bad570eb35aff074b6f62ed91fe",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/issues/19759; https://github.com/scipy/scipy/pull/21353; https://github.com/scipy/scipy/issues/26839; https://github.com/scipy/scipy/pull/26891; https://github.com/scipy/scipy/pull/26720; https://github.com/scipy/scipy/issues/18511; https://github.com/scipy/scipy/pull/18602",
+  "record_sha256": "d6606126dcd77d0eebf6e5e117b0afcaf7fb752f5924932eb08ac9e94aeb3e89",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The same distribution performs fixed-width arithmetic on its two endpoints before obtaining a floating-point result. This report concerns overflow in the int32 width high - low. The merged #21353 fix changes scipy/stats/_discrete_distns.py::randint_gen._pmf. The reproducer calls rv_generic.mean and rv_generic.stats in scipy/stats/_distn_infrastructure.py, then randint_gen._stats in scipy/stats/_discrete_distns.py, where the endpoint sum still wraps.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/19759"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Merged commit 33c5bfa219c98a3c303f0a823e2ee38c42b84b9c widens the subtraction in scipy/stats/_discrete_distns.py::randint_gen._pmf to int64. SciPy 1.15.0 lists the fix. The reproducer follows scipy/stats/_distn_infrastructure.py::rv_generic.mean and rv_generic.stats to scipy/stats/_discrete_distns.py::randint_gen._stats, where it adds the endpoints before promotion. The PR and review cover PMF values.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/21353"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Adding two fixed-width integers before dividing by two makes a bin median negative, just as the endpoint sum makes the candidate mean negative. Proposed PR #26891 changes scipy/stats/_binned_statistic.py::binned_statistic_dd. The reproducer follows scipy/stats/_distn_infrastructure.py::rv_generic.mean and rv_generic.stats to scipy/stats/_discrete_distns.py::randint_gen._stats.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/26839"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The open patch casts the two middle values before adding them in scipy/stats/_binned_statistic.py::binned_statistic_dd. Discussion covers preserving complex and extended-precision dtypes in that function. The reproducer follows scipy/stats/_distn_infrastructure.py::rv_generic.mean and rv_generic.stats to scipy/stats/_discrete_distns.py::randint_gen._stats.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26891"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The open patch promotes the input before the sum and count in scipy/stats/_stats_py.py::tmean. The sum otherwise wraps in the input integer dtype before division. The reproducer follows scipy/stats/_distn_infrastructure.py::rv_generic.mean and rv_generic.stats to scipy/stats/_discrete_distns.py::randint_gen._stats.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26720"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Another discrete distribution's mean overflows in fixed-width arithmetic on its parameters before floating-point division. Here the intermediate is a product. Merged PR #18602 updates scipy/_lib/boost_math so the accessors used by boost::math::mean in include/boost/math/distributions/hypergeometric.hpp return uint64_t. The reproducer follows scipy/stats/_distn_infrastructure.py::rv_generic.mean and rv_generic.stats to scipy/stats/_discrete_distns.py::randint_gen._stats.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/18511"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged patch updates the scipy/_lib/boost_math submodule to widen the hypergeometric_distribution constructor and accessors used by boost::math::mean in include/boost/math/distributions/hypergeometric.hpp. Its regression test calls hypergeom.mean. The reproducer follows scipy/stats/_distn_infrastructure.py::rv_generic.mean and rv_generic.stats to scipy/stats/_discrete_distns.py::randint_gen._stats.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/18602"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the negative randint mean from endpoint-sum overflow with int8 inputs and includes a draft moments patch. Its SciPy tracker links are #19759 and #21353 for the PMF overflow. The registry supplies no link to a SciPy report or PR for the mean.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/tree/main/findings/scipy/scipy-022-randint-moments"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Zipf PMF overflows during integer exponentiation. PR #20702 promotes the support value before exponentiation in zipf_gen._pmf and zipfian_gen._pmf.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/20692"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "kstat and kstatvar overflow while building integer power sums.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/27002"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The old generic discrete moment fallback could raise a type error after exponentiating a support value. The candidate uses the distribution's analytic mean.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/1596"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Discusses integrality checks and the acceptance of integral-valued floats for several discrete distributions, including randint.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/17891"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The randint.expect failure arose from support handling and the shape of the vectorized PMF result.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/2867"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The maintainer discussion establishes the convention for randint.ppf(0). It concerns the quantile endpoint.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/4054"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The historical change edits the randint variance and kurtosis formulas. Its diff retains the existing endpoint-sum expression for the mean.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/commit/9692c54a42b3e96e010058c3e858589050452751"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The patch speeds up randint_gen._rvs for scalar bounds.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/10119"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "\"randint.mean\" in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"randint.mean\" in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 7,
+        "query": "randint in:title",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 5,
+        "query": "randint in:title",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"stats.randint\" in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"stats.randint\" in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"randint_gen\" in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"randint_gen\" in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 32,
+        "query": "randint mean in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 39,
+        "query": "randint mean in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "randint overflow in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 8,
+        "query": "randint overflow in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"randint\" wraparound in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"randint\" wraparound in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"discrete uniform\" overflow in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"discrete uniform\" overflow in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 5,
+        "query": "\"discrete uniform\" mean in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 4,
+        "query": "\"discrete uniform\" mean in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 14,
+        "query": "\"integer overflow\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 13,
+        "query": "\"integer overflow\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 0,
+        "query": "\"overflow\" \"midpoint\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"overflow\" \"midpoint\" label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "\"wraparound\" mean label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "\"wraparound\" mean label:scipy.stats in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 2,
+        "query": "randint \"large integers\" in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "randint \"large integers\" in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 3,
+        "query": "randint \"2**62\" in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issues, open and closed"
+      },
+      {
+        "hits": 1,
+        "query": "randint \"2**62\" in:title,body,comments",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub PRs, open and closed"
+      },
+      {
+        "hits": 19,
+        "query": "randint",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub commits"
+      },
+      {
+        "hits": 0,
+        "query": "\"hypergeometric mean\"",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub commits"
+      },
+      {
+        "hits": 1,
+        "query": "repo:boostorg/math is:pr hypergeometric overflow created:2023-05-01..2023-08-01",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Boost.Math GitHub PRs"
+      },
+      {
+        "hits": 4,
+        "query": "v1.12.0 history for scipy/_lib/boost_math",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub commit history"
+      },
+      {
+        "hits": -1,
+        "query": "gh api repos/scipy/scipy and gh api repos/scipy/scipy/contents/scipy/stats/_discrete_distns.py",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "GitHub CLI"
+      },
+      {
+        "hits": -1,
+        "query": "The seven untyped variants for \"stats.randint\", randint in:title, \"randint_gen\", \"discrete uniform\" mean, overflow midpoint, wraparound mean, and randint \"2**62\"",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "GitHub REST issue search"
+      },
+      {
+        "hits": 3,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_discrete_distns.py on the default branch, current main SHA, and packet SHA",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub Contents API"
+      },
+      {
+        "hits": 1,
+        "query": "scipy/stats/_distn_infrastructure.py on main, checking rv_generic.mean and rv_generic.stats",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub Contents API"
+      },
+      {
+        "hits": 8,
+        "query": "Read doc/source/release.rst and scan indexed notes for randint, discrete uniform, and the overflow reports. Matching entries in 1.4.0, 1.12.0, 1.13.1, and 1.15.0. Also checked 1.13.0, 1.14.0\u20131.14.1, 1.15.1\u20131.15.3, 1.16.0\u20131.16.3, 1.17.0\u20131.17.1, 1.18.0\u20131.18.1, and 2.0.0.",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub release notes on main"
+      },
+      {
+        "hits": 0,
+        "query": "Find randint",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub Releases page"
+      },
+      {
+        "hits": 13,
+        "query": "site:github.com/scipy/scipy randint overflow mean large integers scipy stats",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy \"randint\" \"overflow\" stats mean negative large integers",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "site:github.com/scipy/scipy \"randint.mean\" scipy issue",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 8,
+        "query": "site:github.com/scipy/scipy \"randint\" \"integer overflow\" stats",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 18,
+        "query": "hypergeometric mean integer overflow scipy 18511 boostorg math hypergeometric fix 2023",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 12,
+        "query": "site:licklider.ai/engineering scipy randint mean overflow discrete uniform",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 13,
+        "query": "site:github.com/bahumanyarg11/ulpaudit randint discrete uniform",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/1337isnot1337/scientific-correctness randint overflow",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 0,
+        "query": "Find randint, discrete uniform, integer overflow, binned_statistic, and hypergeometric",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "Find Mann\u2013Whitney as a cross-check of the index",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "Licklider Engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "Search README, STATUS.md, and ATLAS.md for a randint or discrete-uniform moments finding",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "ulpaudit public repository"
+      },
+      {
+        "hits": 1,
+        "query": "Search the default-branch tree for a randint finding and check the finding README for SciPy tracker links",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "scientific-correctness public GitHub repository"
+      },
+      {
+        "hits": 1,
+        "query": "Find randint in the automated-analysis report",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub issue #12665"
+      },
+      {
+        "hits": 7,
+        "query": "Read #19759/#21353, #26839/#26891, #26720, and #18511/#18602 with available discussion and diffs",
+        "run_at": "2026-12-05T11:11:54Z",
+        "where": "SciPy GitHub reports and patches"
+      }
+    ],
+    "why": "SciPy issue #19759 and merged PR #21353 establish prior art for fixed-width endpoint arithmetic overflowing in the same distribution. The PR repairs the PMF, and the binned-median and trimmed-mean patches also operate on separate functions. None of those reports or reviews discusses randint.mean. Main at 8eb5fdd42669e363b8c66ca89ef75a8235c13fe5 has the same distribution source as the packet revision. randint_gen._stats still adds the int64 bounds before subtracting 1.0, and the packet interpreter reproduced -4.611686018427388e+18. I found no exact SciPy report or maintainer decision on this mean. Licklider and ulpaudit yielded no matching finding. The packet supplied no previous leads. A hit count of -1 marks a failed search or fetch. The GitHub connector completed the source reads after the CLI DNS failure and completed the typed issue and PR searches after the untyped REST requests were rejected. [SciPy main source](https://github.com/scipy/scipy/blob/8eb5fdd42669e363b8c66ca89ef75a8235c13fe5/scipy/stats/_discrete_distns.py#L1272-L1279) [SciPy 1.15.0 release notes](https://github.com/scipy/scipy/blob/main/doc/source/release/1.15.0-notes.rst#L766)"
+  },
+  "run_at": "2026-12-05T11:11:54Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 52 queries, 0 blocking upstream matches, 7 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

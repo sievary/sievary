@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["derived_expected", "method", "code", "called_code_under_test", "assumptions", "confidence"],
+  "properties": {
+    "derived_expected": {"type": "string", "description": "The correct output for the given call, written as Python literal values (numbers, lists, tuples). No prose."},
+    "method": {"type": "string", "description": "How it was derived: exact rational arithmetic, closed form, high-precision mpmath, or an independent implementation from the documented definition."},
+    "code": {"type": "string", "description": "The complete script you ran to derive the value. It must not call the function under test or another function of the same library that implements the same computation."},
+    "called_code_under_test": {"type": "boolean"},
+    "assumptions": {"type": "string", "description": "Interpretations of the documentation you had to make. Empty string if none."},
+    "confidence": {"type": "string", "enum": ["high", "medium", "low"]}
+  }
+}

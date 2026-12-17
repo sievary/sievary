@@ -1,0 +1,437 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0032-ewm-nanosecond-spacing G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "evidence/G1-1.json": "73686bc330bcbb56b4dbe8b59fc10b3b18c87dabacc23f4a4a721569e8777cad"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G4-a-codex-20261205T091928Z",
+    "packet_sha256": "002c2cda501083e620c36ab364fe8f5f503c8d29af5494f2793a09158092596f",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/pandas-dev/pandas/issues/66551; https://github.com/pandas-dev/pandas/pull/66582",
+  "record_sha256": "223aa9c37e76cf48b5bba0578b2990f00286afb550d0d3e3e5d3d9cf8d7d2dee",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Section 2b reports opposing int64 nanosecond durations whose exact one-nanosecond residual becomes zero after conversion to float64. The merged fix in PR #66582 changes nansum and adds _sum_timedelta_i8 in pandas/core/nanops.py. This candidate instead reaches _calculate_deltas through Series.ewm(...).mean() in pandas/core/window/ewm.py, so the one-nanosecond gap still becomes zero.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/issues/66551"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The merged diff replaces float64 accumulation of nanosecond ticks with exact integer accumulation in pandas/core/nanops.py, in nansum and the new _sum_timedelta_i8. The reproducer uses ExponentialMovingWindow.__init__ and _calculate_deltas in pandas/core/window/ewm.py. The PR and its review records do not discuss EWM.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/pandas-dev/pandas/pull/66582"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds support for non-nanosecond datetime units in _calculate_deltas and ExponentialMovingWindow.__init__. The diff preserves the float64 conversion before differencing.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/56262"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Extracts _calculate_deltas and fixes alignment and use of time deltas for grouped EWM. The extraction preserves the existing conversion before differencing.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/40952"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports inconsistent results when selecting a column from a DataFrame EWM object or using grouped EWM with a named time column. The example uses second-scale gaps.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/40966"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The time-based EWM performance rewrite casts timestamps to float64. Its discussion concerns benchmarks and performance regressions.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/40072"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Asks how EWM should update for timestamps that are actually identical. The candidate supplies distinct timestamps.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/40099"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Concerns the weighting formula for irregular sampling and support for adjust=False, added in PR #59142.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/54328"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Concerns decay and normalization across missing observations with adjust=False. Its example uses daily timestamps.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/66523"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports how time weights interact with ignore_na=True and a missing sample.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/54604"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Initially suspected integer-to-float conversion in GroupBy.std. The later discussion attributes the reported discrepancy to the grouped one-pass variance algorithm versus the Series two-pass algorithm. The maintainer closure concerns that small relative discrepancy.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/51332"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Reports loss of precision in integer observation values during legacy resampling. Follow-up #16674 traces the example to missing-value sentinel handling in the old GroupBy aggregation path.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/issues/3707"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes the grouped and rolling variance kernels. The diff concerns central-moment accumulation and leaves EWM timestamp differencing alone.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/64848"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes Bottleneck dispatch for float32 variance and standard deviation, a distinct precision loss during accumulation.",
+        "relation": "related",
+        "url": "https://github.com/pandas-dev/pandas/pull/70945"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The owner's external registry reproduces the exact EWM failure and provides a draft patch. Its upstream links are PRs #56262 and #40952 and issue #66523, classified above. It links no upstream report of the one-nanosecond EWM failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/pandas/pandas-001-ewm-time-precision/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "This external registry entry documents the same premature float conversion in another calculation. Its upstream links are issue #51332 and PRs #64848 and #70945, classified above.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/pandas/pandas-006-integer-moment-centering/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 0,
+        "query": "Issue and PR searches in pandas-dev/pandas for ewm halflife",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "gh CLI, connection failed"
+      },
+      {
+        "hits": 0,
+        "query": "GET repos/pandas-dev/pandas and repos/pandas-dev/pandas/contents/pandas/core/window/ewm.py",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "gh CLI, connection failed"
+      },
+      {
+        "hits": 9,
+        "query": "Three pandas GitHub searches for EWM precision, _calculate_deltas, and nanosecond half-lives",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 9,
+        "query": "Three GitHub searches for EWM datetime precision, timestamp or timedelta precision loss, and issues 40966, 40099, and 54328",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 21,
+        "query": "repo:pandas-dev/pandas ewm halflife",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issue and PR search"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:issue \"Series.ewm\" times",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr \"Series.ewm\" times",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue ewm times precision",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr ewm times precision",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue ewm nanosecond",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 3,
+        "query": "repo:pandas-dev/pandas is:pr ewm nanosecond",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 11,
+        "query": "repo:pandas-dev/pandas is:issue ewm \"float64\" times",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pandas-dev/pandas is:pr ewm \"float64\" times",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue \"_calculate_deltas\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:pr \"_calculate_deltas\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue ewm times overflow",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas is:pr ewm times overflow",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 21,
+        "query": "repo:pandas-dev/pandas is:issue ewm halflife",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 16,
+        "query": "repo:pandas-dev/pandas is:pr ewm halflife",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 21,
+        "query": "repo:pandas-dev/pandas is:issue ewm \"timestamp\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 17,
+        "query": "repo:pandas-dev/pandas is:pr ewm \"timestamp\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas ewm \"loss of precision\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas \"ewm\" \"short intervals\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas \"cast before subtracting\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas ewm \"rounding\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 100,
+        "query": "repo:pandas-dev/pandas pandas-001 (returned result cap)",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pandas-dev/pandas \"datetime\" \"loss of precision\" \"float64\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas \"timestamp\" \"precision loss\" \"subtract\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 7,
+        "query": "repo:pandas-dev/pandas \"nanosecond\" \"precision\" \"diff\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 4,
+        "query": "repo:pandas-dev/pandas \"timestamp\" \"float64\" \"deltas\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas \"ewma\" \"precision\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 0,
+        "query": "repo:pandas-dev/pandas \"ewm\" \"roundoff\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 26,
+        "query": "repo:pandas-dev/pandas \"nanosecond\" \"cast\" \"float\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pandas-dev/pandas \"timestamp\" \"float64\" \"precision loss\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues and PRs"
+      },
+      {
+        "hits": 1,
+        "query": "repo:pandas-dev/pandas is:issue in:title \"GroupBy.std floating point error\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub issues"
+      },
+      {
+        "hits": 10,
+        "query": "repo:pandas-dev/pandas is:pr \"66551\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 9,
+        "query": "repo:pandas-dev/pandas is:pr timedelta sum \"precision\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 2,
+        "query": "repo:pandas-dev/pandas is:pr timedelta nansum \"float64\"",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub PRs"
+      },
+      {
+        "hits": 0,
+        "query": "pandas-dev/pandas: ewm precision",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub commits"
+      },
+      {
+        "hits": 5,
+        "query": "Three follow-up searches for pandas issues 51332, 3707, and 66551",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "Public web search"
+      },
+      {
+        "hits": 19,
+        "query": "Read doc/source/whatsnew/index.rst and scan 22 selected release files from 1.1.0 through 3.2.0 for ewm, exponentially weighted, or _calculate_deltas (matching lines)",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "pandas default-branch release notes"
+      },
+      {
+        "hits": 9,
+        "query": "Scan v3.1.0.rst for 66551, 66582, or lines containing both timedelta and float64",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "pandas default-branch release notes"
+      },
+      {
+        "hits": 2,
+        "query": "Compare pandas/core/window/ewm.py on default branch main and pinned commit 2e82c4ed4bdeec5ed13253a20421e25b8571955d",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "GitHub repository contents"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas in the engineering findings and upstream outcomes index",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "Licklider Engineering"
+      },
+      {
+        "hits": 0,
+        "query": "Find pandas in the public project README and report index",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "bahumanyarg11/ulpaudit"
+      },
+      {
+        "hits": 2,
+        "query": "Scope the registry to time-based EWM precision and the linked integer/timestamp centering investigation",
+        "run_at": "2026-12-05T09:25:37Z",
+        "where": "1337isnot1337/scientific-correctness"
+      }
+    ],
+    "why": "Pandas issue #66551 and merged PR #66582 establish same-mechanism prior art. Both failures lose a one-nanosecond difference by converting large integer time ticks to float64 before they cancel. The merged fix applies to timedelta sums. No exact upstream report or maintainer decision about the EWM case surfaced. The GitHub contents connector showed identical ewm.py blobs on main and at the pinned commit after the gh CLI failed to connect. The packet's interpreter returned 0.5 for the 2026 pair and 0.6666666666666666 for the same one-nanosecond spacing at the Unix epoch. Licklider Engineering and ULP Audit yielded no relevant pandas finding. The packet supplied no previous leads. [Default-branch EWM source](https://github.com/pandas-dev/pandas/blob/main/pandas/core/window/ewm.py#L96-L123) [Pandas 3.1.0 release notes](https://github.com/pandas-dev/pandas/blob/main/doc/source/whatsnew/v3.1.0.rst#L909)"
+  },
+  "run_at": "2026-12-05T09:25:37Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 46 queries, 0 blocking upstream matches, 2 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

@@ -1,0 +1,49 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0013",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0013-standard-deviation-default G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "a969ed03f0f3126527bf15d5d9cf5586fb88a86e3e21add176df13e8ef9bef55"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0013/G2-a-codex-20261205T074332Z",
+    "packet_sha256": "a6b6822dcb8c4e13b56a6ffc0029b5d281505abd7ec2b63ce2cf893bf3a05701",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "b168a390177b9ead99e74363eed664a6d5d4b1be8771ef466f73f049c2842f02",
+  "result": {
+    "agrees_with_claim": false,
+    "agrees_with_library": true,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from decimal import Decimal, localcontext\nfrom fractions import Fraction\n\nvalues = [Fraction(0), Fraction(2)]\nmean = sum(values) / len(values)\nvariance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)\n\nwith localcontext() as context:\n    context.prec = 60\n    standard_deviation = (Decimal(variance.numerator) / Decimal(variance.denominator)).sqrt()\n    print(repr(float(standard_deviation)))\n",
+    "code_path": "out.json:code",
+    "confidence": "high",
+    "derived_expected": "1.4142135623730951",
+    "method": "Exact rational arithmetic gives a mean of 1 and a sum of squared deviations of 2. With the default ddof=1, the divisor is 2 \u2212 1 = 1, so the sample standard deviation is \u221a2. The script evaluates the square root at 60 decimal digits before converting it to a Python float."
+  },
+  "run_at": "2026-12-05T07:43:52Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Independent derivation agrees with the library: no discrepancy.",
+  "verdict": "fail"
+}

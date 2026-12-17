@@ -1,0 +1,49 @@
+schema: sievary.candidate/v0
+id: SV-0066
+title: xarray integrates a constant int16 signal of 20,000 over a unit interval to -12,768
+target:
+  project: xarray
+  repo: https://github.com/pydata/xarray
+  pinned_commit: 3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da
+  api: xarray.DataArray.integrate
+  source_paths:
+  - xarray/core/duck_array_ops.py
+claim:
+  summary: DataArray.integrate("x") on the int16 values [20000, 20000] at x = [0, 1] returns -12768.0; the
+    trapezoidal rule gives 20000. Xarray's own trapezoid kernel adds neighbouring samples in their dtype,
+    and 20000 + 20000 wraps in int16. numpy.trapezoid, listed in the docstring as the corresponding NumPy
+    function, wraps the same way; open PR numpy#33395 proposes fixing it there.
+  observed: '-12768.0'
+  expected: '20000.0'
+  derivation: For two samples the trapezoidal rule is (x1 - x0) * (y0 + y1) / 2 = (1 - 0) * (20000 + 20000)
+    / 2 = 20000, computed with mathematical integers.
+  contract:
+  - url: https://github.com/pydata/xarray/blob/3539ba4f15850b2eb4ff5cff2e8ddc11feabf3da/xarray/core/dataarray.py#L5831
+    quote: Integrate along the given coordinate using the trapezoidal rule.
+  supported_input: A one-dimensional int16 DataArray with an integer dimension coordinate, both accepted by
+    integrate without error or warning.
+  call: |
+    import numpy as np
+    import xarray as xr
+
+    da = xr.DataArray(np.array([20000, 20000], dtype=np.int16), dims="x", coords={"x": [0, 1]})
+    print(da.integrate("x").item())
+  tolerance: exact
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+patch:
+  fix: patch/fix.patch
+  test: patch/test.patch
+  strip: 1
+  test_selector: test_trapezoid_integral_inputs
+  neighbor_selector: xarray/tests/test_dataset.py
+provenance:
+  submitted_by: claude.lead
+  submitted_at: '2026-12-05'
+  found_with: Imported from Cinna Davis's scientific-correctness registry (XARRAY-003). The fix is the
+    registry's; W5 (codex) rewrote the regression test to fit the 40-line test budget while keeping all
+    eight historical integer and boolean cases on NumPy and Dask. The lead wrote the claim around the int16
+    case.
+  origin: XARRAY-003 at https://github.com/1337isnot1337/scientific-correctness/tree/e1c73d66838200d8834e971405bf04bbfaf39ac9/findings/xarray/xarray-003-trapezoid-integral-arithmetic
+security: false

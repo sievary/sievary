@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0059",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0059-dlaplace-variance G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ab705d5abb3199237e6387adc999bf4ff16cb17cb3f8def949dbe08dfac5ff57",
+      "evidence/G1-1.json": "0b70a78cd9f337b240ae1f5b0df8602ebfbb63278994d821cc44b0ba8b713eae"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0059/G2-b-claude-20261205T110042Z",
+    "packet_sha256": "141bd2c3c03fde0f2fca68356967838aee76af830247709c92af46f09250b626",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "38ab77894332346d7dc5718352ef8bb3012ab08d6638146e459b689e48f5f443",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "loc defaults to 0, which does not affect the variance. The variance is the standard second central moment of the documented pmf over all integers. The expected output is that value rounded to a double; it is about 1.34e-154, well within the normal double range. I ran call.py only after the derivation: it printed 0.0, with overflow and invalid-value RuntimeWarnings from scipy's moment code. I did not change the derivation in response.",
+    "called_code_under_test": false,
+    "code": "from mpmath import mp, mpf, exp, tanh, sinh\nmp.dps = 400\na = mpf(355.0); x = exp(-a)\nclosed = 2*x/(1-x)**2\nalt = 1/(2*sinh(a/2)**2)\ndirect = 2*tanh(a/2)*sum(mpf(k)**2*exp(-a*k) for k in range(1,12))\nfor v in (closed,alt,direct): print(mp.nstr(v,40), repr(float(v)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.3381010762532299e-154",
+    "method": "Closed form from the documented pmf tanh(a/2)\u00b7exp(-a|k|). The mean is 0 by symmetry, so Var = 2\u00b7tanh(a/2)\u00b7\u03a3_{k\u22651} k\u00b2 e^{-ak} = 2e^{-a}/(1-e^{-a})\u00b2 = 1/(2 sinh\u00b2(a/2)). Evaluated with mpmath at 400 digits for a=355. Both closed forms and a direct truncated series agree.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T11:00:56Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.3381010762532299e-154 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

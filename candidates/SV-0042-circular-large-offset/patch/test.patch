@@ -1,0 +1,26 @@
+diff --git a/scipy/stats/tests/test_circstats.py b/scipy/stats/tests/test_circstats.py
+index 6d90b49..8ec499c 100644
+--- a/scipy/stats/tests/test_circstats.py
++++ b/scipy/stats/tests/test_circstats.py
+@@ -345,6 +345,21 @@ class TestCircFuncs:
+         actual = stats.circmean(x, high=xp.pi, low=-xp.pi)
+         xp_assert_close(actual, expected, rtol=1e-15, atol=0.0)
+ 
++    @pytest.mark.parametrize("low", [-2.**52, 2.**52, 2.**52 + 1])
++    def test_circfuncs_large_offset(self, low, xp):
++        # The observations are a quarter turn apart, with mean low + 3.
++        # Reducing the mean to its offset keeps the tolerance independent of low.
++        x = low + xp.asarray([2., 4.], dtype=xp.float64)
++        high = low + 8
++        resultant = math.sqrt(0.5)
++        mean = stats.circmean(x, high=high, low=low) - low
++        variance = stats.circvar(x, high=high, low=low)
++        std = stats.circstd(x, high=high, low=low)
++        xp_assert_close(mean, xp.asarray(3., dtype=xp.float64))
++        xp_assert_close(variance, xp.asarray(1 - resultant, dtype=xp.float64))
++        expected_std = math.sqrt(-2 * math.log(resultant)) * 4 / math.pi
++        xp_assert_close(std, xp.asarray(expected_std, dtype=xp.float64))
++
+ 
+ class TestCircFuncsNanPolicy:
+     # `nan_policy` is implemented by the `_axis_nan_policy` decorator, which is

@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0031",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0031-expectile-small-coordinates G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "fdba97b1465285718576fa3d5f79791cf2edda3071f2e21cc714b59b143a76a8",
+      "evidence/G1-1.json": "00efb3f83887819171270131016d26a5689ccfc512592955c48600d15eaca2c1",
+      "reproduce.py": "4d31ef5da3a053be19df0d4ca7335c2160e8189b47d281cb1eaa81c7724c7442"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0031/G3-refuter-codex-20261205T091549Z",
+    "packet_sha256": "a09b737954d7790589b77285e527ac7038f46fc0339bb4c0c0202cd2b56eb968",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "3fc3ff1f88b7da7584f727149564eab4d07729f49e1929b6a1d4571fdd1f3647",
+  "result": {
+    "argument_type": "accepted_tolerance",
+    "citations": [
+      {
+        "quote": "res = find_root(first_order, (x0, x1), args=(i,))",
+        "source": "scipy/stats/_stats_py.py:10631"
+      },
+      {
+        "quote": "``xatol = 4*tiny``, ``xrtol = 4*eps``, ``frtol = 0``, and ``fatol = tiny``,\n    where ``eps`` and ``tiny`` are the precision and smallest normal number\n    of the result ``dtype`` of function inputs and outputs.",
+        "source": "scipy/optimize/_elementwise.py:155-158"
+      },
+      {
+        "quote": "i = xp.abs(work.fmin) <= work.fatol + work.frtol",
+        "source": "scipy/optimize/_chandrupatla.py:189"
+      }
+    ],
+    "concede": false,
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "strength": "strong",
+    "strongest_counterargument": "The returned zero is within the documented absolute tolerances of the root solver that expectile uses. For this sample, the solver's residual at zero has magnitude 2**-1023, half its default function-value tolerance. The absolute error in the expectile itself is 2**-1022, one quarter of the solver's default absolute root tolerance.",
+    "why": "I reproduced the zero and verified that the solver accepted it with success before the first iteration. Setting both absolute tolerances to zero in a direct solver check recovered the exact interior root. The tolerance is documented for find_root, while the expectile docstring gives the mathematical definition without a relative-accuracy guarantee. The reproducer's relative-only check imposes a stricter requirement at this scale."
+  },
+  "run_at": "2026-12-05T09:16:45Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter found a strong cited argument: accepted_tolerance.",
+  "verdict": "fail"
+}

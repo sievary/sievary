@@ -1,0 +1,364 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0026",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0026-lombscargle-weight-scale G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4ad9cc00e85172e3b0f9771e5b80323d15458ff430c8c499455da1127f8162ce",
+      "evidence/G1-1.json": "891230d0541b6cc979af3a7703885ba85afc7555e02c16f7eb29aa957010e368"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0026/G4-a-codex-20261205T090322Z",
+    "packet_sha256": "fc4333ce23e5e62c0a52cdc9bae39304034cb11fc310cb7b9282d524a56b7b46",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report must cite it under Related: https://github.com/scipy/scipy/pull/26810; https://github.com/scipy/scipy/issues/26146; https://github.com/scipy/scipy/pull/26209",
+  "record_sha256": "9fe3611132e95fd84228348e267381969c011602c35ee7ed3c221d5d21d79b51",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Finite nonnegative weights sum to infinity during normalization. The open PR changes entropy and adds _normalize_entropy_weights in scipy/stats/_entropy.py. The reproducer runs lombscargle in scipy/signal/_spectral_py.py and still encounters the overflowing sum.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26810"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Welch ANOVA overflows while summing finite inverse-variance weights used for normalization. Its proposed fix in #26209 changes f_oneway in scipy/stats/_stats_py.py. The reproducer runs lombscargle in scipy/signal/_spectral_py.py and still encounters the overflowing sum. Licklider\u2019s Welch ANOVA article links this issue.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/26146"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "The open PR rescales inverse-variance weights before summing them in f_oneway in scipy/stats/_stats_py.py. The same diff also changes _unequal_var_ttest_denom. The reproducer runs lombscargle in scipy/signal/_spectral_py.py and still encounters the overflowing sum.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/26209"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Introduced sample weights and normalization by their sum in lombscargle.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21277"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Addresses small sine and cosine fit denominators and changes weight normalization to multiplication by the reciprocal of the sum. The sum still overflows for the candidate\u2019s weights.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/21729"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Changes the weight normalization assignment to prevent mutating the caller\u2019s array. The sum and reciprocal calculation are unchanged.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/23475"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the same weight-sum overflow in lombscargle with a different input and supplies a draft patch. Its SciPy links point to the feature introduction and earlier numerical maintenance. It has no link to an upstream report of this failure.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-005-lombscargle-weights/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents loss of power accuracy from cancellation with a large measurement offset. It links SciPy work on the API and has no link to an upstream report of weight-sum overflow in it.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-004-lombscargle-offset/README.md"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "External umbrella report includes finite-weight normalization overflow in other functions. It has no link to a SciPy report.",
+        "relation": "related",
+        "url": "https://github.com/pytorch/pytorch/issues/203520"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 23,
+        "query": "repo:scipy/scipy is:issue lombscargle",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 22,
+        "query": "repo:scipy/scipy is:pr lombscargle",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue lombscargle weights",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 8,
+        "query": "repo:scipy/scipy is:pr lombscargle weights",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue lombscargle overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr lombscargle overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 3,
+        "query": "repo:scipy/scipy is:issue lombscargle NaN",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr lombscargle NaN",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"lomb-scargle\" \"weight normalization\"",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"lomb-scargle\" \"weight normalization\"",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"lomb-scargle\" \"overflow\"",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr \"lomb-scargle\" \"overflow\"",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy \"weights sum\" overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 6,
+        "query": "repo:scipy/scipy \"weights sum\" overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"finite weights\" overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr \"finite weights\" overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:issue \"normalizing\" \"weights\" overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr \"normalizing\" \"weights\" overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:issue \"weight normalization\" overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 1,
+        "query": "repo:scipy/scipy is:pr \"weight normalization\" overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue \"sum of weights\" \"overflow\"",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr \"sum of weights\" \"overflow\"",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:issue entropy \"overflow\" \"normalization\"",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Issues, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr entropy \"overflow\" \"normalization\"",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 2,
+        "query": "repo:scipy/scipy is:pr 26146",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "repo:scipy/scipy is:pr f_oneway Welch overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PRs, all states"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub commits, scipy/scipy"
+      },
+      {
+        "hits": 2,
+        "query": "lombscargle weights",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub commits, scipy/scipy"
+      },
+      {
+        "hits": 0,
+        "query": "f_oneway overflow",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub commits, scipy/scipy"
+      },
+      {
+        "hits": 1,
+        "query": "GET repos/scipy/scipy, default_branch",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub repository metadata"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/signal/_spectral_py.py on main and at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub Contents API via connector"
+      },
+      {
+        "hits": 3,
+        "query": "Lomb\u2013Scargle API mentions or weight-overflow lines in 1.15.0\u20131.18.1 and 2.0.0 notes, counted by file",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "SciPy release notes on main"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/scipy/scipy lombscargle \"weight\" overflow NaN rescaling",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "site:licklider.ai/engineering \"lombscargle\" OR \"Lomb\u2013Scargle\" OR \"Lomb-Scargle\"",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 12,
+        "query": "site:github.com/bahumanyarg11/ulpaudit lombscargle OR \"Lomb-Scargle\"",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "Web search"
+      },
+      {
+        "hits": 0,
+        "query": "Lomb or periodogram",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 1,
+        "query": "26146, Welch, or 26810, counted by directly relevant article",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "Licklider engineering index"
+      },
+      {
+        "hits": 0,
+        "query": "Lomb or periodogram",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "ulpaudit README and upstream reports list"
+      },
+      {
+        "hits": 2,
+        "query": "Lomb\u2013Scargle findings",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "Scientific Correctness registry index"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle or Lomb\u2013Scargle in the text, comments, and reviews",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub PR #26810 discussion"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle or Lomb\u2013Scargle in the text, comments, and reviews",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "GitHub issue #26146 and PR #26209 discussion"
+      },
+      {
+        "hits": 0,
+        "query": "lombscargle or SciPy",
+        "run_at": "2026-12-05T09:07:08Z",
+        "where": "PyTorch issue #203520"
+      }
+    ],
+    "why": "SciPy has upstream reports of the same finite-weight sum overflow in entropy and Welch ANOVA. Their proposed fixes are confined to scipy.stats, and neither discussion names lombscargle. No exact upstream report or maintainer decision about the claimed behavior surfaced. The default-branch source has the same file blob as the packet\u2019s pin. Running its lombscargle function with the packet interpreter gave approximately 1 with four unit weights and NaN with four finite weights of 2**1023. The release notes contained no fix for this overflow. The registry records the Lomb\u2013Scargle failure externally, Licklider points to the Welch issue, and ulpaudit has no relevant report. The packet listed no previous leads."
+  },
+  "run_at": "2026-12-05T09:07:08Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 42 queries, 0 blocking upstream matches, 3 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

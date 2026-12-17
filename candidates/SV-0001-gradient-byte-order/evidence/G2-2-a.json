@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 2,
+  "candidate": "SV-0001",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0001-gradient-byte-order G2 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-2.json"
+    ],
+    "files": {
+      "candidate.yaml": "c6a1db651b0248e5fd6a121ac487fa506bdea1bb775d73698bce570af414921f",
+      "evidence/G1-2.json": "8c3fe63ec20cc88cbb02e47819fb5fc997f874d4333ecd66b86133d6288b91ae"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0001/G2-a-codex-20261205T095853Z",
+    "packet_sha256": "e6b775fb992f65b7801fc6acbdd679f56cfa38ea645a49ac8834950053279973",
+    "upstream_commit": "61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb"
+  },
+  "lane": "a",
+  "record_sha256": "cbe1c04725dc43ccd0b121b844d8bbe74c2ca6e8181c86a387d4e23606fb4ede",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\n\ncoordinates = [0, 1, 2, 3]\nsamples = [Fraction(value) for value in (0.0, 1.0, 2.0, 3.0)]\nspacing = coordinates[1] - coordinates[0]\nassert all(right - left == spacing for left, right in zip(coordinates, coordinates[1:]))\n\ngradient = [(samples[1] - samples[0]) / spacing]\nfor index in range(1, len(samples) - 1):\n    gradient.append((samples[index + 1] - samples[index - 1]) / (2 * spacing))\ngradient.append((samples[-1] - samples[-2]) / spacing)\n\nprint(repr([float(value) for value in gradient]))",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "[1.0, 1.0, 1.0, 1.0]",
+    "method": "Used exact rational arithmetic with the documented centered differences at the two interior points and the default first-order one-sided differences at the endpoints. All coordinate spacings are 1.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T09:59:17Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived [1.0, 1.0, 1.0, 1.0] without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

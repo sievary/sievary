@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0026",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0026-lombscargle-weight-scale G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "4ad9cc00e85172e3b0f9771e5b80323d15458ff430c8c499455da1127f8162ce",
+      "evidence/G1-1.json": "891230d0541b6cc979af3a7703885ba85afc7555e02c16f7eb29aa957010e368"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0026/G2-b-claude-20261205T090212Z",
+    "packet_sha256": "4f963f8ed29e461c34ad90e910b0e5862c98c7ff99cb72d2c3ee98b335ec4fbc",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "4018e7dd10de007d0abcabf7284f7cdd3d5a00bfde0ff425dd7b929277592464",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "1. normalize=True means the standard Zechmeister & K\u00fcrster normalized power, (chi2_ref - chi2_fit)/chi2_ref, in [0, 1]. The docs describe it in words (\"normalized by the residuals of the data around a constant reference model (at zero)\") without giving a formula.\n2. The reference at zero and the weighted-mean reference give the same value here, because the weighted mean of y is exactly 0.\n3. Weights are relative, so their common scale cancels. Each weight 2**1023 is a finite, nonnegative float64 and so a documented-valid input. Their exact sum, 2**1025, is positive but exceeds the float64 maximum. The docs state no limit on weight magnitude, so the mathematical value is taken as the correct output.\n4. x, y, \u03c9 and the weights are taken as their exact binary64 values.",
+    "called_code_under_test": false,
+    "code": "\"\"\"Independent reference: floating-mean, weighted, normalized Lomb-Scargle.\n\nDefinition (docs.txt): per frequency, weighted least squares of\ny = a*cos(w x) + b*sin(w x) + c; normalize=True divides the reduction in\nweighted squared residuals by the residuals about the constant reference at zero:\n    P = (chi2_ref - chi2_fit) / chi2_ref\nNo numpy/scipy used.\n\"\"\"\nimport math\nfrom fractions import Fraction\n\nimport mpmath as mp\n\nmp.mp.dps = 150\n\nt = [0, 1, 2, 3]\ny = [1, 0, -1, 0]\nomega_float = math.pi / 2                 # exact binary64 value passed in\nweight_int = 2 ** 1023                    # exactly representable weight\nw_raw = [weight_int] * 4\n\n\ndef solve(A, b):\n    \"\"\"Gauss-Jordan elimination; works for Fraction and mpf entries.\"\"\"\n    n = len(b)\n    M = [list(A[i]) + [b[i]] for i in range(n)]\n    for col in range(n):\n        piv = max(range(col, n), key=lambda r: abs(M[r][col]))\n        M[col], M[piv] = M[piv], M[col]\n        for r in range(n):\n            if r != col:\n                f = M[r][col] / M[col][col]\n                M[r] = [a - f * c for a, c in zip(M[r], M[col])]\n    return [M[i][n] / M[i][i] for i in range(n)]\n\n\ndef periodogram(cos_v, sin_v, yv, wv):\n    X = [[c, s, 1] for c, s in zip(cos_v, sin_v)]\n    A = [[sum(wv[k] * X[k][i] * X[k][j] for k in range(4)) for j in range(3)]\n         for i in range(3)]\n    rhs = [sum(wv[k] * X[k][i] * yv[k] for k in range(4)) for i in range(3)]\n    beta = solve(A, rhs)\n    chi_fit = sum(wv[k] * (yv[k] - sum(X[k][i] * beta[i] for i in range(3))) ** 2\n                  for k in range(4))\n    chi_zero = sum(wv[k] * yv[k] ** 2 for k in range(4))\n    ybar = sum(wv[k] * yv[k] for k in range(4)) / sum(wv)\n    chi_mean = sum(wv[k] * (yv[k] - ybar) ** 2 for k in range(4))\n    return beta, ybar, (chi_zero - chi_fit) / chi_zero, (chi_mean - chi_fit) / chi_mean\n\n\n# 1) Idealised frequency exactly pi/2: cos/sin are integers, so use exact rationals.\nF = Fraction\nbeta, ybar, p0, pm = periodogram([F(1), F(0), F(-1), F(0)],\n                                 [F(0), F(1), F(0), F(-1)],\n                                 [F(v) for v in y],\n                                 [F(v) for v in w_raw])\nprint(\"exact pi/2 : beta\", beta, \"ybar\", ybar, \"P(zero ref)\", p0, \"P(mean ref)\", pm)\n\n# 2) The actual binary64 omega, 150-digit arithmetic (mpf has no overflow at 2**1025).\nom = mp.mpf(omega_float)\ncos_v = [mp.cos(om * k) for k in t]\nsin_v = [mp.sin(om * k) for k in t]\nfor label, wv in ((\"raw weights 2**1023\", [mp.mpf(v) for v in w_raw]),\n                  (\"unit weights\", [mp.mpf(1)] * 4)):\n    beta, ybar, p0, pm = periodogram(cos_v, sin_v, [mp.mpf(v) for v in y], wv)\n    print(label)\n    print(\"  beta\", [mp.nstr(b, 25) for b in beta], \"ybar\", ybar)\n    print(\"  1-P(zero ref)\", mp.nstr(1 - p0, 20), \" 1-P(mean ref)\", mp.nstr(1 - pm, 20))\n    print(\"  float(P)\", repr(float(p0)), repr(float(pm)))\n\n# 3) Cross-check with the Zechmeister & Kuerster (2009) closed form.\nW = sum(mp.mpf(v) for v in w_raw)\nwn = [mp.mpf(v) / W for v in w_raw]\nS = lambda f: sum(wn[k] * f(k) for k in range(4))\nY, C, Sn = S(lambda k: y[k]), S(lambda k: cos_v[k]), S(lambda k: sin_v[k])\nYY = S(lambda k: y[k] ** 2) - Y * Y\nYC = S(lambda k: y[k] * cos_v[k]) - Y * C\nYS = S(lambda k: y[k] * sin_v[k]) - Y * Sn\nCC = S(lambda k: cos_v[k] ** 2) - C * C\nSS = S(lambda k: sin_v[k] ** 2) - Sn * Sn\nCS = S(lambda k: cos_v[k] * sin_v[k]) - C * Sn\nD = CC * SS - CS ** 2\nP = (SS * YC ** 2 + CC * YS ** 2 - 2 * CS * YC * YS) / (YY * D)\nprint(\"ZK closed form: 1-P\", mp.nstr(1 - P, 20), \"float(P)\", repr(float(P)))\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "1.0",
+    "method": "I solved the documented floating-mean weighted least-squares fit y = a*cos(\u03c9x) + b*sin(\u03c9x) + c, then took P = (chi2_ref - chi2_fit)/chi2_ref with the constant reference at zero.\n\nThree independent checks:\n1. Exact rational arithmetic at \u03c9 = exactly \u03c0/2 gives a=1, b=0, c=0 and P=1 exactly.\n2. 150-digit mpmath at the actual binary64 value of \u03c0/2, with both the raw weights 2**1023 and unit weights, gives 1-P = 1.8746997283273217637e-33.\n3. The Zechmeister & K\u00fcrster closed form gives the same 1-P.\n\nP therefore rounds to the float 1.0. No numpy or scipy was used in the computation. I did not run call.py. I also did not read the Agent Mail inbox, to keep this review blind.",
+    "tolerance": "rtol=1e-12, atol=0"
+  },
+  "run_at": "2026-12-05T09:03:12Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived 1.0 without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

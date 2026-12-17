@@ -1,0 +1,111 @@
+{
+  "agent": {
+    "id": "sievary-agents/script",
+    "kind": "script",
+    "model": "g6.py"
+  },
+  "attempt": 2,
+  "candidate": "SV-0032",
+  "command": "pipeline/agents/g6.py candidates/SV-0032-ewm-nanosecond-spacing",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G6",
+  "independence": {
+    "blind_to": []
+  },
+  "inputs": {
+    "files": {
+      "candidate.yaml": "5712afa01a7c9b43faa1820e6772b051205cddad9ba637abbe3242b729271ec8",
+      "patch/fix.patch": "10264e529f7c009c89d8ebb37f27fe447c8b6c8493368f31d6189d186b634b88",
+      "patch/test.patch": "ccf8b10f6e059b41d141937df4743378104075cbe07d7445ec6f6b7bb0e2dd56"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0032/G6-script-20261205T093011679956Z",
+    "packet_sha256": "e53a9ceb25e130d7d9193c193deb065328fc05d34e3cfde573c71cf84d604b9f",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "script",
+  "record_sha256": "01fc13552236316854004e1d23f6385a9e075236eb1efb81cd36656c43984c45",
+  "result": {
+    "diff_stats": {
+      "fix": {
+        "added": 9,
+        "files": [
+          "pandas/core/window/ewm.py"
+        ],
+        "removed": 2
+      },
+      "test": {
+        "added": 16,
+        "files": [
+          "pandas/tests/window/test_ewm.py"
+        ],
+        "removed": 0
+      }
+    },
+    "neighbor_tests": {
+      "baseline_counts": {
+        "passed": 300,
+        "skipped": 28
+      },
+      "baseline_failures": [],
+      "command": "~/sc-review/sp/bin/python -m pytest -p no:cacheprovider -q -rf -o addopts= pandas/tests/window/test_ewm.py",
+      "new_failures": [],
+      "patched_counts": {
+        "passed": 302,
+        "skipped": 28
+      },
+      "patched_failures": []
+    },
+    "regression_test": {
+      "after": {
+        "command": "~/sc-review/sp/bin/python -m pytest -p no:cacheprovider -q -rf -o addopts= pandas/tests/window/test_ewm.py -k ewma_with_sub_microsecond_halflife",
+        "counts": {
+          "deselected": 329,
+          "passed": 1
+        },
+        "exit": 0,
+        "failed": [],
+        "parsed": true,
+        "tail": "1 passed, 329 deselected in 0.19s"
+      },
+      "before": {
+        "command": "~/sc-review/sp/bin/python -m pytest -p no:cacheprovider -q -rf -o addopts= pandas/tests/window/test_ewm.py -k ewma_with_sub_microsecond_halflife",
+        "counts": {
+          "deselected": 329,
+          "failed": 1
+        },
+        "exit": 1,
+        "failed": [
+          "pandas/tests/window/test_ewm.py::test_ewma_with_sub_microsecond_halflife"
+        ],
+        "parsed": true,
+        "tail": "1 failed, 329 deselected in 0.24s"
+      }
+    },
+    "runtime": {
+      "env": "sp",
+      "package": "pandas",
+      "version": "3.2.0.dev0+814.g2e82c4e"
+    },
+    "scope_budget": {
+      "fix_lines": [
+        11,
+        60
+      ],
+      "test_lines": [
+        16,
+        40
+      ]
+    },
+    "scope_ok": true,
+    "test_fails_before": true,
+    "test_passes_after": true,
+    "upstream_copies_dir": "~/.local/share/sievary/runs/SV-0032/G6-script-20261205T093011679956Z/upstream"
+  },
+  "run_at": "2026-12-05T09:30:19Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Test fails before (1 failed, 329 deselected in 0.24s) and passes after (1 passed, 329 deselected in 0.19s); no new neighbor failures; fix 11 lines, test 16.",
+  "verdict": "pass"
+}

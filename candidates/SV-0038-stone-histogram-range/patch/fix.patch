@@ -1,0 +1,63 @@
+diff --git a/numpy/lib/_histograms_impl.py b/numpy/lib/_histograms_impl.py
+index 30d7be0..1d26287 100644
+--- a/numpy/lib/_histograms_impl.py
++++ b/numpy/lib/_histograms_impl.py
+@@ -142,13 +142,13 @@ def _hist_bin_stone(x, range):
+ 
+     Returns
+     -------
+-    h : An estimate of the optimal bin width for the given data.
++    nbins : The number of equal bins on `range` with the lowest estimated ISE.
+     """  # noqa: E501
+ 
+     n = x.size
+     ptp_x = _ptp(x)
+     if n <= 1 or ptp_x == 0:
+-        return 0
++        return 1
+ 
+     def jhat(nbins):
+         hh = ptp_x / nbins
+@@ -160,7 +160,7 @@ def _hist_bin_stone(x, range):
+     if nbins == nbins_upper_bound:
+         warnings.warn("The number of bins estimated may be suboptimal.",
+                       RuntimeWarning, stacklevel=3)
+-    return ptp_x / nbins
++    return nbins
+ 
+ 
+ def _hist_bin_doane(x, range):
+@@ -266,8 +266,7 @@ def _hist_bin_auto(x, range):
+ 
+ 
+ # Private dict initialized at module load time
+-_hist_bin_selectors = {'stone': _hist_bin_stone,
+-                       'auto': _hist_bin_auto,
++_hist_bin_selectors = {'auto': _hist_bin_auto,
+                        'doane': _hist_bin_doane,
+                        'fd': _hist_bin_fd,
+                        'rice': _hist_bin_rice,
+@@ -393,7 +392,7 @@ def _get_bin_edges(a, bins, range, weights):
+         bin_name = bins
+         # if `bins` is a string for an automatic method,
+         # this will replace it with the number of bins calculated
+-        if bin_name not in _hist_bin_selectors:
++        if bin_name != 'stone' and bin_name not in _hist_bin_selectors:
+             raise ValueError(
+                 f"{bin_name!r} is not a valid estimator for `bins`")
+         if weights is not None:
+@@ -411,6 +410,14 @@ def _get_bin_edges(a, bins, range, weights):
+ 
+         if a.size == 0:
+             n_equal_bins = 1
++        elif bin_name == 'stone':
++            # Stone's rule scores whole grids on these bounds, so use the
++            # selected count instead of converting it to a width and back.
++            n_equal_bins = _hist_bin_stone(a, (first_edge, last_edge))
++            delta = _unsigned_subtract(last_edge, first_edge)
++            if np.issubdtype(a.dtype, np.integer) and n_equal_bins > delta:
++                # Keep the unit-width floor used for integer data.
++                n_equal_bins = int(np.ceil(delta))
+         else:
+             # Do not call selectors on empty arrays
+             width = _hist_bin_selectors[bin_name](a, (first_edge, last_edge))

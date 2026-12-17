@@ -1,0 +1,70 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 1,
+  "candidate": "SV-0042",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0042-circular-large-offset G3 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "606ff75ff0a7cf585694f48be702f2116261cbd2abaeaa2ff66919f0c5ff49ae",
+      "evidence/G1-1.json": "4b3b08fc33116d6719457015d77a09a07394702a45f7524958e0a2227c422368",
+      "reproduce.py": "afed1e4da1adb0ba8444f489b8ff90de0c4e8da224ef2b4e1ded2275bb522f03"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0042/G3-a-claude-20261205T094419Z",
+    "packet_sha256": "e3b464d9a214edffb95ec000938eb289af8249f4c96f84a7c845eabff1ded841",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "877b13215e17cbe36e98aaef0838b26cb245444625f4acb10c4da1453134d029",
+  "result": {
+    "citations": [
+      {
+        "quote": "Given :math:`n` angle observations :math:`x_1, \\cdots, x_n` measured in\n    radians, their *circular variance* is defined by ([2]_, Eq. 2.3.3)\n\n    .. math::\n\n       1 - \\left| \\frac{1}{n} \\sum_{k=1}^n e^{i x_k} \\right|",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_circstats.py:419-424"
+      },
+      {
+        "quote": "Input array of angle observations.  The value of a full angle is\n        equal to ``(high - low)``.\n    high : float, optional\n        Upper boundary of the principal value of an angle.  Default is ``2*pi``.\n    low : float, optional\n        Lower boundary of the principal value of an angle.  Default is ``0``.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_circstats.py:434-438"
+      },
+      {
+        "quote": "scaled_samples = samples * ((2.0 * pi) / period)",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/_circstats.py:309"
+      },
+      {
+        "quote": "# The purpose of this test is not to show that circmean() is\n        # accurate in the last digit for certain input, because this is\n        # neither guaranteed not particularly useful.  Rather, it is a\n        # \"white-box\" sanity check that no undue loss of precision is\n        # introduced by conversion between (high - low) and (2 * pi).",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/tests/test_circstats.py:322-326"
+      },
+      {
+        "quote": "# White-box test that circmean() does not introduce undue loss of\n        # numerical accuracy by eagerly rotating the input.  This is detected\n        # by supplying a huge input x such that (x - low) == x numerically.",
+        "source": "~/sc-review/sp/lib/python3.14/site-packages/scipy/stats/tests/test_circstats.py:339-341"
+      }
+    ],
+    "contract_violated": false,
+    "counterargument_defeated": false,
+    "inputs_supported": true,
+    "strongest_counterargument": "This is ordinary binary64 rounding on an extremely ill-conditioned input, and no accuracy guarantee covers it. At 2**52, adjacent doubles are 1 unit apart, which is 1/8 of the stated period. circvar scales each sample to about 3.5e15 rad, where adjacent doubles are 0.5 rad apart. The returned 0.26831 corresponds to the exact circular variance of observations perturbed by about -0.27 and -0.36 units (computed with 60-digit pi). Both are under half an ulp, so those perturbed reals round to the very inputs supplied. Moving the first input by one ulp changes the true answer to about 0.076 or 0.617, far more than the 0.025 discrepancy. circvar never subtracts `low`, and `high=8, low=0` on the same samples also returns 0.26831. The issue is therefore sample magnitude relative to the period, not handling of the bounds. The error shrinks steadily with magnitude: about 2e-14 at 2**10, 3e-8 at 2**30 and 2e-6 at 2**40. A period of 8 placed at an offset of 2**52 is not a realistic angle parameterization. A related circmean test also guards against eagerly rotating input by `low`.",
+    "why": "I reproduced the numbers on the packet's build (9542bb9): circvar returns 0.2683111311261791, while exact arithmetic on the supplied doubles gives 0.2928932188134525.\n\nThe docstring gives the mathematical definition and says a full angle is high - low. It puts no limit on sample magnitude, so the inputs are not excluded. It also promises nothing about floating-point accuracy or exact reduction modulo the period before scaling. The only promise about the returned value is the range [0, 1], which holds. A defining formula alone does not promise an accurate result when one input ulp is 1/8 of a turn.\n\nNothing in the public docstring says this loss of accuracy is intended or documented either. The test comment about accuracy not being guaranteed concerns last-digit accuracy of circmean on tiny inputs, so it supports the counterargument only indirectly. The huge-input circmean test concerns rotation by `low`, and does not settle whether an exact modulo-period reduction should happen before scaling.\n\nReducing the samples before scaling does recover the right value here (I checked `(x - low) % 8`), so a maintainer could treat this as a possible robustness improvement. No citation shows it is a contract violation. Because the documentation is silent on this, the verdict is inconclusive. In practical terms, the claim is weak to report upstream."
+  },
+  "run_at": "2026-12-05T09:45:43Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Contract check: violated=False, inputs supported=True, counterargument defeated=False.",
+  "verdict": "inconclusive"
+}

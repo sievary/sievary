@@ -1,0 +1,36 @@
+schema: sievary.candidate/v0
+id: SV-0013
+title: The observed default standard deviation differs from the population formula
+target:
+  project: pandas
+  repo: https://github.com/pandas-dev/pandas
+  pinned_commit: 2e82c4ed4bdeec5ed13253a20421e25b8571955d
+  api: pandas.Series.std
+claim:
+  summary: Calling std on these observations gives a value larger than the population standard deviation.
+    The NumPy documentation specifies a default correction of zero.
+  call: |
+    import pandas as pd
+    print(pd.Series([0., 2.]).std())
+  tolerance: exact
+  observed: '1.4142135623730951'
+  expected: '1.0'
+  derivation: The population mean for [0, 2] is 1. Dividing the sum of squared deviations by N=2 yields
+    variance 1 and standard deviation 1.
+  contract:
+  - url: https://numpy.org/doc/1.26/reference/generated/numpy.std.html
+    quote: By default ddof is zero.
+  supported_input: A Series of two finite floats has a nonempty sample and needs no missing-data handling.
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Codex reconstructed a published report and measured this input on the named build. The expected
+    result records the original claim for blind review.
+  origin: https://github.com/numpy/numpy/issues/22426
+security: false
+calibration:
+  known_outcome: not_a_bug
+  source: https://github.com/numpy/numpy/issues/22426#issuecomment-1275453583

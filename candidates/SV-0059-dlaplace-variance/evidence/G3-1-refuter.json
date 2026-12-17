@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0059",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0059-dlaplace-variance G3 --lane refuter --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G3",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "ab705d5abb3199237e6387adc999bf4ff16cb17cb3f8def949dbe08dfac5ff57",
+      "evidence/G1-1.json": "0b70a78cd9f337b240ae1f5b0df8602ebfbb63278994d821cc44b0ba8b713eae",
+      "reproduce.py": "8fae56f046090c41d53c11257a06e7d9e176ab5e746d8b5b4802c4cde9c26a76"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0059/G3-refuter-codex-20261205T110056Z",
+    "packet_sha256": "3a1c4d86cc55ccd2f49c9fd075b7638637bd8460bd46a034b3ed0f724ee3e16f",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "refuter",
+  "record_sha256": "4728e1924536064f6a3a3e3207e4d7384a0d7b386f1a341c25d5323f93adfd11",
+  "result": {
+    "argument_type": "accepted_tolerance",
+    "citations": [
+      {
+        "quote": "        a = 1.",
+        "source": "scipy/stats/tests/test_distributions.py:3371"
+      },
+      {
+        "quote": "        assert_allclose((v, k), (m2, m4/m2**2 - 3.), atol=1e-14, rtol=1e-8)",
+        "source": "scipy/stats/tests/test_distributions.py:3380"
+      },
+      {
+        "quote": "    for integers :math:`k` and :math:`a > 0`.",
+        "source": "scipy/stats/_discrete_distns.py:1501"
+      },
+      {
+        "quote": "        ea = exp(a)\n        mu2 = 2.*ea/(ea-1.)**2",
+        "source": "scipy/stats/_discrete_distns.py:1538"
+      }
+    ],
+    "concede": true,
+    "contract_violated": true,
+    "counterargument_defeated": true,
+    "strength": "moderate",
+    "strongest_counterargument": "At a=355, returning zero gives an absolute error of about 1.34e-154, well below the 1e-14 absolute tolerance SciPy uses in its discrete Laplace variance test. The headline example would pass that test's comparison if the same tolerance were applied.",
+    "why": "The cited test uses a=1 and establishes no tolerance across the documented domain. I reproduced both failures. At a=355 the squared denominator overflows, yielding zero. At a=1e-17, exp(a) rounds to 1, yielding infinity for a finite variance of approximately 2e34. Both reference variances are normal binary64 values, and I verified that an algebraically equivalent expression using expm1 recovers both."
+  },
+  "run_at": "2026-12-05T11:01:47Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Refuter conceded; best argument (accepted_tolerance) is moderate.",
+  "verdict": "pass"
+}

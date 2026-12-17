@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0041",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0041-slerp-coincident-off-sphere G2 --lane b --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G2",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "claim_reasoning",
+      "claimed_expected",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "a987912ce122044d717c07c3dcf2aa680a4e7852f8bbed2c2b6e1bc523d17646",
+      "evidence/G1-1.json": "14259e9c201ef4df470be0983ccdaaf40e56ac2c670c343ea371d03210a9ea3a"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0041/G2-b-claude-20261205T104317Z",
+    "packet_sha256": "a1c30c202fe9bc35ba74f4994e0c1792c796226fa1112d4b12b70fbe6432e698",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "b",
+  "record_sha256": "f1790f9298e454cd13ae3ea510e2017549005b629527a426c7b44a11badc63df",
+  "result": {
+    "agrees_with_claim": true,
+    "agrees_with_library": false,
+    "assumptions": "\"ValueError\" means the call should raise a ValueError, not return the string. I read the Raises clause (\"If start or end are not on the unit n-sphere\") as unconditional, so it also applies when start equals end. The docs give no exception for identical endpoints and do not say inputs are normalized. After writing the derivation, I ran call.py: it did not raise, but printed a 3x2 array with every row [2., 0.]. I did not change the derivation to match. A constant path would be the natural result for identical endpoints if the unit-sphere requirement were not enforced in that case, but the documentation does not provide for that.",
+    "called_code_under_test": false,
+    "code": "from fractions import Fraction\nstart=[Fraction(2),Fraction(0)]; end=[Fraction(2),Fraction(0)]\nns=sum(x*x for x in start); ne=sum(x*x for x in end)\nprint(\"squared norms\", ns, ne)\n# documented: ValueError if start or end are not on the unit n-sphere\nprint(\"ValueError\" if ns!=1 or ne!=1 else \"valid\")\n",
+    "code_path": "out.json:code",
+    "comparator": "pipeline/agents/reference_values.py",
+    "confidence": "high",
+    "derived_expected": "\"ValueError\"",
+    "method": "Checked the documented precondition with exact rational arithmetic. For start = end = (2, 0), the squared norm is exactly 4, so the norm is 2 and neither point is on the unit sphere. The docs say ValueError is raised in that case, so the call has no valid numeric result and should raise.",
+    "tolerance": "exact"
+  },
+  "run_at": "2026-12-05T10:43:30Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Derived \"ValueError\" without seeing the claim; agrees with the claim, not the library.",
+  "verdict": "pass"
+}

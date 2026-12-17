@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 2,
+  "candidate": "SV-0044",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0044-boltzmann-near-uniform-moments G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-review.json",
+      "evidence/G6-5-script.json",
+      "evidence/G7-3-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "2c102847a5a1b2621bca79e948629ca66bdb16a253a9b3512a6a8681e2e6f1e8",
+      "evidence/G6-4-review.json": "d463d292cf48d0cda5ad713845677cc2ecf5ea43b85683ce5cd20b2c747a759d",
+      "evidence/G6-5-script.json": "30591912dcf2656d8b72ff3e81f396669fce1b5d7e3e4cc4392ff477995c0646",
+      "evidence/G7-3-a.json": "00d6cd8a0e444d9d32aba7d469ba530fcb58b70669d880039d724811504c394d",
+      "patch/fix.patch": "86c1d42ebaa65781a70a4a53a62f7a56ecd8353cfea1b8e42ef781a14ff3a09f",
+      "patch/test.patch": "c4582c357c3b92198e3d7dfd30dcca391925bead6a948bf18a2a858019f6ff39",
+      "report.md": "67f5c30d8f8a423224c2c0803641ae0b472afb4227a2695582bf437d50d62d4d"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0044/G8-a-claude-20261205T105709Z",
+    "packet_sha256": "45015b9f1710a98e0a3d39464f2578be283c88cbecf8ee871e7e9f53bfea3fc6",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "23b7b37ec3c88129da0ee923403d4276683f089f1f19db0342c13c27ffa63ebd",
+  "result": {
+    "confusions": [
+      "'Variance, skew and kurtosis ... still return inaccurate finite values' badly understates the error. At rate=1e-12, N=4 the variance is 5.55e19 against a true 1.25, skew is 402.7 against about 0, and kurtosis is 216171 against -1.36. The report should give these numbers or say 'grossly wrong', because a maintainer may ask why the same method's other moments are not fixed.",
+      "The report does not say that after the patch boltzmann.mean(1e-17, 4) returns 1.5 but still emits divide-by-zero and invalid-value RuntimeWarnings from the other moments. This can only be inferred from the errstate wrapper and comment in the test.",
+      "The pre-fix nan at rate=1e-17 appears only in the test paragraph. It is not in the reproducer or Impact, although it is a second symptom.",
+      "'On 9542bb9..., test_boltzmann_near_uniform_moments checks only the mean for a float64 rate array and a scalar Python int for N' is awkwardly worded. The commit prefix and the dtype detail read as pipeline boilerplate. The test name says 'moments' but only the mean is tested.",
+      "'At small lambda*N, both terms are about 1/lambda, so expm1 alone leaves cancellation' is terse. It would help to say that expm1 alone gives 1.5 instead of 1.49999999999875 here, and that the cancellation grows as 1/lambda.",
+      "The 'Expected' section repeats the expected value already printed by the reproducer (minor padding).",
+      "The claims about SciPy 1.18.1 and applicability to main at 8eb5fdd could not be checked from the provided materials."
+    ],
+    "observed_output": "actual 27756036.256835938\nexpected 1.49999999999875\n(SciPy 2.0.0.dev0+git20261201.9542bb9, NumPy 2.6.0.dev0, Python 3.14.10)",
+    "patch_check": "The installed _discrete_distns.py is byte-identical to upstream/. I copied the installed scipy package into scratch/pristine and scratch/patched, applied patch/fix.patch and patch/test.patch with patch -p1 to the patched copy (upstream source file copied in), and confirmed each run imported from its scratch directory. The diff embedded in the report is identical to the two patch files.\n\nReproducer: pristine gives 27756036.256835938; patched gives 1.49999999999875.\n\ntest_discrete_distns.py with the new test: pristine has 1 failed (nan at 1e-17, 2.775604e+07 at 1e-12) and 89 passed; patched has 90 passed. The pristine run used the same patched test file.\n\nAn independent 100-digit Decimal summation matches the three expected values. Over a grid of N from 1 to 5000 and rates from 1e-300 to 800, including values around lambda*N = 1, the worst relative error of the patched mean was about 5.2e-16.\n\nVariance, skew and kurtosis at (1e-12, 4) are unchanged by the patch: 5.55e19, 402.7 and 216171, against true values of 1.25, about 1.5e-12 and -1.36.\n\nThe cited source lines 1123-1131 and 1168 match. Not checked: the SciPy 1.18.1 output, applicability to main at 8eb5fdd, and the related-issue search.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported output, a mean of about 2.8e7 on a support of 0 to 3. The patch applies, gives the correct value, and its regression test fails before the fix and passes after, with the rest of the test file passing. The report alone explains the problem, why it is a bug, the cause, the fix and the fix's limited scope. The remaining issues are wording and emphasis, mainly the understated error in the unfixed higher moments, which should preferably be tightened before posting."
+  },
+  "run_at": "2026-12-05T10:58:10Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

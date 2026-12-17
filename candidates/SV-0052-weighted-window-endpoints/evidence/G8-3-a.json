@@ -1,0 +1,67 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 3,
+  "candidate": "SV-0052",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0052-weighted-window-endpoints G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-4-review.json",
+      "evidence/G6-4-script.json",
+      "evidence/G7-4-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "7b390783fe00d73191c5c46eed0776b9973c2e90ca952817d1afea5bcf10ac95",
+      "evidence/G6-4-review.json": "2fe35a8fb28f400f1edcf22ccb630650ff225dbcabae7c6ee583bd15bba2a573",
+      "evidence/G6-4-script.json": "146a911c9f0fdf34a4fda667dadcb120811495403467769ce019a2703ced295c",
+      "evidence/G7-4-a.json": "1f1546c004e774aa5741286c52fb127a4a270c6529fc4fa4512abf42ab9f5e09",
+      "patch/fix.patch": "8abce5f2581f19f08e8d50039ca918edbe0e51054203833cac54a0f33ba06910",
+      "patch/test.patch": "4c88291cdd7c33c6a91bbf9f76466d382d16c55a95c43312afd7b2c7cbf3c65c",
+      "report.md": "97010ab56b18727ab48255a5516416cc36dde1bf8c0824d53262851e2075c9c8"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0052/G8-a-claude-20261205T112703Z",
+    "packet_sha256": "07f9370dae9ef85de3ccaf7af875ef13594f336e147f14f7f1f277534c0aea86",
+    "upstream_commit": "2e82c4ed4bdeec5ed13253a20421e25b8571955d"
+  },
+  "lane": "a",
+  "record_sha256": "7392704d26298c19a5a0370b8dcad3e8f907da4615caa958c6e5a404d2fedd3d",
+  "result": {
+    "confusions": [
+      "The Fix paragraph is very dense and mixes the fix, design choices, crash fixes and old behaviour. 'Keep default min_periods at window as weight counts change, so `neither` yields all NaN by default' takes several readings. Splitting it into the fix and behaviour changes would help.",
+      "The floating-point exception (a process core dump on uncentered zero-width var/std, confirmed here) is a serious separate symptom, but it is buried mid-paragraph with no snippet, and 'Empty weights bypass modulo indexing' is unclear without reading the patch comment.",
+      "'With default endpoints, patched zero-width sums return NaN and unweighted sums return 0.0' states a remaining difference without saying whether it is intended or why it was left.",
+      "The report says uncentered zero-width 'both' sums used to return NaN but not what they return after the patch. Observed for [1,2,3]: [nan, 1.0, 2.0], while unweighted gives [0.0, 1.0, 2.0].",
+      "The reproducer does not show that unweighted `rolling(2, min_periods=1, closed='left').sum()` gives 3.0. That one line would be the strongest evidence, since the quoted docs describe `closed` generically and the regression test relies on this comparison.",
+      "Title, reproducer and impact mention only `closed='left'`. That 'both' and 'neither' are also wrong can only be inferred from the Fix paragraph and test parametrization.",
+      "With `min_periods=0` and `closed='left'` or 'neither', patched boxcar sums give NaN on empty windows where unweighted sums give 0.0. This matches existing weighted behaviour on all-NaN windows but is not mentioned.",
+      "'The patch pair applies to main' is pipeline wording: the report shows a single combined diff.",
+      "The patch has no whatsnew entry for a user-visible behaviour change.",
+      "The footer states the report 'was reviewed by a person before posting' and that values and patch were 'checked independently'. The posting step must make sure the human review has actually happened; the rest of that sentence adds nothing technical.",
+      "'Present in pandas 3.1.2' has no output or other support in the report (not verified here)."
+    ],
+    "observed_output": "Installed pandas 3.2.0.dev0+814.g2e82c4e (Python 3.14.10) prints \"Actual: 102.0 / Expected: 3.0\", exactly as reported. A patched copy prints \"Actual: 3.0 / Expected: 3.0\".",
+    "patch_check": "`packet.json` lists no wheels and the fix is pure Python.\n\nSetup: the installed rolling.py is byte-identical to `upstream/`. I made two scratch copies of the installed pandas. fix.patch and test.patch applied to one with `patch -p1`, and only test.patch went into the pristine one. Each was run with PYTHONPATH, and the printed `pandas.__file__` confirmed which copy ran.\n\nTests (test_win_type.py): pristine had 24 failed and 294 passed; of the 32 new cases, 24 failed and 8 passed. Patched had all 318 passed (32 new and 286 existing).\n\nBoxcar vs unweighted rolling, patched (lengths 1-7, windows 1-9, all `closed` and `center` settings, several `min_periods`, sum/mean/var/std): the only mismatches were NaN vs 0 on empty or all-NaN windows with `min_periods=0`. This also happens with default `closed` on the unpatched build. A wider sweep including window=0 and step=2 showed mismatches only in `sum`, at window=0 or `min_periods=0`.\n\nNon-boxcar: `triang` output with default or right `closed` was the same before and after for windows 1-7.\n\nZero-width claims: the unpatched build core-dumps (SIGFPE) on uncentered var/std, raises \"negative dimensions\" ValueError when centered (checked for default and 'both'), and returns NaN for uncentered 'both' sum. The patched build did none of these crashes or errors.\n\nThe report's inline diff matches the patch files by visual comparison. The cited line ranges in `upstream/rolling.py` show the quoted docs and the weighted implementation. Not checked: presence in pandas 3.1.2, applicability to main 6a5ad6da, and the \"Related: none found\" search.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer gives the reported 102.0 on the named commit's build, and the patched copy gives 3.0. The stated test counts (24 failing before, 32 passing after, 286 existing passing) reproduced exactly. The report explains the problem, the documented contract, the cause and the fix well enough on its own. Its weaknesses are mainly the dense Fix paragraph and some under-described edge-case behaviour, not errors. The 3.1.2 and current-main claims were not checked."
+  },
+  "run_at": "2026-12-05T11:30:35Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

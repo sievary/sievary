@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "id": "sievary-agents/claude",
+    "kind": "claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "attempt": 7,
+  "candidate": "SV-0006",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0006-randint-variance G8 --lane a --agent claude",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G8",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G6-5-review.json",
+      "evidence/G6-9-script.json",
+      "evidence/G7-8-a.json"
+    ],
+    "files": {
+      "candidate.yaml": "c16c936fbfd759dd56127ffd6099dc310180d9e9c63adebf54172a41bb1adc1f",
+      "evidence/G6-5-review.json": "7cc9ca8231790a6bc6af9b084a7ac700f21768af7d107166b6f9200cb805cab2",
+      "evidence/G6-9-script.json": "9a2ce584d035aa04475c3fc00b9c7bd7240e0f54d4f4359d8070ecd2ba63bd45",
+      "evidence/G7-8-a.json": "a4c41bde4c356bf89fe3c81b295f9303885f2966a91973980a4bf08443f75781",
+      "patch/fix.patch": "c595e6db4cb735eece986e209f50c135dd2a0db9a1c0318656e81144e206eb02",
+      "patch/test.patch": "53a1b59141541ecfe984a2c15631273829949f228c27725fe6a96f09c7b46f16",
+      "report.md": "2e8cd090532762b95576decc78401aecf7ad0feffe34a2b0d3d3e66bcd6d40b8"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0006/G8-a-claude-20261205T112231Z",
+    "packet_sha256": "8578a10a50e7dcca7b0d7baba8a734013f923fd32669b4c4131a07c952226961",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "record_sha256": "3c938d8c797996b4ea17c582de0d013fbe6c05cb1a3c824ac4c4c9d394d7952d",
+  "result": {
+    "confusions": [
+      "Significant omission: the same _stats function also overflows in the mean, `mu = (m2 + m1 - 1.0) / 2`, because m2 + m1 is added in the endpoint dtype. For the report's own example np.int8(100), np.int8(116), randint.mean returns -20.5 (correct 107.5) both before and after the patch. np.int32(2**31-10), np.int32(2**31-1) gives -6.0 (correct 2147483642). The report neither fixes nor mentions this. A maintainer would likely ask for it in the same change, so fix it or state it as a known remaining problem.",
+      "The Cause section mentions only subtraction and squaring overflow, so a reader may think _stats is fully fixed for integer endpoint dtypes.",
+      "The reproducer is more convoluted than needed: per-row format strings, with Actual and Expected shown at different precisions (e.g. `-0.0833` vs `8.25`, `2.836e+37`). A few direct print calls would be easier to read.",
+      "The shown output omits the RuntimeWarning (divide by zero in the g2 line) that the reproducer emits on stderr.",
+      "The excess kurtosis error (1.2 instead of -1.2) is claimed and fixed, but the reproducer does not show it and the regression test does not assert it.",
+      "The 'Related' line (the fourth-moment fix in PR #2904 introduced the integer square) cannot be checked from the report or provided files, and it is not needed to understand the bug.",
+      "The 'Expected:' paragraph gives only the first call's value; the others are only in the table. This is minor redundancy."
+    ],
+    "observed_output": "With ~/sc-review/sp/bin/python (Python 3.14.10, SciPy 2.0.0.dev0+git20261201.9542bb9, NumPy 2.6.0.dev0+git20261129.61ae52f), the report's reproducer printed exactly the reported table:\n0, 2**32 | -0.08333333333333333 | 1.5372286728091292e+18\n-2**63, 2**63 - 1 | 0.0 | 2.836e+37\n2**63 - 10, 2**63 | -0.0833 | 8.25\nnp.int32(0), np.int32(100000) | 117505450.58 | 833333333.25\nnp.int8(100), np.int8(116) | -0.0833 | 21.25\nIt also emitted a RuntimeWarning (divide by zero in the g2 line) on stderr, which the report does not show. Unpatched excess kurtosis for (0, 2**32) is 1.2, as reported.",
+    "patch_check": "upstream/scipy/stats/_discrete_distns.py is byte-identical to the installed module. In scratch/tree, fix.patch was applied with patch -p1 to a copy of it, and test.patch to a copy of the installed test file; both applied. The patched files were overlaid on a private copy of the installed SciPy package (scratch/pk), and the imported module's __file__ was confirmed to be in that copy. The reproducer then gave 1.5372286728091292e+18, 2.8356863910078204e+37, 8.2500, 833333333.25 and 21.2500, all matching the expected values. Excess kurtosis for (0, 2**32) became -1.2. test_discrete_distns.py gave 90 passed with the patch. With the new test and the unpatched module it gave 1 failed (the new test, ACTUAL -0.083333) and 89 passed. Extra spot checks (small ints, floats, inf, arrays, uint8, n=1) showed no regression. However, randint.mean is still wrong after the patch for narrow or near-limit NumPy integer scalars: mean(np.int8(100), np.int8(116)) = -20.5 (correct 107.5), and mean(np.int32(2**31-10), np.int32(2**31-1)) = -6.0 (correct 2147483642). Not checked: application to main at 8eb5fdd4, presence in SciPy 1.18.1, the linked line ranges and PR #2904.",
+    "patch_verified": true,
+    "report_self_contained": true,
+    "reproduced": true,
+    "why": "The reproducer shows exactly the reported wrong variances, including negative values that are impossible for a variance. The patch applies and corrects all five cases and the kurtosis. The regression test fails without the fix and passes with it, and the other 89 tests pass. The report alone explains the problem, cause and fix. One caveat should be addressed before posting: the mean in the same function still overflows for NumPy int8 and near-limit int32 endpoints after the patch, including one of the report's own inputs, and the report does not say so."
+  },
+  "run_at": "2026-12-05T11:23:24Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Cold replay: reproduced=True, patch verified=True, self-contained=True.",
+  "verdict": "pass"
+}

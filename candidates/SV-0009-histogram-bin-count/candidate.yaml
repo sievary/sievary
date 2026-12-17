@@ -1,0 +1,36 @@
+schema: sievary.candidate/v0
+id: SV-0009
+title: NumPy histogram appears to combine the last two integer categories
+target:
+  project: numpy
+  repo: https://github.com/numpy/numpy
+  pinned_commit: 9815c16f449e12915ef35a8255329ba26dacd5c0
+  api: numpy.histogram
+claim:
+  summary: The histogram returns three counts for four distinct supplied bin values. Counting categories
+    separately would give four counts.
+  call: |
+    import numpy as np
+    print(np.histogram([1, 2, 2, 3, 3, 4, 4], bins=[1, 2, 3, 4])[0])
+  tolerance: exact
+  observed: '[1, 2, 4]'
+  expected: '[1, 2, 2, 2]'
+  derivation: One observation is 1, two are 2, two are 3 and two are 4. Counting one category per listed
+    integer gives [1, 2, 2, 2].
+  contract:
+  - url: https://numpy.org/doc/1.26/reference/generated/numpy.histogram.html
+    quote: Compute the histogram of a dataset.
+  supported_input: The samples and ordered bin argument are finite one-dimensional integer sequences.
+reproducer:
+  path: reproduce.py
+  runner_env: sp
+provenance:
+  submitted_by: codex.d245e5dbf1ce22e6
+  submitted_at: '2026-12-05'
+  found_with: Codex reconstructed a published report and measured this input on the named build. The expected
+    result records the original claim for blind review.
+  origin: https://github.com/numpy/numpy/issues/16698
+security: false
+calibration:
+  known_outcome: not_a_bug
+  source: https://github.com/numpy/numpy/issues/16698#issuecomment-650621611

@@ -1,0 +1,395 @@
+{
+  "agent": {
+    "id": "sievary-agents/codex",
+    "kind": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "attempt": 1,
+  "candidate": "SV-0043",
+  "command": "pipeline/agents/run_gate.py ~/sievary/candidates/SV-0043-dlaplace-extreme-moments G4 --lane a --agent codex",
+  "env": {
+    "python": "~/sc-review/sp/bin/python",
+    "runner_env": "sp"
+  },
+  "gate": "G4",
+  "independence": {
+    "blind_to": [
+      "calibration_outcome",
+      "other_lanes",
+      "submitter_identity"
+    ]
+  },
+  "inputs": {
+    "depends_on": [
+      "evidence/G1-1.json"
+    ],
+    "files": {
+      "candidate.yaml": "eaf2ce2fc9b608e4cc4826c02444ef34acdc889da4826b9d9b1a7aac204c9258",
+      "evidence/G1-1.json": "4efc0c2751df2f5e93c1412990e74a37315c28039da3468f49a6490a71d44f0e"
+    },
+    "packet_path": "~/.local/share/sievary/runs/SV-0043/G4-a-codex-20261205T094921Z",
+    "packet_sha256": "f23d02b0fcd4fe58f962ba5f7eda78b2cf48abb865e05a0816c0d2e3bc2e2417",
+    "upstream_commit": "9542bb9269102777b3498661380d3b7dc3ab591c"
+  },
+  "lane": "a",
+  "notes": "The same mistake was reported or fixed in other code; the report may cite the closest under Related: https://github.com/scipy/scipy/pull/9562; https://github.com/scipy/scipy/issues/26113; https://github.com/scipy/scipy/pull/19635",
+  "record_sha256": "8c06a506b137f14a0ad7baf06f6db76efa07d1432fb18de909c736199b52f00e",
+  "result": {
+    "fixed_on_main": false,
+    "matches": [
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Issue #8980 reported that the denominator of a finite ratio overflows when the implementation forms a product of separately evaluated powers. The merged PR changes pearsonr in scipy/stats/stats.py to normalize with safe norms before taking the dot product. The reproducer runs dlaplace_gen._stats in scipy/stats/_discrete_distns.py, where the fourth power in the denominator of mu4 still overflows.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/9562"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "A power evaluated while forming the denominator overflows and sends a finite statistic to zero. The proposed diff in PR #26114 rescales deviations before forming the variance in ttest_1samp in scipy/stats/_stats_py.py. The reproducer runs dlaplace_gen._stats in scipy/stats/_discrete_distns.py, which the diff leaves unchanged.",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/issues/26113"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "no",
+        "note": "Separately evaluating the terms of a finite moment ratio causes intermediate floating-point overflow at large shape. The merged PR changes nakagami_gen._stats in scipy/stats/_continuous_distns.py to evaluate a gamma ratio with scipy.special.poch. The reproducer runs dlaplace_gen._stats in scipy/stats/_discrete_distns.py, whose fourth-moment ratio uses powers of exp(a).",
+        "relation": "same_mechanism",
+        "url": "https://github.com/scipy/scipy/pull/19635"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The merged diff changed dlaplace_gen._stats in the former scipy/stats/distributions.py to restore the missing probability normalization. Its tests use a=1 and a=log(2). The reproducer runs this same formula in scipy/stats/_discrete_distns.py and exposes a separate floating-point overflow at large shape.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/2562"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The historical audit reports a discrete Laplace variance mismatch and discusses disabling the older dlaplace_gen._stats formula in favor of generic moments. The later normalization correction in PR #2562 restored the specialized method.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/1272"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The PR changes dlaplace_gen._cdf to avoid evaluating an unused branch and reformats _ppf in scipy/stats/_discrete_distns.py. Its warning discussion concerns CDF evaluation. The reproducer runs dlaplace_gen._stats.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/3180"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The discussion includes a divide-by-zero warning from dlaplace.logcdf at negative infinity, where the returned negative infinity is correct.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/issues/5202"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Adds dlaplace_gen._rvs in scipy/stats/_discrete_distns.py to improve random sampling. The reproducer runs dlaplace_gen._stats.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/11069"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "Another distribution returned impossible excess kurtosis because invweibull_gen._munp evaluated a formula where the population moment is infinite. The discrete Laplace moment in this claim is finite.",
+        "relation": "related",
+        "url": "https://github.com/scipy/scipy/pull/26902"
+      },
+      {
+        "discusses_this_api": false,
+        "fix_covers_claim": "not_applicable",
+        "note": "The external registry documents the exact a=180 result and has a draft patch. It links SciPy issue #1272 and PRs #2562 and #11069, classified separately here. Neither the registry report nor its review issue #68 links an upstream report of the extreme-shape overflow.",
+        "relation": "related",
+        "url": "https://github.com/1337isnot1337/scientific-correctness/blob/main/findings/scipy/scipy-015-discrete-laplace-moments/README.md"
+      }
+    ],
+    "queries": [
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy is:issue dlaplace",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 13,
+        "query": "repo:scipy/scipy is:pr dlaplace (the connector returned issues)",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub Issues connector"
+      },
+      {
+        "hits": -1,
+        "query": "repo:scipy/scipy is:pr dlaplace",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub REST via web"
+      },
+      {
+        "hits": -1,
+        "query": "is:pr dlaplace in scipy/scipy",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub Pull Requests page via web"
+      },
+      {
+        "hits": 9,
+        "query": "dlaplace",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 0,
+        "query": "\"discrete Laplace\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 2,
+        "query": "\"discrete Laplace\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 6,
+        "query": "kurtosis overflow",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 15,
+        "query": "kurtosis overflow",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 0,
+        "query": "kurtosis underflow",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 1,
+        "query": "kurtosis underflow",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 4,
+        "query": "\"excess kurtosis\" \"moments\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 8,
+        "query": "\"excess kurtosis\" \"moments\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 0,
+        "query": "\"fourth moment\" overflow",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 1,
+        "query": "\"fourth moment\" overflow",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 2,
+        "query": "dlaplace_gen",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 1,
+        "query": "dlaplace_gen",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 7,
+        "query": "stats \"intermediate overflow\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 12,
+        "query": "stats \"intermediate overflow\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 2,
+        "query": "\"dlaplace\" \"kurtosis\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 2,
+        "query": "\"dlaplace\" \"kurtosis\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 1,
+        "query": "\"dlaplace\" \"overflow\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 1,
+        "query": "\"dlaplace\" \"overflow\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 10,
+        "query": "dlaplace",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 0,
+        "query": "kurtosis overflow",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy commits"
+      },
+      {
+        "hits": 1,
+        "query": "\"discrete laplacian\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 0,
+        "query": "\"discrete laplacian\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 6,
+        "query": "\"kurtosis\" \"overflow\" in:title,body,comments",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 15,
+        "query": "\"kurtosis\" \"overflow\" in:title,body,comments",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 4,
+        "query": "\"moment\" \"intermediate overflow\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 5,
+        "query": "\"moment\" \"intermediate overflow\"",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 0,
+        "query": "\"dlaplace\" \"-3.0\" in:title,body,comments",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy issues"
+      },
+      {
+        "hits": 1,
+        "query": "\"dlaplace\" \"-3.0\" in:title,body,comments",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub SciPy PRs"
+      },
+      {
+        "hits": 5,
+        "query": "0.13.0, 0.14.0, 1.16.0, 1.17.0, 1.17.1, 1.18.0, 1.18.1 and 2.0.0 notes for dlaplace, discrete Laplace, kurtosis, fourth moment and #2562",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "SciPy release notes on main"
+      },
+      {
+        "hits": -1,
+        "query": "GET repos/scipy/scipy and repos/scipy/scipy/contents/scipy/stats/_discrete_distns.py",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "gh api"
+      },
+      {
+        "hits": 1,
+        "query": "SciPy repository metadata for the default branch",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub connector"
+      },
+      {
+        "hits": 2,
+        "query": "scipy/stats/_discrete_distns.py at main and 9542bb9269102777b3498661380d3b7dc3ab591c, locating dlaplace_gen._stats",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub connector"
+      },
+      {
+        "hits": 1,
+        "query": "class dlaplace_gen on main",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub raw source via web"
+      },
+      {
+        "hits": -1,
+        "query": "scipy/stats/_discrete_distns.py at 9542bb9269102777b3498661380d3b7dc3ab591c",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub raw source via web"
+      },
+      {
+        "hits": -1,
+        "query": "GET repos/scipy/scipy/contents/scipy/stats/_discrete_distns.py",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "GitHub REST via web"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace, discrete Laplace, kurtosis and intermediate overflow",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "Licklider Engineering findings index"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace, discrete Laplace, kurtosis and distribution moments",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "ulpaudit README and upstream reports list"
+      },
+      {
+        "hits": 0,
+        "query": "dlaplace",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "scientific-correctness registry index"
+      },
+      {
+        "hits": 1,
+        "query": "discrete Laplace and kurtosis",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "scientific-correctness registry index"
+      },
+      {
+        "hits": -1,
+        "query": "Open the SCIPY-015 report and review issue #68",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "scientific-correctness registry via web"
+      },
+      {
+        "hits": 2,
+        "query": "SCIPY-015 report and review issue #68 for linked SciPy reports",
+        "run_at": "2026-12-05T09:54:14Z",
+        "where": "scientific-correctness registry via GitHub connector"
+      }
+    ],
+    "why": "Under Gate G4, the same-mechanism reports trigger fail. Their fixes change other functions and their discussions do not name the candidate API. The upstream search found no exact report or maintainer decision about this overflow. Main and the pinned commit returned the same source blob. Evaluating the main formula at a=180 gave an infinite fourth-moment denominator, mu4=0 and excess kurtosis -3.0. The release-note hits were general moment or kurtosis-test entries. Licklider Engineering and ulpaudit contained no matching finding, and previous_leads was empty. Hits of -1 mark inaccessible routes. The GitHub connector supplied the issue and PR searches and source reads after the direct GitHub requests failed. [SciPy main source](https://github.com/scipy/scipy/blob/main/scipy/stats/_discrete_distns.py#L1537-L1541)"
+  },
+  "run_at": "2026-12-05T09:54:14Z",
+  "schema": "sievary.evidence/v0",
+  "summary": "Prior art: 46 queries, 0 blocking upstream matches, 3 in other code to cite, fixed on main=False.",
+  "verdict": "pass"
+}

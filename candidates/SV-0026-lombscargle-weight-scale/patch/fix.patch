@@ -1,0 +1,26 @@
+diff --git a/scipy/signal/_spectral_py.py b/scipy/signal/_spectral_py.py
+index 5d749dd..5773557 100644
+--- a/scipy/signal/_spectral_py.py
++++ b/scipy/signal/_spectral_py.py
+@@ -228,7 +228,8 @@ def lombscargle(
+         raise ValueError("Parameter freqs must be a 1-D array of non-zero length!")
+ 
+     # validate weights
+-    if not (np.all(weights >= 0) and np.sum(weights) > 0):
++    max_weight = np.max(weights)
++    if not (np.all(weights >= 0) and max_weight > 0):
+         raise ValueError("Parameter weights must have only non-negative entries "
+                          "which sum to a positive value!")
+ 
+@@ -243,8 +244,9 @@ def lombscargle(
+             "or 'amplitude'."
+         )
+ 
+-    # weight vector must sum to 1
+-    weights = weights * (1.0 / weights.sum())
++    # Rescale first so neither the weight sum nor its reciprocal can overflow.
++    weights = weights / max_weight
++    weights /= weights.sum()
+ 
+     # transform arrays
+     # row vector
