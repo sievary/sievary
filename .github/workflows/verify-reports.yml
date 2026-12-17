@@ -1,0 +1,54 @@
+name: Verify proposed fixes
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: numpy
+            repo: numpy/numpy
+            revision: c2f80613c78e9eb13034d53a3ef332cacc122d3d
+          - project: scipy
+            repo: scipy/scipy
+            revision: 3671940050df43d8dbfe167531a1d48fc6acdf98
+          - project: pandas
+            repo: pandas-dev/pandas
+            revision: e35d5b51e0840656d780ccf0b679d3ba2bb7abeb
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      PROJECT: ${{ matrix.project }}
+      REVISION: ${{ matrix.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.revision }}
+          path: upstream
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Build the pinned upstream revision
+        run: |
+          test "$(git -C upstream rev-parse HEAD)" = "$REVISION"
+          sudo apt-get update -qq
+          sudo apt-get install -y libopenblas-dev gfortran
+          python -m pip install meson-python ninja cython pyyaml pytest pytest-xdist pytest-timeout hypothesis mpmath tzdata
+          case "$PROJECT" in
+            scipy) python -m pip install numpy pybind11 pythran pooch ;;
+            pandas) python -m pip install numpy scipy python-dateutil versioneer ;;
+          esac
+          python -m pip install --no-build-isolation -e upstream -Csetup-args=-Doptimization=1 -Ccompile-args=-j3
+          python -c 'import importlib, os; p=importlib.import_module(os.environ["PROJECT"]); print(p.__version__, p.__file__)'
+      - name: Check regressions before and after applying fixes
+        run: python calibration/verify_reports.py "$PROJECT" upstream
