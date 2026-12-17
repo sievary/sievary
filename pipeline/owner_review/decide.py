@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prepare import prepare  # noqa: E402
 from sievary.evidence import record_digest  # noqa: E402
 from sievary.files import ReviewError, candidate_file, load_candidate, validate_schema  # noqa: E402
-from sievary.ledger import G9_NAMESPACE, g9_signed_payload  # noqa: E402
+from sievary.ledger import G9_NAMESPACE, _g9_signature_ok, allowed_signers_path, g9_signed_payload  # noqa: E402
 
 CHECKLIST = (
     ("understood_it", "Did you understand the bug and the fix from the report alone?"),
@@ -82,6 +82,8 @@ def write_record(candidate_path, schemas, record, key):
         attempts = [int(m[1]) for name in os.listdir(descriptor) if (m := re.fullmatch(r"G9-(\d+)\.json", name))]
         record["attempt"] = max(attempts, default=0) + 1
         record["signature"] = sign(g9_signed_payload(record), key)
+        if not _g9_signature_ok(record, schemas):
+            raise ReviewError("Signature did not match the enrolled owner key. No decision was recorded.")
         record["record_sha256"] = record_digest(record)
         validate_schema(record, schemas / "evidence.schema.json")
         name = f"G9-{record['attempt']}.json"
@@ -106,6 +108,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         parser.exit(2, "decide.py records your own decision; run it yourself in a terminal.\n")
+    if not allowed_signers_path(args.repo_root / "schema").is_file():
+        parser.exit(2, "No owner key enrolled. Run pipeline/owner_review/enroll.py with your public key first.\n")
     try:
         packet = prepare(args.repo_root, args.candidate)
     except (ReviewError, OSError) as exc:

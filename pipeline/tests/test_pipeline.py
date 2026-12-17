@@ -240,7 +240,9 @@ class PipelineTests(unittest.TestCase):
             return self._status()
 
         g9 = lambda status: status["gates"]["G9"]["status"]
-        self.assertEqual(g9(decide(yes, "approve", key="agent")), "inconclusive")
+        # Simulate a writer that skipped the pre-write check. The ledger must verify independently.
+        with patch("decide._g9_signature_ok", return_value=True):
+            self.assertEqual(g9(decide(yes, "approve", key="agent")), "inconclusive")
         self.assertEqual(g9(decide(yes | {"patch_minimal": False}, "approve")), "inconclusive")
         self.assertEqual(g9(decide(yes, "reject")), "fail")
         revise = decide(yes, "revise")
