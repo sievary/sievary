@@ -1,15 +1,12 @@
 """Compute review status from current, validated evidence."""
 
 import hashlib
-import json
-from pathlib import Path
 import re
-import subprocess
-from tempfile import NamedTemporaryFile
 
 from .evidence import read_record, record_digest
-from .files import RestrictedCandidate, ReviewError, candidate_file, json_bytes, load_candidate, read_file
+from .files import RestrictedCandidate, ReviewError, candidate_file, load_candidate, read_file
 from .gates import intake
+from .owner import CHECKLIST, VERDICT, decision_inputs, review_packet
 from .provenance import verify_runtime
 
 
@@ -17,64 +14,29 @@ GATES = tuple(f"G{number}" for number in range(10))
 REQUIRED_LANES = {"G2": ("a", "b"), "G3": ("a", "refuter"), "G6": ("script", "review")}
 BLIND_REFERENCE = {"claimed_expected", "claim_reasoning", "other_lanes", "calibration_outcome"}
 REVIEW_AGENT_KINDS = {"codex", "claude"}
-G9_CHECKLIST = {"understood_it", "would_want_as_maintainer", "patch_minimal", "evidence_complete", "ok_to_spend_maintainer_time"}
-G9_NAMESPACE = "sievary-g9"
-G9_PRINCIPAL = "owner"
-
-
-def allowed_signers_path(schemas):
-    """The owner's public signing key, committed by the owner at owner/allowed_signers (ssh-keygen ALLOWED SIGNERS format)."""
-    return Path(schemas).parent / "owner" / "allowed_signers"
-
-
-def g9_signed_payload(record):
-    """What the owner's key signs: the record without its digest and signature."""
-    content = {key: value for key, value in record.items() if key not in ("record_sha256", "signature")}
-    return hashlib.sha256(json_bytes(content)).hexdigest().encode()
-
-
-def _g9_signature_ok(record, schemas):
-    signature, signers = record.get("signature"), allowed_signers_path(schemas)
-    if not isinstance(signature, str) or not signature.startswith("-----BEGIN SSH SIGNATURE-----") or not signers.is_file():
-        return False
-    with NamedTemporaryFile("w", suffix=".sig") as handle:
-        handle.write(signature)
-        handle.flush()
-        try:
-            check = subprocess.run(["ssh-keygen", "-Y", "verify", "-f", str(signers), "-I", G9_PRINCIPAL,
-                                    "-n", G9_NAMESPACE, "-s", handle.name],
-                                   input=g9_signed_payload(record), capture_output=True, timeout=20)
-        except (OSError, subprocess.TimeoutExpired):
-            return False
-    return check.returncode == 0
-
-
-def _owner_decision(candidate, schemas, records, latest, freshness):
-    """(status, summary, decision) for G9. Only a signed decision that saw every current G0-G8 record counts."""
-    name = latest.get(("G9", None))
-    if name is None:
-        return "pending", None, None
-    record = records[name]
-    result, inputs, metadata = record["result"], record["inputs"], candidate.metadata
-    current = {f"evidence/{other}" for other in latest.values() if records[other]["gate"] != "G9"}
-    artifacts = {"candidate.yaml", metadata["reproducer"]["path"], "report.md",
-                 *(metadata.get("patch", {}).get(key) for key in ("fix", "test") if metadata.get("patch", {}).get(key))}
-    if record["agent"]["kind"] != "human" or not inputs.get("packet_sha256"):
-        return "inconclusive", "Owner approval requires a decision recorded by the owner.", None
-    if not freshness[name] or set(inputs.get("depends_on", [])) != current or not artifacts <= set(inputs["files"]):
-        return "inconclusive", "The evidence changed after the owner's decision; it goes back to the owner.", None
-    if not _g9_signature_ok(record, schemas):
-        return "inconclusive", "The owner decision is not signed by the key in owner/allowed_signers.", None
-    decision, checklist = result.get("decision"), result.get("checklist")
-    if (record["verdict"] == "pass" and decision == "approve" and isinstance(checklist, dict)
-            and set(checklist) == G9_CHECKLIST and all(value is True for value in checklist.values())):
-        return "pass", record["summary"], decision
-    if record["verdict"] == "fail" and decision == "reject":
-        return "fail", record["summary"], decision
-    if decision == "revise":
-        return "inconclusive", "The owner asked for a revision.", decision
-    return "inconclusive", "The owner decision is incomplete.", None
 REPORT_WORD_LIMIT = 250
+
+
+def _owner_decision(record, candidate, schemas, projects, gates, evidence):
+    """Check an explicit owner decision against the current technical review."""
+    if any(gate["status"] != "pass" for gate in gates.values()):
+        return "inconclusive", "Technical review must pass before owner review.", None
+    try:
+        packet = review_packet(candidate, schemas, projects, gates, evidence)
+    except (ReviewError, OSError) as exc:
+        return "inconclusive", f"The owner review packet cannot be verified: {exc}", None
+    if record["inputs"] != decision_inputs(packet):
+        return "inconclusive", "The review packet changed. The owner must review it again.", None
+
+    result = record["result"]
+    decision, checklist, note = result["decision"], result["checklist"], result["note"]
+    if (not isinstance(checklist, dict) or checklist.keys() != CHECKLIST.keys()
+            or any(type(answer) is not bool for answer in checklist.values())
+            or not isinstance(decision, str) or VERDICT.get(decision) != record["verdict"]
+            or not isinstance(note, str) or (decision != "approve" and not note.strip())
+            or (decision == "approve" and not all(checklist.values()))):
+        return "inconclusive", "The owner decision is incomplete or inconsistent.", None
+    return record["verdict"], record["summary"], decision
 
 
 def _fresh_records(candidate, records, active):
@@ -287,22 +249,30 @@ def candidate_status(candidate, schemas, projects):
     active = set(latest.values())
     freshness = _fresh_records(candidate, records, active)
 
+    evidence = [{"file": name, "gate": record["gate"], "lane": record.get("lane"),
+                 "attempt": record["attempt"], "run_at": record["run_at"],
+                 "summary": record["summary"], "verdict": record["verdict"],
+                 "file_sha256": file_hashes[name], "record_sha256": record_digest(record),
+                 "fresh": freshness[name], "current_attempt": name in active}
+                for name, record in records.items()]
+
     gates, owner_decision = {}, None
     for gate in GATES:
         gate_records = [record for record in records.values() if record["gate"] == gate]
         lanes = {lane: records[name] for (key, lane), name in latest.items()
                  if key == gate and freshness[name]}
         status, summary = "pending", None
-        if gate == "G9" and not any(error["file"].startswith("G9-") for error in errors):
-            status, summary, owner_decision = _owner_decision(candidate, schemas, records, latest, freshness)
-        elif any(error["file"].startswith(f"{gate}-") for error in errors):
+        if any(error["file"].startswith(f"{gate}-") for error in errors):
             status, summary = "inconclusive", "One or more evidence files could not be validated."
         elif gate_records and not lanes:
             status, summary = "inconclusive", "The latest evidence no longer matches its inputs."
         elif lanes:
             representative = max(lanes.values(), key=lambda record: record["run_at"])
             summary = representative["summary"]
-            if gate in REQUIRED_LANES:
+            if gate == "G9":
+                status, summary, owner_decision = _owner_decision(
+                    representative, candidate, schemas, projects, gates, evidence)
+            elif gate in REQUIRED_LANES:
                 status, qualification = _aggregate_review(gate, lanes, candidate)
                 summary = qualification or summary
             elif len(lanes) == 1:
@@ -328,15 +298,9 @@ def candidate_status(candidate, schemas, projects):
     elif gate_states == {"pass"} and owner == "pass":
         disposition = "sieved"
     elif gate_states == {"pass"} and owner_decision == "revise":
-        disposition = "needs_work"  # a stale or unsigned decision instead goes back to the owner
+        disposition = "needs_work"
     elif "pass" in gate_states:
         disposition = "in_review"
-    evidence = [{"file": name, "gate": record["gate"], "lane": record.get("lane"),
-                 "attempt": record["attempt"], "run_at": record["run_at"],
-                 "summary": record["summary"], "verdict": record["verdict"],
-                 "file_sha256": file_hashes[name], "record_sha256": record_digest(record),
-                 "fresh": freshness[name], "current_attempt": name in active}
-                for name, record in records.items()]
     return {"id": metadata["id"], "directory": candidate.path.name, "title": metadata["title"],
             "metadata_sha256": hashlib.sha256(candidate.manifest).hexdigest(),
             "project": target["project"], "api": target["api"], "summary": metadata["claim"]["summary"],

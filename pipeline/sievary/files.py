@@ -1,6 +1,7 @@
 """Read checked-in review records and hash the candidate inputs they bind."""
 
 from dataclasses import dataclass
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -76,15 +77,21 @@ def load_object(data, label, *, is_yaml=False):
     return value
 
 
-def validate_schema(value, schema_path):
-    schema = load_object(read_file(schema_path), schema_path)
+@lru_cache(maxsize=8)
+def _schema_validator(schema_path, content):
+    schema = load_object(content, schema_path)
     validator_class = jsonschema.validators.validator_for(schema)
     try:
         validator_class.check_schema(schema)
-        validator = validator_class(schema, registry=Registry(), format_checker=jsonschema.FormatChecker())
-        problem = jsonschema.exceptions.best_match(validator.iter_errors(value))
+        return validator_class(schema, registry=Registry(), format_checker=jsonschema.FormatChecker())
     except jsonschema.SchemaError as exc:
         raise ReviewError(f"Invalid review schema {schema_path}: {exc.message}") from exc
+
+
+def validate_schema(value, schema_path):
+    # Reuse the validator across receipts, but always read the current schema bytes.
+    validator = _schema_validator(schema_path, read_file(schema_path))
+    problem = jsonschema.exceptions.best_match(validator.iter_errors(value))
     if problem:
         suffix = ".".join(str(part) for part in problem.absolute_path)
         raise ReviewError(f"{schema_path.stem} {suffix or 'document'}: {problem.message}")

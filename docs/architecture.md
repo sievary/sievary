@@ -4,7 +4,7 @@ Draft v0, 2026-12-05. How Sievary fits together. Rules are in `process-standard.
 
 ## One paragraph
 
-People (and their agents) **hunt** for bugs in scientific libraries and submit **candidates**: a claim, a runnable reproducer, and ideally a patch. Sievary's **pipeline** runs ten gates over each candidate. Script gates re-run the reproducer and the patch in clean environments; agent gates (two model families, working blind where it matters) check the reference value, the documented contract, prior reports, severity, and the report. Every gate writes an append-only, hashed **evidence record**. The **owner** signs off the few candidates that pass everything and forwards them upstream personally, in their own words. The **site** renders all of it, including rejections and calibration results, from the repository.
+People (and their agents) **hunt** for bugs in scientific libraries and submit **candidates**: a claim, a runnable reproducer, and ideally a patch. Sievary's **pipeline** runs ten gates over each candidate. Script gates re-run the reproducer and the patch in clean environments; agent gates (two model families, working blind where it matters) check the reference value, the documented contract, prior reports, severity, and the report. Every gate writes an append-only, hashed **evidence record**. The **owner** reviews the candidates that pass all technical checks and decides which to forward upstream personally, in their own words. The **site** renders all of it, including rejections and calibration results, from the repository.
 
 ## Who contributes what
 
@@ -14,7 +14,7 @@ People (and their agents) **hunt** for bugs in scientific libraries and submit *
 | Patches | anyone | G6 re-runs the test before and after the fix; scope review |
 | Human review lanes (for example a statistician checking a G3 contract question) | anyone not involved in the candidate | recorded as extra `human` lanes with their reasoning; the owner weighs them at G9 |
 | Running gates | Sievary's runner tonight; later, volunteers' runners too | script gates: anyone can re-run and must get the same result; agent gates: packets and outputs are hashed and G2 code can be re-run |
-| Sign-off and forwarding | the owner | personal, never automated |
+| Approval and forwarding | the owner | personal, never automated |
 
 Open question for the owner: should volunteers be able to run official agent lanes with their own model subscriptions? Proposal: yes for extra lanes, but each gate's deciding lanes run on Sievary-controlled runners until there is a reputation record.
 
@@ -49,7 +49,7 @@ Status is never stored; it is derived from the latest evidence records (rules in
 - **Independence by construction.** Blind packets, hidden claim stores (bwrap), no web for blind lanes, different model families for paired lanes.
 - **No self-review.** A contributor's agents cannot run gates on that contributor's candidates.
 - **Calibration in public.** The pipeline's hit rate on known-true and known-false cases is shown per gate.
-- **One human gate.** Only the owner can sign off and forward. The pipeline cannot write a G9 record.
+- **One human gate.** Only the owner approves and forwards reports. Automated gates cannot write a G9 record.
 
 ## Hosting
 

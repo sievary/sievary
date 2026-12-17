@@ -40,4 +40,4 @@ The coordinator records intake with `.venv/bin/sievary gate CANDIDATE G0`, repla
 | Patch | Record the focused test failing on baseline, the same test passing with the minimal change, and relevant neighboring test results. Include commands and revisions. Tie each added assertion to the reported public behavior. Flag tests that require a particular implementation or an unrelated change. |
 | Cold replay | Use the supplied report and a fresh environment. Record what you could reproduce and the first missing instruction or artifact if you got stuck. |
 
-Separate the observation from what you infer. Link the evidence and say which question remains open. A candidate advances only when its required gates pass and Cinna signs off. The review template records that handoff. [Review handoff](../.github/pull_request_template.md)
+Separate the observation from what you infer. Link the evidence and say which question remains open. A candidate advances only when its required gates pass and Cinna approves it. Leave G9 records out of contributor pull requests. The review template records that handoff. [Review handoff](../.github/pull_request_template.md)

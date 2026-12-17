@@ -18,7 +18,9 @@ const repo = (m.target?.repo ?? "").replace(/\/$/, "");
 const commit = m.target?.pinned_commit ?? "";
 const gate = GATES[c.restsAt];
 const where = c.status === "awaiting_owner"
-  ? "G0 to G8 passed. The owner has not signed it yet."
+  ? "G0 to G8 passed. The report awaits the owner’s decision."
+  : gate?.code === "G9"
+  ? "G0 to G8 passed."
   : gate
   ? `${{ fail: "Retained at", inconclusive: "Held at", pending: "Waiting for", stale: "Stale at" }[c.restVerdict] ?? "At"} ${gate.code} ${gate.name}.`
   : "Through every gate.";
@@ -114,9 +116,10 @@ const project = projects[c.project];
           <ol class="log">
             {GATES.map((g) => {
               const recs = c.records.filter((r) => r.gate === g.code);
-              const current = recs.filter((r) => r.current_attempt);
-              const older = recs.filter((r) => !r.current_attempt);
               const s = c.gates[g.code]?.status ?? "pending";
+              const current = recs.filter((r) => r.current_attempt &&
+                (g.code !== "G9" || (r.fresh && r.verdict === s && !c.owner_review_required)));
+              const older = recs.filter((r) => !current.includes(r));
               return (
                 <li id={g.code.toLowerCase()} data-state={s}>
                   <div class="log-head">
@@ -126,7 +129,7 @@ const project = projects[c.project];
                   </div>
                   <p class="q">{g.question}</p>
                   {c.gates[g.code]?.summary && current.length > 1 && current.some((r) => r.verdict !== s) && <p class="gate-sum">{c.gates[g.code].summary}</p>}
-                  {current.length === 0 ? <p class="none">No record yet.</p> : current.map((r) => {
+                  {current.length === 0 ? <p class="none">{older.length ? "The previous decision no longer applies." : "No record yet."}</p> : current.map((r) => {
                     const grouped = Object.entries(Object.groupBy(facts(r), (fact) => fact.label));
                     return (
                     <div class="rec" data-state={r.verdict}>

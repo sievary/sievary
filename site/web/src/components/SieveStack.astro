@@ -64,7 +64,7 @@ const verdictWord: Record<string, string> = { fail: "Retained", inconclusive: "U
       </div>
     ))}
     <div class="sieve pan" role="listitem" style={`--i:${GATES.length}`}>
-      <div class="tag"><span class="code">Pan</span> <span class="name">Sent upstream</span></div>
+      <div class="tag"><span class="code">Pan</span> <span class="name">Owner approved</span></div>
       <div class="frame">
         <span class="wall hatch" aria-hidden="true"></span>
         <div class="bed">
@@ -77,7 +77,7 @@ const verdictWord: Record<string, string> = { fail: "Retained", inconclusive: "U
         </div>
         <span class="wall hatch" aria-hidden="true"></span>
       </div>
-      <div class="tally"><span class="num">{pan.length} sent</span></div>
+      <div class="tally"><span class="num">{pan.length} approved</span></div>
     </div>
   </div>
 </figure>

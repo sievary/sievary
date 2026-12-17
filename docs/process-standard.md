@@ -101,15 +101,21 @@ Writes `report.md` from `docs/report-template.md`. The runner, not the writer, f
 A fresh agent gets **only** `report.md` and the patch files, in a clean environment. It must reproduce the bug, apply the patch, see the test pass, and judge whether the report alone is enough to understand the issue.
 `result`: `{"reproduced", "patch_verified", "report_self_contained", "confusions": []}`. A pass needs all three true. The ledger also requires the record to depend on exactly one G7 record, passing and current, written by a different model provider than the replaying agent. A rewritten report therefore needs a new replay.
 
-### G9 Owner sign-off (human)
-The owner reads the report and the evidence summary, optionally assisted by their own review agent, and records a decision.
-`result`: `{"checklist": {"understood_it": bool, "would_want_as_maintainer": bool, "patch_minimal": bool, "evidence_complete": bool, "ok_to_spend_maintainer_time": bool}, "decision": "approve|reject|revise", "note"}`.
-Nothing is approved implicitly. The pipeline never writes a G9 record. The owner writes it by running `pipeline/owner_review/decide.py CANDIDATE --key KEY` in a terminal. The script rebuilds the review packet, asks the five questions and signs the record with `ssh-keygen -Y sign` (namespace `sievary-g9`). The ledger counts a decision only if all of these hold:
-- the signature verifies against the owner's public key in `owner/allowed_signers` (principal `owner`);
-- `depends_on` lists exactly the current G0–G8 records, in every lane;
-- `inputs.files` covers the manifest, reproducer, patch and report, at hashes that still match.
+### G9 Owner review (human)
 
-Any later record or file change sends the candidate back to the owner. `approve` needs yes to all five questions; `reject` and `revise` need a note. The signing key must be one agents cannot use: a hardware key (`ssh-keygen -t ed25519-sk -O verify-required`) or a passphrase-protected key that is never added to `ssh-agent`. Until `owner/allowed_signers` exists, no candidate can pass G9. Changes to that file should come only from the owner.
+After G0 through G8 pass, the owner reads the report, reviews the evidence and checks both patches. A reviewer may help assess the evidence. The decision belongs to the owner alone.
+
+Run `.venv/bin/python pipeline/owner_review/decide.py SV-0052` in a trusted checkout, substituting the submission ID. No signing key or enrollment is needed. The owner answers five questions.
+
+1. Can I understand the bug and fix from the report alone?
+2. Would I want to receive this report as a maintainer?
+3. Is the patch minimal and free of unrelated changes?
+4. Is the evidence complete enough to trust the claim?
+5. Is the report worth a maintainer’s time?
+
+Only five yes answers allow `approve`. A decision to `reject` or `revise` needs a public reason. Choosing `cancel` leaves the evidence untouched. Nothing is sent upstream automatically.
+
+The ledger checks the decision record and rebuilds the exact review packet. A change to the manifest, reproducer, report, patches, target policy link or current evidence in any lane requires another review. Hashes verify content. They cannot identify the reviewer. Only decisions the owner publishes on Sievary’s official main branch count.
 
 ## Forwarding rules
 

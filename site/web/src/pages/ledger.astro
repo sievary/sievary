@@ -6,6 +6,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const group = (c: (typeof candidates)[number]) => {
   if (c.calibration) return "calibration";
   if (c.status === "awaiting_owner") return "owner";
+  if (c.status === "sieved") return "approved";
   if (c.status === "rejected") return "rejected";
   if (c.status === "forwarded" || c.status === "resolved") return "sent";
   return "open";
@@ -13,7 +14,7 @@ const group = (c: (typeof candidates)[number]) => {
 const latest = (c: (typeof candidates)[number]) => c.records.reduce((a, r) => (r.run_at > a ? r.run_at : a), "");
 const rows = [...candidates].sort((a, b) => a.id.localeCompare(b.id));
 const filters = [
-  ["all", "All"], ["owner", "Owner review"], ["open", "Needs work"],
+  ["all", "All"], ["owner", "Owner review"], ["approved", "Approved"], ["open", "Needs work"],
   ["rejected", "Rejected"], ["calibration", "Calibration"], ["sent", "Sent upstream"],
 ].map(([value, label]) => ({
   value, label, count: rows.filter((c) => value === "all" || group(c) === value).length,
@@ -101,6 +102,7 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
 
   label:has(input:disabled) { color: var(--muted); border-color: var(--rule); cursor: default; }
   .ledger:has([value="owner"]:checked) tr[data-group]:not([data-group="owner"]),
+  .ledger:has([value="approved"]:checked) tr[data-group]:not([data-group="approved"]),
   .ledger:has([value="open"]:checked) tr[data-group]:not([data-group="open"]),
   .ledger:has([value="rejected"]:checked) tr[data-group]:not([data-group="rejected"]),
   .ledger:has([value="sent"]:checked) tr[data-group]:not([data-group="sent"]),

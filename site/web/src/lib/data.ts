@@ -18,7 +18,7 @@ export const GATES = [
   { code: "G6", name: "Patch", by: "script + model", question: "Does the test fail before the fix and pass after, and does every change belong to the claim?" },
   { code: "G7", name: "Report", by: "model + lint", question: "Is the report under 250 words with every section?" },
   { code: "G8", name: "Cold replay", by: "other model", question: "Can a stranger reproduce it from the report alone?" },
-  { code: "G9", name: "Owner", by: "a person", question: "Does the owner sign off on this exact evidence?" },
+  { code: "G9", name: "Owner", by: "a person", question: "Has the owner approved this report and its evidence?" },
 ] as const;
 
 export type GateCode = (typeof GATES)[number]["code"];
@@ -30,7 +30,7 @@ export const STATUS_LABEL: Record<string, string> = {
   needs_work: "Unresolved",
   rejected: "Rejected",
   awaiting_owner: "Owner review",
-  sieved: "Sieved",
+  sieved: "Owner approved",
   forwarded: "Forwarded",
   resolved: "Resolved",
 };

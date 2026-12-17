@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from sievary.cli import load_projects
-from sievary.files import ReviewError, load_candidate, load_object
+from sievary.files import ReviewError, load_candidate, load_object, validate_schema
 from sievary.evidence import append_record
 from sievary.gates import intake, parse_protocol, reproduce, run_intake
 from sievary.ledger import build_ledger, candidate_status
@@ -201,67 +201,16 @@ class PipelineTests(unittest.TestCase):
         self._review_receipt("G6", review | {"scope_ok": False}, lane="review", verdict="fail")
         self.assertEqual(self._status()["gates"]["G6"]["status"], "fail")
 
-    def test_g9_counts_only_a_current_decision_signed_by_the_owner_key(self):
-        import subprocess
-        import sys
-        sys.path.insert(0, str(ROOT / "pipeline" / "owner_review"))
-        from decide import record_for, write_record
-        from sievary import ledger
+    def test_schema_edit_takes_effect_between_checks(self):
+        path = self.root / "schema.json"
+        path.write_text('{"type":"string"}')
+        validate_schema("example", path)
+        path.write_text('{"type":"number"}')
+        with self.assertRaises(ReviewError):
+            validate_schema("example", path)
+        validate_schema(123, path)
 
-        keys = self.root / "keys"
-        keys.mkdir()
-        for name in ("owner", "agent"):
-            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", name, "-f", str(keys / name)], check=True)
-        signers = keys / "allowed_signers"
-        signers.write_text(f'owner namespaces="sievary-g9" {(keys / "owner.pub").read_text()}')
-        self.addCleanup(patch.stopall)
-        patch.object(ledger, "allowed_signers_path", lambda schemas: signers).start()
-
-        (self.path / "report.md").write_text("Synthetic maintainer report.\n")
-        review = {"scope_ok": True, "hunks": [], "unrelated_changes": [], "left_unfixed": [],
-                  "minimal_alternative": "", "min_versions_ok": True}
-        self._review_receipt("G6", review, lane="review")
-        yes = {key: True for key in ledger.G9_CHECKLIST}
-
-        def packet():
-            candidate = load_candidate(self.path, SCHEMAS)
-            current = sorted(f"evidence/{item['file']}" for item in self._status()["evidence"]
-                             if item["current_attempt"] and item["gate"] != "G9")
-            names = ("candidate.yaml", "reproduce.py", "report.md")
-            return {"candidate": "SV-0001", "packet_sha256": "e" * 64,
-                    "artifacts": {name: {"sha256": digest} for name, digest in candidate.hashes(*names).items()},
-                    "evidence": [{"path": path, "file_sha256": candidate.hashes(path)[path]} for path in current]}
-
-        def decide(checklist, decision, key="owner", edit=None):
-            record = record_for(packet(), checklist, decision, "")
-            if edit:
-                edit(record)
-            write_record(self.path, SCHEMAS, record, keys / key)
-            return self._status()
-
-        g9 = lambda status: status["gates"]["G9"]["status"]
-        # Simulate a writer that skipped the pre-write check. The ledger must verify independently.
-        with patch("decide._g9_signature_ok", return_value=True):
-            self.assertEqual(g9(decide(yes, "approve", key="agent")), "inconclusive")
-        self.assertEqual(g9(decide(yes | {"patch_minimal": False}, "approve")), "inconclusive")
-        self.assertEqual(g9(decide(yes, "reject")), "fail")
-        revise = decide(yes, "revise")
-        self.assertEqual((g9(revise), revise["gates"]["G9"]["summary"]), ("inconclusive", "The owner asked for a revision."))
-        self.assertFalse(revise["owner_review_required"])
-        self.assertEqual(g9(decide(yes, "approve")), "pass")
-        # A signed record that does not cover every current record does not count.
-        self.assertEqual(g9(decide(yes, "approve", edit=lambda r: r["inputs"].update(depends_on=[]))), "inconclusive")
-        self.assertEqual(g9(decide(yes, "approve")), "pass")
-        # Later evidence in any lane, even one no gate requires, sends the decision back to the owner.
-        self._review_receipt("G3", {"contract_violated": False, "citations": [], "strongest_counterargument": "x",
-                                    "counterargument_defeated": False, "why": "x"}, lane="c", verdict="fail")
-        self.assertEqual(g9(self._status()), "inconclusive")
-        # A hand-written record with no valid signature never counts.
-        record = record_for(packet(), yes, "approve", "")
-        record |= {"attempt": 99, "signature": "-----BEGIN SSH SIGNATURE-----\nAAAA\n-----END SSH SIGNATURE-----\n"}
-        record["record_sha256"] = ledger.record_digest(record)
-        (self.path / "evidence" / "G9-99.json").write_text(json.dumps(record))
-        self.assertEqual(g9(self._status()), "inconclusive")
+    def test_technical_pipeline_cannot_write_owner_decisions(self):
         with self.assertRaises(ReviewError):
             append_record(load_candidate(self.path, SCHEMAS), SCHEMAS, gate="G9", verdict="pass", summary="x",
                           agent={"kind": "codex", "id": "x"}, inputs={"files": {}}, result={})

@@ -31,7 +31,7 @@
       "additionalProperties": false,
       "properties": {
         "files": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "description": "Path (relative to the candidate dir) to sha256 of every file the gate read."},
-        "packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "For agent gates: sha256 of the exact packet the agent was given."},
+        "packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the exact packet given to the reviewer."},
         "packet_path": {"type": "string"},
         "upstream_commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
         "depends_on": {"type": "array", "items": {"type": "string"}, "description": "Evidence files this gate relied on."}
@@ -49,7 +49,6 @@
       }
     },
     "command": {"type": "string", "description": "Exact command that reproduces this record."},
-    "signature": {"type": "string", "description": "G9 only: the owner's ssh-keygen -Y signature (namespace sievary-g9) over the record without record_sha256 and signature. Verified against owner/allowed_signers."},
     "independence": {
       "type": "object",
       "additionalProperties": false,
@@ -73,6 +72,14 @@
     {"if": {"properties": {"gate": {"const": "G6"}, "lane": {"const": "review"}}, "required": ["lane"]}, "then": {"properties": {"result": {"required": ["scope_ok", "hunks", "unrelated_changes", "left_unfixed", "minimal_alternative", "min_versions_ok"]}}}},
     {"if": {"properties": {"gate": {"const": "G7"}}}, "then": {"properties": {"result": {"required": ["word_count", "lint"]}}}},
     {"if": {"properties": {"gate": {"const": "G8"}}}, "then": {"properties": {"result": {"required": ["reproduced", "patch_verified", "report_self_contained"]}}}},
-    {"if": {"properties": {"gate": {"const": "G9"}}}, "then": {"properties": {"agent": {"properties": {"kind": {"const": "human"}}}, "result": {"required": ["checklist", "decision"]}}}}
+    {"if": {"properties": {"gate": {"const": "G9"}}}, "then": {
+      "required": ["record_sha256"],
+      "properties": {
+        "lane": false,
+        "agent": {"const": {"kind": "human", "id": "owner"}},
+        "inputs": {"required": ["packet_sha256", "depends_on"]},
+        "result": {"required": ["checklist", "decision", "note"]}
+      }
+    }}
   ]
 }
