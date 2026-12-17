@@ -15,6 +15,12 @@ const verdictWord: Record<string, string> = { fail: "Retained", inconclusive: "U
 
 ---
 <figure class="stack-figure" aria-labelledby="stack-caption">
+  <figcaption id="stack-caption">
+    <span>Each shape links to a submission at the gate where it stopped. The bars count submissions that passed every gate through that row. The <a href={`${base}/process/`}>{all.length - total} calibration cases</a> are counted separately.</span>
+    <span class="key"><Grain sample verdict="fail" /> Rejected</span>
+    <span class="key"><Grain sample verdict="inconclusive" /> Unresolved</span>
+    <span class="key"><Grain sample verdict="pending" /> Waiting</span>
+  </figcaption>
   <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
     <defs>
       {rows.map((r) => (
@@ -27,12 +33,6 @@ const verdictWord: Record<string, string> = { fail: "Retained", inconclusive: "U
     </defs>
   </svg>
 
-  <figcaption id="stack-caption">
-    <span>Each shape links to a submission at the gate where it stopped. The bars count submissions that passed every gate through that row. The <a href={`${base}/process/`}>{all.length - total} calibration cases</a> are counted separately.</span>
-    <span class="key"><Grain sample verdict="fail" /> Rejected</span>
-    <span class="key"><Grain sample verdict="inconclusive" /> Unresolved</span>
-    <span class="key"><Grain sample verdict="pending" /> Waiting</span>
-  </figcaption>
   <div class="stack" role="list">
     <div class="lid" aria-hidden="true"><span class="knob"></span></div>
     {rows.map((r) => (

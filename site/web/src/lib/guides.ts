@@ -6,6 +6,7 @@ import { REPO } from "./data";
 import { shikiThemes } from "./shiki";
 
 export const guides = [
+  { source: "docs/review-queue.md", slug: "review-queue", title: "Review of the 43 held submissions" },
   { source: "targets/README.md", slug: "starter-tasks", title: "Starter tasks and project policies" },
   { source: "targets/counts-exercises.md", slug: "counting-exercises", title: "Counting exercises" },
   { source: "targets/sparse-sum-exercise.md", slug: "sparse-array-sums", title: "Sparse-array sum exercise" },

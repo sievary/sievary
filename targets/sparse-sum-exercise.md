@@ -19,7 +19,7 @@ The JSON records the package versions, upstream revision, number of distinct inp
 The exercise was committed at `94655c107bff0e5b2e10b4e7bc6172c0fc558bfe` before its first run. It generated 78 distinct CSR inputs and made ten calls per input on each build.
 
 | SciPy build | Upstream revision | Calls | Discrepancies |
-| --- | --- | ---: | ---: |
+| --- | --- | --- | --- |
 | Stable 1.18.1 | `e4e854eaa8f18d807cd3496028e257e36caa93cc` | 780 | 0 |
 | Pilot pin | `9542bb9269102777b3498661380d3b7dc3ab591c` | 780 | 0 |
 | Checked main | `8eb5fdd42669e363b8c66ca89ef75a8235c13fe5` | 780 | 0 |

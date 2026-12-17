@@ -4,6 +4,10 @@ Sievary checks reported bugs in scientific software before anyone contacts a mai
 
 A report needs a reproducible result, an independent reference, a documented contract, a search for prior work, a severity assessment and a tested patch. A second reviewer tries the report from scratch. Only the owner can authorize sending it upstream. Public cases include unresolved claims, rejected submissions and calibration examples with known outcomes.
 
+[Review of all 43 held submissions](docs/review-queue.md) · [Verify the proposed fixes](calibration/integration/README.md) · [Owner review and key enrollment](pipeline/owner_review/README.md)
+
+In the [December 17 source builds](https://github.com/sievary/sievary/actions/runs/50176173896), the ten proposals reproduced 57 failing tests. All 57 passed after patching. The affected suites recorded 6,942 passes and 133 skips.
+
 ## Reproduce the ledger
 
 ```sh

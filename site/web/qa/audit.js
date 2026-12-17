@@ -21,14 +21,14 @@ controls.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99999;pa
 const action = document.createElement('button');
 action.type = 'button';
 action.textContent = 'Run accessibility audit';
-const status = document.createElement('p');
-status.setAttribute('role', 'status');
-controls.append(action, status);
+const auditStatus = document.createElement('p');
+auditStatus.setAttribute('role', 'status');
+controls.append(action, auditStatus);
 document.body.append(controls);
 
 action.addEventListener('click', async () => {
   action.disabled = true;
-  status.textContent = 'Checking this page';
+  auditStatus.textContent = 'Checking this page';
   try {
     await document.fonts.ready;
     const result = await axe.run({ exclude: [['#sievary-qa']] }, {
@@ -49,9 +49,9 @@ action.addEventListener('click', async () => {
     };
     const response = await fetch('/__sievary_qa__/results', { method: 'POST', body: JSON.stringify(report) });
     if (!response.ok) throw new Error('The local server did not save the audit');
-    status.textContent = `Audit saved. ${report.violations.length} rule violations, ${report.incomplete.length} requiring review.`;
+    auditStatus.textContent = `Audit saved. ${report.violations.length} rule violations, ${report.incomplete.length} requiring review.`;
   } catch (error) {
-    status.textContent = `Audit failed. ${error.message}`;
+    auditStatus.textContent = `Audit failed. ${error.message}`;
   } finally {
     action.disabled = false;
   }

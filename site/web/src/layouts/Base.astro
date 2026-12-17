@@ -43,6 +43,7 @@ const pageTitle = active === "home" ? "Sievary" : `${title} · Sievary`;
         </pattern>
       </defs>
     </svg>
+    <pagefind-config hidden base-url={`${base}/`} bundle-path={`${base}/pagefind/`}></pagefind-config>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <a class="brand" href={`${base}/`} aria-label="Sievary home"><Mark /><span>Sievary</span></a>
@@ -50,9 +51,9 @@ const pageTitle = active === "home" ? "Sievary" : `${title} · Sievary`;
         {nav.map((n) => <a href={n.href} aria-current={active === n.key ? "page" : undefined}>{n.label}</a>)}
         <pagefind-modal-trigger placeholder="Search" compact hide-shortcut></pagefind-modal-trigger>
       </nav>
-      <pagefind-modal reset-on-close></pagefind-modal>
     </header>
     <main id="main" tabindex="-1" data-pagefind-body>
+      <pagefind-modal reset-on-close data-pagefind-ignore></pagefind-modal>
       <slot />
     </main>
     <footer class="foot">

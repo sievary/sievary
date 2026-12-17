@@ -30,6 +30,9 @@ def handler(root, axe, results):
                 return self.send_bytes(axe, "application/javascript")
             if route == PREFIX + "audit.js":
                 return self.send_bytes(Path(__file__).with_name("audit.js").read_bytes(), "application/javascript")
+            if not route.startswith("/sievary/"):
+                return self.send_error(404)
+            self.path = self.path.removeprefix("/sievary")
             page = Path(self.translate_path(self.path))
             if page.is_dir() and route.endswith("/"):
                 page /= "index.html"
@@ -68,7 +71,7 @@ def main():
         parser.error("Build the site before opening the QA preview.")
     site = handler(args.dist.resolve(), args.axe.read_bytes(), args.results)
     with ThreadingHTTPServer(("127.0.0.1", 0), site) as server:
-        print(f"Open http://127.0.0.1:{server.server_port}/ to run axe in a regular browser.", flush=True)
+        print(f"Open http://127.0.0.1:{server.server_port}/sievary/ to run axe in a regular browser.", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

@@ -24,7 +24,7 @@ A disagreement calls for checking the contract and simplifying the input before 
 Both input generators and their decision rules were committed at `e22775f77d664f042ae4ed90871df66a292f7b89` before execution. The checked main revisions matched their upstream HEADs when the exercises ran.
 
 | Package | Build | Upstream revision | Input combinations | Calls | Discrepancies |
-| --- | --- | --- | ---: | ---: | ---: |
+| --- | --- | --- | --- | --- | --- |
 | numpy | stable 2.5.5 | `afcbc6d21a88a7b59c5bfe115198e24ed51b3dae` | 138 | 414 | 0 |
 | numpy | pilot pin | `61ae52f1aef6b3a4e2d62af9ea830cc24a7784bb` | 138 | 414 | 0 |
 | numpy | checked main | `c8fa8d8b9a58d4286e5d6d8865da6011c46d45cf` | 138 | 414 | 0 |

@@ -32,3 +32,9 @@ qa/run.sh browser /path/to/axe.min.js /tmp/sievary-axe.jsonl
 Open the printed loopback address in a standard graphical browser. Append `?qa-theme=light` or `?qa-theme=dark` to each route and select **Run accessibility audit**. Each activation appends a JSON line with the route, theme, viewport, violations, and rules needing manual review. Stop the QA server with Ctrl+C.
 
 The static command checks link destinations and validates markup. To also collect Nu's CSS diagnostics, run `vnu.jar` with `--format json` over the `.html` files in `dist/` without the `--filterpattern` flag.
+
+## Public site, December 17, 2026
+
+The project path is `/sievary/`. Build from the repository following the site README and run the static checks above. The final build had 85 pages, 1,703 internal links, no missing destinations, no Nu markup diagnostics with the CSS filter, and no Astro errors, warnings or hints.
+
+In LibreWolf, the 320 px and 390 px homepage previews kept the header, links and sieve within the viewport. On the desktop layout, searching for SV-0052 ranked its case first and opened the correct project path after the Pagefind base and weights were set. Axe 4.14.1 reported zero violations on the homepage, ledger and SV-0052 in light mode during review. Its contrast check left 20 chart labels and one partially obscured code token for manual review. This sample does not certify every page, theme or viewport.

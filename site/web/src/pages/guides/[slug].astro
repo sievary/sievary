@@ -20,7 +20,7 @@ const intake = guide.slug === "intake-form" ? loadYaml(content) as {
 ---
 <Base title={guide.title}>
   <article class="band tight guide">
-    <p><a href={`${base}/contribute/`}>Back to Contribute</a></p>
+    <p>{guide.slug === "review-queue" ? <a href={`${base}/ledger/`}>Back to the ledger</a> : <a href={`${base}/contribute/`}>Back to Contribute</a>}</p>
     <h1>{guide.title}</h1>
     {intake ? <div class="prose">
       <p>{intake.description}</p>

@@ -44,7 +44,7 @@ const project = projects[c.project];
         <div class="ident">
           <Grain id={c.id} verdict={c.restVerdict} size={44} sample />
           <div>
-            <p class="sid">{c.id}{c.calibration && <span class="cal"> · calibration case</span>}</p>
+            <p class="sid" data-pagefind-weight="10">{c.id}{c.calibration && <span class="cal"> · calibration case</span>}</p>
             <h1>{c.title}</h1>
           </div>
         </div>

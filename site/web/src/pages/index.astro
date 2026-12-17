@@ -7,7 +7,7 @@ import { candidates, counts } from "../lib/data";
 
 const n = counts();
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-// The furthest-along candidate whose current report passed G7 lint.
+// Prefer the weighted-window example while it is in owner review.
 const shown = candidates.find(c => c.id === "SV-0052" && c.owner_review_required && c.report) ?? candidates.filter((c) => c.report && c.status !== "rejected" && c.gates.G7?.status === "pass").sort((a, b) => b.restsAt - a.restsAt)[0];
 const replayed = shown?.gates.G8?.status === "pass";
 ---
@@ -16,8 +16,9 @@ const replayed = shown?.gates.G8?.status === "pass";
     <div>
       <h1>Which scientific software bugs hold up?</h1>
       <p class="lede">Sievary checks the calculation, the documented behavior and the proposed fix before a report reaches maintainers.
-        Of {n.total} submissions, {n.owner} await owner review, {n.inReview} need more work and {n.rejected} were rejected.
+        Of {n.total} submissions, {n.owner} await owner review, <a href={`${base}/guides/review-queue/`}>{n.inReview} need more work</a> and {n.rejected} were rejected.
         {n.approved > 0 && <> {n.approved} approved.</>} {n.forwarded} sent upstream.</p>
+      <p class="checks"><a href="https://github.com/sievary/sievary/actions/runs/50176173896">December 17 source builds</a> · All 57 reproduced failures passed after patching.</p>
       <p class="links"><a href={`${base}/ledger/`}>Browse the ledger</a> · <a href={`${base}/process/`}>How the gates work</a> · <a href={`${base}/contribute/`}>Submit a claim</a></p>
     </div>
   </section>
@@ -84,6 +85,7 @@ const replayed = shown?.gates.G8?.status === "pass";
   .copy a:focus-visible { outline-offset: 5px; }
   .report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: min(100%, 54rem); }
   .report .copy { max-width: none; }
-  .links { margin-top: 16px; }
+  .checks, .links { margin-top: 12px; }
+  .checks { font-size: var(--size-s); }
   @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
 </style>

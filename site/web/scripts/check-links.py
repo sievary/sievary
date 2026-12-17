@@ -10,10 +10,13 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.ids = set()
+        self.search_base = None
         self.links = set()
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attributes):
+        if tag == "pagefind-config":
+            self.search_base = dict(attributes).get("base-url")
         for attribute, value in attributes:
             if attribute == "id" and value:
                 self.ids.add(value)
@@ -34,6 +37,8 @@ def main():
     for path, page in pages.items():
         relative = path.relative_to(root).as_posix()
         url = "/sievary/" + relative.removesuffix("index.html")
+        if page.search_base != "/sievary/":
+            problems.append(f"{relative}: wrong Pagefind result base {page.search_base}")
         for link in sorted(page.links):
             parsed = urlsplit(urljoin(url, link))
             if parsed.scheme or parsed.netloc:

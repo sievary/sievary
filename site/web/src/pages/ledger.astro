@@ -3,20 +3,29 @@ import Base from "../layouts/Base.astro";
 import { GATES, STATUS_LABEL, candidates } from "../lib/data";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-const group = (s: string) => (s === "rejected" ? "rejected" : s === "forwarded" || s === "resolved" ? "sent" : "open");
+const group = (c: (typeof candidates)[number]) => {
+  if (c.calibration) return "calibration";
+  if (c.status === "awaiting_owner") return "owner";
+  if (c.status === "rejected") return "rejected";
+  if (c.status === "forwarded" || c.status === "resolved") return "sent";
+  return "open";
+};
 const latest = (c: (typeof candidates)[number]) => c.records.reduce((a, r) => (r.run_at > a ? r.run_at : a), "");
 const rows = [...candidates].sort((a, b) => a.id.localeCompare(b.id));
-const n = { all: rows.length, open: rows.filter((c) => group(c.status) === "open").length, rejected: rows.filter((c) => group(c.status) === "rejected").length, sent: rows.filter((c) => group(c.status) === "sent").length };
+const filters = [
+  ["all", "All"], ["owner", "Owner review"], ["open", "Needs work"],
+  ["rejected", "Rejected"], ["calibration", "Calibration"], ["sent", "Sent upstream"],
+].map(([value, label]) => ({
+  value, label, count: rows.filter((c) => value === "all" || group(c) === value).length,
+}));
 const projectsSeen = [...new Set(rows.map((c) => c.project))].sort();
-const zeros = (["open", "rejected", "sent"] as const).filter((g) => n[g] === 0);
-const emptyText: Record<string, string> = { open: "No open claims right now.", rejected: "No claim has been rejected yet.", sent: "Empty until the owner signs a claim." };
 const word: Record<string, string> = { pass: "passed", fail: "failed", inconclusive: "unresolved", pending: "not run", stale: "stale" };
 ---
 <Base title="Ledger" active="ledger" description="Every claim Sievary has received, including rejected ones, with where each one stands.">
   <section class="band tight">
     <div class="head">
-      <h1>Every claim, including the ones that failed</h1>
-      <p class="lede">A rejected claim stays here with the gate that stopped it and the evidence for that decision. Calibration cases are claims whose real outcome is already known upstream. They test the pipeline and are hidden from its reviewers.</p>
+      <h1>Review ledger</h1>
+      <p class="lede">Open a claim for the reproducer, evidence and decision at each gate. Calibration cases have known outcomes and are counted separately. <a href={`${base}/guides/review-queue/`}>Read the review of held claims</a>.</p>
     </div>
   </section>
 
@@ -24,26 +33,21 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
     <form class="filters" aria-label="Filter the ledger">
       <fieldset>
         <legend class="vh">Status</legend>
-        <label><input type="radio" name="status" value="all" checked /> All <span class="n">{n.all}</span></label>
-        <label><input type="radio" name="status" value="open" /> Open <span class="n">{n.open}</span></label>
-        <label><input type="radio" name="status" value="rejected" /> Rejected <span class="n">{n.rejected}</span></label>
-        <label><input type="radio" name="status" value="sent" /> Sent upstream <span class="n">{n.sent}</span></label>
-      </fieldset>
-      <fieldset>
-        <legend class="vh">Kind</legend>
-        <label><input type="checkbox" name="hide-cal" value="1" /> Hide calibration cases</label>
+        {filters.map(({value, label, count}) => (
+          <label><input type="radio" name="status" value={value} checked={value === "all"} disabled={!count} /> {label} <span class="n">{count}</span></label>
+        ))}
       </fieldset>
     </form>
 
     <div class="scroll">
-      <table data-zero={zeros.join(" ")}>
+      <table>
         <caption class="vh">Claims and where they stand</caption>
         <thead data-pagefind-ignore>
           <tr><th scope="col">Claim</th><th scope="col">Library</th><th scope="col">Gates</th><th scope="col">Status</th><th scope="col">Last run</th></tr>
         </thead>
         <tbody>
           {rows.map((c) => (
-            <tr data-group={group(c.status)} data-cal={c.calibration ? "1" : "0"}>
+            <tr data-group={group(c)}>
               <td class="claim" data-l="Claim">
                 <a href={`${base}/candidates/${c.slug}/`}><span class="sid">{c.id}</span> {c.title}</a>
                 {c.calibration && <span class="cal">Calibration case</span>}
@@ -61,7 +65,6 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
         </tbody>
       </table>
     </div>
-    {zeros.map((g) => <p class="empty" data-for={g}>{emptyText[g]}</p>)}
     <p class="projects">Projects so far: {projectsSeen.join(", ")}.</p>
   </div>
 </Base>
@@ -94,19 +97,14 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
   .status { white-space: nowrap; font-weight: 600; }
   .at { font-weight: 400; color: var(--muted); }
   .when { white-space: nowrap; color: var(--muted); }
-  .empty { display: none; padding: 24px 0; color: var(--muted); }
   .projects { margin-top: 16px; color: var(--muted); font-size: var(--size-s); }
 
+  label:has(input:disabled) { color: var(--muted); border-color: var(--rule); cursor: default; }
+  .ledger:has([value="owner"]:checked) tr[data-group]:not([data-group="owner"]),
   .ledger:has([value="open"]:checked) tr[data-group]:not([data-group="open"]),
   .ledger:has([value="rejected"]:checked) tr[data-group]:not([data-group="rejected"]),
   .ledger:has([value="sent"]:checked) tr[data-group]:not([data-group="sent"]),
-  .ledger:has([name="hide-cal"]:checked) tr[data-cal="1"] { display: none; }
-  .ledger:has([value="open"]:checked) .empty[data-for="open"],
-  .ledger:has([value="rejected"]:checked) .empty[data-for="rejected"],
-  .ledger:has([value="sent"]:checked) .empty[data-for="sent"] { display: block; }
-  .ledger:has([value="open"]:checked) table[data-zero~="open"],
-  .ledger:has([value="rejected"]:checked) table[data-zero~="rejected"],
-  .ledger:has([value="sent"]:checked) table[data-zero~="sent"] { display: none; }
+  .ledger:has([value="calibration"]:checked) tr[data-group]:not([data-group="calibration"]) { display: none; }
 
   @media (max-width: 760px) {
     thead { display: none; }

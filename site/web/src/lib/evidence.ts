@@ -17,7 +17,7 @@ export function facts(r: EvidenceRecord): Fact[] {
   switch (r.gate) {
     case "G1":
       return (["pinned", "main"] as const).flatMap((k) =>
-        x[k]?.commit ? [{ label: k === "pinned" ? "Pinned commit" : "Current main", value: `${String(x[k].commit).slice(0, 10)}: bug ${x[k].bug_present ? "present" : "absent"}`, code: false }] : [],
+        x[k]?.commit ? [{ label: k === "pinned" ? "Pinned commit" : "Main at replay", value: `${String(x[k].commit).slice(0, 10)}: bug ${x[k].bug_present ? "present" : "absent"}`, code: false }] : [],
       );
     case "G2":
       return [
