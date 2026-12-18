@@ -177,7 +177,7 @@ Everything else follows from that object: brass and steel for colour, the drawin
 - The header, content and footer share a 1240px limit and a gutter of at least 16px. Wide bands use 56px of vertical padding on each side, reduced to 32px on phones. Compact bands use 24px and 16px respectively.
 - **Home page.** At 68rem and above, the title and links sit beside the submission summary and test results. The legend sits above the sieve. Each row expands to fit its claims. Bars count submissions that passed every gate up to and including that row. A zero count leaves the track empty.
 - **Case pages.** The grain sits beside the claim ID so the title has the full line. The claim, reproducer, patch, report and evidence log sit beside a 20rem data sheet. The sheet moves below the evidence at 980px and stops sticking to the screen at heights up to 760px.
-- **Small screens.** Keep the brand and search together, with navigation on a second line at 32rem and below. Use gate codes with accessible names, short tallies and grains with larger touch targets. The ledger switches to stacked rows below 66rem. Reviewers and calibration cases have labelled fields when the tables would be too wide. Only long code blocks and source tables should scroll horizontally. Check the page down to 320px.
+- **Small screens.** Keep the gate and footer links at least 24px in each direction. Keep the brand and search together, with navigation on a second line at 32rem and below. Use gate codes with accessible names, short tallies and grains with larger touch targets. The ledger switches to stacked rows below 66rem. Reviewers and calibration cases have labelled fields when the tables would be too wide. Only long code blocks and source tables should scroll horizontally. Check the page down to 320px.
 
 ## Elevation & Depth
 
@@ -194,7 +194,7 @@ None. There are no shadows, no blur and no layered cards. Depth exists only insi
 - **The one motion.** On the first visit in a session at 961px or wider, grains fall from the lid to their measured positions (Motion `animate`, stiffness 120, damping 13, staggered 8ms). The stack shakes once sideways, like a sieve shaker. The page is complete before it starts.
 - Cross-document view transitions (280ms) carry the header between pages and morph a clicked grain into the case page's grain. Browsers without them simply navigate.
 - Hover changes stroke weight or underline thickness. Tooltips fade in over 120ms.
-- `prefers-reduced-motion` disables the drop, shake and page transitions.
+- `prefers-reduced-motion` disables the drop, shake, tooltip fade and page transitions.
 - No fade-and-slide-up entrances, scroll-triggered reveals, parallax or cursor effects.
 
 ## Voice & Content Strategy

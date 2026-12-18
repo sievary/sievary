@@ -34,8 +34,10 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
   .strip a:focus-visible { outline-offset: 4px; }
   @media (max-width: 54rem) {
     .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .strip { gap: 6px; }
-    .strip a { gap: 6px; justify-items: center; padding-top: 4px; }
+    /* Keep the gap inside each link so the entire row is tappable. */
+    .strip { gap: 0; margin-inline: -3px; }
+    .strip a { gap: 6px; justify-items: center; padding: 4px 3px 0; }
+    .strip a:focus-visible { outline-offset: 1px; }
     .cell { width: 100%; }
     .here .cell { outline-offset: 1px; }
   }

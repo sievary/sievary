@@ -112,7 +112,8 @@
     .top nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; gap: 4px 12px; font-size: 1rem; }
     .top pagefind-modal-trigger { grid-row: 1; grid-column: 2; }
   }
-  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 28px; border-top: 1px solid var(--rule); background: var(--paper); color: var(--muted); font-size: var(--size-s); }
+  .foot { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px 24px; padding-block: 28px; border-top: 1px solid var(--rule); background: var(--paper); color: var(--muted); font-size: var(--size-s); }
+  .foot > a, .foot summary { padding-block: 5px; }
   .foot details { max-width: min(100%, 56ch); }
   .foot details[open] p { margin-top: 8px; }
   @media (max-width: 32rem) {
@@ -211,8 +212,8 @@
     width: max-content; max-width: min(21rem, 78vw); display: grid; gap: 4px; padding: 8px 12px;
     background: var(--ink); color: var(--paper); border-radius: var(--radius); text-align: left;
     font-size: var(--size-s); line-height: 1.35; opacity: 0; pointer-events: none; z-index: 5;
-    transition: opacity 120ms, translate 120ms;
   }
+  @media (prefers-reduced-motion: no-preference) { .grain .tip { transition: opacity 120ms; } }
   .grain .tip-id { font-weight: 800; }
   .grain .tip-title { font-weight: 600; }
   .grain .tip-note { opacity: 0.78; }

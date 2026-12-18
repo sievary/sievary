@@ -4,6 +4,7 @@
 
 Checked a local build in a standard LibreWolf window. A manual preview used frames at 320, 375, 430, 513, 660, 768, 865, 930, 1024, 1056, 1088, 1280 and 1440 CSS pixels. All ten sampled routes fit the viewport at every width. The sample included home, ledger, process, contribute, SV-0003, SV-0052, SV-0069, the review queue, the target registry and the missing-page screen. Long source lines and wide reference tables can scroll inside their own regions.
 
+- In a second pass, Chromium and LibreWolf displayed home and SV-0052 in both themes at 320, 360, 390, 768, 1024, 1440 and 1920px. All 56 layouts fit their frames. Gate links and footer controls measured at least 24px in both dimensions, including when a scrollbar reduced the available width.
 - The chart's count and percentage labels had no intersecting text boxes after the change. At 320px the MDASH counts of 55 and 99 were legible separately.
 - At phone widths, the Rejected filter opened a list beginning with SV-0003 and its G4 link jumped to prior-art evidence. Searching for `boxcar` at 375px opened SV-0052.
 - Axe 4.14.1 reported zero violations in 12 scans of the homepage, ledger, SV-0052, process, contribute and review queue in light and dark themes. The checker left SVG labels and a long code token for manual contrast review. The chart text has contrast ratios of 21.0 and 16.45 against the two backgrounds. The token has ratios of 6.8 and 9.54 against the code background. These checks cover the sampled pages and interactions.
