@@ -37,12 +37,15 @@ const intake = guide.slug === "intake-form" ? loadYaml(content) as {
 </Base>
 
 <style>
-  .guide { max-width: 78ch; }
+  .guide { max-width: calc(48rem + 2 * var(--gutter)); margin-inline: auto; }
+  .guide :global(ul), .guide :global(ol) { padding-left: 1.4em; }
+  .guide :global(li + li), .guide :global(li > ul) { margin-top: 10px; }
   .guide h1 { margin-block: 16px 24px; }
   .prose { display: grid; gap: 16px; }
   .prose :global(h2) { margin-top: 24px; }
   .prose :global(table) { display: block; overflow-x: auto; border-collapse: collapse; }
-  .prose :global(th), .prose :global(td) { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: left; }
-  .guide :global(pre) { overflow-x: auto; padding: 16px 16px; }
-  .prompts { display: grid; gap: 12px; padding-left: 1.4em; }
+  .prose :global(th), .prose :global(td) { min-width: 7rem; overflow-wrap: normal; padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: left; }
+  .guide :global(pre) { overflow-x: auto; padding: 16px; background: var(--tint) !important; border-radius: var(--radius); font-size: var(--size-s); }
+  .prose :global(code) { overflow-wrap: anywhere; }
+  .prompts strong { display: block; margin-bottom: 4px; }
 </style>

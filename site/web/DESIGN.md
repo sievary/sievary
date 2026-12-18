@@ -153,7 +153,7 @@ Everything else follows from that object: brass and steel for colour, the drawin
 - **Brass** `#D6A83E` is the colour of a test-sieve frame. It appears as material (frame walls, the lid, the pan floor), as the "passed" fill, and as the selection colour. It is never a gradient, a glow or text colour.
 - **Brass pale** `#F6E7BF` marks the correct value next to a wrong one, and the floor of the pan.
 - **Steel** `#8D969B` and **rule** `#D9DEE1` are for wire, borders and dividers. **Muted** `#51585C` is secondary text and passes 7:1 on white.
-- **Tint** `#F1F3F4` is the only background besides paper: code blocks, the footer, one alternating band.
+- **Tint** `#F1F3F4` separates code blocks, search results on hover and empty bar tracks from paper.
 - **States are fills, not hues.** Retained is solid ink, unresolved is ink hatching at 45°, waiting is open paper and passed is brass. All four work in greyscale and for colour-blind readers.
 - Red and green appear only inside code diffs, where readers expect them.
 - **Dark theme** is the same drawing at night: paper `#121314`, ink `#F1F1EF`, brass a step darker so black lines on it still read.
@@ -164,7 +164,7 @@ Everything else follows from that object: brass and steel for colour, the drawin
 - Atkinson Hyperlegible Mono is used **only for code**: reproducers, diffs, function names, hashes, commit ids. It is never used for labels, eyebrows or figures.
 - Figures use tabular numerals in the text face, so columns align without switching to mono.
 - **Sizes.**
-  - Titles: 52px on desktop, 34px on phones.
+  - Page titles use 52px on desktop, 44px at intermediate widths and 34px on phones. Long case titles use 36px, 32px and 28px.
   - Section heads: 22px.
   - Body: 17px.
   - Small: 14px, and nothing smaller than 13px.
@@ -174,18 +174,10 @@ Everything else follows from that object: brass and steel for colour, the drawin
 
 ## Layout
 
-- Content sits within 1240px, with a gutter of at least 16px.
-- Bands are 56px tall on desktop and 40px on phones.
-- **Home page.** A modest title and one paragraph of lede, then the stack, which fits the first screen on a laptop at 1440×900. Each sieve row has three parts:
-  - a label column with the gate code and name;
-  - the frame (left wall, bed, right wall);
-  - a tally column with a bar and "n of N through".
-- **Case pages.** A title row, then the ten-cell gate strip. Below that is a main column (claim, reproducer, patch, report, evidence log) and a 20rem sticky side column. The side column is a boxed form, like the header of a lab test sheet.
-- **Phones.** Phones get their own composition, not a squeezed desktop:
-  - Stack rows keep all three parts, with short labels and "11/16" tallies.
-  - Grain numbers hide, and each grain becomes a link straight to its case.
-  - Tables become stacked rows.
-  - No page scrolls sideways at 360px.
+- The header, content and footer share a 1240px limit and a gutter of at least 16px. Wide bands use 56px of vertical padding on each side, reduced to 32px on phones. Compact bands use 24px and 16px respectively.
+- **Home page.** At 68rem and above, the title and links sit beside the submission summary and test results. The legend sits above the sieve. Each row expands to fit its claims. Bars count submissions that passed every gate up to and including that row. A zero count leaves the track empty.
+- **Case pages.** The grain sits beside the claim ID so the title has the full line. The claim, reproducer, patch, report and evidence log sit beside a 20rem data sheet. The sheet moves below the evidence at 980px and stops sticking to the screen at heights up to 760px.
+- **Small screens.** Keep the brand and search together, with navigation on a second line at 32rem and below. Use gate codes with accessible names, short tallies and grains with larger touch targets. The ledger switches to stacked rows below 66rem. Reviewers and calibration cases have labelled fields when the tables would be too wide. Only long code blocks and source tables should scroll horizontally. Check the page down to 320px.
 
 ## Elevation & Depth
 
@@ -199,10 +191,10 @@ None. There are no shadows, no blur and no layered cards. Depth exists only insi
 
 ## Motion & Micro-interaction
 
-- **The one motion.** On the first visit of a session, grains fall from the lid to the gate where they rest on spring physics (Motion `animate`, stiffness 120, damping 13, staggered 50ms). The stack shakes once sideways, like a sieve shaker. The page is complete before it starts.
+- **The one motion.** On the first visit in a session at 961px or wider, grains fall from the lid to their measured positions (Motion `animate`, stiffness 120, damping 13, staggered 8ms). The stack shakes once sideways, like a sieve shaker. The page is complete before it starts.
 - Cross-document view transitions (280ms) carry the header between pages and morph a clicked grain into the case page's grain. Browsers without them simply navigate.
-- Hover changes stroke weight or underline thickness, in 120ms.
-- `prefers-reduced-motion` turns off all three.
+- Hover changes stroke weight or underline thickness. Tooltips fade in over 120ms.
+- `prefers-reduced-motion` disables the drop, shake and page transitions.
 - No fade-and-slide-up entrances, scroll-triggered reveals, parallax or cursor effects.
 
 ## Voice & Content Strategy
@@ -221,13 +213,13 @@ None. There are no shadows, no blur and no layered cards. Depth exists only insi
 ## Components
 
 - **Sieve frame** (`@src/components/SieveStack.astro`). It has three columns: label, frame and tally.
-  - Frame walls are 16px of brass with ink hatching at 45°.
+  - Frame walls use brass with 45° ink hatching. They narrow from 16px to 9px at 760px.
   - The bed is paper with the woven-wire pattern along its floor. The pattern's pitch and wire radius shrink from G0 to G9.
-- **Grain** (`@src/components/Grain.astro`). An SVG polygon filled by state. Its tooltip opens on hover and on keyboard focus, and uses CSS anchor positioning with `position-try` fallbacks where supported.
-- **Gate strip** (`@src/components/GateStrip.astro`). Ten cells in the grain fills. The resting gate gets a 2px outline.
+- **Grain** (`@src/components/Grain.astro`). An SVG polygon filled by state. Its tooltip opens on hover and keyboard focus. At 960px and below it spans the sieve row to stay within the page.
+- **Gate strip** (`@src/components/GateStrip.astro`). Ten cells in the grain fills. The resting gate gets a 2px outline. At 54rem and below the full gate names remain available to screen readers while the codes stay visible.
 - **Boxed form.** A 2px ink frame with 1px ink rules between fields. Field labels are 14px muted text in sentence case.
 - **Value pair.** "The library returns" next to "The claim says it should return". The expected value sits on brass pale.
-- **Charts.** Observable Plot is rendered to static SVG at build time. Each chart has one log or linear scale, direct labels and a finding as its heading. A wide and a narrow version swap at a 620px container width.
+- **Charts.** Observable Plot is rendered to static SVG at build time. Each chart has one log or linear scale, direct labels and a finding as its heading. The study chart aligns percentages in a separate column above a 620px container width. At narrower widths the percentages sit with the study names below each row. Keep the fixed and sent counts distinct on the log scale.
 - **Code.** Shiki runs at build time with two custom themes, switched by `light-dark()`.
 
 ## Do's and Don'ts

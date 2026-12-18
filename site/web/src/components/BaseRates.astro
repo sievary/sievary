@@ -10,28 +10,31 @@ const efforts = [
 ] as const;
 
 const rows = efforts.flatMap((e) => e.stages.map(([stage, n]: readonly [string, number]) => ({ effort: e.short, stage, n })));
-const pct = (e: (typeof efforts)[number]) => ((e.stages[2][1] / e.stages[0][1]) * 100).toFixed(e.stages[2][1] / e.stages[0][1] < 0.01 ? 1 : 1);
+const pct = (e: (typeof efforts)[number]) => ((e.stages[2][1] / e.stages[0][1]) * 100).toFixed(1);
 
 function chart(width: number, narrow: boolean) {
+  // The two smaller studies have nearly coincident "fixed" and "sent" counts on the log scale.
+  const counts = { x: "n", y: "effort", text: (d: (typeof rows)[number]) => d.n.toLocaleString("en-US"), dy: -17, fill: "currentColor", fontWeight: 600 };
   return render({
     width,
     height: narrow ? 300 : 250,
-    marginLeft: narrow ? 8 : 150,
-    marginRight: narrow ? 14 : 110,
+    marginLeft: narrow ? 12 : 150,
+    marginRight: narrow ? 24 : 128,
     marginTop: narrow ? 26 : 30,
     marginBottom: 36,
-    style: { fontFamily: "var(--text)", fontVariantNumeric: "tabular-nums", fontSize: narrow ? "13px" : "14px", background: "transparent", color: "currentColor", overflow: "visible" },
+    style: { fontFamily: "var(--text)", fontVariantNumeric: "tabular-nums", fontSize: narrow ? "17px" : "18px", background: "transparent", color: "currentColor", overflow: "visible" },
     x: { type: "log", domain: [1, 60000], label: null, ticks: [1, 10, 100, 1000, 10000], tickFormat: (d: number) => d.toLocaleString("en-US") },
     y: { domain: efforts.map((e) => e.short), label: null, axis: narrow ? null : "left", padding: 0.6, tickSize: 0 },
     marks: [
       Plot.gridX([1, 10, 100, 1000, 10000], { stroke: "currentColor", strokeOpacity: 0.14 }),
       Plot.link(efforts, { x1: (e) => e.stages[2][1], x2: (e) => e.stages[0][1], y1: "short", y2: "short", stroke: "currentColor", strokeWidth: 1.5 }),
       Plot.dot(rows, { x: "n", y: "effort", r: 5.5, fill: (d) => (d.stage === "Fixed" ? "var(--brass)" : d.stage === "Sent" ? "var(--paper)" : "currentColor"), stroke: "currentColor", strokeWidth: 1.5 }),
-      Plot.text(rows, { x: "n", y: "effort", text: (d) => `${d.n.toLocaleString("en-US")}`, dy: -14, fill: "currentColor", fontWeight: 600 }),
+      Plot.text(rows.filter(d => d.stage !== "Fixed"), counts),
+      Plot.text(rows.filter(d => d.stage === "Fixed"), { ...counts, dx: narrow ? -7 : 0 }),
       // Phones: the share goes into the name line under each row, since there is no room right of the largest dot.
       ...(narrow
-        ? [Plot.text(efforts, { x: 1, y: "short", text: (e) => `${e.short}, ${pct(e)}% fixed`, dy: 18, textAnchor: "start", fill: "currentColor" })]
-        : [Plot.text(efforts, { x: (e) => e.stages[0][1], y: "short", text: (e) => `${pct(e)}% fixed`, dx: 14, textAnchor: "start", fill: "currentColor", fontWeight: 700 })]),
+        ? [Plot.text(efforts, { x: 1, y: "short", text: (e) => `${e.short}, ${pct(e)}% fixed`, dy: 23, textAnchor: "start", fill: "currentColor" })]
+        : [Plot.text(efforts, { x: 60000, y: "short", text: (e) => `${pct(e)}% fixed`, dx: 20, textAnchor: "start", fill: "currentColor", fontWeight: 700 })]),
     ],
   });
 }
@@ -41,7 +44,7 @@ function chart(width: number, narrow: boolean) {
     <Fragment set:html={chart(860, false)} />
   </div>
   <div class="rates-chart narrow" aria-hidden="true">
-    <Fragment set:html={chart(380, true)} />
+    <Fragment set:html={chart(372, true)} />
   </div>
   <div class="vh"><table>
     <caption>Findings by study and outcome</caption>
@@ -56,7 +59,7 @@ function chart(width: number, narrow: boolean) {
     <span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor" /></svg> flagged by agents</span>
     <span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--paper)" stroke="currentColor" stroke-width="1.5" /></svg> sent to maintainers</span>
     <span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--brass)" stroke="currentColor" stroke-width="1.5" /></svg> fixed upstream</span>
-    <span class="src">Percent: fixed as a share of flagged. Sources:{" "}
+    <span class="src">Percentages show the share of flagged issues fixed upstream. See{" "}
       {efforts.map((e, i) => <>{i > 0 && ", "}<a href={e.url}>{e.short}</a></>)}.
       Two of the three are security programs. The property-based testing study is the closest to Sievary’s scope, and its authors chose which five reports to send, so its rate shows selection rather than validity.</span>
   </figcaption>
@@ -67,10 +70,10 @@ function chart(width: number, narrow: boolean) {
   .rates-chart.narrow { display: none; }
   @container rates (max-width: 620px) {
     .rates-chart.wide { display: none; }
-    .rates-chart.narrow { display: block; }
+    .rates-chart.narrow { display: block; max-width: 28rem; margin-inline: auto; }
   }
   .rates { container: rates / inline-size; }
-  figcaption { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; font-size: var(--step--1); }
+  figcaption { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; font-size: var(--size-s); }
   .key { display: inline-flex; align-items: center; gap: 8px; }
   .src { flex-basis: 100%; color: var(--muted); }
   .src a:focus-visible { outline-offset: 3px; }

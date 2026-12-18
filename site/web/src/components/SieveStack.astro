@@ -11,15 +11,17 @@ const rows = GATES.map((g, i) => {
   return { ...g, i, resting, through, pitch: +(30 - i * 2.6).toFixed(1), wire: +(3.1 - i * 0.2).toFixed(2) };
 });
 const pan = candidates.filter((c) => c.restsAt >= GATES.length);
-const verdictWord: Record<string, string> = { fail: "Retained", inconclusive: "Unresolved", pending: "Waiting", stale: "Stale", pass: "Through" };
+const verdictWord: Record<string, string> = { fail: "Failed", inconclusive: "Unresolved", pending: "Waiting", stale: "Stale", pass: "Through" };
 
 ---
 <figure class="stack-figure" aria-labelledby="stack-caption">
   <figcaption id="stack-caption">
-    <span>Each shape links to a submission at the gate where it stopped. The bars count submissions that passed every gate through that row. The <a href={`${base}/process/`}>{all.length - total} calibration cases</a> are counted separately.</span>
-    <span class="key"><Grain sample verdict="fail" /> Rejected</span>
-    <span class="key"><Grain sample verdict="inconclusive" /> Unresolved</span>
-    <span class="key"><Grain sample verdict="pending" /> Waiting</span>
+    <span class="stack-help">Select a shape to open a claim. Each bar counts claims that passed this <a href={`${base}/process/`}>gate</a> and every earlier one. The <a href={`${base}/process/#calibration-results`}>{all.length - total} calibration cases</a> are separate.</span>
+    <span class="stack-key">
+      <span class="key"><Grain sample verdict="fail" /> Rejected</span>
+      <span class="key"><Grain sample verdict="inconclusive" /> Unresolved</span>
+      <span class="key"><Grain sample verdict="pending" /> Waiting</span>
+    </span>
   </figcaption>
   <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
     <defs>
@@ -36,7 +38,7 @@ const verdictWord: Record<string, string> = { fail: "Retained", inconclusive: "U
   <div class="stack" role="list">
     <div class="lid" aria-hidden="true"><span class="knob"></span></div>
     {rows.map((r) => (
-      <div class="sieve" role="listitem"  data-gate={r.code}>
+      <div class="sieve" role="listitem" data-gate={r.code}>
         <div class="tag"><span class="code">{r.code}</span> <span class="name">{r.name}</span></div>
         <div class="frame">
           <span class="wall hatch" aria-hidden="true"></span>
@@ -48,7 +50,6 @@ const verdictWord: Record<string, string> = { fail: "Retained", inconclusive: "U
                   id={c.id}
                   title={c.title}
                   verdict={c.restVerdict}
-                  drop={r.i}
                   note={`${verdictWord[c.restVerdict] ?? c.restVerdict} at ${r.code} ${r.name.toLowerCase()}. ${STATUS_LABEL[c.status] ?? c.status}.`}
                 />
               ))}
@@ -58,26 +59,26 @@ const verdictWord: Record<string, string> = { fail: "Retained", inconclusive: "U
           <span class="wall hatch" aria-hidden="true"></span>
         </div>
         <div class="tally">
-          <span class="bar" style={`--share:${total ? r.through / total : 0}`}></span>
+          <span class="track">{r.through > 0 && <span class="bar" style={`--share:${r.through / total}`}></span>}</span>
           <span class="num"><span class="long">{r.through} of {total} through</span><span class="short" aria-hidden="true">{r.through}/{total}</span></span>
         </div>
       </div>
     ))}
-    <div class="sieve pan" role="listitem" style={`--i:${GATES.length}`}>
-      <div class="tag"><span class="code">Pan</span> <span class="name">Owner approved</span></div>
+    <div class="sieve pan" role="listitem">
+      <div class="tag"><span class="code">Pan</span> <span class="name">Approved</span></div>
       <div class="frame">
         <span class="wall hatch" aria-hidden="true"></span>
         <div class="bed">
           <span class="floor" aria-hidden="true"></span>
           <div class="grains">
             {pan.length === 0 ? <span class="empty">Empty until a claim passes all ten gates.</span> : pan.map((c) => (
-              <Grain href={`${base}/candidates/${c.slug}/`} id={c.id} title={c.title} verdict="pass" drop={GATES.length} note={`${STATUS_LABEL[c.status] ?? c.status}.`} />
+              <Grain href={`${base}/candidates/${c.slug}/`} id={c.id} title={c.title} verdict="pass" note={`${STATUS_LABEL[c.status] ?? c.status}.`} />
             ))}
           </div>
         </div>
         <span class="wall hatch" aria-hidden="true"></span>
       </div>
-      <div class="tally"><span class="num">{pan.length} approved</span></div>
+      <div class="tally"><span class="num">{pan.length}<span class="long"> approved</span></span></div>
     </div>
   </div>
 </figure>
@@ -88,14 +89,15 @@ const verdictWord: Record<string, string> = { fail: "Retained", inconclusive: "U
   // while the stack shakes once, like a sieve shaker. The page is complete without it.
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stack = document.querySelector<HTMLElement>(".stack");
-  if (stack && !reduce && !sessionStorage.getItem("sv-dropped")) {
+  if (stack && !reduce && matchMedia("(min-width: 961px)").matches && !sessionStorage.getItem("sv-dropped")) {
     sessionStorage.setItem("sv-dropped", "1");
-    const row = stack.querySelector<HTMLElement>(".sieve")?.offsetHeight ?? 40;
+    const top = stack.getBoundingClientRect().top;
     const grains = [...stack.querySelectorAll<HTMLElement>(".grain:not(.sample)")];
-    for (const g of grains) g.style.transform = `translateY(${-(Number(g.dataset.drop) + 1) * row}px)`;
+    const start = grains.map((g) => top - g.getBoundingClientRect().top);
     animate(stack, { x: [0, -3, 3, -2, 2, -1, 0] }, { duration: 1.1, ease: "easeInOut" });
     grains.forEach((g, k) =>
-      animate(g, { y: [-(Number(g.dataset.drop) + 1) * row, 0] }, { type: "spring", stiffness: 120, damping: 13, delay: k * 0.008 }),
+      animate(g, { y: [start[k], 0] }, { type: "spring", stiffness: 120, damping: 13, delay: k * 0.008 })
+        .then(() => g.style.removeProperty("transform")),
     );
   }
 </script>

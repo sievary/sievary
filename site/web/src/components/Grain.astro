@@ -9,11 +9,10 @@ interface Props {
   href?: string;
   title?: string;
   note?: string;
-  drop?: number;
   sample?: boolean;
   size?: number;
 }
-const { verdict, id = "sample", href, title, note, drop = 0, sample = false, size = 26 } = Astro.props;
+const { verdict, id = "sample", href, title, note, sample = false, size = 26 } = Astro.props;
 const r = seeded(id + verdict);
 const n = 7 + Math.floor(r() * 3);
 const pts = Array.from({ length: n }, (_, k) => {
@@ -28,7 +27,6 @@ const Tag = href ? "a" : "span";
   class:list={["grain", { sample }]}
   href={href}
   data-verdict={verdict}
-  data-drop={drop}
   style={vt ? `view-transition-name:${vt}` : undefined}
   aria-label={href ? `${id}: ${title}. ${note}` : undefined}
 >

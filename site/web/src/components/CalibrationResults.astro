@@ -21,7 +21,7 @@ const refuted = calibration?.summary.known_false;
         ? `${gate} rejected ${refuted[gate].rejected} of ${refuted[gate].decided} refuted claims with a decision. ${refuted[gate].undecided} had no decision.`
         : `${gate} has no decisive result for the ${refuted.total} refuted claims.`}</li>)}
     </ul>
-    <div class="results-scroll" role="region" aria-label="Calibration case results" tabindex="0">
+    <div class="results">
       <table>
         <caption>Discrepancies are measured against the submitter’s proposed answer.</caption>
         <thead><tr>
@@ -35,9 +35,9 @@ const refuted = calibration?.summary.known_false;
             <td>{/^https?:\/\//i.test(row.source)
               ? <a href={row.source}>{labels[row.known_outcome] ?? row.known_outcome}</a>
               : labels[row.known_outcome] ?? row.known_outcome}</td>
-            <td>{discrepancy(row.pinned_differs)}</td><td>{discrepancy(row.main_differs)}</td>
-            {(["G1", "G2", "G3"] as const).map((gate) => <td>{verdict[row.gates[gate]] ?? row.gates[gate]}</td>)}
-            <td>{STATUS_LABEL[row.status] ?? row.status}</td>
+            <td data-label="Pin differs">{discrepancy(row.pinned_differs)}</td><td data-label="Main differs">{discrepancy(row.main_differs)}</td>
+            {(["G1", "G2", "G3"] as const).map((gate) => <td data-label={gate}>{verdict[row.gates[gate]] ?? row.gates[gate]}</td>)}
+            <td data-label="Pipeline">{STATUS_LABEL[row.status] ?? row.status}</td>
           </tr>)}
         </tbody>
       </table>
@@ -49,9 +49,20 @@ const refuted = calibration?.summary.known_false;
   h2 { margin-bottom: 8px; }
   .totals { padding-inline-start: 1.35em; margin-block: 16px; }
   .totals li + li { margin-top: 4px; }
-  .results-scroll { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; min-width: 43rem; }
+  p, .totals { max-width: 46rem; }
+  table { border-collapse: collapse; width: 100%; overflow-wrap: normal; }
   caption { text-align: left; color: var(--muted); padding-bottom: 8px; }
   th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   thead th { border-bottom: 2px solid var(--ink); }
+  tbody th { white-space: nowrap; }
+  @media (width < 61rem) {
+    table, tbody, caption { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; border-top: 2px solid var(--ink); }
+    tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+    tbody th, tbody td { display: block; padding: 0; border: none; }
+    td[data-label] { font-size: 1rem; }
+    td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: var(--size-s); }
+  }
+  @media (max-width: 43rem) { tbody { grid-template-columns: minmax(0, 1fr); } }
 </style>

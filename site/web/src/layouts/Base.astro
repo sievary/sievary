@@ -7,9 +7,10 @@ import Mark from "../components/Mark.astro";
 interface Props {
   title: string;
   description?: string;
+  noindex?: boolean;
   active?: "home" | "ledger" | "process" | "contribute";
 }
-const { title, description = "Claimed bugs in scientific Python libraries, checked by a pipeline before any maintainer sees them.", active } = Astro.props;
+const { title, noindex = false, description = "Claimed bugs in scientific Python libraries, checked by a pipeline before any maintainer sees them.", active } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const nav = [
   { href: `${base}/ledger/`, label: "Ledger", key: "ledger" },
@@ -23,7 +24,7 @@ const pageTitle = active === "home" ? "Sievary" : `${title} · Sievary`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
@@ -49,10 +50,10 @@ const pageTitle = active === "home" ? "Sievary" : `${title} · Sievary`;
       <a class="brand" href={`${base}/`} aria-label="Sievary home"><Mark /><span>Sievary</span></a>
       <nav aria-label="Main">
         {nav.map((n) => <a href={n.href} aria-current={active === n.key ? "page" : undefined}>{n.label}</a>)}
-        <pagefind-modal-trigger placeholder="Search" compact hide-shortcut></pagefind-modal-trigger>
       </nav>
+      <pagefind-modal-trigger placeholder="Search" compact hide-shortcut></pagefind-modal-trigger>
     </header>
-    <main id="main" tabindex="-1" data-pagefind-body>
+    <main id="main" tabindex="-1" data-pagefind-body={noindex ? undefined : ""}>
       <pagefind-modal reset-on-close data-pagefind-ignore></pagefind-modal>
       <slot />
     </main>

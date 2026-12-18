@@ -46,22 +46,26 @@ const docs = [
     <div class="matrix-wrap">
       <h2>What each reviewer is shown</h2>
       <p class="note">Reviewers run in a sandbox that hides every other copy of the claim on the machine, and they start without the owner’s own tools, settings or instructions. Only the prior-art search at G4 reaches the web.</p>
+      <div class="key">
+        <span><span class="cell" data-sees="1" aria-hidden="true"></span>Shown</span>
+        <span><span class="cell" data-sees="0" aria-hidden="true"></span>Hidden</span>
+      </div>
       <div class="scroll">
         <table class="matrix">
           <thead data-pagefind-ignore>
-            <tr><th scope="col"><span class="vh">Reviewer</span></th>{items.map((i) => <th scope="col">{i}</th>)}</tr>
+            <tr><th scope="col">Reviewer</th>{items.map((i) => <th scope="col">{i}</th>)}</tr>
           </thead>
           <tbody>
             {who.map((w) => (
               <tr>
                 <th scope="row"><span class="g">{w.gate}</span> {w.role} <span class="run">{w.run}</span></th>
-                {w.sees.map((s, k) => <td data-sees={s}><span class="cell" aria-hidden="true"></span><span class="vh">{s ? "shown" : "hidden"}: {items[k]}</span></td>)}
+                {w.sees.map((s, k) => <td data-sees={s}><span class="cell" aria-hidden="true"></span><span class="vh">{s ? "shown" : "hidden"}</span><span class="item" aria-hidden="true">{items[k]}</span></td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="key"><span class="cell" data-sees="1"></span> shown <span class="cell" data-sees="0"></span> hidden. G0, G1 and the test run at G6 are scripts and decide nothing by judgment; anyone can rerun them and must get the same result. At G2 the models only derive a value. A fixed comparator decides whether it matches the claim or the library, under the tolerance the claim declares.</p>
+      <p class="note">Scripts handle G0, G1 and the test run at G6. Anyone can rerun them. At G2, the models derive a value. A fixed comparator checks it against the claim and the library using the tolerance the claim declares.</p>
     </div>
   </section>
 
@@ -86,9 +90,11 @@ const docs = [
 <style>
   .head h1 { max-width: 20ch; }
   .note { color: var(--muted); margin: 8px 0 16px; max-width: var(--measure); }
-  .matrix { border-collapse: collapse; min-width: 720px; width: 100%; }
-  .matrix thead th { font-size: var(--size-s); font-weight: 600; text-align: center; vertical-align: bottom; padding: 0 8px 8px; width: 11%; border-bottom: 2px solid var(--ink); }
-  .matrix tbody th { text-align: left; font-weight: 600; padding: 8px 16px 8px 0; white-space: nowrap; }
+  .matrix { border-collapse: collapse; table-layout: fixed; width: 100%; overflow-wrap: normal; }
+  .matrix .item { display: none; }
+  .matrix thead th { font-size: var(--size-s); font-weight: 600; text-align: center; vertical-align: bottom; padding: 0 6px 8px; border-bottom: 2px solid var(--ink); text-wrap: balance; }
+  .matrix thead th:first-child { width: 30%; text-align: left; padding-left: 0; }
+  .matrix tbody th { text-align: left; font-weight: 600; padding: 8px 16px 8px 0; }
   .matrix .g { font-weight: 800; margin-right: 4px; }
   .matrix .run { font-weight: 400; color: var(--muted); margin-left: 4px; }
   .matrix td { text-align: center; padding: 8px 8px; }
@@ -98,8 +104,20 @@ const docs = [
   [data-sees="1"] .cell, .cell[data-sees="1"] { background: var(--brass); }
   [data-sees="0"] .cell, .cell[data-sees="0"] { position: relative; background: var(--paper); }
   [data-sees="0"] .cell::before, .cell[data-sees="0"]::before { content: ""; position: absolute; inset: 0; background: var(--ink); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10L10 0' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-  .key { margin-top: 12px; font-size: var(--size-s); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: var(--measure); }
+  .key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 16px; font-size: var(--size-s); }
+  .key > span { display: inline-flex; align-items: center; gap: 6px; }
   .key .cell { width: 14px; height: 14px; }
+  @media (width < 58rem) {
+    .matrix, .matrix tbody { display: block; }
+    .matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .matrix tbody { border-top: 2px solid var(--ink); }
+    .matrix tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 14px 0; }
+    .matrix tbody th { grid-column: 1 / -1; padding: 0; }
+    .matrix td { display: flex; align-items: center; gap: 6px; padding: 0; text-align: left; font-size: var(--size-s); line-height: 1.3; }
+    .matrix .cell { width: 14px; height: 14px; flex: none; }
+    .matrix .item { display: inline; }
+  }
+  @media (max-width: 36rem) { .matrix tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   .docs { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 48px; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-inline: auto; }
   .docs > * { margin: 0; max-width: none; }
@@ -116,10 +134,12 @@ const docs = [
   .prose :global(h3) { margin-top: 16px; }
   .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; display: grid; gap: 8px; }
   .prose :global(table) { border-collapse: collapse; font-size: var(--size-s); display: block; overflow-x: auto; }
-  .prose :global(th), .prose :global(td) { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .prose :global(th), .prose :global(td) { min-width: 7rem; overflow-wrap: normal; text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   .prose :global(th) { border-bottom: 2px solid var(--ink); }
   .prose :global(pre) { background: var(--tint) !important; padding: 12px 16px; overflow-x: auto; font-size: 0.875rem; border-radius: var(--radius); }
   .prose :global(code) { overflow-wrap: anywhere; }
+  .prose :global(pre code) { overflow-wrap: normal; }
+  .prose :global(li > ul), .prose :global(li > ol) { margin-top: 8px; }
   .prose :global(blockquote) { margin-left: 1.25rem; font-style: italic; }
   @media (max-width: 900px) { .docs { grid-template-columns: minmax(0, 1fr); } .toc { position: static; display: flex; flex-wrap: wrap; gap: 8px 16px; } }
 </style>

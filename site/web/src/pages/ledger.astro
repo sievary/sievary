@@ -18,7 +18,7 @@ const filters = [
   ["rejected", "Rejected"], ["calibration", "Calibration"], ["sent", "Sent upstream"],
 ].map(([value, label]) => ({
   value, label, count: rows.filter((c) => value === "all" || group(c) === value).length,
-}));
+})).filter(({ count }) => count > 0);
 const projectsSeen = [...new Set(rows.map((c) => c.project))].sort();
 const word: Record<string, string> = { pass: "passed", fail: "failed", inconclusive: "unresolved", pending: "not run", stale: "stale" };
 ---
@@ -26,7 +26,7 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
   <section class="band tight">
     <div class="head">
       <h1>Review ledger</h1>
-      <p class="lede">Open a claim for the reproducer, evidence and decision at each gate. Calibration cases have known outcomes and are counted separately. <a href={`${base}/guides/review-queue/`}>Read the review of held claims</a>.</p>
+      <p class="lede">Open a claim for the reproducer, evidence and decision at each gate. Calibration cases have known outcomes and are counted separately. <a href={`${base}/guides/review-queue/`}>Review held claims</a>.</p>
     </div>
   </section>
 
@@ -35,7 +35,7 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
       <fieldset>
         <legend class="vh">Status</legend>
         {filters.map(({value, label, count}) => (
-          <label><input type="radio" name="status" value={value} checked={value === "all"} disabled={!count} /> {label} <span class="n">{count}</span></label>
+          <label><input type="radio" name="status" value={value} checked={value === "all"} /> {label} <span class="n">{count}</span></label>
         ))}
       </fieldset>
     </form>
@@ -49,18 +49,18 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
         <tbody>
           {rows.map((c) => (
             <tr data-group={group(c)}>
-              <td class="claim" data-l="Claim">
+              <td class="claim">
                 <a href={`${base}/candidates/${c.slug}/`}><span class="sid">{c.id}</span> {c.title}</a>
                 {c.calibration && <span class="cal">Calibration case</span>}
               </td>
-              <td data-l="Library"><span class="proj">{c.project}</span>{" "}<code>{c.api.replace(`${c.project}.`, "")}</code></td>
-              <td data-l="Gates">
+              <td class="library"><span class="proj">{c.project}</span>{" "}<code>{c.api.replace(`${c.project}.`, "")}</code></td>
+              <td class="gates">
                 <span class="mini" role="img" aria-label={GATES.map((g) => `${g.code} ${word[c.gates[g.code]?.status ?? "pending"]}`).join(", ")}>
                   {GATES.map((g, i) => <span data-state={c.gates[g.code]?.status ?? "pending"} class:list={{ here: i === c.restsAt, hatch: c.gates[g.code]?.status === "inconclusive" }}></span>)}
                 </span>
               </td>
-              <td data-l="Status" class="status">{STATUS_LABEL[c.status] ?? c.status}{GATES[c.restsAt] && <span class="at"> at {GATES[c.restsAt].code}</span>}</td>
-              <td data-l="Last run" class="when">{latest(c) ? <time datetime={latest(c)}>{latest(c).slice(0, 10)}</time> : "Never"}</td>
+              <td class="status">{STATUS_LABEL[c.status] ?? c.status}{GATES[c.restsAt] && <span class="at"> at {GATES[c.restsAt].code}</span>}</td>
+              <td class="when">{latest(c) ? <time datetime={latest(c)}>{latest(c).slice(0, 10)}</time> : "Never"}</td>
             </tr>
           ))}
         </tbody>
@@ -72,7 +72,7 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
 
 <style>
   .head h1 { max-width: 24ch; }
-  .filters { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-bottom: 16px; }
+  .filters { margin-bottom: 20px; }
   fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   label { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: var(--radius); cursor: pointer; user-select: none; }
   label:has(input:checked) { background: var(--ink); color: var(--paper); }
@@ -86,21 +86,20 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
   .claim { max-width: 46ch; }
   .claim a { text-decoration: none; font-weight: 600; }
   .claim a:hover { text-decoration: underline; }
-  .sid { font-weight: 800; margin-right: 4px; }
+  .sid { white-space: nowrap; font-weight: 800; margin-right: 4px; }
   .cal { display: block; margin-top: 4px; font-size: 0.8125rem; color: var(--muted); }
   .proj { display: block; font-weight: 600; }
   td code { font-size: 0.8125rem; color: var(--muted); }
-  .mini { display: inline-grid; grid-template-columns: repeat(10, 11px); gap: 4px; padding-top: 4px; }
+  .mini { display: inline-grid; grid-template-columns: repeat(10, 11px); gap: 4px; padding: 4px; vertical-align: middle; }
   .mini span { height: 14px; border: 1.2px solid var(--ink); background: var(--paper); }
   .mini [data-state="pass"] { background: var(--brass); }
   .mini [data-state="fail"] { background: var(--ink); }
-  .mini .here { outline: 1.5px solid var(--ink); outline-offset: 1.5px; }
+  .mini .here { outline: 2px solid var(--ink); outline-offset: 1px; }
   .status { white-space: nowrap; font-weight: 600; }
   .at { font-weight: 400; color: var(--muted); }
   .when { white-space: nowrap; color: var(--muted); }
   .projects { margin-top: 16px; color: var(--muted); font-size: var(--size-s); }
 
-  label:has(input:disabled) { color: var(--muted); border-color: var(--rule); cursor: default; }
   .ledger:has([value="owner"]:checked) tr[data-group]:not([data-group="owner"]),
   .ledger:has([value="approved"]:checked) tr[data-group]:not([data-group="approved"]),
   .ledger:has([value="open"]:checked) tr[data-group]:not([data-group="open"]),
@@ -108,11 +107,37 @@ const word: Record<string, string> = { pass: "passed", fail: "failed", inconclus
   .ledger:has([value="sent"]:checked) tr[data-group]:not([data-group="sent"]),
   .ledger:has([value="calibration"]:checked) tr[data-group]:not([data-group="calibration"]) { display: none; }
 
-  @media (max-width: 760px) {
-    thead { display: none; }
-    tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  @media (min-width: 66rem) {
+    table { table-layout: fixed; }
+    th:nth-child(2) { width: 21%; }
+    th:nth-child(3) { width: 11rem; }
+    th:nth-child(4) { width: 11rem; }
+    th:last-child { width: 6.5rem; }
+    th:last-child, td:last-child { padding-right: 0; text-align: right; }
+  }
+  @media (width < 66rem) {
+    table, tbody { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody { border-top: 2px solid var(--ink); }
+    tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
     td { display: block; padding: 0; border: 0; }
     td.claim { grid-column: 1 / -1; max-width: none; }
     td.when { text-align: right; }
+    .status { white-space: normal; }
+    .proj { display: inline; }
+  }
+  @media (max-width: 36rem) {
+    fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 0.9375rem; }
+    label { padding: 8px; gap: 4px; justify-content: space-between; }
+    label:first-of-type:nth-last-of-type(odd) { grid-column: 1 / -1; }
+    tbody tr { column-gap: 8px; }
+    .proj { display: block; }
+    .mini { grid-template-columns: repeat(10, 9px); }
+    td.when, .status { font-size: var(--size-s); }
+  }
+  @media (max-width: 24rem) {
+    td.library, td.gates { grid-column: 1 / -1; }
+    .proj { display: inline; }
+    .mini { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
   }
 </style>
